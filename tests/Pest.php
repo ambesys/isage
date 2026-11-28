@@ -11,3 +11,6 @@ pest()->extend(TestCase::class)
     ->in('Feature');
 
 pest()->extend(TestCase::class)->in('Unit', 'Arch');
+
+// MySQL-only; commits real data, so no RefreshDatabase (see tests/Concurrency).
+pest()->extend(TestCase::class)->in('Concurrency');

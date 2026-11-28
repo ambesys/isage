@@ -6,7 +6,7 @@
 <h2>What is included</h2>
 <ul>
 <li>An academic profile with a public address and per-section privacy controls.</li>
-<li>A permanent membership number and a digital certificate with a QR code (being introduced in the next release).</li>
+<li>A permanent membership number and a digital certificate with a QR code that links to its <a href="{{ url('/verify') }}">verification page</a>.</li>
 <li>Listing of affiliations, qualifications, experience, awards and research interests.</li>
 <li>Organization profiles managed by authorised representatives.</li>
 </ul>

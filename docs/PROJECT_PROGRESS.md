@@ -5,9 +5,207 @@
 | Phase | Status | Dates |
 |---|---|---|
 | 0 Architecture & foundation | Complete (approved) | 2026-11-27 |
-| 1 Core platform | **Complete, awaiting owner review** | 2026-11-28 |
-| 2–7 | Not started | — |
+| 1 Core platform | Complete (approved) | 2026-11-28 |
+| 2 Membership & verification | **Complete, awaiting owner review** | 2026-11-28 |
+| 3–7 | Not started | — |
 
+
+---
+
+## Phase 2: Membership & verification (2026-11-28)
+
+Branch `phase-2-membership-verification` (from `phase-1-core-platform`, commit 538efcd). Not committed yet.
+
+### Implemented
+**New modules:** Notifications, Membership, Verification. Provider order: Platform → Identity → Notifications → Organizations → Profiles → Membership → Verification → Admin.
+
+Dependency rules (`tests/Arch/ArchitectureTest.php`):
+
+| Module | May use |
+|---|---|
+| Notifications | Shared, Platform, Identity |
+| Organizations | Shared, Platform, Identity, Notifications |
+| Profiles | + Organizations |
+| Membership | Shared, Platform, Identity, Notifications, Organizations |
+| Verification | Shared, Platform, Identity, Notifications, Organizations, Profiles |
+| Admin | all |
+
+How modules talk without breaking these rules:
+- Identity fires events (`IndividualRegistered`, `Verified`, `AccountStatusChanged`, `PasswordChanged`, `DataRequestUpdated`), and Membership and Notifications listen.
+- Organizations fires `OrganizationClaimSubmitted` and `OrganizationApproved`.
+- Profiles defines a `ClaimBadges` contract (no-op default), and Verification binds the real one.
+- Shared defines `PersonalDataContributor`. Each module tags its own implementation `personal-data` for export and anonymisation.
+
+- **Notifications**
+  - `BrandedNotification` / `PlatformNotice`: queued, sent after commit, branded from the DB when sent.
+  - Channels are mail plus in-app (`notifications` table), chosen per member in `notification_preferences`.
+  - 11 notification types. Security, account-status, data-request and invitation messages cannot be switched off.
+  - In-app centre at `/app/notifications`, with an unread badge in the menu. Only same-site links are followed.
+  - Welcome message on e-mail verification.
+  - Security alerts: new browser (known-device cookie), password changed or reset, 2FA on or off.
+  - Data-request messages: export ready, deletion scheduled, cancelled, completed.
+- **Membership**
+  - Types (D3): RS/ED/PR/ST/AP map from `role_group`. UN/CO/SC/RI/SO/JR/PB/OR map from `organization_types.membership_code`.
+  - The category is frozen at issuance.
+  - Versioned number formats: the prefix comes from the `membership.prefix` setting. Changing it, or saving a new pattern, creates a new version. Issued numbers never change.
+  - Allocator: `INSERT IGNORE` then `SELECT … FOR UPDATE` on `membership_number_sequences`, inside the issuing transaction. It refuses to run outside a transaction, skips forward if a number already exists, and is backed by a UNIQUE index. MySQL also has a CHECK for exactly one holder.
+  - Lifecycle through `ChangeMembershipStatus`: pending → active → suspended / revoked / expired / closed. Transitions are validated, staff need a reason, and each change writes append-only history and an audit row and notifies the member.
+  - Revoking or closing a membership revokes its certificates.
+  - A pending membership is created at registration and issued on e-mail verification. Organization memberships are issued on claim approval.
+  - Suspending or restoring an account syncs the membership. A restore only undoes a suspension caused by the account.
+  - `membership:backfill` covers members verified before Phase 2.
+- **Certificates**
+  - Admin-editable templates. Edits are versioned, and members whose certificate used an older version are offered a new one.
+  - The disclaimer is mandatory (at least 80 characters and must name the brand). The body text may not say certified, accredited, qualified, licensed or endorsed. Only known placeholders are allowed.
+  - Queued DomPDF job (3 tries, 30/120/600 s backoff) with an SVG QR code linking to `/verify/{number}?c={certificate_ulid}`.
+  - Stored on the private disk with a SHA-256 hash. The previous certificate becomes "superseded".
+  - Download only through an owner check. Optional signed 7-day share link.
+  - Members can regenerate 3 times per 30 days (setting). `membership:regenerate-certificates` is for brand changes.
+  - Latin-script fallback (your decision 1): names in scripts DomPDF cannot shape wait for an optional Latin-script name, and `/verify` always shows the real name. Font subsetting keeps PDFs at about 28 kB.
+- **/verify**
+  - `/verify` form and `/verify/{number}` page apply D4: the name is shown only if the member opted in, or if `?c=` matches one of this membership's certificates. Organization names are always shown; closed memberships never show a name.
+  - "Not found" uses the same page and status code.
+  - Rate-limited to 30/min and 300/day per IP.
+  - Lookups are logged with HMACs only and pruned after 90 days.
+  - `noindex` header and meta by default (`seo.index_verify_pages`).
+  - `GET /api/v1/memberships/verify` returns the same filtered payload.
+- **Verification**
+  - Claim-specific requests, claims, evidence, reviews, events (append-only) and reason codes (12 seeded, admin-editable).
+  - Evidence: PDF, JPEG or PNG, 10 MB, type sniffed from content. Images are re-encoded with GD. PDFs with active content (JavaScript, launch actions, embedded files, forms, including hex-escaped names) are refused.
+  - Evidence is encrypted with `Crypt` before it reaches the disk, and file names are encrypted too.
+  - Staff open evidence through a 5-minute signed URL bound to the reviewer. Every view is logged as `evidence_viewed`, and images are watermarked.
+  - Evidence is purged 90 days after the decision (`PurgeVerificationEvidence`, daily). Members can withdraw and delete their documents immediately.
+  - Automatic paths:
+    - **Work e-mail:** a 6-digit code (HMAC stored, 30 minutes, 5 attempts) sent to an address on a verified domain of a verified organization. Freemail and disposable domains are blocked (47 seeded). Only the domain is stored. Approval expires after 12 months.
+    - **Representative confirmation:** the organization's owner or admin confirms. They never see evidence. A decline sends the claim to staff and asks the member for documents.
+    - **ORCID:** claim type exists but stays disabled (D8).
+  - Admin queue (filters, age, overdue SLA) and review screen:
+    - Actions: approve (scope note required, optional expiry), reject (reason code plus optional message), request info, revoke, escalate, assign.
+    - Internal notes are kept apart from member-visible reasons.
+    - Conflict-of-interest guard: own request, own subject, or an organization the reviewer represents.
+  - Permission split: organization staff decide organization requests only. New permissions `verification.decide_individual` and `verification.view_queue_all`.
+  - Profile badges are per claim and shown next to that item only (for example "Degree reviewed by {brand} staff · Nov 2026"). Other items are marked "Self-reported", and the header shows the highest level reached. There is never a generic "verified" tick.
+  - Daily `verification:maintain`: expire claims, warn 30 days ahead, withdraw requests with no response after 30 days, purge evidence.
+  - **Organization claims:** every proposal opens a request with `org_existence` and `org_representative_authority` claims.
+    - A matching work-e-mail domain is noted as evidence.
+    - The claimant can confirm a website-domain address with a code; this adds evidence but never approves automatically.
+    - Approval publishes the organization, marks it verified, verifies its domains (method `email` or `admin`) and issues its membership.
+    - The Phase 1 org-claims screen was folded into `/admin/verification`.
+- **Phase 1 leftovers**
+  - **Invitations replace direct add:** the e-mail is encrypted, only an HMAC of it and a hash of the token are stored, and invitations last 14 days and are single-use. Only the member signed in with that verified address can see one (otherwise 404). People without an account get the e-mail. Invitations can be declined or withdrawn, and existing owners are notified when someone accepts.
+  - **Data export:** queued ZIP with a README, one JSON file per module, certificate PDFs and profile photo. Signed 7-day link that needs the owner signed in. One per day, also available to restricted accounts. Expired files are removed hourly.
+  - **Account deletion:** password plus confirmation; 14-day cooling-off during which the account is read-only and can cancel. Then every module anonymises its own data:
+    - profile and items deleted
+    - evidence purged
+    - representative roles removed
+    - notifications deleted
+    - user renamed "Former member" with an `@deleted.invalid` address and random password
+    - membership closed with its number kept; certificates revoked and their PDFs deleted
+    - a confirmation is sent to the original address
+    - staff accounts are refused
+
+### Database changes
+New tables:
+- Notifications: `notifications`, `notification_preferences`
+- Membership: `membership_types`, `membership_number_formats`, `membership_number_sequences`, `memberships`, `membership_status_history`, `certificate_templates`, `membership_certificates`, `certificate_verifications`
+- Verification: `verification_requests`, `verification_claims`, `verification_evidence`, `verification_reviews`, `verification_events`, `verification_reason_codes`, `verification_email_codes`, `email_domain_blocklist`
+- Organizations: `organization_invitations`
+- Identity: `data_export_requests`, `account_deletion_requests`
+
+Altered: `users.anonymized_at`; on MySQL, a foreign key from `organization_claims.verification_request_id` and the `memberships_one_holder` CHECK.
+
+New disk: `private_documents` (`storage/app/private_documents`, never served).
+
+New settings:
+- `membership.certificate_regenerations_per_30_days`
+- `verification.evidence_retention_days`, `verification.work_email_valid_months`, `verification.more_info_timeout_days`
+- `privacy.deletion_cooling_off_days`, `privacy.export_link_days`
+- `seo.index_verify_pages`
+
+**Deviations from DATABASE_DESIGN.md (intentional):**
+- Added `membership_types.role_group`, plus `memberships.certificate_name_latin` and `public_name_on_verify`. The verify-name preference lives in Membership, not Identity.
+- Added `membership_certificates.template_version`.
+- Added `verification_claims.method`, `decided_at` and `expiry_warned_at`. `level` is a string so `O` works.
+- Added `verification_requests.statement` and `more_info_requested_at`.
+- Added `verification_email_codes` for the work-e-mail path.
+- `organization_invitations` is new (not in the design).
+
+### Routes
+- **Public:** `GET /verify`, `GET /verify/{number}`, `GET /certificates/{certificate}/shared` (signed), `GET /api/v1/memberships/verify`.
+- **Member (`/app`):**
+  - `membership`; `membership/{membership}` (PUT), `…/regenerate`; `membership/certificates/{certificate}/download`, `…/share`; `org/{organization}/membership`
+  - `verification` (index, new, store, `work-email`, `organization-confirmation`, `{verification}`, `…/evidence`, `…/work-email`, `…/withdraw`); `verification/claims/{claim}/code`
+  - `org/{organization}/affiliations` (+ confirm / decline)
+  - `org/{organization}/invitations/{invitation}` (DELETE); `invitations/{token}` (+ accept / decline)
+  - `notifications` (+ read, read-all); `settings/notifications`
+  - `settings/data` (+ export, signed download, delete, delete/cancel)
+- **Admin:**
+  - `memberships`, `memberships/{membership}` (+ status, certificate), `certificates/{certificate}/revoke`
+  - `membership-formats`, `certificate-templates` (+ update, activate, preview)
+  - `verification` (queue, `{verification}`, assign, approve, reject, request-info, escalate), `verification/claims/{claim}/revoke`, `verification/evidence/{evidence}` (+ signed `stream`), `verification/reason-codes`
+- **Removed:** `admin/organization-claims/{claim}/approve|reject` (now in the verification queue).
+- **Scheduler:** `accounts:process-data-requests` (hourly), `verification:maintain` (daily 03:15), membership lookup-log prune (daily).
+
+### Tests executed (2026-11-28, PHP 8.5.13, SQLite in-memory)
+```
+composer check
+  Pint      passed
+  Larastan  level 6, 0 errors
+  Pest      284 passed (1419 assertions), 0 failed
+composer audit / npm audit   no vulnerabilities
+npm run build                OK
+```
+New coverage, by module:
+- Notifications (9): DB brand in e-mails, required types, preference matrix, cross-account reads, external-URL refusal, alerts for password and unknown browser.
+- Membership (49):
+  - D3 mapping; global sequence; prefix versioning; uniqueness at DB level; pattern validation
+  - lifecycle matrix; append-only history; account-suspension sync; organization issuance; backfill
+  - real PDF generation; supersede and revoke; Latin-name gate; owner-only download; signed share link expiry; regeneration limit
+  - D4 name rules; foreign-certificate probing; replaced and revoked notices; identical "not found"; rate limit; HMAC-only log; API payload; slash-format numbers
+- Verification (37):
+  - encryption at rest; 5 upload attacks; image payload stripping; ownership; duplicates
+  - approve / reject / request-info / response and SLA reset; auto-withdraw; 90-day purge; withdraw and purge now
+  - signed evidence URL (reviewer-bound, expiry, logged); evidence access by role; conflict of interest; revoke; expiry and warning
+  - organization-staff scope; work-e-mail path (domain rules, attempts, address never stored); representative confirmation (role matrix, decline)
+  - organization claims end to end (verified, domain method, membership issued, rejection)
+  - no generic "verified" tick
+- Organizations (+6 invitations): accept-only grant, people without an account, address binding (404), expiry, decline, withdraw, hashed token, role ceiling.
+- Identity (+6 data requests): ZIP contents, signed link, daily limit, suspended access, cooling-off, cancel, full anonymisation, reserved number, final e-mail, staff refusal.
+- Admin: membership lifecycle, format and template rules, preview, plus 14 new pages in the smoke test.
+
+Bugs found while testing and fixed:
+- The full suite exceeded PHP's 128 MB default once DomPDF was in use (raised to 512M in the test configs).
+- Older tests wrote certificate PDFs to the real disk (the private disk is now faked globally).
+- QR URLs encoded `/` as `%2F` for slash-format numbers, which many web servers reject (raw number used now).
+
+**Not executed:**
+- MySQL 8.4 suite, including `tests/Concurrency`: CI only (local MySQL is 9.3 and stopped).
+- Real e-mail delivery (`MAIL_MAILER=log`).
+- Browser review of the new screens.
+
+The certificate PDF was rendered and inspected visually once, and its QR code decoded to the correct URL.
+
+### Security considerations
+- Evidence: encrypted at rest with the app key, never public, 5-minute reviewer-bound signed URLs, every view logged, watermark on images, purged after 90 days, never shown to organization representatives.
+- **`APP_KEY` rotation:** keep the old key in `APP_PREVIOUS_KEYS`, or evidence and encrypted columns become unreadable.
+- `/verify`: D4 privacy, no oracle differences between found and not found, rate-limited, noindex, HMAC-only logs.
+- Codes and tokens: stored only as HMAC or SHA-256. The code e-mail is sent synchronously so the code never sits in the jobs table. Only e-mail domains are stored.
+- Decisions: conflict-of-interest guard, organization-staff scope, a mandatory scope note on approval, internal notes stored encrypted and never shown to members, every decision audited.
+- Certificates: wording rule and mandatory disclaimer enforced in code; the PDF engine runs with remote resources and PHP disabled.
+- Deletion: staff accounts refused; membership numbers never reused.
+
+### Known limitations
+- PDF active-content scanning is pattern-based (no `qpdf`/ClamAV). Compressed object streams could hide content; reviewers open PDFs in a sandbox-free iframe (`nosniff`, no-referrer). Recommend ClamAV/qpdf on the server before launch.
+- PDF evidence carries an on-screen watermark overlay only; images are watermarked in the file itself.
+- Representative confirmation and work-e-mail approvals expire after 12 months; nothing reminds the organization to reconfirm (the member gets the 30-day warning).
+- Organization suspension does not yet suspend the organization's membership (no event exists for it).
+- Account deletion does not yet reserve the old username (a later member could take it); there is no user-generated content to reassign yet.
+- An organization whose only owner deletes their account is left without an owner; staff must assign one.
+- Claiming an existing (unclaimed, imported) organization arrives with ROR imports in Phase 3.
+- The ORCID path is a disabled placeholder (D8).
+
+### Next steps (Phase 3: scholarly identity)
+ORCID framework (still off by default), publications, the Crossref/ROR/OpenAlex/DataCite adapters, and the subject taxonomy.
 
 ---
 

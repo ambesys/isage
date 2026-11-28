@@ -17,5 +17,8 @@
 <li>Treat one verified item as proof of the rest of a profile.</li>
 <li>Label a journal as indexed, accredited or high-impact on the basis of a claim alone.</li>
 </ul>
-<p>The verification workflow is being introduced in the next release. Until then, profile information is self-reported.</p>
+<h2>Your documents</h2>
+<p>Documents are encrypted before they are stored, can be opened only by authorised verification staff through short-lived links, and every view is logged. They are deleted {{ settings('verification.evidence_retention_days') }} days after the final decision; you can also withdraw a request and delete them at once. Organization representatives never see your documents. Work e-mail confirmations keep only the domain, not your address, and expire after {{ settings('verification.work_email_valid_months') }} months.</p>
+<h2>Checking a membership</h2>
+<p>Anyone can check a membership number on the <a href="{{ url('/verify') }}">verification page</a>. The member's name is shown only if they allow it, or to someone who scanned the QR code on that member's certificate.</p>
 @endsection

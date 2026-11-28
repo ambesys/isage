@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Notification;
 use Modules\Organizations\Enums\OrgRole;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationClaim;
@@ -43,7 +44,7 @@ it('publishes the organization and makes the claimant owner on approval', functi
     $this->actingAs($this->proposer)->post('/app/organizations', proposal());
     $claim = OrganizationClaim::query()->firstOrFail();
 
-    $this->actingAs($this->reviewer)->post("/admin/organization-claims/{$claim->ulid}/approve")->assertSessionHasNoErrors();
+    $this->actingAs($this->reviewer)->post("/admin/verification/{$claim->fresh()->verificationRequestUlid()}/approve", ['scope_note' => 'Checked the official website and the registry entry.'])->assertSessionHasNoErrors();
 
     $org = $claim->organization->fresh();
     expect($org->status->value)->toBe('active')
@@ -55,15 +56,16 @@ it('publishes the organization and makes the claimant owner on approval', functi
         ->assertOk()
         ->assertSee('<title>Example University of Science', false)
         ->assertSee('<link rel="canonical" href="'.url('/organization/'.$org->slug).'">', false)
-        ->assertSee('verification pending');
+        ->assertSee('Verified organization');
 });
 
 it('records a rejection reason the claimant can see', function () {
     $this->actingAs($this->proposer)->post('/app/organizations', proposal());
     $claim = OrganizationClaim::query()->firstOrFail();
 
-    $this->actingAs($this->reviewer)->post("/admin/organization-claims/{$claim->ulid}/reject", ['reason' => ''])->assertSessionHasErrors('reason');
-    $this->actingAs($this->reviewer)->post("/admin/organization-claims/{$claim->ulid}/reject", ['reason' => 'Website does not match.'])->assertSessionHasNoErrors();
+    $url = "/admin/verification/{$claim->fresh()->verificationRequestUlid()}/reject";
+    $this->actingAs($this->reviewer)->post($url, ['reason_code' => ''])->assertSessionHasErrors('reason_code');
+    $this->actingAs($this->reviewer)->post($url, ['reason_code' => 'organization_unverifiable', 'public_reason' => 'Website does not match.'])->assertSessionHasNoErrors();
 
     expect($claim->organization->fresh()->status->value)->toBe('rejected');
     $this->actingAs($this->proposer)->get('/app/organizations')
@@ -74,7 +76,7 @@ it('does not let staff decide their own claims', function () {
     $this->actingAs($this->reviewer)->post('/app/organizations', proposal());
     $claim = OrganizationClaim::query()->firstOrFail();
 
-    $this->actingAs($this->reviewer)->post("/admin/organization-claims/{$claim->ulid}/approve")->assertSessionHasErrors('claim');
+    $this->actingAs($this->reviewer)->post("/admin/verification/{$claim->fresh()->verificationRequestUlid()}/approve", ['scope_note' => 'Self approval attempt here.'])->assertSessionHasErrors('request');
     expect($claim->fresh()->status)->toBe('submitted');
 });
 
@@ -82,8 +84,9 @@ it('refuses claim decisions from members without the permission', function () {
     $this->actingAs($this->proposer)->post('/app/organizations', proposal());
     $claim = OrganizationClaim::query()->firstOrFail();
 
-    $this->actingAs(member())->post("/admin/organization-claims/{$claim->ulid}/approve")->assertNotFound();
-    $this->actingAs(staff('seo_manager'))->post("/admin/organization-claims/{$claim->ulid}/approve")->assertForbidden();
+    $url = "/admin/verification/{$claim->fresh()->verificationRequestUlid()}/approve";
+    $this->actingAs(member())->post($url, ['scope_note' => 'Not allowed to do this.'])->assertNotFound();
+    $this->actingAs(staff('seo_manager'))->post($url, ['scope_note' => 'Not allowed to do this.'])->assertForbidden();
 });
 
 it('lets representatives edit according to their role', function (OrgRole $role, bool $canEdit) {
@@ -110,24 +113,22 @@ it('gives non-representatives no access to the workspace', function () {
 });
 
 it('enforces representative management rules', function () {
+    Notification::fake();
     $owner = member();
     $org = organization([], $owner);
     $admin = member(['email' => 'admin-rep@example.org']);
-    member(['email' => 'second@example.org']);
-    member(['email' => 'unverified@example.org', 'email_verified_at' => null]);
+    $admin->forceFill(['created_at' => now()->subDay()])->save();
+    $org->representatives()->create(['user_id' => $admin->id, 'role' => 'admin', 'granted_via' => 'admin']);
 
-    // Owner adds an admin
-    $this->actingAs($owner)->post("/app/org/{$org->ulid}/representatives", ['email' => 'admin-rep@example.org', 'role' => 'admin'])->assertSessionHasNoErrors();
-    // Admin cannot create another owner or admin
+    // Admin cannot invite another owner or admin
     $this->actingAs($admin)->post("/app/org/{$org->ulid}/representatives", ['email' => 'second@example.org', 'role' => 'owner'])->assertSessionHasErrors('role');
-    // Representatives must be verified members
-    $this->actingAs($owner)->post("/app/org/{$org->ulid}/representatives", ['email' => 'unverified@example.org', 'role' => 'editor'])->assertSessionHasErrors('email');
+    // Existing representatives cannot be invited again
+    $this->actingAs($owner)->post("/app/org/{$org->ulid}/representatives", ['email' => 'admin-rep@example.org', 'role' => 'editor'])->assertSessionHasErrors('email');
     // The last owner cannot leave
     $ownerMember = $org->representatives()->where('user_id', $owner->id)->first();
     $this->actingAs($owner)->delete("/app/org/{$org->ulid}/representatives/{$ownerMember->id}")->assertSessionHasErrors('member');
 
-    expect($org->representatives()->count())->toBe(2)
-        ->and(AuditLog::query()->where('action', 'organization.representative_added')->count())->toBe(1);
+    expect($org->representatives()->count())->toBe(2);
 });
 
 it('manages departments shown on the public page', function () {

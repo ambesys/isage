@@ -2,9 +2,12 @@
 
 use Modules\Admin\AdminServiceProvider;
 use Modules\Identity\IdentityServiceProvider;
+use Modules\Membership\MembershipServiceProvider;
+use Modules\Notifications\NotificationsServiceProvider;
 use Modules\Organizations\OrganizationsServiceProvider;
 use Modules\Platform\PlatformServiceProvider;
 use Modules\Profiles\ProfilesServiceProvider;
+use Modules\Verification\VerificationServiceProvider;
 
 /*
 |--------------------------------------------------------------------------
@@ -21,8 +24,11 @@ return [
     'providers' => [
         PlatformServiceProvider::class,
         IdentityServiceProvider::class,
+        NotificationsServiceProvider::class,
         OrganizationsServiceProvider::class,
         ProfilesServiceProvider::class,
+        MembershipServiceProvider::class,
+        VerificationServiceProvider::class,
         AdminServiceProvider::class,
     ],
 ];

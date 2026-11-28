@@ -4,8 +4,10 @@ use Illuminate\Support\Facades\Route;
 use Modules\Admin\Http\Controllers\AuditController;
 use Modules\Admin\Http\Controllers\DashboardController;
 use Modules\Admin\Http\Controllers\MembersController;
+use Modules\Admin\Http\Controllers\MembershipsController;
 use Modules\Admin\Http\Controllers\OrganizationsController;
 use Modules\Admin\Http\Controllers\SettingsController;
+use Modules\Admin\Http\Controllers\VerificationController;
 
 // Prefix /admin, name admin.* — see Modules\Shared\ModuleServiceProvider.
 Route::middleware(['auth', 'verified', 'staff'])->group(function () {
@@ -18,10 +20,41 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
         Route::put('/members/{user}/staff-roles', [MembersController::class, 'updateStaffRoles'])->name('members.staff-roles');
     });
 
-    Route::middleware('can:organizations.manage')->group(function () {
-        Route::get('/organizations', [OrganizationsController::class, 'index'])->name('organizations.index');
-        Route::post('/organization-claims/{claim}/approve', [OrganizationsController::class, 'approve'])->name('claims.approve');
-        Route::post('/organization-claims/{claim}/reject', [OrganizationsController::class, 'reject'])->name('claims.reject');
+    Route::middleware('can:members.view')->group(function () {
+        Route::get('/memberships', [MembershipsController::class, 'index'])->name('memberships.index');
+        Route::get('/memberships/{membership}', [MembershipsController::class, 'show'])->name('memberships.show');
+    });
+    Route::middleware('can:memberships.manage_lifecycle')->group(function () {
+        Route::put('/memberships/{membership}/status', [MembershipsController::class, 'updateStatus'])->name('memberships.status');
+        Route::post('/memberships/{membership}/certificate', [MembershipsController::class, 'regenerate'])->name('memberships.regenerate');
+    });
+    Route::post('/certificates/{certificate}/revoke', [MembershipsController::class, 'revokeCertificate'])->middleware('can:memberships.revoke_certificate')->name('certificates.revoke');
+    Route::middleware('can:memberships.configure')->group(function () {
+        Route::get('/membership-formats', [MembershipsController::class, 'formats'])->name('memberships.formats');
+        Route::post('/membership-formats', [MembershipsController::class, 'updateFormat'])->name('memberships.formats.update');
+        Route::get('/certificate-templates', [MembershipsController::class, 'templates'])->name('certificate-templates.index');
+        Route::put('/certificate-templates/{template}', [MembershipsController::class, 'updateTemplate'])->name('certificate-templates.update');
+        Route::post('/certificate-templates/{template}/activate', [MembershipsController::class, 'activateTemplate'])->name('certificate-templates.activate');
+        Route::get('/certificate-templates/{template}/preview', [MembershipsController::class, 'previewTemplate'])->name('certificate-templates.preview');
+    });
+
+    Route::get('/organizations', [OrganizationsController::class, 'index'])->middleware('can:organizations.manage')->name('organizations.index');
+
+    // Verification queue (organization claims are reviewed here too).
+    Route::middleware('can:verification.view_queue')->prefix('/verification')->name('verification.')->group(function () {
+        Route::get('/', [VerificationController::class, 'index'])->name('index');
+        Route::get('/reason-codes', [VerificationController::class, 'reasonCodes'])->middleware('can:verification.revoke')->name('reason-codes');
+        Route::post('/reason-codes', [VerificationController::class, 'storeReasonCode'])->middleware('can:verification.revoke')->name('reason-codes.store');
+        Route::put('/reason-codes/{reasonCode}', [VerificationController::class, 'updateReasonCode'])->middleware('can:verification.revoke')->name('reason-codes.update');
+        Route::get('/evidence/{evidence}', [VerificationController::class, 'evidence'])->middleware('throttle:60,1')->name('evidence');
+        Route::get('/evidence/{evidence}/stream', [VerificationController::class, 'stream'])->middleware(['signed', 'throttle:60,1'])->name('evidence.stream');
+        Route::post('/claims/{claim}/revoke', [VerificationController::class, 'revoke'])->name('revoke');
+        Route::get('/{verification}', [VerificationController::class, 'show'])->name('show');
+        Route::post('/{verification}/assign', [VerificationController::class, 'assign'])->name('assign');
+        Route::post('/{verification}/approve', [VerificationController::class, 'approve'])->name('approve');
+        Route::post('/{verification}/reject', [VerificationController::class, 'reject'])->name('reject');
+        Route::post('/{verification}/request-info', [VerificationController::class, 'requestInfo'])->name('request-info');
+        Route::post('/{verification}/escalate', [VerificationController::class, 'escalate'])->name('escalate');
     });
 
     Route::get('/settings', [SettingsController::class, 'edit'])->middleware('can:settings.general')->name('settings.edit');

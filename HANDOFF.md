@@ -1,6 +1,6 @@
 # Handoff: Academic Network Platform
 
-Last updated: 2026-11-28. Summarises the planning and build session so far. Paste or attach this file at the start of a new session.
+Last updated: 2026-11-28 (end of Phase 2 build). Summarises the planning and build sessions so far. Paste or attach this file at the start of a new session.
 
 ## 1. What this project is
 
@@ -14,7 +14,7 @@ An **independent international academic network**: free membership, academic pro
 
 - Build in phases. Report after each phase (implemented, files, DB changes, routes, tests, security, limitations, next steps), then **wait for approval** before the next phase.
 - Never ask for passwords or API secrets in chat. Secrets live only in `.env`, which the owner edits.
-- Do not commit unless the owner asks. **Current state: only one commit exists (the untouched Laravel skeleton). All Phase 0 and Phase 1 work is uncommitted.** The owner was asked whether to commit and hasn't answered yet.
+- Do not commit unless the owner asks. **Current state:** Phase 0 + 1 are committed on branch `phase-1-core-platform` (538efcd, not pushed). Phase 2 work is **uncommitted** on branch `phase-2-membership-verification`. `main` still holds only the Laravel skeleton.
 - Don't claim tests pass without running them.
 - The owner skims: lead with action items and keep reasoning short.
 
@@ -35,7 +35,15 @@ An **independent international academic network**: free membership, academic pro
 | D11 | Separate repo `~/Projects/academic-network` and separate hosting from IORO. |
 | D12 | Placeholder brand values as listed in section 1. |
 
-Still open (not code): the legal entity that operates the platform (needed for GDPR, ORCID and legal pages); final brand name, domain and logo; email provider (needed by Phase 2).
+Phase 2 decisions (2026-11-28, owner said "continue" to the recommended defaults):
+- Certificates fall back to an optional Latin-script name when a name uses a script DomPDF can't shape.
+- The MySQL 8.4 concurrency test runs in CI only.
+- One admin queue for organization claims and verification.
+- The "show my name on /verify" setting is off by default.
+- Evidence is encrypted with `Crypt` (APP_KEY plus APP_PREVIOUS_KEYS).
+- Laravel Boost: **not installed, awaiting the owner's choice.** The repo's `CLAUDE.md` is the generic Boost bootstrap that asks for it.
+
+Still open (not code): the legal entity that operates the platform (needed for GDPR, ORCID and legal pages); final brand name, domain and logo; email provider (Phase 2 mail works but is untested against a real provider).
 
 ## 4. Environment (owner's Mac)
 
@@ -49,7 +57,7 @@ Still open (not code): the legal entity that operates the platform (needed for G
 
 ## 5. Stack (installed and verified)
 
-Laravel 13.44 · Fortify 1.44 (back end only; our own Blade screens; passkeys disabled) · spatie/laravel-permission 8.5 · Inertia v3.8 / @inertiajs/vue3 3.11 · Vue 3.5 · Tailwind v4 (tokens in `resources/css/app.css`, system fonts only) · Vite 8 · symfony/intl (countries and languages) · Pest 4.7 + arch plugin · Larastan 3.15 (level 6) · Pint.
+Laravel 13.44 · barryvdh/laravel-dompdf 3.1.2 (dompdf 3.1.6) · bacon/bacon-qr-code 3.1.1 · Fortify 1.44 (back end only; our own Blade screens; passkeys disabled) · spatie/laravel-permission 8.5 · Inertia v3.8 / @inertiajs/vue3 3.11 · Vue 3.5 · Tailwind v4 (tokens in `resources/css/app.css`, system fonts only) · Vite 8 · symfony/intl (countries and languages) · Pest 4.7 + arch plugin · Larastan 3.15 (level 6) · Pint.
 
 ## 6. Code layout
 
@@ -64,7 +72,12 @@ modules/                     PSR-4 Modules\, registered in config/modules.php (o
                              workspace, public page, lookup
   Profiles/                  individual profiles, section registry (ProfileSections), ProfileItems service,
                              ProfileVisibility engine, ViewerContext, presenter, completeness, public page, editor
-  Admin/                     dashboard, members, organization claims, settings & branding, audit viewer
+  Notifications/             BrandedNotification/PlatformNotice, preferences, in-app centre, account/security/data-request listeners
+  Membership/                types, versioned number formats, row-locked allocator, lifecycle, certificates (DomPDF + QR), /verify + API
+  Verification/              requests/claims/evidence/reviews/events, encrypted evidence, work-email + rep-confirmation paths,
+                             review actions, badges (ClaimBadges binding), maintenance + purge
+  Admin/                     dashboard, members, memberships, formats, certificate templates, verification queue/review,
+                             organizations, settings & branding, audit viewer
 resources/views/             Blade: layouts, auth screens, components (form field, flash, seo head, header/footer, logo)
 resources/js/                Inertia: layouts (AppLayout, AdminLayout), components (Field, OrgPicker, Pagination…), pages/App/*, pages/Admin/*
 docs/                        12 PRD documents + NAVIGATION_AND_PERMISSIONS, MEMBERSHIP_AND_VERIFICATION_WORKFLOWS, DESIGN_TOKENS, reference/ competitor notes
@@ -76,11 +89,20 @@ Each module's folders: `Database/Migrations`, `Database/Seeders` (capitalised: P
 - Shared → nothing
 - Platform → Shared
 - Identity → Platform
-- Organizations → Identity
-- Profiles → Organizations, Identity
+- Notifications → Identity, Platform
+- Organizations → Notifications, Identity
+- Profiles → Organizations, Notifications, Identity
+- Membership → Organizations, Notifications, Identity (not Profiles)
+- Verification → Profiles, Organizations, Notifications, Identity (not Membership)
 - Admin → all of the above
 
-Anything else goes through domain events. Note **Profiles → Organizations**, a Phase 1 amendment: affiliations live in Profiles.
+Anything else goes through domain events or contracts. Note **Profiles → Organizations**, a Phase 1 amendment: affiliations live in Profiles.
+
+Cross-module seams added in Phase 2:
+- Identity events: `PasswordChanged`, `DataRequestUpdated`; Notifications sends the messages.
+- `OrganizationClaimSubmitted` → Verification opens a request.
+- `Profiles\Contracts\ClaimBadges` is bound by Verification.
+- `Shared\Contracts\PersonalDataContributor` is tagged `personal-data` in each module; Identity's export and deletion iterate over it.
 
 ## 7. Conventions and decisions inside the code
 
@@ -94,7 +116,11 @@ Anything else goes through domain events. Note **Profiles → Organizations**, a
 - Profile sections are driven by the `ProfileSections` schema: one generic editor and endpoint, `/app/profile/{section}`.
 - Image uploads are re-encoded to WebP with GD (EXIF stripped); SVG is refused.
 - Audit log is append-only and stores IDs and diffs, never names or emails.
-- Every page is `noindex` unless production **and** setting `seo.allow_indexing`. Profiles also need the member's opt-in.
+- Every page is `noindex` unless production **and** setting `seo.allow_indexing`. Profiles also need the member's opt-in. `/verify` also needs `seo.index_verify_pages`.
+- Notifications: modules send `new PlatformNotice($type, $title, $lines, $actionText, $url)`. Types live in `NotificationTypes`; required types can't be switched off.
+- Membership status only changes through `ChangeMembershipStatus`. Numbers are only allocated inside a transaction (`MembershipNumberAllocator` refuses otherwise).
+- Private files (certificates, evidence, exports) go on the `private_documents` disk. They are streamed by controllers or short-lived signed URLs, never served directly.
+- Badges are per claim (`ClaimType::badge()`). Never add a generic "verified" badge.
 - Homepage stats are real counts, hidden below `home.stats_threshold`.
 
 **Gotchas learned**
@@ -102,32 +128,44 @@ Anything else goes through domain events. Note **Profiles → Organizations**, a
 - The 2FA settings page sits behind `password.confirm`. Links to `/app/settings/security` and `/admin` must be plain `<a>`, not Inertia `<Link>`, because the redirect goes to a Blade page.
 - Larastan needs module migration paths in `phpstan.neon` (`databaseMigrationsPath`).
 - Tailwind can't see dynamic class names: no `grid-cols-{{ n }}`.
+- Profile items guard `user_id`. In tests, create them with `forceFill([...])->save()`.
+- Pint may rewrite fully-qualified names into imports. Re-read a file before patching it by exact text.
+- DomPDF: avoid bottom-anchored absolute positioning (use `top:`), and keep `isFontSubsettingEnabled` on (880 kB → 28 kB).
+- Tests fake the `private_documents` disk globally (`tests/TestCase.php`). The suite needs `memory_limit=512M` (set in phpunit configs).
+- `RefreshDatabase` wraps each test in a transaction, so "must run in a transaction" guards can't be tested in Feature tests.
 
 ## 8. Status
 
 | Phase | Status |
 |---|---|
 | 0 Architecture & foundation | Done and approved |
-| 1 Core platform | **Done, awaiting owner review** (owner hasn't reviewed in a browser yet) |
-| 2 Membership & verification | Next |
+| 1 Core platform | Done and approved |
+| 2 Membership & verification | **Done, awaiting owner review** (not yet reviewed in a browser) |
 | 3 Scholarly identity (ORCID framework, publications, Crossref/ROR/OpenAlex/DataCite, taxonomy) | Planned |
 | 4 Search & SEO (directories, Scout, JSON-LD, sitemaps, redirects manager, SEO dashboard) | Planned |
 | 5a Networking core → launch hardening → 5b community, 5c messaging, 6 events/opportunities/mentorship, 7 growth | Planned |
 
-Last verified run (PHP 8.5.13): **Pest 149 passed (617 assertions)**, Larastan level 6 with 0 errors, Pint clean, `composer audit` and `npm audit` clean.
+Last verified run (PHP 8.5.13, 2026-11-28): **Pest 284 passed (1419 assertions)**, Larastan level 6 with 0 errors, Pint clean, `composer audit` and `npm audit` clean, `npm run build` OK.
 
-Not yet verified: the MySQL 8.4 test suite (CI only), live Turnstile, real email delivery, visual browser review.
+Not yet verified:
+- The MySQL 8.4 suite, including `tests/Concurrency` (parallel allocator): CI only.
+- Live Turnstile.
+- Real e-mail delivery.
+- Visual browser review of the Phase 1 and Phase 2 screens.
 
-Known Phase 1 limitations (details in `docs/PROJECT_PROGRESS.md`):
-- No notification emails yet.
-- Organization verification is staff approval only (no evidence yet).
-- Representatives are added directly, without an invitation the person accepts.
-- Directory links in the navigation return 404 until Phase 4.
-- Data export and account deletion go through the contact form for now.
+The certificate PDF was checked once by eye, and its QR code decoded.
 
-## 9. Phase 2 scope (next)
+Known limitations (details in `docs/PROJECT_PROGRESS.md`, Phase 2):
+- PDF active-content check is pattern-based (add qpdf/ClamAV before launch).
+- PDF evidence has an on-screen watermark only.
+- Organization suspension doesn't suspend its membership.
+- Usernames of deleted accounts are not reserved.
+- Claiming an existing organization arrives with ROR imports in Phase 3.
+- Directory links still 404 until Phase 4.
 
-Membership types and number formats, a concurrency-safe allocator (`SELECT … FOR UPDATE`, tested on MySQL), lifecycle and status history; certificate templates, DomPDF + QR, private storage, `/verify` with the D4 privacy rules; claim-specific verification (requests, claims, private encrypted evidence with signed URLs and a purge job, review screen, reason codes, auto paths for work email and representative confirmation); organization claims with evidence; email notifications (queued); data export and account deletion requests; representative invitations with consent. Design references: `docs/DATABASE_DESIGN.md` §2 and §4, `docs/MEMBERSHIP_AND_VERIFICATION_WORKFLOWS.md`.
+## 9. Phase 3 scope (next, after owner approval)
+
+ORCID framework (adapter built, off by default, D8); publications (manual, DOI import, claims, corrections); Crossref/ROR/OpenAlex/DataCite adapters with recorded test fixtures; subject taxonomy seeded from OpenAlex (D9); ROR-imported unclaimed organizations (noindex, D6) and "claim existing organization". Design references: `docs/DATABASE_DESIGN.md` §6 and §10, `docs/INTEGRATION_SPECIFICATION.md`.
 
 ## 10. Commands
 
@@ -138,6 +176,11 @@ php artisan migrate:fresh --seed        # local SQLite; seeds settings, academic
 npm run build                           # or npm run dev
 php artisan serve                       # http://localhost:8000
 php artisan staff:grant you@example.org super_admin   # then enable 2FA, then /admin
+php artisan queue:work                  # certificates, exports and notifications are queued (QUEUE_CONNECTION=database)
+php artisan schedule:work               # verification:maintain, accounts:process-data-requests, log pruning
+php artisan membership:backfill         # issue numbers to members verified before Phase 2
+php artisan membership:regenerate-certificates   # after a brand/logo change
+vendor/bin/pest --configuration=phpunit.mysql.xml # MySQL 8.4 suite incl. tests/Concurrency (needs DB_* in env)
 ```
 
 Local email goes to `storage/logs/laravel.log` (`MAIL_MAILER=log`).

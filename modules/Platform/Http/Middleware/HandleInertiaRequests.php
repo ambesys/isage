@@ -33,6 +33,7 @@ class HandleInertiaRequests extends Middleware
                 'name' => $user->name,
                 'ulid' => $user->ulid,
                 'active' => $user->isActive(),
+                'pending_deletion' => $user->status->value === 'pending_deletion',
                 'staff' => $user->can('admin.access'),
                 // Permission names only for staff, used to build the admin menu.
                 'permissions' => $user->can('admin.access') ? $user->getAllPermissions()->pluck('name')->merge($user->hasRole('super_admin') ? ['*'] : [])->values() : [],

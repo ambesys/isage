@@ -1,0 +1,317 @@
+<?php
+
+namespace Modules\Admin\Http\Controllers;
+
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+use Modules\Identity\Models\User;
+use Modules\Membership\Models\Membership;
+use Modules\Verification\Actions\ReviewClaim;
+use Modules\Verification\Enums\RequestStatus;
+use Modules\Verification\Models\ReasonCode;
+use Modules\Verification\Models\VerificationClaim;
+use Modules\Verification\Models\VerificationEvidence;
+use Modules\Verification\Models\VerificationRequest;
+use Modules\Verification\Services\ClaimEvents;
+use Modules\Verification\Services\ConflictOfInterest;
+use Modules\Verification\Services\EvidenceStore;
+
+/**
+ * /admin/verification: queue, review screen and decisions (docs §5.4).
+ * Evidence is streamed only through 5-minute signed URLs tied to the
+ * reviewer, every view is logged, and images are watermarked.
+ */
+class VerificationController
+{
+    public function __construct(private readonly ConflictOfInterest $coi) {}
+
+    public function index(Request $request): Response
+    {
+        $user = $request->user();
+        $status = $request->query('status', 'open');
+        $kind = $request->query('kind');
+        $assigned = $request->query('assigned');
+
+        $requests = VerificationRequest::query()->with(['claims', 'requester', 'reviewer'])
+            ->when($status === 'open', fn ($q) => $q->whereIn('status', [RequestStatus::Submitted, RequestStatus::UnderReview, RequestStatus::MoreInfoRequested]))
+            ->when($status !== 'open' && is_string($status) && RequestStatus::tryFrom($status), fn ($q) => $q->where('status', $status))
+            ->when(is_string($kind) && $kind !== '', fn ($q) => $q->where('kind', $kind))
+            ->when($assigned === 'me', fn ($q) => $q->where('assigned_reviewer_id', $user->id))
+            ->when($assigned === 'none', fn ($q) => $q->whereNull('assigned_reviewer_id'))
+            // Only show what this reviewer is allowed to decide.
+            ->when(! $user->can('verification.decide_individual') && ! $user->can('verification.view_queue_all'), fn ($q) => $q->where('kind', 'organization'))
+            ->whereNotIn('status', [RequestStatus::Draft])
+            ->oldest('submitted_at')->paginate(25)->withQueryString()
+            ->through(fn (VerificationRequest $r) => [
+                'ulid' => $r->ulid,
+                'kind' => $r->kind,
+                'status' => $r->status->value,
+                'summary' => $r->claims->pluck('claim_summary')->unique()->implode(' · '),
+                'types' => $r->claims->map(fn ($c) => $c->claim_type->label())->unique()->values(),
+                'requester' => $r->requester->name,
+                'reviewer' => $r->reviewer?->name,
+                'age_days' => (int) $r->submitted_at?->diffInDays(now()),
+                'overdue' => $r->sla_due_at?->isPast() && $r->status->isOpen(),
+            ]);
+
+        return Inertia::render('Admin/Verification/Index', [
+            'requests' => $requests,
+            'filters' => ['status' => $status, 'kind' => $kind, 'assigned' => $assigned],
+            'kinds' => ['affiliation', 'credential', 'organization', 'identity_link'],
+        ]);
+    }
+
+    public function show(Request $request, VerificationRequest $verification): Response
+    {
+        $reviewer = $request->user();
+        $verification->load(['claims.evidence', 'claims.reviews', 'claims.events', 'requester', 'reviewer']);
+        $requester = $verification->requester;
+        abort_unless($verification->isOrganization() || $reviewer->can('verification.decide_individual') || $reviewer->can('verification.view_queue_all'), 404);
+
+        $canEvidence = ConflictOfInterest::canViewEvidence($reviewer, $verification);
+        $conflict = $this->coi->reason($reviewer, $verification);
+
+        return Inertia::render('Admin/Verification/Show', [
+            'request' => [
+                'ulid' => $verification->ulid,
+                'kind' => $verification->kind,
+                'status' => $verification->status->value,
+                'open' => $verification->status->isOpen(),
+                'statement' => $verification->statement,
+                'submitted_at' => $verification->submitted_at?->toDateTimeString(),
+                'sla_due_at' => $verification->sla_due_at?->toDateString(),
+                'reviewer' => $verification->reviewer?->name,
+                'organization' => $verification->subjectOrganization()?->only(['official_name', 'website_url', 'country_code', 'city']),
+            ],
+            'member' => [
+                'name' => $requester->name,
+                'ulid' => $requester->ulid,
+                'account_age_days' => (int) $requester->created_at->diffInDays(now()),
+                'status' => $requester->status->value,
+                'membership' => Membership::query()->where('user_id', $requester->id)->value('membership_number'),
+                'prior' => VerificationClaim::query()->whereHas('request', fn ($q) => $q->where('requester_user_id', $requester->id)->whereKeyNot($verification->id))
+                    ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+            ],
+            'claims' => $verification->claims->map(fn (VerificationClaim $c) => [
+                'ulid' => $c->ulid,
+                'type' => $c->claim_type->label(),
+                'level' => $c->level,
+                'summary' => $c->claim_summary,
+                'status' => $c->status->value,
+                'method' => $c->method,
+                'scope_note' => $c->scope_note,
+                'expires_at' => $c->expires_at?->toDateString(),
+                'evidence' => $c->evidence->map(fn (VerificationEvidence $e) => [
+                    'ulid' => $e->ulid,
+                    'type' => $e->evidence_type,
+                    'name' => $canEvidence ? $e->original_name_enc : null,
+                    'note' => $canEvidence ? $e->note : null,
+                    'mime' => $e->mime,
+                    'size_kb' => $e->size ? (int) ceil($e->size / 1024) : null,
+                    'sha256' => $e->sha256,
+                    'purged' => $e->purged_at !== null,
+                    'viewable' => $canEvidence && $conflict === null && $e->file_path !== null,
+                ])->values(),
+                'reviews' => $c->reviews->map(fn ($r) => [
+                    'decision' => $r->decision, 'reason_code' => $r->reason_code, 'public' => $r->public_reason,
+                    'internal' => $r->internal_note, 'reviewer' => $r->reviewer_user_id, 'at' => $r->created_at->toDateTimeString(),
+                ])->values(),
+                'events' => $c->events->map(fn ($e) => ['event' => $e->event, 'actor' => $e->actor_user_id, 'at' => $e->created_at->toDateTimeString()])->values(),
+            ]),
+            'reasonCodes' => ReasonCode::query()->where('is_active', true)->orderBy('applies_to')->get(['code', 'applies_to', 'label', 'member_message']),
+            'reviewers' => User::permission('verification.decide')->get(['id', 'name'])->merge(User::role('super_admin')->get(['id', 'name']))->unique('id')->values(),
+            'can' => [
+                'decide' => ConflictOfInterest::canDecide($reviewer, $verification) && $conflict === null,
+                'revoke' => $reviewer->can('verification.revoke') && $conflict === null,
+                'evidence' => $canEvidence,
+            ],
+            'conflict' => $conflict,
+        ]);
+    }
+
+    public function assign(Request $request, VerificationRequest $verification, ReviewClaim $review): RedirectResponse
+    {
+        $this->authorizeDecision($request, $verification);
+        $data = $request->validate(['assignee' => ['nullable', 'integer', 'exists:users,id']]);
+        $assignee = isset($data['assignee']) ? User::query()->find($data['assignee']) : null;
+
+        if ($assignee && ! ConflictOfInterest::canDecide($assignee, $verification)) {
+            return back()->withErrors(['assignee' => 'This person cannot decide this kind of request.']);
+        }
+
+        $review->assign($verification, $request->user(), $assignee);
+
+        return back()->with('success', $assignee ? 'Assigned.' : 'Unassigned.');
+    }
+
+    public function approve(Request $request, VerificationRequest $verification, ReviewClaim $review): RedirectResponse
+    {
+        $this->authorizeDecision($request, $verification);
+        $data = $request->validate([
+            'scope_note' => ['required', 'string', 'min:10', 'max:1000'],
+            'expires_at' => ['nullable', 'date', 'after:today'],
+            'internal_note' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $review->approve($verification, $request->user(), $data['scope_note'], isset($data['expires_at']) ? Carbon::parse($data['expires_at'])->endOfDay() : null, $data['internal_note'] ?? null);
+
+        return redirect()->route('admin.verification.index')->with('success', 'Approved. The member has been notified.');
+    }
+
+    public function reject(Request $request, VerificationRequest $verification, ReviewClaim $review): RedirectResponse
+    {
+        $this->authorizeDecision($request, $verification);
+        $data = $request->validate([
+            'reason_code' => ['required', 'string', Rule::exists('verification_reason_codes', 'code')->where('applies_to', 'reject')],
+            'public_reason' => ['nullable', 'string', 'max:1000'],
+            'internal_note' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $review->reject($verification, $request->user(), $data['reason_code'], $data['public_reason'] ?? null, $data['internal_note'] ?? null);
+
+        return redirect()->route('admin.verification.index')->with('success', 'Rejected. The reason has been sent to the member.');
+    }
+
+    public function requestInfo(Request $request, VerificationRequest $verification, ReviewClaim $review): RedirectResponse
+    {
+        $this->authorizeDecision($request, $verification);
+        $data = $request->validate([
+            'reason_code' => ['nullable', 'string', Rule::exists('verification_reason_codes', 'code')->where('applies_to', 'request_info')],
+            'message' => ['required_without:reason_code', 'nullable', 'string', 'max:1000'],
+            'internal_note' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $review->requestInfo($verification, $request->user(), $data['reason_code'] ?? null, (string) ($data['message'] ?? ''), $data['internal_note'] ?? null);
+
+        return back()->with('success', 'Request for more information sent.');
+    }
+
+    public function escalate(Request $request, VerificationRequest $verification, ReviewClaim $review): RedirectResponse
+    {
+        $this->authorizeDecision($request, $verification);
+        $data = $request->validate(['note' => ['required', 'string', 'min:5', 'max:1000']]);
+        $review->escalate($verification, $request->user(), $data['note']);
+
+        return redirect()->route('admin.verification.index')->with('success', 'Escalated and returned to the unassigned queue.');
+    }
+
+    public function revoke(Request $request, VerificationClaim $claim, ReviewClaim $review): RedirectResponse
+    {
+        abort_unless($request->user()->can('verification.revoke') || ($claim->request->isOrganization() && $request->user()->can('verification.decide')), 403);
+        $data = $request->validate([
+            'reason_code' => ['required', 'string', Rule::exists('verification_reason_codes', 'code')->where('applies_to', 'revoke')],
+            'public_reason' => ['nullable', 'string', 'max:1000'],
+            'internal_note' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $review->revoke($claim, $request->user(), $data['reason_code'], $data['public_reason'] ?? null, $data['internal_note'] ?? null);
+
+        return back()->with('success', 'Verification revoked and badge removed.');
+    }
+
+    /** Logs the view, then sends the reviewer to a 5-minute signed URL bound to them. */
+    public function evidence(Request $request, VerificationEvidence $evidence): RedirectResponse
+    {
+        $this->authorizeEvidence($request->user(), $evidence);
+        ClaimEvents::record($evidence->claim, 'evidence_viewed', $request->user()->id, ['evidence' => $evidence->ulid]);
+
+        return redirect()->to(URL::temporarySignedRoute('admin.verification.evidence.stream', now()->addMinutes(5), [
+            'evidence' => $evidence->ulid, 'reviewer' => $request->user()->ulid,
+        ]));
+    }
+
+    public function stream(Request $request, VerificationEvidence $evidence, EvidenceStore $store): HttpResponse
+    {
+        abort_unless($request->query('reviewer') === $request->user()->ulid, 403);
+        $this->authorizeEvidence($request->user(), $evidence);
+
+        $bytes = $store->read($evidence);
+        if (str_starts_with((string) $evidence->mime, 'image/')) {
+            $bytes = $this->watermark($bytes, $request->user()->name);
+        }
+
+        return response($bytes, 200, [
+            'Content-Type' => (string) $evidence->mime,
+            'Content-Disposition' => 'inline; filename="evidence-'.$evidence->ulid.'.'.($evidence->mime === 'application/pdf' ? 'pdf' : 'png').'"',
+            'Cache-Control' => 'private, no-store, max-age=0',
+            'X-Content-Type-Options' => 'nosniff',
+            'X-Robots-Tag' => 'noindex, nofollow',
+            'Referrer-Policy' => 'no-referrer',
+        ]);
+    }
+
+    public function reasonCodes(): Response
+    {
+        return Inertia::render('Admin/Verification/ReasonCodes', [
+            'codes' => ReasonCode::query()->orderBy('applies_to')->orderBy('code')->get(['id', 'code', 'applies_to', 'label', 'member_message', 'is_active']),
+        ]);
+    }
+
+    public function storeReasonCode(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:48', 'regex:/^[a-z0-9_]+$/', 'unique:verification_reason_codes,code'],
+            'applies_to' => ['required', Rule::in(['reject', 'revoke', 'request_info'])],
+            'label' => ['required', 'string', 'max:200'],
+            'member_message' => ['required', 'string', 'max:1000'],
+        ]);
+        ReasonCode::query()->create($data + ['is_active' => true]);
+
+        return back()->with('success', 'Reason added.');
+    }
+
+    public function updateReasonCode(Request $request, ReasonCode $reasonCode): RedirectResponse
+    {
+        $data = $request->validate([
+            'label' => ['required', 'string', 'max:200'],
+            'member_message' => ['required', 'string', 'max:1000'],
+            'is_active' => ['required', 'boolean'],
+        ]);
+        $reasonCode->update($data);
+
+        return back()->with('success', 'Reason updated.');
+    }
+
+    /** Permission check; conflicts of interest are reported as validation errors by ReviewClaim. */
+    private function authorizeDecision(Request $request, VerificationRequest $verification): void
+    {
+        abort_unless(ConflictOfInterest::canDecide($request->user(), $verification), 403);
+    }
+
+    private function authorizeEvidence(User $user, VerificationEvidence $evidence): void
+    {
+        $verification = $evidence->claim->request;
+        abort_unless(ConflictOfInterest::canViewEvidence($user, $verification), 403);
+        abort_if($this->coi->reason($user, $verification) !== null, 403);
+        abort_if($evidence->file_path === null || $evidence->purged_at !== null, 404);
+    }
+
+    private function watermark(string $bytes, string $reviewer): string
+    {
+        $image = @imagecreatefromstring($bytes);
+        if (! $image) {
+            return $bytes;
+        }
+
+        $text = 'Confidential - '.preg_replace('/[^\x20-\x7E]/', '?', $reviewer).' - '.now()->toDateTimeString();
+        $color = imagecolorallocatealpha($image, 200, 0, 0, 60);
+        $w = imagesx($image);
+        $h = imagesy($image);
+        for ($y = 20; $y < $h; $y += 120) {
+            for ($x = 10; $x < $w; $x += 520) {
+                imagestring($image, 5, $x, $y, $text, $color);
+            }
+        }
+
+        ob_start();
+        imagepng($image);
+
+        return (string) ob_get_clean();
+    }
+}

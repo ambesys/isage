@@ -3,9 +3,11 @@
 namespace Modules\Identity;
 
 use Illuminate\Auth\Events\Login;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Modules\Identity\Console\GrantStaffRole;
+use Modules\Identity\Console\ProcessDataRequests;
 use Modules\Identity\Http\Middleware\EnsureAccountActive;
 use Modules\Identity\Http\Middleware\EnsureStaff;
 use Modules\Identity\Models\User;
@@ -33,8 +35,12 @@ class IdentityServiceProvider extends ModuleServiceProvider
             }
         });
 
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('accounts:process-data-requests')->hourly()->withoutOverlapping();
+        });
+
         if ($this->app->runningInConsole()) {
-            $this->commands([GrantStaffRole::class]);
+            $this->commands([GrantStaffRole::class, ProcessDataRequests::class]);
         }
     }
 }

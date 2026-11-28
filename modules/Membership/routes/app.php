@@ -1,0 +1,17 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Modules\Membership\Http\Controllers\MembershipController;
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    // Viewing and downloading stay available to restricted accounts (read-only).
+    Route::get('/membership', [MembershipController::class, 'show'])->name('membership.show');
+    Route::get('/org/{organization}/membership', [MembershipController::class, 'showOrganization'])->name('org.membership');
+    Route::get('/membership/certificates/{certificate}/download', [MembershipController::class, 'download'])->name('membership.certificates.download');
+
+    Route::middleware('account.active')->group(function () {
+        Route::put('/membership/{membership}', [MembershipController::class, 'update'])->middleware('throttle:20,60')->name('membership.update');
+        Route::post('/membership/{membership}/regenerate', [MembershipController::class, 'regenerate'])->middleware('throttle:10,60')->name('membership.regenerate');
+        Route::post('/membership/certificates/{certificate}/share', [MembershipController::class, 'share'])->middleware('throttle:10,60')->name('membership.certificates.share');
+    });
+});

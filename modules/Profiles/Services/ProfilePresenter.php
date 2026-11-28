@@ -3,6 +3,7 @@
 namespace Modules\Profiles\Services;
 
 use Illuminate\Support\Facades\DB;
+use Modules\Profiles\Contracts\ClaimBadges;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Support\ProfileSections;
 use Modules\Profiles\Support\ViewerContext;
@@ -16,7 +17,11 @@ class ProfilePresenter
     public function __construct(
         private readonly ProfileVisibility $visibility,
         private readonly ProfileItems $items,
+        private readonly ClaimBadges $badges,
     ) {}
+
+    /** Sections whose items can carry claim-specific verification badges. */
+    public const VERIFIABLE_SECTIONS = ['affiliations', 'experience', 'qualifications', 'certifications'];
 
     /** @return array<string, mixed> */
     public function present(IndividualProfile $profile, ViewerContext $viewer): array
@@ -55,6 +60,7 @@ class ProfilePresenter
             'sections' => $sections,
             'viewer' => $viewer,
             'member_since' => $profile->user->created_at->format('F Y'),
+            'verification_summary' => $this->badges->summary($profile->user_id),
         ];
     }
 
@@ -74,8 +80,13 @@ class ProfilePresenter
     {
         $model = ProfileSections::model($section);
 
-        return $model::query()->where('user_id', $userId)->orderBy('sort_order')->orderByDesc('id')->get()
-            ->map(fn ($item) => $this->items->summary($item, $section))
-            ->all();
+        $items = $model::query()->where('user_id', $userId)->orderBy('sort_order')->orderByDesc('id')->get();
+        $verifiable = in_array($section, self::VERIFIABLE_SECTIONS, true);
+        $badges = $verifiable ? $this->badges->forItems($section, $items->modelKeys()) : [];
+
+        return $items->map(fn ($item) => $this->items->summary($item, $section) + [
+            'badges' => $badges[$item->getKey()] ?? [],
+            'self_reported' => $verifiable && empty($badges[$item->getKey()]),
+        ])->all();
     }
 }

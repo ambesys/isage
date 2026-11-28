@@ -1,0 +1,55 @@
+<script setup>
+import { computed, ref } from 'vue';
+import { useForm, Link } from '@inertiajs/vue3';
+import AppLayout from '../../../layouts/AppLayout.vue';
+import Field from '../../../components/Field.vue';
+
+const props = defineProps({ targets: Object, types: Array, orcidEnabled: Boolean });
+const docs = useForm({ claim_type: 'affiliation', target: null, statement: '', files: [] });
+const email = useForm({ target: null, email: '' });
+const confirm = useForm({ target: null });
+const items = computed(() => props.targets[docs.claim_type] ?? []);
+const selected = computed(() => items.value.find((i) => i.ulid === docs.target));
+const method = ref('documents');
+const pickFiles = (e) => (docs.files = Array.from(e.target.files ?? []));
+const submit = () => {
+    if (method.value === 'work_email') email.transform((d) => ({ ...d, target: docs.target })).post('/app/verification/work-email');
+    else if (method.value === 'organization') confirm.transform(() => ({ target: docs.target })).post('/app/verification/organization-confirmation');
+    else docs.post('/app/verification', { forceFormData: true });
+};
+const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.errors }));
+</script>
+
+<template>
+    <AppLayout title="Verify an item">
+        <form class="card max-w-2xl space-y-5" @submit.prevent="submit">
+            <Field v-model="docs.claim_type" type="select" label="What would you like verified?" :options="types" @update:model-value="docs.target = null; method = 'documents'" />
+            <Field v-model="docs.target" type="select" label="Which item on your profile?" :options="items.map((i) => ({ value: i.ulid, label: i.label }))" placeholder="Choose an item" :error="errors.target" />
+            <p v-if="!items.length" class="text-sm text-ink-muted">You have no items of this kind yet. <Link href="/app/profile" class="text-brand underline">Add them to your profile</Link> first.</p>
+
+            <fieldset v-if="docs.claim_type === 'affiliation' && selected" class="space-y-2">
+                <legend class="text-sm font-medium">How should we confirm it?</legend>
+                <label class="flex items-start gap-2 text-sm"><input v-model="method" type="radio" value="work_email" :disabled="!selected.organization?.verified" />
+                    <span>With a code sent to my work e-mail <span class="block text-xs text-ink-subtle">{{ selected.organization?.verified ? 'Fastest. Your address must be on the organization’s verified domain.' : 'Only available when the item is linked to a verified organization.' }}</span></span></label>
+                <label class="flex items-start gap-2 text-sm"><input v-model="method" type="radio" value="organization" :disabled="!selected.organization?.has_representatives" />
+                    <span>Ask {{ selected.organization?.name ?? 'the organization' }} to confirm <span class="block text-xs text-ink-subtle">{{ selected.organization?.has_representatives ? 'Its representatives see only what you listed, never your documents.' : 'The organization has no representatives on the platform yet.' }}</span></span></label>
+                <label class="flex items-start gap-2 text-sm"><input v-model="method" type="radio" value="documents" /> <span>Upload documents for staff review</span></label>
+            </fieldset>
+
+            <Field v-if="method === 'work_email'" v-model="email.email" type="email" label="Work e-mail address" required :error="errors.email" help="We only keep the domain, not the full address." />
+
+            <template v-if="method === 'documents'">
+                <div class="space-y-1">
+                    <label for="files" class="block text-sm font-medium">Supporting documents <span class="text-bad" aria-hidden="true">*</span></label>
+                    <input id="files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="block text-sm" @change="pickFiles" />
+                    <p class="text-xs text-ink-subtle">PDF, JPEG or PNG, up to 5 files of 10 MB each. Files are encrypted, seen only by verification staff, and deleted after the decision. Remove information we do not need, such as ID numbers.</p>
+                    <p v-if="errors.files || errors['files.0']" class="text-sm text-bad">{{ errors.files || errors['files.0'] }}</p>
+                </div>
+                <Field v-model="docs.statement" type="textarea" label="Anything we should know (optional)" :maxlength="2000" />
+            </template>
+
+            <p class="text-xs text-ink-subtle">ORCID iD verification will be available once the platform's ORCID integration is enabled.</p>
+            <button class="btn-primary" :disabled="!docs.target || docs.processing || email.processing || confirm.processing">Continue</button>
+        </form>
+    </AppLayout>
+</template>

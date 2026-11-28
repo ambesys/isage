@@ -43,8 +43,20 @@ return [
         // Membership
         'membership.prefix' => ['type' => 'string', 'default' => 'NET', 'public' => true, 'label' => 'Membership number prefix', 'pattern' => '/^[A-Z]{2,8}$/'],
 
+        'membership.certificate_regenerations_per_30_days' => ['type' => 'int', 'default' => 3, 'public' => false, 'label' => 'Certificate regenerations a member may request per 30 days', 'min' => 1, 'max' => 20],
+
+        // Verification
+        'verification.evidence_retention_days' => ['type' => 'int', 'default' => 90, 'public' => false, 'label' => 'Delete verification documents this many days after the final decision', 'min' => 7, 'max' => 730],
+        'verification.work_email_valid_months' => ['type' => 'int', 'default' => 12, 'public' => false, 'label' => 'Work e-mail confirmations expire after (months)', 'min' => 1, 'max' => 36],
+        'verification.more_info_timeout_days' => ['type' => 'int', 'default' => 30, 'public' => false, 'label' => 'Withdraw claims automatically when requested information is not provided within (days)', 'min' => 7, 'max' => 180],
+
+        // Privacy
+        'privacy.deletion_cooling_off_days' => ['type' => 'int', 'default' => 14, 'public' => true, 'label' => 'Account deletion cooling-off period (days)', 'min' => 1, 'max' => 60],
+        'privacy.export_link_days' => ['type' => 'int', 'default' => 7, 'public' => true, 'label' => 'Data export download links stay valid for (days)', 'min' => 1, 'max' => 30],
+
         // SEO
         'seo.title_template' => ['type' => 'string', 'default' => '%page% · %brand%', 'public' => false, 'label' => 'Title template (%page%, %brand%)'],
+        'seo.index_verify_pages' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Allow search engines to index membership verification pages'],
         'seo.allow_indexing' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Allow search engines to index the site (keep off until launch)'],
 
         // Policy

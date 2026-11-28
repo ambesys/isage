@@ -5,6 +5,7 @@ namespace Modules\Organizations\Actions;
 use Illuminate\Support\Facades\DB;
 use Modules\Identity\Models\User;
 use Modules\Organizations\Enums\OrganizationStatus;
+use Modules\Organizations\Events\OrganizationClaimSubmitted;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationClaim;
 use Modules\Platform\Services\Audit;
@@ -23,7 +24,7 @@ class ProposeOrganization
      */
     public function handle(User $proposer, array $data): OrganizationClaim
     {
-        return DB::transaction(function () use ($proposer, $data) {
+        $claim = DB::transaction(function () use ($proposer, $data) {
             $organization = Organization::query()->create([
                 ...collect($data)->only([
                     'official_name', 'short_name', 'organization_type_id', 'description', 'country_code',
@@ -50,5 +51,9 @@ class ProposeOrganization
 
             return $claim;
         });
+
+        OrganizationClaimSubmitted::dispatch($claim);
+
+        return $claim;
     }
 }

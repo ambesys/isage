@@ -120,6 +120,8 @@ Permissions are named `{area}.{action}`. ✔ = granted by default role definitio
 | memberships.revoke_certificate | ✔ | ✔ | ✔ | | | | | | | |
 | memberships.configure_formats_templates | ✔ | ✔ | | | | | | | | |
 | verification.view_queue | ✔ | ✔ | ✔ | ✔ | ✔ | | | | | |
+| verification.view_queue_all (see individual requests, read-only) | ✔ | ✔ | ✔ | ✔ | | | | | | |
+| verification.decide_individual (individual claims + their evidence) | ✔ | | | ✔ | | | | | | |
 | verification.view_evidence | ✔ | | | ✔ | ✔ (org claims) | | | | | |
 | verification.decide | ✔ | | | ✔ | ✔ (org claims) | | | | | |
 | verification.revoke | ✔ | | | ✔ | | | | | | |

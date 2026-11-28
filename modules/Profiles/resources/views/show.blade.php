@@ -44,8 +44,8 @@
                 <p class="mt-2 text-sm text-ink-subtle">
                     {{ implode(' · ', array_filter([$primary_role, $location ?: null, 'Member since '.$member_since])) }}
                 </p>
-                <p class="mt-3 inline-flex items-center gap-1 rounded-full border border-line bg-paper px-3 py-1 text-xs text-ink-muted" title="Information on this profile is self-reported unless an item is marked as verified.">
-                    Registered member · details self-reported
+                <p class="mt-3 inline-flex items-center gap-1 rounded-full border border-line bg-paper px-3 py-1 text-xs text-ink-muted" title="Each verified item shows exactly what was confirmed. Everything else is self-reported.">
+                    {{ $verification_summary }} · other details self-reported
                 </p>
             </div>
         </div>
@@ -71,6 +71,12 @@
                                     @endif
                                     @if ($item['meta'])<p class="text-xs text-ink-subtle">{{ $item['meta'] }}</p>@endif
                                     @if (! empty($item['body']))<p class="mt-2 text-sm text-ink-muted">{{ $item['body'] }}</p>@endif
+                                    @foreach ($item['badges'] ?? [] as $badge)
+                                        <p class="mt-2 inline-flex rounded-full border border-ok px-2 py-0.5 text-xs text-ok">{{ $badge }}</p>
+                                    @endforeach
+                                    @if (! empty($item['self_reported']))
+                                        <p class="mt-1 text-xs text-ink-subtle">Self-reported</p>
+                                    @endif
                                 </li>
                             @endforeach
                         </ul>

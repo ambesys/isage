@@ -1,10 +1,10 @@
 <script setup>
-import { useForm } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
 import Field from '../../../components/Field.vue';
 
 const props = defineProps({
-    organization: Object, departments: Array, representatives: Array, myRole: String, can: Object,
+    organization: Object, departments: Array, representatives: Array, invitations: Array, myRole: String, can: Object,
     types: Array, countries: Object, departmentKinds: Object, roles: Array,
 });
 const o = props.organization;
@@ -31,6 +31,8 @@ const removeRep = (r) => confirm(r.is_me ? 'Leave this organization?' : `Remove 
             <span class="rounded-full border border-line bg-paper px-3 py-1">Status: {{ o.status }}</span>
             <span class="rounded-full border border-line bg-paper px-3 py-1">Your role: {{ myRole }}</span>
             <a v-if="o.public_url" :href="o.public_url" class="text-brand underline">View public page</a>
+            <Link :href="`/app/org/${o.ulid}/membership`" class="text-brand underline">Membership &amp; certificate</Link>
+            <Link v-if="myRole === 'owner' || myRole === 'admin'" :href="`/app/org/${o.ulid}/affiliations`" class="text-brand underline">Affiliation confirmations</Link>
         </div>
         <p v-if="!can.update" class="mb-6 text-sm text-ink-muted">You have read-only access to this workspace.</p>
 
@@ -93,12 +95,21 @@ const removeRep = (r) => confirm(r.is_me ? 'Leave this organization?' : `Remove 
                 </li>
             </ul>
             <p v-if="rep.errors.member" class="mt-2 text-sm text-bad">{{ rep.errors.member }}</p>
+            <div v-if="invitations.length" class="mt-4">
+                <h3 class="text-sm font-semibold">Pending invitations</h3>
+                <ul class="mt-1 divide-y divide-line text-sm">
+                    <li v-for="i in invitations" :key="i.ulid" class="flex justify-between py-2">
+                        <span>{{ i.email }} <span class="text-ink-subtle">· {{ i.role }} · expires {{ i.expires_at }}</span></span>
+                        <button type="button" class="text-bad underline" @click="rep.delete(`${base}/invitations/${i.ulid}`, opt)">Withdraw</button>
+                    </li>
+                </ul>
+            </div>
             <form v-if="can.manageRepresentatives" class="mt-4 grid gap-3 sm:grid-cols-[1fr_10rem_auto] sm:items-end" @submit.prevent="rep.post(`${base}/representatives`, { ...opt, onSuccess: () => rep.reset('email') })">
-                <Field v-model="rep.email" type="email" label="Member's account e-mail" :error="rep.errors.email || rep.errors.role" />
+                <Field v-model="rep.email" type="email" label="E-mail address to invite" :error="rep.errors.email || rep.errors.role" />
                 <Field v-model="rep.role" type="select" label="Role" :options="roles" />
-                <button class="btn-secondary" :disabled="rep.processing">Add</button>
+                <button class="btn-secondary" :disabled="rep.processing">Send invitation</button>
             </form>
-            <p class="mt-3 text-xs text-ink-subtle">Representatives must already be verified members. Owners can grant any role; admins can add editors and viewers.</p>
+            <p class="mt-3 text-xs text-ink-subtle">The person must accept while signed in with that e-mail address. Owners can invite any role; admins can invite editors and viewers.</p>
         </section>
     </AppLayout>
 </template>

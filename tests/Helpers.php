@@ -3,6 +3,8 @@
 use Illuminate\Http\UploadedFile;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Identity\Models\User;
+use Modules\Membership\Actions\IssueMembership;
+use Modules\Membership\Models\Membership;
 use Modules\Organizations\Enums\OrgRole;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationType;
@@ -80,4 +82,18 @@ function fakePng(string $name = 'photo.png', int $w = 200, int $h = 200): Upload
     file_put_contents($path, $bytes);
 
     return new UploadedFile($path, $name, 'image/png', null, true);
+}
+
+/** A member whose membership has been issued (number allocated, certificate generated on the sync queue). */
+function issuedMember(array $user = [], array $profile = []): User
+{
+    $u = member($user, $profile);
+    app(IssueMembership::class)->forUser($u);
+
+    return $u->fresh();
+}
+
+function membershipOf(User $user): Membership
+{
+    return Membership::query()->where('user_id', $user->id)->firstOrFail();
 }

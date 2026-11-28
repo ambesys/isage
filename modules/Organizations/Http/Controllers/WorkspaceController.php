@@ -14,6 +14,7 @@ use Modules\Organizations\Enums\OrgRole;
 use Modules\Organizations\Http\Requests\OrganizationRequest;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationDepartment;
+use Modules\Organizations\Models\OrganizationInvitation;
 use Modules\Organizations\Models\OrganizationMember;
 use Modules\Organizations\Models\OrganizationType;
 use Modules\Platform\Services\Audit;
@@ -46,6 +47,11 @@ class WorkspaceController
                 'role' => $m->role,
                 'is_me' => $m->user_id === $user->id,
             ]),
+            'invitations' => Gate::allows('manageRepresentatives', $organization)
+                ? $organization->invitations()->pending()->latest('id')->get()->map(fn (OrganizationInvitation $i) => [
+                    'ulid' => $i->ulid, 'email' => $i->email_enc, 'role' => $i->role, 'expires_at' => $i->expires_at->toFormattedDateString(),
+                ])
+                : [],
             'myRole' => $organization->roleOf($user)?->value,
             'can' => [
                 'update' => Gate::allows('update', $organization),
@@ -120,9 +126,17 @@ class WorkspaceController
             'role' => ['required', Rule::enum(OrgRole::class)],
         ]);
 
-        $reps->add($organization, $request->user(), $data['email'], OrgRole::from($data['role']));
+        $reps->invite($organization, $request->user(), $data['email'], OrgRole::from($data['role']));
 
-        return back()->with('success', 'Representative added.');
+        return back()->with('success', 'Invitation sent. They become a representative once they accept.');
+    }
+
+    public function revokeInvitation(Request $request, Organization $organization, OrganizationInvitation $invitation, ManageRepresentatives $reps): RedirectResponse
+    {
+        Gate::authorize('manageRepresentatives', $organization);
+        $reps->revoke($organization, $request->user(), $invitation);
+
+        return back()->with('success', 'Invitation withdrawn.');
     }
 
     public function destroyRepresentative(Request $request, Organization $organization, OrganizationMember $member, ManageRepresentatives $reps): RedirectResponse

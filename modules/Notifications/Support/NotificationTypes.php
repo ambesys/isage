@@ -1,0 +1,32 @@
+<?php
+
+namespace Modules\Notifications\Support;
+
+/**
+ * Every notification the platform sends (docs/MEMBERSHIP_AND_VERIFICATION_WORKFLOWS.md §6).
+ * `required` types cannot be switched off: they concern account security,
+ * account status or a request the member made themselves.
+ */
+final class NotificationTypes
+{
+    /** @var array<string, array{label: string, group: string, mail: bool, in_app: bool, required: bool}> */
+    public const TYPES = [
+        'welcome' => ['label' => 'Welcome message', 'group' => 'Account', 'mail' => true, 'in_app' => true, 'required' => false],
+        'security_alert' => ['label' => 'Security alerts (new sign-in, password or two-factor changes)', 'group' => 'Account', 'mail' => true, 'in_app' => true, 'required' => true],
+        'account_status' => ['label' => 'Account and membership status changes', 'group' => 'Account', 'mail' => true, 'in_app' => true, 'required' => true],
+        'data_request' => ['label' => 'Data export and account deletion', 'group' => 'Account', 'mail' => true, 'in_app' => true, 'required' => true],
+        'membership_activated' => ['label' => 'Membership activated', 'group' => 'Membership', 'mail' => true, 'in_app' => true, 'required' => false],
+        'certificate_ready' => ['label' => 'Certificate ready', 'group' => 'Membership', 'mail' => true, 'in_app' => true, 'required' => false],
+        'verification_update' => ['label' => 'Verification: submitted, approved, rejected, information requested, revoked', 'group' => 'Verification', 'mail' => true, 'in_app' => true, 'required' => false],
+        'verification_expiring' => ['label' => 'Verification expiring soon', 'group' => 'Verification', 'mail' => true, 'in_app' => true, 'required' => false],
+        'affiliation_confirmation' => ['label' => 'Members asking your organization to confirm an affiliation', 'group' => 'Organizations', 'mail' => true, 'in_app' => true, 'required' => false],
+        'organization_update' => ['label' => 'Organization claims and representative changes', 'group' => 'Organizations', 'mail' => true, 'in_app' => true, 'required' => false],
+        'representative_invitation' => ['label' => 'Invitations to represent an organization', 'group' => 'Organizations', 'mail' => true, 'in_app' => true, 'required' => true],
+    ];
+
+    /** @return array{label: string, group: string, mail: bool, in_app: bool, required: bool} */
+    public static function get(string $type): array
+    {
+        return self::TYPES[$type] ?? throw new \InvalidArgumentException("Unknown notification type [{$type}].");
+    }
+}

@@ -1,0 +1,154 @@
+<?php
+
+namespace Modules\Membership\Http\Controllers;
+
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+use Modules\Identity\Models\User;
+use Modules\Membership\Enums\CertificateStatus;
+use Modules\Membership\Enums\MembershipStatus;
+use Modules\Membership\Jobs\GenerateCertificate;
+use Modules\Membership\Models\Membership;
+use Modules\Membership\Models\MembershipCertificate;
+use Modules\Membership\Services\CertificateName;
+use Modules\Membership\Services\MembershipPresenter;
+use Modules\Organizations\Enums\OrgRole;
+use Modules\Organizations\Models\Organization;
+use Modules\Platform\Services\Audit;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+/**
+ * Member area: /app/membership and /app/org/{organization}/membership.
+ * Certificates are only ever streamed through here (or a signed share link).
+ */
+class MembershipController
+{
+    public function show(Request $request, MembershipPresenter $presenter): Response
+    {
+        return Inertia::render('App/Membership/Show', [
+            'membership' => $presenter->present(Membership::query()->where('user_id', $request->user()->id)->first()),
+            'manage' => true,
+            'organization' => null,
+            'shareUrl' => session('share_url'),
+        ]);
+    }
+
+    public function showOrganization(Request $request, Organization $organization, MembershipPresenter $presenter): Response
+    {
+        $role = $organization->roleOf($request->user());
+        abort_if($role === null, 404);
+
+        return Inertia::render('App/Membership/Show', [
+            'membership' => $presenter->present(Membership::query()->where('organization_id', $organization->id)->first()),
+            'manage' => $role->atLeast(OrgRole::Admin),
+            'organization' => ['ulid' => $organization->ulid, 'name' => $organization->official_name],
+            'shareUrl' => session('share_url'),
+        ]);
+    }
+
+    public function update(Request $request, Membership $membership, Audit $audit): RedirectResponse
+    {
+        $this->authorizeManage($request->user(), $membership);
+
+        $data = $request->validate([
+            'public_name_on_verify' => ['required', 'boolean'],
+            'certificate_name_latin' => ['nullable', 'string', 'max:200', function (string $attr, mixed $value, \Closure $fail) {
+                if ($value !== null && ! CertificateName::printable(trim((string) $value))) {
+                    $fail('Please use Latin letters (A–Z, including accented letters) for the printed name.');
+                }
+            }],
+        ]);
+
+        if (! $membership->isIndividual()) {
+            $data['public_name_on_verify'] = true; // organization names are public anyway
+        }
+
+        $latinChanged = trim((string) $data['certificate_name_latin']) !== trim((string) $membership->certificate_name_latin);
+        if ($latinChanged && $membership->currentCertificate()->exists()) {
+            $this->consumeRegeneration($membership);
+        }
+
+        $membership->forceFill([
+            'public_name_on_verify' => (bool) $data['public_name_on_verify'],
+            'certificate_name_latin' => ($latin = trim((string) $data['certificate_name_latin'])) === '' ? null : $latin,
+        ])->save();
+
+        $audit->record('membership.settings_updated', $membership, [
+            'public_name_on_verify' => $membership->public_name_on_verify, 'certificate_name_changed' => $latinChanged,
+        ]);
+
+        if ($latinChanged && $membership->status === MembershipStatus::Active) {
+            GenerateCertificate::dispatch($membership->id, 'name_change', $request->user()->id);
+        }
+
+        return back()->with('success', 'Membership settings saved.'.($latinChanged ? ' A new certificate is being prepared.' : ''));
+    }
+
+    public function regenerate(Request $request, Membership $membership): RedirectResponse
+    {
+        $this->authorizeManage($request->user(), $membership);
+        abort_unless($membership->status === MembershipStatus::Active, 404);
+
+        $this->consumeRegeneration($membership);
+        GenerateCertificate::dispatch($membership->id, 'member_request', $request->user()->id);
+
+        return back()->with('success', 'A new certificate is being prepared. The previous one is marked as replaced.');
+    }
+
+    public function download(Request $request, MembershipCertificate $certificate): StreamedResponse
+    {
+        $this->authorizeView($request->user(), $certificate->membership);
+        abort_unless($certificate->status === CertificateStatus::Valid && $certificate->pdf_path, 404);
+
+        return Storage::disk('private_documents')->download($certificate->pdf_path, MembershipPresenter::downloadName($certificate), [
+            'Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    public function share(Request $request, MembershipCertificate $certificate, Audit $audit): RedirectResponse
+    {
+        $this->authorizeManage($request->user(), $certificate->membership);
+        abort_unless($certificate->status === CertificateStatus::Valid && $certificate->pdf_path, 404);
+
+        $url = URL::temporarySignedRoute('certificates.shared', now()->addDays(7), ['certificate' => $certificate->ulid]);
+        $audit->record('certificate.share_link_created', $certificate, ['expires_in_days' => 7]);
+
+        return back()->with('share_url', $url)->with('success', 'Share link created. It works for 7 days.');
+    }
+
+    private function consumeRegeneration(Membership $membership): void
+    {
+        $key = MembershipPresenter::regenerateKey($membership);
+        $max = (int) settings('membership.certificate_regenerations_per_30_days');
+
+        if (RateLimiter::tooManyAttempts($key, $max)) {
+            throw ValidationException::withMessages(['certificate' => 'You have reached the limit of '.$max.' new certificates in 30 days. Please try again later.']);
+        }
+
+        RateLimiter::hit($key, 60 * 60 * 24 * 30);
+    }
+
+    private function authorizeView(User $user, Membership $membership): void
+    {
+        $allowed = $membership->isIndividual()
+            ? $membership->user_id === $user->id
+            : $membership->organization?->roleOf($user) !== null;
+
+        abort_unless($allowed, 404);
+    }
+
+    private function authorizeManage(User $user, Membership $membership): void
+    {
+        $allowed = $membership->isIndividual()
+            ? $membership->user_id === $user->id
+            : ($membership->organization?->roleOf($user)?->atLeast(OrgRole::Admin) ?? false);
+
+        abort_unless($allowed, 404);
+    }
+}

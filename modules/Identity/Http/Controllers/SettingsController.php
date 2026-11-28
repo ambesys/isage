@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Identity\Events\PasswordChanged;
 use Modules\Identity\Models\UserConsent;
 use Modules\Platform\Services\Audit;
 
@@ -29,8 +30,10 @@ class SettingsController
 
     public function updatePassword(Request $request, UpdateUserPassword $updater, Audit $audit): RedirectResponse
     {
-        $updater->update($request->user(), $request->only('current_password', 'password', 'password_confirmation'));
-        $audit->record('user.password_changed', $request->user());
+        $user = $request->user();
+        $updater->update($user, $request->only('current_password', 'password', 'password_confirmation'));
+        $audit->record('user.password_changed', $user);
+        PasswordChanged::dispatch($user);
 
         return back()->with('success', 'Password updated.');
     }
