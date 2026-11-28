@@ -1,0 +1,585 @@
+# Database Design
+
+MySQL 8.4, InnoDB, `utf8mb4` / `utf8mb4_0900_ai_ci`, strict mode. All times are UTC `TIMESTAMP`/`DATETIME(6)`. User-facing time zones are stored separately.
+
+## 0. Conventions
+
+| Convention | Rule |
+|---|---|
+| Primary key | `id BIGINT UNSIGNED AUTO_INCREMENT`. Internal only, never in URLs or the API. |
+| Public ID | `ulid CHAR(26) UNIQUE` on every entity exposed publicly or via the API. |
+| Slugs | `slug VARCHAR(191) UNIQUE` (per type). Old slugs go to `slug_history` and produce a 301. |
+| Timestamps | `created_at`, `updated_at` on all tables except pure pivots and append-only logs (`created_at` only). |
+| Soft deletes | `deleted_at` on user-owned content and core entities (marked **SD**). Never on logs, sequences or audit tables. |
+| Status | MySQL `VARCHAR(32)` backed by PHP enums (not DB ENUM), so adding states doesn't need an `ALTER`. |
+| FKs | Always declared. `ON DELETE RESTRICT` by default. `CASCADE` only for pure child/pivot rows. `SET NULL` for optional references. |
+| Visibility | `visibility VARCHAR(16)` = `public / members / connections / private`. |
+| Provenance | `source VARCHAR(32)` (`member`, `orcid`, `crossref`, `ror`, `openalex`, `datacite`, `admin`), `source_record_id`, `imported_at`, `last_synced_at`. |
+| JSON | Only for genuinely free-form data: provider raw payloads, template layout config, audit diffs. Never for relations. |
+| Demo data | Seedable tables carry `is_demo TINYINT(1) DEFAULT 0`. Production refuses to seed demo data. |
+
+Legend: **PK** primary key · **UQ** unique · **FK→** foreign key · **IX** index · **FT** fulltext · **SD** soft deletes · `?` nullable.
+
+---
+
+## 1. Identity & accounts
+
+```mermaid
+erDiagram
+  users ||--o| individual_profiles : has
+  users ||--o{ user_academic_roles : holds
+  academic_roles ||--o{ user_academic_roles : ""
+  users ||--o{ model_has_roles : "admin roles (spatie)"
+  roles ||--o{ role_has_permissions : ""
+  permissions ||--o{ role_has_permissions : ""
+  users ||--o{ external_identities : links
+  users ||--o{ user_consents : gives
+  users ||--o{ user_preferences : sets
+  users ||--o{ user_sessions : ""
+  users ||--o{ blocks : blocks
+```
+
+```
+users  (SD)
+  id PK · ulid UQ
+  email varchar(254) UQ            -- private, never public
+  email_verified_at ?
+  password varchar(255)            -- argon2id/bcrypt via Hash
+  two_factor_secret ? (encrypted) · two_factor_recovery_codes ? (encrypted) · two_factor_confirmed_at ?
+  account_type varchar(16)         -- individual | organization_rep (all orgs are managed by individual users)
+  status varchar(16) IX            -- active | suspended | deactivated | pending_deletion | anonymized
+  suspended_until ? · suspension_reason ?
+  locale varchar(10) · timezone varchar(64)
+  date_of_birth_confirmed_adult tinyint  -- age attestation flag (we do NOT store DOB unless required)
+  last_login_at ? · last_login_ip_hash ?  -- hashed IP
+  registration_ip_hash ? · registration_risk_score ?
+  remember_token ?
+  is_demo · timestamps · deleted_at
+
+academic_roles                     -- the 28 PRD roles; admin-editable reference data
+  id PK · code varchar(48) UQ · name · role_group varchar(16) IX   -- researcher | educator | student | editorial | professional | other
+  sort_order · is_active · timestamps
+
+user_academic_roles                -- multi-role pivot
+  user_id FK→users CASCADE · academic_role_id FK→academic_roles
+  is_primary tinyint · started_at ? · timestamps
+  PK(user_id, academic_role_id) · IX(academic_role_id)
+
+roles / permissions / model_has_roles / model_has_permissions / role_has_permissions
+  -- spatie/laravel-permission, guard "web"; PLATFORM admin roles only (see 04)
+
+external_identities                -- ORCID, Google Scholar URL, Scopus ID, ResearcherID, LinkedIn, etc.
+  id PK · user_id FK→users CASCADE
+  provider varchar(32) · external_id varchar(191)
+  profile_url ? · display_value ?
+  is_authenticated tinyint         -- 1 only when proven via OAuth; 0 = self-declared
+  authenticated_at ? · visibility
+  timestamps
+  UQ(provider, external_id) WHERE authenticated (enforced in app + UQ(provider, external_id, is_authenticated)) · IX(user_id)
+
+user_consents                      -- append-only
+  id PK · user_id FK→users · consent_type varchar(48)   -- terms, privacy, marketing_email, orcid_import, indexing
+  document_version varchar(32) · granted tinyint · ip_hash · user_agent_hash · created_at
+
+user_preferences
+  user_id PK/FK · indexing_opt_in tinyint DEFAULT 0 · messaging_policy varchar(16)  -- everyone|members|connections|none
+  show_in_directories tinyint · default_visibility · timestamps
+
+user_sessions                      -- Laravel DB/Redis sessions; table if DB driver used
+password_reset_tokens · personal_access_tokens (Sanctum) · failed_jobs · job_batches  -- framework tables
+```
+
+## 2. Membership & certificates
+
+```mermaid
+erDiagram
+  membership_types ||--o{ memberships : classifies
+  users ||--o| memberships : "individual member"
+  organizations ||--o| memberships : "org member"
+  membership_number_sequences ||--o{ memberships : allocates
+  memberships ||--o{ membership_certificates : issues
+  certificate_templates ||--o{ membership_certificates : renders
+  memberships ||--o{ membership_status_history : logs
+  membership_certificates ||--o{ certificate_verifications : "verified by public"
+```
+
+```
+membership_types
+  id PK · code varchar(8) UQ       -- RS, ED, ST, PR (individual categories) | UN, CO, SC, RI, JR, PB, SO, OR (org)
+  name · holder_type varchar(16)   -- individual | organization
+  description · is_active · sort_order · timestamps
+
+membership_number_formats          -- configurable, versioned
+  id PK · prefix varchar(16)       -- "NET" placeholder, from brand settings
+  pattern varchar(64)              -- "{PREFIX}-{CODE}-{YYYY}-{SEQ:6}"
+  sequence_scope varchar(16)       -- global_year (recommended) | type_year
+  effective_from date · is_current tinyint · timestamps
+
+membership_number_sequences        -- row-locked allocator
+  id PK · scope_key varchar(64) UQ -- e.g. "2026" or "RS-2026"
+  last_value bigint unsigned · timestamps
+
+memberships  (SD-not used: never deleted, only anonymized)
+  id PK · ulid UQ
+  holder_type varchar(16) · user_id ? FK→users UQ · organization_id ? FK→organizations UQ
+  CHECK (exactly one of user_id / organization_id)
+  membership_type_id FK            -- primary category FROZEN at issuance (D3)
+  membership_number varchar(40) UQ -- immutable once set; NULL while pending
+  number_format_id FK · sequence_value bigint
+  status varchar(16) IX            -- pending | active | suspended | revoked | expired | closed
+  activated_at ? · expires_at ? (NULL for free tier) · closed_at ?
+  display_name_snapshot ?          -- name at time of issue (anonymized on deletion)
+  timestamps
+
+membership_status_history          -- append-only, audit
+  id PK · membership_id FK · from_status ? · to_status · reason_code · reason_text ?
+  actor_user_id ? FK→users · created_at
+
+certificate_templates
+  id PK · ulid · name · holder_type · membership_type_id ? FK
+  version int · layout json        -- blocks, fonts, colours; brand values resolved at render
+  body_text text                   -- with placeholders {member_name} {membership_number} {issue_date}
+  disclaimer_text text             -- PRD 4.5 disclaimer; required, non-empty
+  is_active · created_by FK→users · timestamps
+
+membership_certificates
+  id PK · ulid UQ (= certificate identifier shown on PDF & in QR)
+  membership_id FK · certificate_template_id FK
+  issued_at · status varchar(16) IX  -- valid | superseded | revoked
+  revoked_at ? · revoke_reason ?
+  pdf_path ? (private disk) · pdf_sha256 ? · generated_at ?
+  name_on_certificate · category_on_certificate · roles_snapshot json   -- what was printed
+  timestamps
+  IX(membership_id, status)
+
+certificate_verifications          -- lightweight log of public lookups (rate-limit + abuse analytics)
+  id PK · membership_id ? FK · certificate_id ? FK · lookup_key_hash · via varchar(8) (qr|manual|api)
+  result varchar(16) · ip_hash · created_at   -- retained 90 days
+```
+
+**Allocation algorithm** (inside `IssueMembership` action):
+```
+DB::transaction:
+  seq = SELECT * FROM membership_number_sequences WHERE scope_key=? FOR UPDATE   (insert-if-missing with INSERT IGNORE first)
+  seq.last_value += 1; save
+  membership.membership_number = format(prefix, type.code, year, seq.last_value)
+  membership.status = active; save  -- UQ constraint is the final guard
+  history row; audit row
+after commit: dispatch GenerateCertificate job
+```
+Gaps after a rollback are acceptable. A number is never decremented or reused.
+
+## 3. Organizations
+
+```mermaid
+erDiagram
+  organization_types ||--o{ organizations : types
+  organizations ||--o{ organizations : "parent_of"
+  organizations ||--o{ organization_identifiers : has
+  organizations ||--o{ organization_domains : owns
+  organizations ||--o{ organization_departments : contains
+  organizations ||--o{ organization_members : "representatives"
+  users ||--o{ organization_members : ""
+  organizations ||--o{ organization_claims : "claimed via"
+  users ||--o{ organization_claims : submits
+  organizations ||--o{ organization_affiliations : "people affiliated"
+  users ||--o{ organization_affiliations : ""
+  organizations ||--o{ organization_relations : relates
+  organizations ||--o| journals : "venue profile"
+  organizations ||--o| publishers : "publisher profile"
+```
+
+```
+organization_types
+  id PK · code UQ (university, college, school, research_institute, research_center, laboratory, academic_society,
+  professional_association, scholarly_association, academic_journal, journal_publisher, publishing_house,
+  research_organization, educational_organization, conference_organization, consortium, think_tank, other)
+  name · schema_org_type (CollegeOrUniversity|EducationalOrganization|ResearchOrganization|Organization|...)
+  profile_sections json            -- which type-specific sections render (flexible config, OK as JSON)
+  timestamps
+
+organizations  (SD)
+  id PK · ulid UQ · slug UQ
+  official_name varchar(300) · short_name ? · organization_type_id FK IX
+  parent_organization_id ? FK→organizations SET NULL   -- faculty under university, lab under institute
+  description text ? · country_code char(2) IX · region ? · city ?
+  website_url ? · address ? · established_year smallint ?
+  logo_media_id ? FK→media
+  status varchar(16) IX            -- draft | unclaimed | claimed | active | suspended
+  verification_status varchar(16) IX  -- unverified | pending | verified | revoked
+  verified_at ? · created_via varchar(16)  -- registration | ror_import | admin
+  source/provenance columns · is_demo · timestamps · deleted_at
+  FT(official_name, short_name, description)
+
+organization_identifiers
+  id PK · organization_id FK CASCADE · scheme varchar(16) (ror|grid|isni|wikidata|crossref_funder|national_reg)
+  value varchar(191) · is_verified · source · timestamps
+  UQ(scheme, value) · IX(organization_id)
+
+organization_domains
+  id PK · organization_id FK CASCADE · domain varchar(191) UQ
+  verification_method varchar(16) (dns_txt|email|admin) · verified_at ? · is_primary
+  timestamps
+  -- freemail domains (gmail.com…) rejected by a blocklist table: email_domain_blocklist(domain UQ)
+
+organization_members               -- authorised representatives (org-scoped roles)
+  id PK · organization_id FK CASCADE · user_id FK CASCADE
+  role varchar(16)                 -- owner | admin | editor | viewer
+  granted_via varchar(16) (claim|invite|admin) · granted_by ? FK→users · claim_id ? FK
+  status (active|revoked) · timestamps
+  UQ(organization_id, user_id)
+
+organization_claims
+  id PK · ulid · organization_id ? FK (NULL = request to create new org) · claimant_user_id FK
+  proposed_org_data json ?         -- only for "create new" claims before org row exists
+  claimant_position · claimant_work_email ? · work_email_verified_at ?
+  verification_request_id FK→verification_requests   -- evidence & review handled by Verification module
+  status (submitted|under_review|more_info|approved|rejected|withdrawn) · decided_at ?
+  timestamps
+
+organization_departments           -- lightweight sub-units without full profiles
+  id PK · ulid · organization_id FK CASCADE · parent_department_id ? FK self
+  kind varchar(16) (faculty|school|department|centre|lab|program) · name · slug · description ?
+  timestamps · UQ(organization_id, slug)
+
+organization_affiliations          -- person ↔ org (current/past), the thing Level-2 verifies
+  id PK · ulid · user_id FK · organization_id ? FK · department_id ? FK
+  organization_name_text ?         -- free text when org not in DB yet
+  position_title · employment_type ? · start_date ? · end_date ? · is_current
+  visibility · verification_status (self_declared|pending|confirmed|revoked) · verified_claim_id ? FK
+  timestamps · IX(organization_id, is_current) · IX(user_id)
+
+organization_relations
+  id PK · from_org_id FK · to_org_id FK · relation (partner|member_of|affiliated|publishes) · timestamps
+  UQ(from_org_id, to_org_id, relation)
+
+organization_programs (Phase 4+)   -- academic programs: org_id, department_id?, name, level, url
+organization_announcements (Phase 6) -- org news: org_id, title, body, published_at, status, SD
+```
+
+`organization_profiles` from the PRD is merged into `organizations` + type-specific extension tables (`journals`, `publishers`). Type-specific sections are configured in `organization_types.profile_sections`.
+
+## 4. Verification (claim-specific)
+
+```mermaid
+erDiagram
+  verification_requests ||--o{ verification_claims : contains
+  verification_claims ||--o{ verification_evidence : "supported by"
+  verification_claims ||--o{ verification_reviews : "decided by"
+  verification_claims ||--o{ verification_events : "history"
+  users ||--o{ verification_requests : submits
+```
+
+```
+verification_requests
+  id PK · ulid UQ · requester_user_id FK · subject_type (user|organization) · subject_id
+  kind varchar(24)                 -- identity_link | affiliation | credential | organization | journal | publisher
+  status (draft|submitted|under_review|more_info_requested|decided|withdrawn) IX
+  submitted_at ? · assigned_reviewer_id ? FK→users · sla_due_at ?
+  timestamps
+
+verification_claims                -- ONE specific assertion each
+  id PK · ulid · verification_request_id FK CASCADE
+  claim_type varchar(32)           -- email_domain, orcid_control, affiliation, appointment, degree, professional_cert,
+                                   -- org_existence, org_representative_authority, journal_issn, publisher_identity
+  claimable_type · claimable_id    -- polymorphic target: organization_affiliations, academic_qualifications, organizations, journals...
+  claim_summary varchar(300)       -- human-readable "Assistant Professor, Dept X, Univ Y, 2021–present"
+  status (pending|approved|rejected|more_info|revoked|expired) IX
+  level tinyint                    -- 0..3 per PRD 5.1 (org claims use 'O')
+  scope_note ?                     -- what exactly was confirmed (PRD "set verification scope")
+  approved_at ? · review_due_at ? · expires_at ? · revoked_at ?
+  timestamps · IX(claimable_type, claimable_id)
+
+verification_evidence              -- files and non-file evidence
+  id PK · ulid · claim_id FK CASCADE · evidence_type (document|work_email|dns_txt|official_url|rep_confirmation|orcid_oauth)
+  file_path ? (private disk, encrypted) · original_name_enc ? · mime · size · sha256
+  url ? · note ?
+  uploaded_by FK→users · purge_after date ? · purged_at ?
+  timestamps
+
+verification_reviews
+  id PK · claim_id FK · reviewer_user_id FK · decision (approve|reject|request_info|revoke)
+  reason_code · public_reason ? (shown to member) · internal_note ? (staff only)
+  created_at
+
+verification_events                -- append-only timeline incl. system events (email verified, evidence viewed)
+  id PK · claim_id FK · event · actor_user_id ? · meta json ? · created_at
+
+verification_reason_codes          -- admin-managed list of reasons (replaces PRD "verification_statuses")
+  id PK · code UQ · applies_to · label · is_active
+```
+
+**Badge derivation** is computed per claim, never per user. A profile shows e.g. "Affiliation confirmed: Univ Y (2026-03)" next to *that* affiliation only.
+
+## 5. Profiles & academic information
+
+```mermaid
+erDiagram
+  users ||--|| individual_profiles : ""
+  individual_profiles ||--o{ profile_section_visibility : ""
+  individual_profiles ||--o{ profile_contacts : ""
+  individual_profiles ||--o{ profile_links : ""
+  individual_profiles ||--o{ name_variants : ""
+  users ||--o{ academic_qualifications : ""
+  users ||--o{ professional_experiences : ""
+  users ||--o{ professional_certifications : ""
+  users ||--o{ awards : ""
+  users ||--o{ professional_memberships : ""
+  users ||--o{ profile_subjects : ""
+  subject_areas ||--o{ profile_subjects : ""
+  subject_areas ||--o{ subject_areas : parent
+  users ||--o{ profile_research_interests : ""
+  research_interests ||--o{ profile_research_interests : ""
+```
+
+```
+individual_profiles  (SD)
+  id PK · user_id FK UQ · ulid UQ
+  username varchar(64) UQ          -- = public slug; reserved list enforced
+  given_name · family_name ? · display_name · name_order (western|eastern) · honorific ?
+  headline varchar(220) ? · bio text ?
+  photo_media_id ? FK→media
+  country_code char(2) ? IX · region ? · city ? · primary_language char(2) ?
+  current_position ? · current_affiliation_id ? FK→organization_affiliations SET NULL
+  completeness_score tinyint       -- computed; drives indexability threshold
+  is_indexable tinyint IX          -- computed: public + opt-in + complete + aged + no open reports + membership active
+  indexable_since ? · published_at ?
+  timestamps · deleted_at
+  FT(display_name, headline, bio)
+
+name_variants                      -- for search & author matching
+  id PK · profile_id FK CASCADE · variant varchar(255) · script varchar(8) ? · kind (alias|transliteration|maiden|initials)
+  IX(variant)
+
+profile_section_visibility
+  profile_id FK CASCADE · section varchar(32) (contact, experience, qualifications, publications, affiliations, awards, …)
+  visibility · PK(profile_id, section)
+
+profile_contacts
+  id PK · profile_id FK · type (email|phone|website|office) · value_encrypted · visibility · is_verified
+
+profile_links                      -- external academic profiles (Google Scholar URL, ResearchGate, LinkedIn, personal site)
+  id PK · profile_id FK · type · url · visibility · sort_order
+
+academic_qualifications  (SD)
+  id PK · ulid · user_id FK · degree_level (doctorate|masters|bachelors|diploma|other) · degree_name · field_of_study ?
+  institution_id ? FK→organizations · institution_name_text ? · country_code ? · start_year ? · end_year ? · thesis_title ?
+  visibility · verification_status · verified_claim_id ? · timestamps
+
+professional_experiences  (SD)     -- employment, teaching, research, supervision, editorial (PRD lists them separately)
+  id PK · ulid · user_id FK · experience_type (employment|teaching|research|supervision|editorial|reviewing|consulting)
+  title · organization_id ? FK · organization_name_text ? · start_date ? · end_date ? · is_current · description ?
+  visibility · verification_status · timestamps · IX(user_id, experience_type)
+
+professional_certifications (SD)  -- user_id, name, issuer, issued_on, expires_on?, credential_url?, visibility, verification_status
+awards (SD)                        -- user_id, title, awarding_body, year, description?, visibility
+professional_memberships (SD)      -- user_id, organization_id?, body_name_text?, role?, since?, visibility
+
+subject_areas                      -- hierarchical taxonomy (D9: OpenAlex domains→fields→subfields→topics)
+  id PK · ulid · parent_id ? FK self · level tinyint · name · slug UQ · source · source_record_id ?
+  is_active · timestamps · IX(parent_id)
+  (PRD "subject_area_hierarchies" not needed: adjacency list + level; closure table added only if queries demand)
+
+research_interests                 -- free-form, normalised keywords
+  id PK · name · slug UQ · subject_area_id ? FK · usage_count · is_approved
+
+profile_subjects                   -- user_id, subject_area_id, is_primary, PK(user_id, subject_area_id)
+profile_research_interests         -- user_id, research_interest_id, sort_order, PK(user_id, research_interest_id)
+academic_specializations           -- merged into profile_subjects (is_specialization flag) to avoid two parallel lists
+
+media                              -- all uploads metadata
+  id PK · ulid · disk (public_media|private_documents) · path · mime · size · width ? · height ? · sha256
+  owner_user_id ? FK · variants json ? · alt_text ? · created_at
+```
+
+## 6. Publications, journals & publishers
+
+```mermaid
+erDiagram
+  publications ||--o{ publication_authors : "author list"
+  individual_profiles ||--o{ publication_authors : "linked author (optional)"
+  publications ||--o{ publication_identifiers : ""
+  publications ||--o{ publication_subjects : ""
+  publications }o--o| journals : "published in"
+  publications }o--o| publishers : ""
+  journals }o--o| publishers : "published by"
+  journals ||--o{ journal_issns : ""
+  journals ||--o{ journal_editors : "editorial board"
+  journals |o--o| organizations : "claimed profile"
+  publishers |o--o| organizations : "claimed profile"
+  publications ||--o{ publication_claims : ""
+  publications ||--o{ publication_corrections : ""
+  publications ||--o{ publication_sources : provenance
+```
+
+```
+publications  (SD)
+  id PK · ulid UQ · slug varchar(191)   -- URL = /publication/{ulid-short}-{slug} (titles aren't unique)
+  title varchar(1000) · subtitle ? · abstract mediumtext ? · abstract_license ? (only shown if licence permits)
+  publication_type varchar(24) IX     -- journal_article, review_article, conference_paper, proceedings, book, book_chapter,
+                                      -- report, thesis, preprint, working_paper, dataset, software, patent, other
+  journal_id ? FK · publisher_id ? FK · container_title_text ?   -- for venues not in DB
+  published_date ? · published_year smallint ? IX · volume ? · issue ? · pages ? · article_number ?
+  doi varchar(191) ? UQ (lower-cased) · isbn ? · url ? · license ? (SPDX/CC) · language ?
+  metadata_status (member_entered|imported|imported_member_confirmed|disputed|admin_verified)
+  visibility · is_indexable · source/provenance columns · timestamps · deleted_at
+  FT(title, abstract)
+
+publication_authors                 -- ordered author list; linking is explicit
+  id PK · publication_id FK CASCADE · position smallint · raw_name varchar(300) · given ? · family ?
+  orcid ? IX · affiliation_text ?
+  profile_id ? FK→individual_profiles SET NULL
+  link_status (unlinked|suggested|claimed|confirmed|rejected) · link_method (orcid_auth|member_claim|coauthor_confirm|admin)
+  linked_at ? · timestamps
+  UQ(publication_id, position) · IX(profile_id, link_status)
+
+publication_identifiers             -- pmid, pmcid, arxiv, handle, openalex, isbn-13 alternatives…
+  id PK · publication_id FK CASCADE · scheme · value · UQ(scheme, value)
+
+publication_subjects                -- publication_id, subject_area_id, source, PK(publication_id, subject_area_id)
+publication_keywords                -- publication_id, keyword varchar(191), IX(keyword)
+
+publication_sources                 -- provenance per provider record (one publication may merge several)
+  id PK · publication_id FK · provider · external_id · source_url · imported_at · last_synced_at
+  raw_payload json ? (compressed, pruned after 180 days) · UQ(provider, external_id)
+
+publication_claims                  -- "this is me" / "this isn't me"
+  id PK · publication_author_id FK · profile_id FK · action (claim|reject) · status (pending|accepted|disputed|rejected)
+  evidence_note ? · decided_by ? · timestamps · UQ(publication_author_id, profile_id)
+
+publication_corrections             -- member reports of wrong metadata
+  id PK · ulid · publication_id FK · reporter_user_id FK · field · proposed_value text · reason
+  status (open|accepted|rejected) · resolved_by ? · timestamps
+
+publication_import_logs             -- per batch: user_id, provider, requested_at, found, created, merged, skipped, errors json
+
+journals  (SD)                      -- bibliographic venue; may be claimed (D5)
+  id PK · ulid UQ · slug UQ · title · alt_titles json? → better: journal_titles table (title, kind)
+  publisher_id ? FK · organization_id ? FK UQ (claimed profile)
+  website_url ? · country_code ? · subject_areas via journal_subjects
+  aims_scope text ? · frequency ? · open_access_model ? (diamond|gold|hybrid|subscription|unknown)
+  peer_review_policy text ? · ethics_policy_url ? · apc_amount ? · apc_currency ? · apc_notes ?
+  claim_status (unclaimed|claimed|verified) · is_indexable
+  provenance columns · timestamps · deleted_at
+journal_issns                       -- journal_id, issn char(9) UQ, kind (print|electronic|linking), is_verified
+journal_indexing_claims             -- journal_id, index_name, claimed_by, evidence_url, status (claimed|verified|rejected)
+                                    -- NEVER displayed as fact unless verified (PRD 3.5)
+journal_editors                     -- journal_id, profile_id? FK, name_text?, role (editor_in_chief|associate|board|reviewer), status, verified_claim_id?
+journal_subjects                    -- journal_id, subject_area_id
+
+publishers  (SD)
+  id PK · ulid · slug UQ · name · publisher_type ? (commercial|university_press|society|nonprofit|other)
+  organization_id ? FK UQ · website_url ? · country_code ? · crossref_member_id ? · description ?
+  claim_status · is_indexable · provenance · timestamps · deleted_at
+
+journal_publisher_links             -- history of journal ownership: journal_id, publisher_id, from_year?, to_year?
+```
+
+## 7. Networking (Phase 5)
+
+```
+follows                  follower_user_id FK, followee_type (user|organization|journal), followee_id, created_at; PK(follower, type, id)
+connection_requests      ulid, requester_id, recipient_id, message?, status (pending|accepted|declined|withdrawn|expired), timestamps; UQ(requester,recipient,status=pending) via app + IX
+connections              user_low_id, user_high_id (ordered pair), connected_at, source_request_id; PK(user_low_id,user_high_id)
+blocks                   blocker_id, blocked_id, created_at; PK(blocker_id, blocked_id)
+collaboration_requests   ulid, slug, author_user_id, title, description, collaboration_type, subject_area_id?, required_expertise,
+                         location_pref?, mode (remote|in_person|hybrid), deadline?, visibility, status (open|closed|expired|removed), SD
+collaboration_request_subjects / collaboration_expertise_tags   (pivots — no comma lists)
+collaboration_interests  ulid, collaboration_request_id, user_id, message, status (sent|accepted|declined), timestamps; UQ(request,user)
+mentorship_profiles      user_id UQ, is_available, capacity, expertise via pivot, languages via pivot, bio
+mentorship_requests      ulid, mentee_id, mentor_id, topic, message, status, timestamps
+mentorship_sessions      ulid, mentorship_request_id, scheduled_at, duration_min, meeting_url_enc, status, notes_enc (participants only)
+mentorship_feedback      session_id, author_id, rating tinyint, comment, moderation_status   -- never emitted as schema.org Review
+conversations            ulid, type (direct|group), created_by, last_message_at
+conversation_members     conversation_id, user_id, role, state (request|active|left|blocked), last_read_at; PK(conversation_id,user_id)
+messages                 ulid, conversation_id, sender_id, body_enc (encrypted cast), created_at, edited_at?, deleted_at; IX(conversation_id, created_at)
+message_attachments      message_id, media_id
+notifications            Laravel notifications table (uuid PK, notifiable, type, data json, read_at)
+notification_preferences user_id, notification_type, channel (mail|database|push), enabled; PK(user_id,type,channel)
+```
+
+## 8. Community (Phase 5b)
+
+```
+research_groups          ulid, slug UQ, name, description, kind (topic|discipline|project|institution|interdisciplinary),
+                         organization_id?, visibility (public|members|private), join_policy (open|request|invite), status, SD
+research_group_members   group_id, user_id, role (owner|admin|member), status (requested|active|banned), PK(group_id,user_id)
+research_group_posts     ulid, group_id, author_id, title?, body, status, SD
+research_group_resources ulid, group_id, added_by, title, url?, media_id?, SD
+research_projects        ulid, slug, title, description, lead_user_id, organization_id?, start/end, status, visibility, SD
+research_project_members project_id, user_id, role, PK
+questions                ulid, slug, author_id, title, body, subject_area_id?, status (pending|published|closed|removed),
+                         accepted_answer_id?, score, answer_count, is_indexable, SD; FT(title, body)
+question_tags            question_id, research_interest_id, PK
+answers                  ulid, question_id, author_id, body, score, status, SD
+comments                 ulid, commentable_type (answer|question|discussion), commentable_id, author_id, body, status, SD
+                         (replaces separate answer_comments / discussion_comments with one polymorphic table)
+votes                    user_id, votable_type, votable_id, value tinyint (±1); PK(user_id, votable_type, votable_id)
+discussions              ulid, slug, author_id, group_id?, title, body, status, is_indexable, SD
+content_reports          ulid, reporter_id, reportable_type, reportable_id, reason_code, details?, status, created_at; IX(reportable)
+moderation_cases         ulid, subject_type, subject_id, opened_by?, assigned_to?, status (open|actioned|dismissed|appealed|closed), priority
+moderation_actions       case_id, actor_id, action (warn|hide|remove|restrict|suspend|restore), reason_code, internal_note?, public_note?, created_at
+moderation_appeals       case_id, appellant_id, statement, status, decided_by?, decided_at?
+```
+
+## 9. Events & opportunities (Phase 6)
+
+```
+events                   ulid, slug UQ, title, description, event_type, organizer_org_id?, organizer_user_id?, starts_at, ends_at, timezone,
+                         venue_name?, venue_address?, country_code?, is_online, online_url?, registration_url?, registration_deadline?,
+                         image_media_id?, contact_email_enc?, visibility, approval_status (draft|pending|approved|rejected), SD
+event_organizers         event_id, organization_id?, user_id?, role
+event_subjects           event_id, subject_area_id
+event_registrations      ulid, event_id, user_id, status (registered|cancelled|attended), created_at; UQ(event_id,user_id)
+opportunity_categories   code UQ (reviewer, editorial_board, research_assistantship, phd, postdoc, faculty, collaboration,
+                         scholarship, grant, fellowship, internship, call_for_papers), name
+opportunities            ulid, slug UQ, category_id, organization_id?, posted_by_user_id, title, description, eligibility,
+                         location?, country_code?, is_remote, deadline?, expires_at, application_mode (external|internal),
+                         external_url?, approval_status, source_reviewed_at?, SD
+opportunity_skills       opportunity_id, research_interest_id
+opportunity_applications ulid, opportunity_id, applicant_id, cover_note, attachment_media_id?, status, timestamps   (internal mode only; post-launch)
+calls_for_papers         opportunity_id PK/FK (extension), event_id?, journal_id?, submission_deadline, topics text
+```
+
+## 10. Integrations, SEO & system
+
+```
+integrations             code UQ (orcid, crossref, ror, openalex, datacite), is_enabled, mode (sandbox|production),
+                         terms_reviewed_at?, terms_version?, approved_use_cases text, secret_refs json (env var NAMES only), timestamps
+integration_accounts     user_id, integration_id, external_id, scopes, consent_given_at, revoked_at?; UQ(integration_id, external_id)
+integration_tokens       integration_account_id, access_token_enc, refresh_token_enc?, expires_at   -- encrypted cast
+integration_sync_jobs    ulid, integration_id, subject_type, subject_id, job_type, status, attempts, scheduled_for, started_at, finished_at
+integration_sync_logs    sync_job_id, level, message, context json, created_at   (pruned 90 days)
+api_logs                 token_id?, route, status, duration_ms, ip_hash, created_at  (sampled; pruned 30 days)
+webhook_logs             provider, event, payload_hash, status, created_at
+
+audit_logs               id, ulid, actor_user_id?, actor_type (user|system|admin), action, auditable_type, auditable_id,
+                         changes json (diff, PII-redacted), ip_hash, user_agent_hash, created_at; IX(auditable_type, auditable_id), IX(actor_user_id, created_at)
+                         append-only (no UPDATE/DELETE grants for the app DB user on this table in production)
+platform_settings        key UQ, group, type, value (text), is_public, updated_by, timestamps
+brand_assets             kind UQ (logo_light, logo_dark, mark, favicon, og_default, certificate_seal), media_id, timestamps
+seo_metadata             seoable_type, seoable_id, title?, description?, canonical_override?, og_title?, og_description?,
+                         og_image_media_id?, robots? (index,follow|noindex,…), schema_overrides json?, UQ(seoable_type, seoable_id)
+seo_route_defaults       route_name UQ, title_template, description_template, robots
+slug_history             sluggable_type, sluggable_id, old_slug, created_at; UQ(sluggable_type, old_slug)
+redirects                source_path UQ, target_path, status_code (301|302|410), hits, last_hit_at, created_by, timestamps
+sitemap_generations      ulid, started_at, finished_at, status, files json, url_counts json, error?
+seo_audits               run_at, check, entity_type, entity_id?, url, severity, message   (dashboard source)
+support_tickets          ulid, user_id?, email_enc?, subject, body, category, status, assigned_to?, timestamps
+data_export_requests     ulid, user_id, status, file_path?, expires_at?, timestamps
+account_deletion_requests ulid, user_id, reason?, status (requested|cooling_off|processing|completed|cancelled), scheduled_for, completed_at?
+email_domain_blocklist   domain UQ, kind (freemail|disposable)
+reserved_slugs           slug UQ, reason
+countries / languages    ISO reference tables (code PK, name)
+analytics_daily          date, metric, dimension?, value; UQ(date, metric, dimension)   -- Reporting rollups
+search_queries           query_hash, query_text (truncated, no PII), result_count, scope, created_at  (pruned 90 days)
+```
+
+## 11. Cross-cutting rules
+
+- **Ownership:** every user-owned row has `user_id` (or `organization_id`). Policies check ownership or org role. Admins act through explicit permissions and are always audited.
+- **Audit required on:** users (status, email), memberships, certificates, verification_*, organization_members, organization_claims, publication_authors (link changes), moderation_*, platform_settings, redirects, integrations.
+- **Encrypted columns** (Laravel `encrypted` cast): contact values, 2FA secrets, OAuth tokens, message bodies, evidence filenames, session notes.
+- **Index strategy:** FK columns indexed. Every directory filter column (`country_code`, `organization_type_id`, `status`, `verification_status`, `published_year`, `publication_type`) indexed. Composite `(is_indexable, updated_at)` on all sitemap-eligible tables. FULLTEXT on directory search fields until Meilisearch.
+- **Constraint tests:** Pest tests assert UQ/FK/CHECK behaviour on MySQL 8.4 (duplicate membership number, concurrent allocation, double-claimed DOI).
+- **Approximate table count:** about 135 including framework and reference tables. Phase 1–4 need about 75 of them.

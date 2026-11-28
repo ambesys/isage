@@ -1,0 +1,40 @@
+<?php
+
+namespace Modules\Identity;
+
+use Illuminate\Auth\Events\Login;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use Modules\Identity\Console\GrantStaffRole;
+use Modules\Identity\Http\Middleware\EnsureAccountActive;
+use Modules\Identity\Http\Middleware\EnsureStaff;
+use Modules\Identity\Models\User;
+use Modules\Shared\ModuleServiceProvider;
+
+class IdentityServiceProvider extends ModuleServiceProvider
+{
+    protected function moduleName(): string
+    {
+        return 'identity';
+    }
+
+    protected function bootModule(): void
+    {
+        $router = $this->app['router'];
+        $router->aliasMiddleware('account.active', EnsureAccountActive::class);
+        $router->aliasMiddleware('staff', EnsureStaff::class);
+
+        // Super Administrator implicitly holds every permission.
+        Gate::before(fn ($user, string $ability) => $user instanceof User && $user->hasRole('super_admin') ? true : null);
+
+        Event::listen(Login::class, function (Login $event): void {
+            if ($event->user instanceof User) {
+                $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
+            }
+        });
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([GrantStaffRole::class]);
+        }
+    }
+}

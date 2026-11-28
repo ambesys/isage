@@ -1,0 +1,113 @@
+@extends('layouts.public', [
+    'title' => $name.($headline ? ' – '.$headline : ''),
+    'description' => \Illuminate\Support\Str::limit(trim(($headline ? $headline.'. ' : '').($location ? 'Based in '.$location.'. ' : '').'Academic profile on '.brand('name').'.'), 160),
+    'canonical' => route('profiles.show', $profile->username),
+    'robots' => $robots ?? null,
+])
+
+@section('content')
+    @isset($previewAs)
+        <div class="border-b border-warn bg-paper-alt">
+            <div class="container-page flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                <p><strong>Preview:</strong> this is how your profile looks to
+                    {{ ['public' => 'visitors who are not signed in', 'member' => 'signed-in members', 'connection' => 'your connections'][$previewAs] }}.</p>
+                <nav class="flex gap-2">
+                    @foreach (['public' => 'Visitors', 'member' => 'Members', 'connection' => 'Connections'] as $as => $label)
+                        <a href="{{ route('app.profile.preview', ['as' => $as]) }}" class="rounded px-2 py-1 {{ $previewAs === $as ? 'bg-brand text-white' : 'underline' }}">{{ $label }}</a>
+                    @endforeach
+                    <a href="{{ route('app.profile.edit') }}" class="btn-secondary py-1">Back to editing</a>
+                </nav>
+            </div>
+        </div>
+    @endisset
+
+    @if (! empty($profileHidden))
+        <div class="container-page py-16">
+            <div class="card text-center">
+                <h1 class="text-2xl font-semibold">This audience cannot see your profile</h1>
+                <p class="mt-2 text-ink-muted">Your profile visibility is set to <strong>{{ $profile->visibility->label() }}</strong>. These viewers would see a "page not found" message.</p>
+            </div>
+        </div>
+    @else
+    <div class="border-b border-line bg-paper-alt">
+        <div class="container-page flex flex-col gap-6 py-10 sm:flex-row sm:items-center">
+            @if ($photo_url)
+                <img src="{{ $photo_url }}" alt="Photo of {{ $name }}" width="128" height="128" class="h-32 w-32 rounded-full border border-line object-cover">
+            @else
+                <span aria-hidden="true" class="flex h-32 w-32 items-center justify-center rounded-full bg-brand font-serif text-4xl font-semibold text-white">
+                    {{ mb_strtoupper(mb_substr($profile->given_name, 0, 1).mb_substr((string) $profile->family_name, 0, 1)) }}
+                </span>
+            @endif
+            <div>
+                <h1 class="text-3xl font-semibold sm:text-4xl">{{ $name }}</h1>
+                @if ($headline)<p class="mt-2 text-lg text-ink-muted">{{ $headline }}</p>@endif
+                <p class="mt-2 text-sm text-ink-subtle">
+                    {{ implode(' · ', array_filter([$primary_role, $location ?: null, 'Member since '.$member_since])) }}
+                </p>
+                <p class="mt-3 inline-flex items-center gap-1 rounded-full border border-line bg-paper px-3 py-1 text-xs text-ink-muted" title="Information on this profile is self-reported unless an item is marked as verified.">
+                    Registered member · details self-reported
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-page grid gap-8 py-10 lg:grid-cols-3">
+        <div class="space-y-8 lg:col-span-2">
+            @forelse (collect($sections)->whereNotIn('key', ['roles', 'interests', 'links', 'contact']) as $section)
+                <section aria-labelledby="s-{{ $section['key'] }}">
+                    <h2 id="s-{{ $section['key'] }}" class="text-xl font-semibold">{{ $section['label'] }}</h2>
+                    @if (isset($section['text']))
+                        <p class="mt-3 whitespace-pre-line text-ink-muted">{{ $section['text'] }}</p>
+                    @endif
+                    @if (isset($section['items']))
+                        <ul class="mt-3 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-paper">
+                            @foreach ($section['items'] as $item)
+                                <li class="p-4">
+                                    <p class="font-semibold">{{ $item['title'] }}</p>
+                                    @if (! empty($item['linked_org']))
+                                        <p class="text-sm text-ink-muted"><a href="{{ route('organizations.show', $item['linked_org']['slug']) }}" class="text-brand underline">{{ $item['subtitle'] }}</a></p>
+                                    @elseif ($item['subtitle'])
+                                        <p class="text-sm text-ink-muted">{{ $item['subtitle'] }}</p>
+                                    @endif
+                                    @if ($item['meta'])<p class="text-xs text-ink-subtle">{{ $item['meta'] }}</p>@endif
+                                    @if (! empty($item['body']))<p class="mt-2 text-sm text-ink-muted">{{ $item['body'] }}</p>@endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </section>
+            @empty
+                <p class="text-ink-muted">This member has not added public profile details yet.</p>
+            @endforelse
+        </div>
+
+        <aside class="space-y-6">
+            @foreach (collect($sections)->whereIn('key', ['roles', 'interests', 'links', 'contact']) as $section)
+                <section class="card" aria-labelledby="s-{{ $section['key'] }}">
+                    <h2 id="s-{{ $section['key'] }}" class="eyebrow">{{ $section['label'] }}</h2>
+                    @if (isset($section['list']))
+                        <ul class="mt-3 space-y-1 text-sm">@foreach ($section['list'] as $entry)<li>{{ $entry }}</li>@endforeach</ul>
+                    @endif
+                    @if (isset($section['tags']))
+                        <ul class="mt-3 flex flex-wrap gap-2">@foreach ($section['tags'] as $tag)<li class="rounded-full bg-paper-alt px-3 py-1 text-sm">{{ $tag }}</li>@endforeach</ul>
+                    @endif
+                    @if (isset($section['items']))
+                        <ul class="mt-3 space-y-2 text-sm">
+                            @foreach ($section['items'] as $item)
+                                <li>
+                                    @if (! empty($item['url']))
+                                        <a href="{{ $item['url'] }}" rel="nofollow ugc noopener" target="_blank" class="text-brand underline">{{ $item['title'] }}</a>
+                                    @else
+                                        <span class="text-ink-subtle">{{ $item['subtitle'] }}:</span> {{ $item['title'] }}
+                                    @endif
+                                    @if ($item['meta'])<span class="text-xs text-ink-subtle"> ({{ $item['meta'] }})</span>@endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </section>
+            @endforeach
+        </aside>
+    </div>
+    @endif
+@endsection

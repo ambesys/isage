@@ -1,0 +1,176 @@
+<?php
+
+namespace Modules\Profiles\Support;
+
+use Modules\Profiles\Models\AcademicQualification;
+use Modules\Profiles\Models\Award;
+use Modules\Profiles\Models\OrganizationAffiliation;
+use Modules\Profiles\Models\ProfessionalCertification;
+use Modules\Profiles\Models\ProfessionalExperience;
+use Modules\Profiles\Models\ProfessionalMembership;
+use Modules\Profiles\Models\ProfileContact;
+use Modules\Profiles\Models\ProfileItem;
+use Modules\Profiles\Models\ProfileLink;
+use Modules\Shared\Enums\Visibility;
+
+/**
+ * Single source of truth for profile sections: labels, default visibility,
+ * and — for repeatable sections — the model and form field schema used by the
+ * generic editor, validation and public rendering.
+ */
+final class ProfileSections
+{
+    /** Sections with independent visibility (PRD 3.4). Order = display order. */
+    public const SECTIONS = [
+        'about' => 'About',
+        'roles' => 'Academic roles',
+        'affiliations' => 'Current affiliations',
+        'experience' => 'Experience',
+        'qualifications' => 'Academic qualifications',
+        'certifications' => 'Professional certifications',
+        'awards' => 'Awards & achievements',
+        'memberships' => 'Professional memberships',
+        'interests' => 'Research interests',
+        'links' => 'Identifiers & external profiles',
+        'contact' => 'Contact',
+    ];
+
+    public static function defaultVisibility(string $section): Visibility
+    {
+        return $section === 'contact' ? Visibility::Private : Visibility::Public;
+    }
+
+    public static function exists(string $section): bool
+    {
+        return array_key_exists($section, self::SECTIONS);
+    }
+
+    public static function isItemSection(string $section): bool
+    {
+        return array_key_exists($section, self::items());
+    }
+
+    /** @return class-string<ProfileItem> */
+    public static function model(string $section): string
+    {
+        return self::items()[$section]['model'];
+    }
+
+    /**
+     * Repeatable sections: model + field schema.
+     *
+     * Field types: text, textarea, url, select, month, year, checkbox, country, organization.
+     * "organization" maps to an organization picker storing either a linked
+     * organization id or free text when the organization is not on the platform.
+     *
+     * @return array<string, array{model: class-string<ProfileItem>, label: string, help?: string, fields: array<int, array<string, mixed>>}>
+     */
+    public static function items(): array
+    {
+        $months = ['type' => 'month'];
+
+        return [
+            'affiliations' => [
+                'model' => OrganizationAffiliation::class,
+                'label' => 'Affiliation',
+                'help' => 'Your institutional affiliations. In a later release an affiliation can be confirmed by the institution or by staff review.',
+                'fields' => [
+                    ['name' => 'organization', 'type' => 'organization', 'label' => 'Institution or organization', 'required' => true, 'columns' => ['id' => 'organization_id', 'text' => 'organization_name_text']],
+                    ['name' => 'department', 'type' => 'text', 'label' => 'Department', 'max' => 200],
+                    ['name' => 'position_title', 'type' => 'text', 'label' => 'Position', 'required' => true, 'max' => 200],
+                    ['name' => 'start_date', 'label' => 'From'] + $months,
+                    ['name' => 'end_date', 'label' => 'Until'] + $months,
+                    ['name' => 'is_current', 'type' => 'checkbox', 'label' => 'I currently hold this position'],
+                ],
+            ],
+            'experience' => [
+                'model' => ProfessionalExperience::class,
+                'label' => 'Experience',
+                'help' => 'Employment, teaching, research, supervision and editorial experience.',
+                'fields' => [
+                    ['name' => 'experience_type', 'type' => 'select', 'label' => 'Type', 'required' => true, 'options' => [
+                        'employment' => 'Employment', 'teaching' => 'Teaching', 'research' => 'Research', 'supervision' => 'Research supervision',
+                        'editorial' => 'Editorial', 'reviewing' => 'Peer reviewing', 'consulting' => 'Consulting',
+                    ]],
+                    ['name' => 'title', 'type' => 'text', 'label' => 'Title / role', 'required' => true, 'max' => 200],
+                    ['name' => 'organization', 'type' => 'organization', 'label' => 'Organization', 'columns' => ['id' => 'organization_id', 'text' => 'organization_name_text']],
+                    ['name' => 'start_date', 'label' => 'From'] + $months,
+                    ['name' => 'end_date', 'label' => 'Until'] + $months,
+                    ['name' => 'is_current', 'type' => 'checkbox', 'label' => 'Ongoing'],
+                    ['name' => 'description', 'type' => 'textarea', 'label' => 'Description', 'max' => 2000],
+                ],
+            ],
+            'qualifications' => [
+                'model' => AcademicQualification::class,
+                'label' => 'Qualification',
+                'help' => 'Self-reported until reviewed. Credential review (with documents) arrives in a later release.',
+                'fields' => [
+                    ['name' => 'degree_level', 'type' => 'select', 'label' => 'Level', 'required' => true, 'options' => [
+                        'doctorate' => 'Doctorate', 'masters' => "Master's", 'bachelors' => "Bachelor's", 'diploma' => 'Diploma / certificate', 'other' => 'Other',
+                    ]],
+                    ['name' => 'degree_name', 'type' => 'text', 'label' => 'Degree', 'required' => true, 'max' => 200],
+                    ['name' => 'field_of_study', 'type' => 'text', 'label' => 'Field of study', 'max' => 200],
+                    ['name' => 'institution', 'type' => 'organization', 'label' => 'Institution', 'required' => true, 'columns' => ['id' => 'institution_id', 'text' => 'institution_name_text']],
+                    ['name' => 'country_code', 'type' => 'country', 'label' => 'Country'],
+                    ['name' => 'start_year', 'type' => 'year', 'label' => 'Start year'],
+                    ['name' => 'end_year', 'type' => 'year', 'label' => 'Completion year'],
+                    ['name' => 'thesis_title', 'type' => 'text', 'label' => 'Thesis / dissertation title', 'max' => 500],
+                ],
+            ],
+            'certifications' => [
+                'model' => ProfessionalCertification::class,
+                'label' => 'Certification',
+                'fields' => [
+                    ['name' => 'name', 'type' => 'text', 'label' => 'Certification', 'required' => true, 'max' => 200],
+                    ['name' => 'issuer', 'type' => 'text', 'label' => 'Issued by', 'required' => true, 'max' => 200],
+                    ['name' => 'issued_on', 'label' => 'Issued'] + $months,
+                    ['name' => 'expires_on', 'label' => 'Expires'] + $months,
+                    ['name' => 'credential_url', 'type' => 'url', 'label' => 'Credential URL', 'max' => 500],
+                ],
+            ],
+            'awards' => [
+                'model' => Award::class,
+                'label' => 'Award',
+                'fields' => [
+                    ['name' => 'title', 'type' => 'text', 'label' => 'Award', 'required' => true, 'max' => 200],
+                    ['name' => 'awarding_body', 'type' => 'text', 'label' => 'Awarded by', 'max' => 200],
+                    ['name' => 'year', 'type' => 'year', 'label' => 'Year'],
+                    ['name' => 'description', 'type' => 'textarea', 'label' => 'Description', 'max' => 1000],
+                ],
+            ],
+            'memberships' => [
+                'model' => ProfessionalMembership::class,
+                'label' => 'Membership',
+                'fields' => [
+                    ['name' => 'body_name', 'type' => 'text', 'label' => 'Society or association', 'required' => true, 'max' => 300],
+                    ['name' => 'membership_role', 'type' => 'text', 'label' => 'Role (e.g. Fellow, Member)', 'max' => 150],
+                    ['name' => 'since_year', 'type' => 'year', 'label' => 'Since'],
+                ],
+            ],
+            'links' => [
+                'model' => ProfileLink::class,
+                'label' => 'Link',
+                'help' => 'Identifiers you enter here are shown as self-reported. ORCID sign-in verification arrives in a later release.',
+                'fields' => [
+                    ['name' => 'type', 'type' => 'select', 'label' => 'Type', 'required' => true, 'options' => self::LINK_TYPES],
+                    ['name' => 'url', 'type' => 'url', 'label' => 'URL', 'required' => true, 'max' => 500],
+                    ['name' => 'label', 'type' => 'text', 'label' => 'Label (optional)', 'max' => 100],
+                ],
+            ],
+            'contact' => [
+                'model' => ProfileContact::class,
+                'label' => 'Contact detail',
+                'help' => 'Contact details are private by default. Your account e-mail is never shown.',
+                'fields' => [
+                    ['name' => 'type', 'type' => 'select', 'label' => 'Type', 'required' => true, 'options' => ['email' => 'Public e-mail', 'phone' => 'Phone', 'office' => 'Office address']],
+                    ['name' => 'value', 'type' => 'text', 'label' => 'Value', 'required' => true, 'max' => 300],
+                ],
+            ],
+        ];
+    }
+
+    public const LINK_TYPES = [
+        'orcid' => 'ORCID iD', 'google_scholar' => 'Google Scholar', 'scopus' => 'Scopus Author ID',
+        'researchgate' => 'ResearchGate', 'linkedin' => 'LinkedIn', 'website' => 'Personal website', 'other' => 'Other',
+    ];
+}

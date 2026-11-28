@@ -1,0 +1,86 @@
+@extends('layouts.auth', ['title' => 'Join as an individual', 'width' => 'max-w-3xl'])
+@section('heading', 'Join as an individual')
+@section('intro')
+    Free membership. We only ask for the essentials now. You can complete your academic profile after verifying your e-mail.
+@endsection
+@section('form')
+    <form method="POST" action="{{ route('register.store') }}" class="space-y-10">
+        @csrf
+
+        <fieldset class="space-y-5">
+            <legend class="font-serif text-xl font-semibold">1. About you</legend>
+            <div class="grid gap-5 sm:grid-cols-2">
+                <x-form.field name="given_name" label="Given name(s)" required autocomplete="given-name" />
+                <x-form.field name="family_name" label="Family name" autocomplete="family-name" help="Leave empty if you use a single name." />
+            </div>
+            <div class="space-y-1">
+                <label for="f-country_code" class="block text-sm font-medium">Country<span class="text-bad" aria-hidden="true"> *</span></label>
+                <select id="f-country_code" name="country_code" required class="block w-full rounded-md border border-line bg-paper px-3 py-2 text-sm">
+                    <option value="">Select a country…</option>
+                    @foreach ($countries as $code => $countryName)
+                        <option value="{{ $code }}" @selected(old('country_code') === $code)>{{ $countryName }}</option>
+                    @endforeach
+                </select>
+                @error('country_code')<p class="text-sm text-bad">{{ $message }}</p>@enderror
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend class="font-serif text-xl font-semibold">2. Your academic roles</legend>
+            <p class="mt-1 text-sm text-ink-muted">Select every role that applies, and mark one as your primary role. Roles describe you; they are not verified credentials.</p>
+            @error('roles')<p class="mt-2 text-sm text-bad">{{ $message }}</p>@enderror
+            @error('primary_role')<p class="mt-2 text-sm text-bad">{{ $message }}</p>@enderror
+            <div class="mt-4 grid gap-6 sm:grid-cols-2">
+                @foreach ($roleGroups as $group)
+                    <div>
+                        <p class="eyebrow">{{ $group['label'] }}</p>
+                        <ul class="mt-2 space-y-1.5">
+                            @foreach ($group['roles'] as $role)
+                                <li class="flex items-center justify-between gap-3 text-sm">
+                                    <label class="flex items-center gap-2">
+                                        <input type="checkbox" name="roles[]" value="{{ $role['code'] }}" @checked(in_array($role['code'], old('roles', []), true))>
+                                        {{ $role['name'] }}
+                                    </label>
+                                    <label class="flex items-center gap-1 text-xs text-ink-subtle">
+                                        <input type="radio" name="primary_role" value="{{ $role['code'] }}" @checked(old('primary_role') === $role['code'])>
+                                        primary
+                                    </label>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endforeach
+            </div>
+        </fieldset>
+
+        <fieldset class="space-y-5">
+            <legend class="font-serif text-xl font-semibold">3. Your account</legend>
+            <x-form.field name="email" label="E-mail" type="email" required autocomplete="email" help="Used to sign in. It is never shown on your public profile." />
+            <div class="grid gap-5 sm:grid-cols-2">
+                <x-form.field name="password" label="Password" type="password" required autocomplete="new-password" help="At least 10 characters, with letters and numbers." />
+                <x-form.field name="password_confirmation" label="Confirm password" type="password" required autocomplete="new-password" />
+            </div>
+        </fieldset>
+
+        <fieldset class="space-y-3">
+            <legend class="font-serif text-xl font-semibold">4. Confirmation</legend>
+            <label class="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="age_confirmed" value="1" class="mt-1" @checked(old('age_confirmed'))>
+                <span>I confirm I am at least {{ settings('policy.min_age') }} years old.</span>
+            </label>
+            @error('age_confirmed')<p class="text-sm text-bad">{{ $message }}</p>@enderror
+            <label class="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="terms" value="1" class="mt-1" @checked(old('terms'))>
+                <span>I accept the <a href="{{ url('/terms') }}" class="text-brand underline" target="_blank">Terms of Service</a> and have read the <a href="{{ url('/privacy') }}" class="text-brand underline" target="_blank">Privacy Policy</a>.</span>
+            </label>
+            @error('terms')<p class="text-sm text-bad">{{ $message }}</p>@enderror
+            <p class="text-xs text-ink-subtle">Membership confirms registration with this network. It does not certify academic qualifications, professional licensing, institutional accreditation or research quality.</p>
+        </fieldset>
+
+        <x-form.bot-protection />
+        <button type="submit" class="btn-primary w-full py-3 text-base">Create my free account</button>
+    </form>
+@endsection
+@section('after')
+    <p class="mt-6 text-center text-sm text-ink-muted">Already a member? <a href="{{ route('login') }}" class="font-semibold text-brand underline">Sign in</a></p>
+@endsection

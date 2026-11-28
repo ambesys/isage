@@ -1,0 +1,36 @@
+<?php
+
+namespace Modules\Platform;
+
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Event;
+use Modules\Platform\Events\SettingsUpdated;
+use Modules\Platform\Http\Middleware\HandleInertiaRequests;
+use Modules\Platform\Listeners\ApplyBrandedSender;
+use Modules\Platform\Services\Audit;
+use Modules\Platform\Services\Settings;
+use Modules\Shared\ModuleServiceProvider;
+
+class PlatformServiceProvider extends ModuleServiceProvider
+{
+    protected function moduleName(): string
+    {
+        return 'platform';
+    }
+
+    public function register(): void
+    {
+        $this->app->singleton(Settings::class, fn ($app) => new Settings($app['cache.store']));
+    }
+
+    protected function bootModule(): void
+    {
+        $this->app['router']->aliasMiddleware('inertia', HandleInertiaRequests::class);
+
+        Event::listen(MessageSending::class, ApplyBrandedSender::class);
+
+        Event::listen(SettingsUpdated::class, function (SettingsUpdated $event): void {
+            app(Audit::class)->record('settings.updated', null, $event->changes, $event->actorUserId, $event->actorUserId ? 'admin' : 'system');
+        });
+    }
+}

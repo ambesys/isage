@@ -1,0 +1,69 @@
+<?php
+
+namespace Modules\Identity\Http\Controllers;
+
+use App\Actions\Fortify\UpdateUserPassword;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+use Modules\Identity\Models\UserConsent;
+use Modules\Platform\Services\Audit;
+
+class SettingsController
+{
+    public function security(Request $request): Response
+    {
+        $user = $request->user();
+
+        return Inertia::render('App/Settings/Security', [
+            'twoFactor' => [
+                'enabled' => $user->two_factor_secret !== null,
+                'confirmed' => $user->hasConfirmedTwoFactor(),
+                'required' => $user->can('admin.access'),
+            ],
+            'status' => session('status'),
+            'csrf' => csrf_token(),
+        ]);
+    }
+
+    public function updatePassword(Request $request, UpdateUserPassword $updater, Audit $audit): RedirectResponse
+    {
+        $updater->update($request->user(), $request->only('current_password', 'password', 'password_confirmation'));
+        $audit->record('user.password_changed', $request->user());
+
+        return back()->with('success', 'Password updated.');
+    }
+
+    public function privacy(Request $request): Response
+    {
+        $preferences = $request->user()->preferences;
+
+        return Inertia::render('App/Settings/Privacy', [
+            'preferences' => [
+                'indexing_opt_in' => $preferences->indexing_opt_in,
+                'show_in_directories' => $preferences->show_in_directories,
+            ],
+        ]);
+    }
+
+    public function updatePrivacy(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'indexing_opt_in' => ['required', 'boolean'],
+            'show_in_directories' => ['required', 'boolean'],
+        ]);
+
+        $user = $request->user();
+        $preferences = $user->preferences;
+        $indexingChanged = $preferences->indexing_opt_in !== (bool) $data['indexing_opt_in'];
+
+        $user->preferences()->updateOrCreate(['user_id' => $user->id], $data);
+
+        if ($indexingChanged) {
+            UserConsent::record($user->id, 'search_indexing', (bool) $data['indexing_opt_in']);
+        }
+
+        return back()->with('success', 'Privacy settings saved.');
+    }
+}

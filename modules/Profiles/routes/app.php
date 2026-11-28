@@ -1,0 +1,27 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Modules\Profiles\Http\Controllers\DashboardController;
+use Modules\Profiles\Http\Controllers\ProfileController;
+use Modules\Profiles\Http\Controllers\ProfileItemController;
+
+Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
+    Route::get('/', DashboardController::class)->name('dashboard');
+
+    Route::prefix('/profile')->name('profile.')->group(function () {
+        Route::get('/', [ProfileController::class, 'edit'])->name('edit');
+        Route::get('/preview', [ProfileController::class, 'preview'])->name('preview');
+        Route::put('/basics', [ProfileController::class, 'updateBasics'])->name('basics');
+        Route::put('/username', [ProfileController::class, 'updateUsername'])->name('username');
+        Route::put('/roles', [ProfileController::class, 'updateRoles'])->name('roles');
+        Route::put('/interests', [ProfileController::class, 'updateInterests'])->name('interests');
+        Route::put('/visibility', [ProfileController::class, 'updateVisibility'])->name('visibility');
+        Route::post('/photo', [ProfileController::class, 'uploadPhoto'])->middleware('throttle:20,60')->name('photo');
+        Route::delete('/photo', [ProfileController::class, 'deletePhoto'])->name('photo.destroy');
+
+        Route::get('/{section}', [ProfileItemController::class, 'index'])->name('section');
+        Route::post('/{section}', [ProfileItemController::class, 'store'])->name('section.store');
+        Route::put('/{section}/{ulid}', [ProfileItemController::class, 'update'])->name('section.update');
+        Route::delete('/{section}/{ulid}', [ProfileItemController::class, 'destroy'])->name('section.destroy');
+    });
+});

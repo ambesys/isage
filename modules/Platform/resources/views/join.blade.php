@@ -1,0 +1,33 @@
+@extends('layouts.public', ['title' => 'Join free', 'description' => 'Join free as an individual researcher or educator, or register your academic organization.'])
+
+@section('content')
+    <div class="container-page py-16">
+        <h1 class="text-4xl font-semibold">Join {{ brand('name') }}</h1>
+        <p class="mt-3 max-w-2xl text-lg text-ink-muted">Core membership is free, now and in the future.</p>
+
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+            <div class="card flex flex-col">
+                <h2 class="text-2xl font-semibold">Individual</h2>
+                <p class="mt-2 text-ink-muted">Researchers, scholars, educators, editors, reviewers, librarians and students.</p>
+                <ul class="mt-4 space-y-1 text-sm text-ink-muted">
+                    <li>• An academic profile with a public address</li>
+                    <li>• Several academic roles on one account</li>
+                    <li>• Control over who sees each section of your profile</li>
+                    <li>• A membership number and a certificate anyone can check (coming soon)</li>
+                </ul>
+                <a href="{{ route('register') }}" class="btn-primary mt-6 self-start px-6 py-3">Join as an individual</a>
+            </div>
+            <div class="card flex flex-col">
+                <h2 class="text-2xl font-semibold">Organization</h2>
+                <p class="mt-2 text-ink-muted">Universities, colleges, institutes, laboratories, societies, journals and publishers.</p>
+                <ul class="mt-4 space-y-1 text-sm text-ink-muted">
+                    <li>• An official organization profile</li>
+                    <li>• Several authorised representatives</li>
+                    <li>• Departments and affiliated members</li>
+                    <li>• Reviewed before publication, to prevent impersonation</li>
+                </ul>
+                <a href="{{ route('join.organization') }}" class="btn-secondary mt-6 self-start px-6 py-3">Register an organization</a>
+            </div>
+        </div>
+    </div>
+@endsection

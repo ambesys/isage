@@ -1,0 +1,104 @@
+<script setup>
+import { useForm } from '@inertiajs/vue3';
+import AppLayout from '../../../layouts/AppLayout.vue';
+import Field from '../../../components/Field.vue';
+
+const props = defineProps({
+    organization: Object, departments: Array, representatives: Array, myRole: String, can: Object,
+    types: Array, countries: Object, departmentKinds: Object, roles: Array,
+});
+const o = props.organization;
+const base = `/app/org/${o.ulid}`;
+const details = useForm({
+    official_name: o.official_name, short_name: o.short_name, organization_type_id: o.organization_type_id, description: o.description,
+    country_code: o.country_code, region: o.region, city: o.city, website_url: o.website_url, public_email: o.public_email,
+    address: o.address, established_year: o.established_year,
+});
+const dept = useForm({ kind: 'department', name: '', description: '' });
+const rep = useForm({ email: '', role: 'editor' });
+const logo = useForm({ logo: null });
+const opt = { preserveScroll: true };
+const typeOptions = props.types.map((t) => ({ value: t.id, label: t.name }));
+function uploadLogo(e) { logo.logo = e.target.files[0]; logo.post(`${base}/logo`, { ...opt, forceFormData: true }); }
+const removeDept = (d) => confirm(`Remove ${d.name}?`) && dept.delete(`${base}/departments/${d.ulid}`, opt);
+const removeRep = (r) => confirm(r.is_me ? 'Leave this organization?' : `Remove ${r.name}?`) && rep.delete(`${base}/representatives/${r.id}`, opt);
+</script>
+
+<template>
+    <AppLayout :title="o.official_name">
+        <div class="mb-6 flex flex-wrap items-center gap-3 text-sm">
+            <span class="rounded-full border border-line bg-paper px-3 py-1">{{ o.type }}</span>
+            <span class="rounded-full border border-line bg-paper px-3 py-1">Status: {{ o.status }}</span>
+            <span class="rounded-full border border-line bg-paper px-3 py-1">Your role: {{ myRole }}</span>
+            <a v-if="o.public_url" :href="o.public_url" class="text-brand underline">View public page</a>
+        </div>
+        <p v-if="!can.update" class="mb-6 text-sm text-ink-muted">You have read-only access to this workspace.</p>
+
+        <form class="card space-y-5" @submit.prevent="details.put(base, opt)">
+            <h2 class="text-xl font-semibold">Organization details</h2>
+            <fieldset :disabled="!can.update" class="space-y-5">
+                <Field v-model="details.official_name" label="Official name" required :error="details.errors.official_name" />
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <Field v-model="details.short_name" label="Short name" :error="details.errors.short_name" />
+                    <Field v-model="details.organization_type_id" type="select" label="Type" :options="typeOptions" :error="details.errors.organization_type_id" />
+                </div>
+                <div class="grid gap-5 sm:grid-cols-3">
+                    <Field v-model="details.country_code" type="select" label="Country" :options="countries" :error="details.errors.country_code" />
+                    <Field v-model="details.region" label="Region" :error="details.errors.region" />
+                    <Field v-model="details.city" label="City" :error="details.errors.city" />
+                </div>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <Field v-model="details.website_url" type="url" label="Website" :error="details.errors.website_url" />
+                    <Field v-model="details.public_email" type="email" label="Public contact e-mail" :error="details.errors.public_email" />
+                </div>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <Field v-model="details.address" label="Address" :error="details.errors.address" />
+                    <Field v-model="details.established_year" type="number" label="Year established" :error="details.errors.established_year" />
+                </div>
+                <Field v-model="details.description" type="textarea" label="Description" :error="details.errors.description" />
+                <button v-if="can.update" class="btn-primary" :disabled="details.processing">Save details</button>
+            </fieldset>
+        </form>
+
+        <section v-if="can.update" class="card mt-6">
+            <h2 class="text-xl font-semibold">Logo</h2>
+            <div class="mt-3 flex items-center gap-4">
+                <img v-if="o.logo_url" :src="o.logo_url" alt="Current logo" class="h-16 w-16 rounded border border-line object-contain" />
+                <label class="btn-secondary cursor-pointer">Upload logo<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="uploadLogo" /></label>
+            </div>
+            <p v-if="logo.errors.logo" class="mt-2 text-sm text-bad">{{ logo.errors.logo }}</p>
+        </section>
+
+        <section class="card mt-6">
+            <h2 class="text-xl font-semibold">Faculties, departments &amp; units</h2>
+            <ul v-if="departments.length" class="mt-3 divide-y divide-line text-sm">
+                <li v-for="d in departments" :key="d.ulid" class="flex justify-between py-2">
+                    <span><strong>{{ d.name }}</strong> <span class="text-ink-subtle">· {{ departmentKinds[d.kind] }}</span></span>
+                    <button v-if="can.update" type="button" class="text-bad underline" @click="removeDept(d)">Remove</button>
+                </li>
+            </ul>
+            <form v-if="can.update" class="mt-4 grid gap-3 sm:grid-cols-[10rem_1fr_auto] sm:items-end" @submit.prevent="dept.post(`${base}/departments`, { ...opt, onSuccess: () => dept.reset('name', 'description') })">
+                <Field v-model="dept.kind" type="select" label="Kind" :options="departmentKinds" />
+                <Field v-model="dept.name" label="Name" :error="dept.errors.name" />
+                <button class="btn-secondary" :disabled="dept.processing">Add unit</button>
+            </form>
+        </section>
+
+        <section class="card mt-6">
+            <h2 class="text-xl font-semibold">Representatives</h2>
+            <ul class="mt-3 divide-y divide-line text-sm">
+                <li v-for="r in representatives" :key="r.id" class="flex justify-between py-2">
+                    <span>{{ r.name }} <span class="text-ink-subtle">· {{ r.role }}</span><span v-if="r.is_me" class="text-ink-subtle"> (you)</span></span>
+                    <button v-if="can.manageRepresentatives || r.is_me" type="button" class="text-bad underline" @click="removeRep(r)">{{ r.is_me ? 'Leave' : 'Remove' }}</button>
+                </li>
+            </ul>
+            <p v-if="rep.errors.member" class="mt-2 text-sm text-bad">{{ rep.errors.member }}</p>
+            <form v-if="can.manageRepresentatives" class="mt-4 grid gap-3 sm:grid-cols-[1fr_10rem_auto] sm:items-end" @submit.prevent="rep.post(`${base}/representatives`, { ...opt, onSuccess: () => rep.reset('email') })">
+                <Field v-model="rep.email" type="email" label="Member's account e-mail" :error="rep.errors.email || rep.errors.role" />
+                <Field v-model="rep.role" type="select" label="Role" :options="roles" />
+                <button class="btn-secondary" :disabled="rep.processing">Add</button>
+            </form>
+            <p class="mt-3 text-xs text-ink-subtle">Representatives must already be verified members. Owners can grant any role; admins can add editors and viewers.</p>
+        </section>
+    </AppLayout>
+</template>

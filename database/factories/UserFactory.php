@@ -2,10 +2,10 @@
 
 namespace Database\Factories;
 
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Modules\Identity\Models\User;
 
 /**
  * @extends Factory<User>
@@ -41,5 +41,19 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    public function suspended(): static
+    {
+        return $this->state(fn () => ['status' => 'suspended']);
+    }
+
+    /** Staff member with confirmed two-factor authentication. */
+    public function staff(string $role = 'platform_admin'): static
+    {
+        return $this->state(fn () => [
+            'two_factor_secret' => encrypt('TESTSECRETTESTSECRET'),
+            'two_factor_confirmed_at' => now(),
+        ])->afterCreating(fn (User $user) => $user->assignRole($role));
     }
 }

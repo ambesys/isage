@@ -1,0 +1,81 @@
+<?php
+
+namespace Modules\Profiles\Services;
+
+use Illuminate\Support\Facades\DB;
+use Modules\Profiles\Models\IndividualProfile;
+use Modules\Profiles\Support\ProfileSections;
+use Modules\Profiles\Support\ViewerContext;
+
+/**
+ * Builds the data for a profile page as seen by a given viewer. Sections the
+ * viewer may not see are never loaded into the output at all.
+ */
+class ProfilePresenter
+{
+    public function __construct(
+        private readonly ProfileVisibility $visibility,
+        private readonly ProfileItems $items,
+    ) {}
+
+    /** @return array<string, mixed> */
+    public function present(IndividualProfile $profile, ViewerContext $viewer): array
+    {
+        $profile->loadMissing(['user.academicRoles', 'photo', 'sectionVisibility']);
+        $can = fn (string $section) => $this->visibility->canViewSection($viewer, $profile, $section);
+
+        $sections = [];
+        foreach (ProfileSections::SECTIONS as $key => $label) {
+            if (! $can($key)) {
+                continue;
+            }
+
+            $content = match (true) {
+                $key === 'about' => $profile->bio ? ['text' => $profile->bio] : null,
+                $key === 'roles' => ($roles = $profile->user->academicRoles->pluck('name')->all()) ? ['list' => $roles] : null,
+                $key === 'interests' => ($interests = $this->interests($profile->user_id)) ? ['tags' => $interests] : null,
+                ProfileSections::isItemSection($key) => ($rows = $this->itemSummaries($profile->user_id, $key)) ? ['items' => $rows] : null,
+                default => null,
+            };
+
+            if ($content !== null) {
+                $sections[] = ['key' => $key, 'label' => $label, 'visibility' => $profile->visibilityFor($key)->value] + $content;
+            }
+        }
+
+        $primaryRole = $profile->user->primaryRole()?->name;
+
+        return [
+            'profile' => $profile,
+            'name' => $profile->display_name,
+            'headline' => $profile->headline,
+            'primary_role' => $can('roles') ? $primaryRole : null,
+            'location' => implode(', ', array_filter([$profile->city, $profile->countryName()])),
+            'photo_url' => $profile->photo?->url(),
+            'sections' => $sections,
+            'viewer' => $viewer,
+            'member_since' => $profile->user->created_at->format('F Y'),
+        ];
+    }
+
+    /** @return array<int, string> */
+    private function interests(int $userId): array
+    {
+        return DB::table('profile_research_interests')
+            ->join('research_interests', 'research_interests.id', '=', 'profile_research_interests.research_interest_id')
+            ->where('user_id', $userId)
+            ->orderBy('profile_research_interests.sort_order')
+            ->pluck('research_interests.name')
+            ->all();
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function itemSummaries(int $userId, string $section): array
+    {
+        $model = ProfileSections::model($section);
+
+        return $model::query()->where('user_id', $userId)->orderBy('sort_order')->orderByDesc('id')->get()
+            ->map(fn ($item) => $this->items->summary($item, $section))
+            ->all();
+    }
+}
