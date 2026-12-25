@@ -4,7 +4,7 @@
 <h2>What we do</h2>
 <ul>
 <li>Give every eligible academic a free, professional profile that they control.</li>
-<li>Issue a permanent membership number and a digital certificate that anyone can check.</li>
+<li>Issue a permanent {{ id_label() }} and a digital certificate that anyone can check.</li>
 <li>Help people and institutions find one another and work together.</li>
 <li>Verify specific claims, such as an affiliation, with evidence and say exactly what was checked.</li>
 </ul>

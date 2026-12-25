@@ -23,7 +23,7 @@
 2. Every write route gets an **authorization test** proving another account can't perform it.
 3. Every public route gets a **leak test**: private markers seeded into a fixture must not appear in HTML/JSON.
 4. Integration adapters are tested with **recorded fixtures**. CI makes no live provider calls.
-5. Concurrency-sensitive code (membership number allocation) is tested on MySQL with parallel processes.
+5. Concurrency-sensitive code (public ID allocation) is tested on MySQL with parallel processes.
 6. Tests are only reported as passing after they have actually been run, with output quoted in `PROJECT_PROGRESS.md`.
 
 ## Coverage map (PRD Part 21 acceptance criteria → phase)
@@ -31,7 +31,7 @@
 | PRD acceptance area | Phase | Status |
 |---|---|---|
 | Brand configurable, no hardcoded identity | 0 | ✅ tested |
-| Individual membership (register, verify, roles, number, certificate, QR, profile, visibility) | 1–2 | ✅ (number allocation, lifecycle, PDF + QR, /verify privacy rules; QR decoded once by hand) |
+| Individual membership (register, verify, roles, number, certificate, QR, profile, visibility) | 1–2 | ✅ (ID allocation, lifecycle, PDF + QR, /verify privacy rules; QR decoded once by hand) |
 | Organization membership (register, claim, review, representatives, SEO metadata) | 1–2, 4 | ✅ incl. evidence-based claims, domain checks, invitations; SEO metadata Phase 4 |
 | Scholarly identity (ORCID link, add/claim publications) | 3 | planned |
 | Search (find each entity type, filters, pagination, no private leaks) | 4 | planned |
@@ -47,5 +47,5 @@
 - The test configs set `memory_limit=512M`: DomPDF makes the full suite exceed PHP's 128 MB default.
 - `issuedMember()` (tests/Helpers.php) creates a member with an issued membership; with the sync queue the certificate PDF is rendered too.
 - One-time codes and invitation tokens are read back from faked notifications (`Notification::fake()`), never from the database (only hashes are stored).
-- `tests/Concurrency/AllocatorConcurrencyTest.php` starts 6 worker processes (`allocate-worker.php`) that each issue 20 memberships at once, then checks every number is unique and the sequence has no gaps. It also checks the UNIQUE and CHECK constraints. It needs MySQL 8.4 and runs in CI.
+- `tests/Concurrency/AllocatorConcurrencyTest.php` starts 6 worker processes (`allocate-worker.php`) that each issue 20 memberships at once, then checks every ID is unique and valid. It runs twice: with the real generator, and with all workers drawing from 400 IDs so that collisions are certain. It also checks the UNIQUE and CHECK constraints. It needs MySQL 8.4 and runs in CI.
 - Not automated: visual review of the PDF (checked once by rendering to PNG and decoding the QR code with macOS CoreImage), real e-mail delivery, browser E2E.

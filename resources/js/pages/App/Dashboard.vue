@@ -35,7 +35,7 @@ defineProps({
                 <p class="text-sm text-ink-muted">Visibility: <strong>{{ profileVisibility }}</strong></p>
                 <a :href="publicUrl" class="btn-secondary w-full">View public profile</a>
                 <a href="/app/profile/preview?as=public" class="btn-secondary w-full">Preview as a visitor</a>
-                <p class="text-xs text-ink-subtle">Membership numbers and certificates are being introduced in the next release.</p>
+                <p class="text-xs text-ink-subtle">Your {{ $page.props.platform.settings.brand.short_name }} ID and certificate are on the Membership page.</p>
             </section>
         </div>
     </AppLayout>

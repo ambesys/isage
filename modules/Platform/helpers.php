@@ -23,3 +23,13 @@ if (! function_exists('brand')) {
         return app(Settings::class)->get('brand.'.$key, $default);
     }
 }
+
+if (! function_exists('id_label')) {
+    /**
+     * Public name of a member's or organization's ID, e.g. "{short name} ID".
+     */
+    function id_label(): string
+    {
+        return brand('short_name').' ID';
+    }
+}

@@ -13,9 +13,10 @@ use Modules\Membership\Enums\HolderType;
 use Modules\Membership\Enums\MembershipStatus;
 use Modules\Organizations\Models\Organization;
 use Modules\Shared\Concerns\HasPublicUlid;
+use Modules\Shared\Support\PublicId;
 
 /**
- * Never deleted: closed memberships keep their number reserved forever.
+ * Never deleted: closed memberships keep their public ID reserved forever.
  *
  * @property int $id
  * @property string $ulid
@@ -23,8 +24,7 @@ use Modules\Shared\Concerns\HasPublicUlid;
  * @property int|null $user_id
  * @property int|null $organization_id
  * @property int $membership_type_id
- * @property string|null $membership_number
- * @property int|null $sequence_value
+ * @property string|null $public_id 12 (person) or 9 (organization) characters, no dashes
  * @property MembershipStatus $status
  * @property Carbon|null $activated_at
  * @property Carbon|null $expires_at
@@ -55,7 +55,6 @@ class Membership extends Model
             'expires_at' => 'datetime',
             'closed_at' => 'datetime',
             'public_name_on_verify' => 'boolean',
-            'sequence_value' => 'integer',
         ];
     }
 
@@ -98,6 +97,12 @@ class Membership extends Model
     public function isIndividual(): bool
     {
         return $this->holder_type === HolderType::Individual;
+    }
+
+    /** The public ID with dashes, for screens, e-mails and print. */
+    public function displayId(): ?string
+    {
+        return $this->public_id === null ? null : PublicId::display($this->public_id);
     }
 
     /** The holder's current name (live, not the snapshot). */

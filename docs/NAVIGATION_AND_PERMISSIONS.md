@@ -28,7 +28,7 @@ Directories (index, filterable, paginated)          Detail pages (canonical)
 /collaborations             (Phase 5a)               /collaborations/{shortid}-{slug}
 
 Org sub-pages: /organization/{slug}/people  /departments  /publications  /events
-Verification: /verify  (lookup form)  ·  /verify/{membership-number}  (+ ?c={certificate-ulid} from QR)
+Verification: /verify  (lookup form)  ·  /verify/{ID}  (person, organization or credential)
 
 Auth (noindex): /login  /join  /join/individual  /join/organization  /forgot-password  /reset-password/{token}  /email/verify
 System: /sitemap.xml (index)  /sitemaps/{type}-{n}.xml  /robots.txt  /up
@@ -58,7 +58,7 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 /app/profile                 Edit profile (tabs: Identity · Roles · Affiliations · Experience · Qualifications · Interests ·
                              Publications · Links & identifiers · Contact) — each section has a visibility selector
 /app/profile/preview         Preview as: Public / Member / Connection
-/app/membership              Membership number, status, certificate download/regenerate, verification link
+/app/membership              iSage ID, status, certificate download/rebuild/replace, verification link
 /app/verification            My claims: status per claim, submit new, respond to "more info"
 /app/publications            List · Add manually · Import by DOI · Suggestions to confirm · Claims · Corrections
 /app/identities              ORCID (when enabled), external profile links
@@ -79,7 +79,7 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 ```
 /admin                       Dashboard (PRD 11.2 metrics, all DB-driven)
 /admin/members               Search, view, suspend/restore, roles, membership actions
-/admin/memberships           Lifecycle, number formats, certificates, templates, revocations
+/admin/memberships           Lifecycle, certificates (rebuild, replace), templates, revocations
 /admin/organizations         List, merge duplicates, representatives, claims queue
 /admin/verification          Queue (filter by kind/age/assignee), claim review screen, reason codes
 /admin/publications          Records, merge duplicates, corrections queue, import logs
@@ -89,7 +89,7 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 /admin/seo                   SEO dashboard, metadata overrides, redirects, sitemap runs, robots rules
 /admin/integrations          Provider status, flags, sync jobs/logs, terms-review record
 /admin/reports               Analytics, CSV exports (permission-gated, logged)
-/admin/settings              Branding (name, logo, colours), contact, email display, membership prefix/formats,
+/admin/settings              Branding (name, logo, colours), contact, email display,
                              policies & versions, feature flags, reference data (roles, types, subjects, reserved slugs)
 /admin/staff                 Admin users, roles, permissions
 /admin/audit                 Audit log explorer

@@ -28,7 +28,7 @@ Brand colours are validated on save: they must be `#RRGGBB` with **≥ 4.5:1 con
 |---|---|---|
 | `--font-serif` | Iowan Old Style, Palatino, Georgia, Noto Serif | Headings (h1–h3), brand wordmark |
 | `--font-sans` | system-ui stack | Body, UI |
-| `--font-mono` | ui-monospace stack | Identifiers (membership numbers, DOIs, ORCID iDs) |
+| `--font-mono` | ui-monospace stack | Identifiers (public IDs, DOIs, ORCID iDs) |
 
 ## Components (utilities)
 

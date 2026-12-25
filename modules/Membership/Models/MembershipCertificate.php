@@ -7,10 +7,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Modules\Membership\Enums\CertificateStatus;
 use Modules\Shared\Concerns\HasPublicUlid;
+use Modules\Shared\Support\PublicId;
 
 /**
+ * The ULID is internal; `public_id` is what is printed, shared and verified.
+ * Rebuilding the PDF raises `revision` and keeps the ID and issue date.
+ *
  * @property int $id
  * @property string $ulid
+ * @property string $public_id 16 characters, no dashes
+ * @property int $revision
  * @property int $membership_id
  * @property int $certificate_template_id
  * @property int $template_version
@@ -32,19 +38,25 @@ class MembershipCertificate extends Model
     use HasPublicUlid;
 
     protected $fillable = [
-        'membership_id', 'certificate_template_id', 'template_version', 'issued_at', 'status', 'revoked_at', 'revoke_reason',
+        'public_id', 'membership_id', 'certificate_template_id', 'template_version', 'revision', 'issued_at', 'status', 'revoked_at', 'revoke_reason',
         'pdf_path', 'pdf_sha256', 'generated_at', 'name_on_certificate', 'category_on_certificate', 'roles_snapshot',
     ];
 
     protected function casts(): array
     {
         return [
+            'revision' => 'integer',
             'issued_at' => 'datetime',
             'revoked_at' => 'datetime',
             'generated_at' => 'datetime',
             'status' => CertificateStatus::class,
             'roles_snapshot' => 'array',
         ];
+    }
+
+    public function displayId(): string
+    {
+        return PublicId::display($this->public_id);
     }
 
     /** @return BelongsTo<Membership, $this> */

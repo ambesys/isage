@@ -66,7 +66,7 @@
             <h2 id="how" class="text-2xl font-semibold">How membership works</h2>
             <ol class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 <li class="card"><p class="eyebrow">Step 1</p><h3 class="mt-2 font-semibold">Register free</h3><p class="mt-2 text-sm text-ink-muted">Create an account and choose your academic roles.</p></li>
-                <li class="card"><p class="eyebrow">Step 2</p><h3 class="mt-2 font-semibold">Verify your e-mail</h3><p class="mt-2 text-sm text-ink-muted">Your permanent membership number is issued.</p></li>
+                <li class="card"><p class="eyebrow">Step 2</p><h3 class="mt-2 font-semibold">Verify your e-mail</h3><p class="mt-2 text-sm text-ink-muted">Your permanent {{ id_label() }} is issued.</p></li>
                 <li class="card"><p class="eyebrow">Step 3</p><h3 class="mt-2 font-semibold">Get your certificate</h3><p class="mt-2 text-sm text-ink-muted">A digital certificate with a QR code that anyone can check.</p></li>
                 <li class="card"><p class="eyebrow">Step 4</p><h3 class="mt-2 font-semibold">Build your profile</h3><p class="mt-2 text-sm text-ink-muted">Add affiliations and publications, and choose who sees each section.</p></li>
             </ol>

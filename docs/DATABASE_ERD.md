@@ -25,7 +25,8 @@ erDiagram
   membership_types ||--o{ memberships : classifies
   users ||--o| memberships : "individual member"
   organizations ||--o| memberships : "org member"
-  membership_number_sequences ||--o{ memberships : allocates
+  public_ids ||--o| memberships : "reserves ID"
+  public_ids ||--o| membership_certificates : "reserves ID"
   memberships ||--o{ membership_certificates : issues
   certificate_templates ||--o{ membership_certificates : renders
   memberships ||--o{ membership_status_history : logs

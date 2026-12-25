@@ -87,18 +87,32 @@ class MembershipController
             GenerateCertificate::dispatch($membership->id, 'name_change', $request->user()->id);
         }
 
-        return back()->with('success', 'Membership settings saved.'.($latinChanged ? ' A new certificate is being prepared.' : ''));
+        return back()->with('success', 'Membership settings saved.'.($latinChanged ? ' Your certificate is being rebuilt with the new name.' : ''));
     }
 
-    public function regenerate(Request $request, Membership $membership): RedirectResponse
+    /** New PDF, same certificate ID and issue date. */
+    public function rebuild(Request $request, Membership $membership): RedirectResponse
+    {
+        $this->queueCertificate($request, $membership, replace: false);
+
+        return back()->with('success', 'Your certificate is being rebuilt. Its ID, issue date and QR code stay the same.');
+    }
+
+    /** New certificate ID; every copy of the old one shows "replaced". */
+    public function replace(Request $request, Membership $membership): RedirectResponse
+    {
+        $this->queueCertificate($request, $membership, replace: true);
+
+        return back()->with('success', 'A new certificate is being prepared. Copies of the old one will show "replaced".');
+    }
+
+    private function queueCertificate(Request $request, Membership $membership, bool $replace): void
     {
         $this->authorizeManage($request->user(), $membership);
         abort_unless($membership->status === MembershipStatus::Active, 404);
 
         $this->consumeRegeneration($membership);
-        GenerateCertificate::dispatch($membership->id, 'member_request', $request->user()->id);
-
-        return back()->with('success', 'A new certificate is being prepared. The previous one is marked as replaced.');
+        GenerateCertificate::dispatch($membership->id, 'member_request', $request->user()->id, $replace);
     }
 
     public function download(Request $request, MembershipCertificate $certificate): StreamedResponse
@@ -116,7 +130,7 @@ class MembershipController
         $this->authorizeManage($request->user(), $certificate->membership);
         abort_unless($certificate->status === CertificateStatus::Valid && $certificate->pdf_path, 404);
 
-        $url = URL::temporarySignedRoute('certificates.shared', now()->addDays(7), ['certificate' => $certificate->ulid]);
+        $url = URL::temporarySignedRoute('certificates.shared', now()->addDays(7), ['certificate' => $certificate->public_id]);
         $audit->record('certificate.share_link_created', $certificate, ['expires_in_days' => 7]);
 
         return back()->with('share_url', $url)->with('success', 'Share link created. It works for 7 days.');

@@ -84,6 +84,18 @@ class Organization extends Model
         return $this->hasMany(OrganizationClaim::class);
     }
 
+    /**
+     * Everything except profiles imported from ROR that nobody has claimed (D6).
+     *
+     * @param  Builder<Organization>  $query
+     * @return Builder<Organization>
+     */
+    public function scopeClaimed(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $w) => $w->where('created_via', '!=', 'ror_import')
+            ->orWhereHas('claims', fn (Builder $c) => $c->where('status', 'approved')));
+    }
+
     /** @return HasMany<OrganizationInvitation, $this> */
     public function invitations(): HasMany
     {

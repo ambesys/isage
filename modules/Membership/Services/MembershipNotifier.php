@@ -19,7 +19,7 @@ class MembershipNotifier
             'membership_activated',
             'Membership activated',
             [
-                ($membership->isIndividual() ? 'Your' : $membership->holderName().'’s').' membership number is '.$membership->membership_number.'.',
+                ($membership->isIndividual() ? 'Your' : $membership->holderName().'’s').' '.id_label().' is '.$membership->displayId().'.',
                 'Your certificate is being prepared and will be ready shortly. Anyone can check the membership at the verification page.',
             ],
             'View membership',
@@ -32,7 +32,7 @@ class MembershipNotifier
         $this->send($membership, new PlatformNotice(
             'certificate_ready',
             'Your membership certificate is ready',
-            ['Certificate '.$certificate->ulid.' for membership '.$membership->membership_number.' can now be downloaded.'],
+            ['Certificate '.$certificate->displayId().' for '.id_label().' '.$membership->displayId().' can now be downloaded.'],
             'Download certificate',
             $this->membershipUrl($membership),
         ));
@@ -49,7 +49,7 @@ class MembershipNotifier
             MembershipStatus::Pending => 'Membership pending',
         };
 
-        $lines = ['Membership '.$membership->membership_number.' is now '.$to->value.'.'];
+        $lines = ['The membership with '.id_label().' '.$membership->displayId().' is now '.$to->value.'.'];
         if ($reason) {
             $lines[] = 'Reason: '.$reason;
         }

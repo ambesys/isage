@@ -51,7 +51,7 @@ it('serves the Inertia member shell with public brand props only', function () {
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Dev/UiKit')
             ->where('platform.settings.brand.name', brand('name'))
-            ->has('platform.settings.membership.prefix')
+            ->missing('platform.settings.membership')
             ->missing('platform.settings.email')
             ->missing('platform.settings.contact.integration_contact_email')
             ->missing('platform.settings.seo'));

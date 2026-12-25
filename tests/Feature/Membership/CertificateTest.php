@@ -14,6 +14,8 @@ use Modules\Membership\Models\MembershipCertificate;
 use Modules\Membership\Services\CertificateName;
 use Modules\Membership\Services\CertificateRenderer;
 use Modules\Notifications\Notifications\PlatformNotice;
+use Modules\Shared\Enums\PublicIdKind;
+use Modules\Shared\Support\PublicId;
 
 beforeEach(fn () => Storage::fake('private_documents'));
 
@@ -26,7 +28,7 @@ it('generates a PDF certificate on the private disk with a QR to the verify URL'
     $pdf = Storage::disk('private_documents')->get($certificate->pdf_path);
     expect($pdf)->toStartWith('%PDF')
         ->and($certificate->pdf_sha256)->toBe(hash('sha256', $pdf))
-        ->and($certificate->pdf_path)->toBe("certificates/{$certificate->ulid}.pdf")
+        ->and($certificate->pdf_path)->toBe("certificates/{$certificate->ulid}-1.pdf")
         ->and($certificate->name_on_certificate)->toBe('Ada Lovelace')
         ->and($certificate->category_on_certificate)->toBe('Educator')
         ->and($certificate->status)->toBe(CertificateStatus::Valid);
@@ -40,8 +42,8 @@ it('renders the brand from the database, the QR SVG and the mandatory disclaimer
     $certificate = membershipOf($user)->currentCertificate()->firstOrFail();
 
     $html = view('membership::certificate.pdf', [
-        'brandName' => brand('name'), 'primary' => '#1F4E79', 'accent' => '#8A5A00', 'logo' => null, 'name' => 'X', 'number' => 'N',
-        'category' => 'C', 'holderLabel' => 'Member', 'issued' => 'today', 'certificateId' => $certificate->ulid, 'statusAtIssue' => 'Active',
+        'brandName' => brand('name'), 'primary' => '#1F4E79', 'accent' => '#8A5A00', 'logo' => null, 'name' => 'X', 'idLabel' => id_label(), 'memberId' => 'N',
+        'category' => 'C', 'holderLabel' => 'Member', 'issued' => 'today', 'certificateId' => $certificate->displayId(), 'statusAtIssue' => 'Active',
         'body' => 'b', 'disclaimer' => strtr(CertificateTemplate::activeFor(HolderType::Individual)->disclaimer_text, ['{brand}' => brand('name'), '{verify_url}' => 'u']),
         'verifyUrl' => 'u', 'qr' => 'data:image/svg+xml;base64,x',
     ])->render();
@@ -50,18 +52,65 @@ it('renders the brand from the database, the QR SVG and the mandatory disclaimer
         ->toContain('It is not an academic degree, licence, accreditation')
         ->not->toContain('certified');
 
-    $svg = app(CertificateRenderer::class)->qrSvg('https://example.test/verify/NET-1?c=ABC');
+    $svg = app(CertificateRenderer::class)->qrSvg('https://example.test/verify/ABC');
     expect($svg)->toContain('<svg');
 });
 
-it('supersedes the previous certificate when a new one is generated', function () {
+it('rebuilds a certificate in place: same ID, issue date and category, new PDF', function () {
+    $user = issuedMember(['name' => 'Before Name']);
+    $membership = membershipOf($user);
+    $first = $membership->currentCertificate()->firstOrFail();
+    $user->update(['name' => 'After Name']);
+    $this->actingAs($user)->put('/app/profile/roles', ['roles' => ['phd_scholar'], 'primary' => 'phd_scholar'])->assertSessionHasNoErrors();
+    $this->travel(3)->days();
+
+    GenerateCertificate::dispatchSync($membership->id, 'test');
+
+    $rebuilt = MembershipCertificate::query()->where('membership_id', $membership->id)->sole();
+    expect($rebuilt->public_id)->toBe($first->public_id)
+        ->and($rebuilt->issued_at->equalTo($first->issued_at))->toBeTrue()
+        ->and($rebuilt->category_on_certificate)->toBe('Educator')
+        ->and($rebuilt->name_on_certificate)->toBe('After Name')
+        ->and($rebuilt->revision)->toBe(2)
+        ->and($rebuilt->pdf_path)->not->toBe($first->pdf_path)
+        ->and(Storage::disk('private_documents')->allFiles('certificates'))->toBe([$rebuilt->pdf_path])
+        ->and($rebuilt->pdf_sha256)->toBe(hash('sha256', Storage::disk('private_documents')->get($rebuilt->pdf_path)));
+});
+
+it('rebuilds every valid certificate from the command without changing IDs or reviving revoked ones', function () {
+    $a = membershipOf(issuedMember());
+    $b = membershipOf(issuedMember());
+    $b->currentCertificate()->firstOrFail()->forceFill(['status' => CertificateStatus::Revoked])->save();
+    $before = MembershipCertificate::query()->orderBy('id')->get(['public_id', 'status', 'issued_at'])->toArray();
+
+    $this->artisan('membership:regenerate-certificates --force')->assertSuccessful();
+
+    expect(MembershipCertificate::query()->orderBy('id')->get(['public_id', 'status', 'issued_at'])->toArray())->toBe($before)
+        ->and($a->currentCertificate()->value('revision'))->toBe(2)
+        ->and($b->certificates()->value('revision'))->toBe(1);
+});
+
+it('keeps the previous PDF when a rebuild fails', function () {
+    $membership = membershipOf(issuedMember());
+    $before = $membership->currentCertificate()->firstOrFail();
+    $this->mock(CertificateRenderer::class)->shouldReceive('render')->andThrow(new RuntimeException('PDF engine failed'));
+
+    expect(fn () => GenerateCertificate::dispatchSync($membership->id, 'test'))->toThrow(RuntimeException::class)
+        ->and($before->fresh()->getAttributes())->toBe($before->getAttributes())
+        ->and(Storage::disk('private_documents')->exists($before->pdf_path))->toBeTrue();
+});
+
+it('replaces a certificate with a new ID', function () {
     $user = issuedMember();
     $membership = membershipOf($user);
     $first = $membership->currentCertificate()->firstOrFail();
 
-    GenerateCertificate::dispatchSync($membership->id, 'test');
+    $this->actingAs($user)->post("/app/membership/{$membership->ulid}/replace")->assertSessionHasNoErrors();
 
+    $new = $membership->currentCertificate()->firstOrFail();
     expect($first->fresh()->status)->toBe(CertificateStatus::Superseded)
+        ->and($new->public_id)->not->toBe($first->public_id)
+        ->and(PublicId::kindOf($new->public_id))->toBe(PublicIdKind::Credential)
         ->and(MembershipCertificate::query()->where('membership_id', $membership->id)->where('status', 'valid')->count())->toBe(1);
 });
 
@@ -107,7 +156,7 @@ it('stops serving superseded certificates', function () {
     $user = issuedMember();
     $membership = membershipOf($user);
     $old = $membership->currentCertificate()->firstOrFail();
-    GenerateCertificate::dispatchSync($membership->id);
+    GenerateCertificate::dispatchSync($membership->id, 'test', replace: true);
 
     $this->actingAs($user)->get("/app/membership/certificates/{$old->ulid}/download")->assertNotFound();
 });
@@ -122,33 +171,33 @@ it('creates a 7-day signed share link that stops working when the certificate is
     auth()->logout();
 
     $this->get($url)->assertOk()->assertHeader('content-type', 'application/pdf');
-    $this->get("/certificates/{$certificate->ulid}/shared")->assertForbidden(); // unsigned
+    $this->get("/certificates/{$certificate->public_id}/shared")->assertForbidden(); // unsigned
 
     $this->travel(8)->days();
     $this->get($url)->assertForbidden();
     $this->travelBack();
 
-    GenerateCertificate::dispatchSync($membership->id);
-    $this->get(URL::temporarySignedRoute('certificates.shared', now()->addDay(), ['certificate' => $certificate->ulid]))->assertNotFound();
+    GenerateCertificate::dispatchSync($membership->id, 'test', replace: true);
+    $this->get(URL::temporarySignedRoute('certificates.shared', now()->addDay(), ['certificate' => $certificate->public_id]))->assertNotFound();
 });
 
-it('rate-limits member-requested regeneration', function () {
+it('rate-limits member-requested rebuilds and replacements together', function () {
     settings()->set(['membership.certificate_regenerations_per_30_days' => 2]);
     $user = issuedMember();
     $membership = membershipOf($user);
 
-    $this->actingAs($user)->post("/app/membership/{$membership->ulid}/regenerate")->assertSessionHasNoErrors();
-    $this->actingAs($user)->post("/app/membership/{$membership->ulid}/regenerate")->assertSessionHasNoErrors();
-    $this->actingAs($user)->post("/app/membership/{$membership->ulid}/regenerate")->assertSessionHasErrors('certificate');
+    $this->actingAs($user)->post("/app/membership/{$membership->ulid}/rebuild")->assertSessionHasNoErrors();
+    $this->actingAs($user)->post("/app/membership/{$membership->ulid}/replace")->assertSessionHasNoErrors();
+    $this->actingAs($user)->post("/app/membership/{$membership->ulid}/rebuild")->assertSessionHasErrors('certificate');
 
-    expect(MembershipCertificate::query()->where('membership_id', $membership->id)->count())->toBe(3);
+    expect(MembershipCertificate::query()->where('membership_id', $membership->id)->count())->toBe(2);
 });
 
 it('does not let another member change someone else\'s membership', function () {
     $membership = membershipOf(issuedMember());
 
     $this->actingAs(member())->put("/app/membership/{$membership->ulid}", ['public_name_on_verify' => true])->assertNotFound();
-    $this->actingAs(member())->post("/app/membership/{$membership->ulid}/regenerate")->assertNotFound();
+    $this->actingAs(member())->post("/app/membership/{$membership->ulid}/replace")->assertNotFound();
 });
 
 it('shows the organization membership only to its representatives', function () {

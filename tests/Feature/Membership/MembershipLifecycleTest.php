@@ -2,7 +2,6 @@
 
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -15,15 +14,12 @@ use Modules\Membership\Actions\IssueMembership;
 use Modules\Membership\Enums\MembershipStatus;
 use Modules\Membership\Jobs\GenerateCertificate;
 use Modules\Membership\Models\Membership;
-use Modules\Membership\Models\MembershipNumberFormat;
-use Modules\Membership\Models\MembershipNumberSequence;
-use Modules\Membership\Models\MembershipType;
-use Modules\Membership\Services\MembershipNumberAllocator;
-use Modules\Membership\Services\NumberFormats;
 use Modules\Notifications\Notifications\PlatformNotice;
 use Modules\Organizations\Events\OrganizationApproved;
 use Modules\Organizations\Models\OrganizationType;
 use Modules\Platform\Models\AuditLog;
+use Modules\Shared\Enums\PublicIdKind;
+use Modules\Shared\Support\PublicId;
 
 beforeEach(function () {
     Storage::fake('private_documents');
@@ -45,16 +41,15 @@ it('creates a pending membership at registration and issues it when the e-mail i
     $membership = Membership::query()->sole();
 
     expect($membership->status)->toBe(MembershipStatus::Pending)
-        ->and($membership->membership_number)->toBeNull();
+        ->and($membership->public_id)->toBeNull();
 
     $user = $membership->user;
     $user->markEmailAsVerified();
     event(new Verified($user));
 
     $membership->refresh();
-    $year = now()->format('Y');
     expect($membership->status)->toBe(MembershipStatus::Active)
-        ->and($membership->membership_number)->toBe("NET-RS-{$year}-000001")
+        ->and(PublicId::kindOf($membership->public_id))->toBe(PublicIdKind::Person)
         ->and($membership->type->code)->toBe('RS')
         ->and($membership->history()->count())->toBe(1)
         ->and(AuditLog::query()->where('action', 'membership.issued')->exists())->toBeTrue();
@@ -62,16 +57,11 @@ it('creates a pending membership at registration and issues it when the e-mail i
     Queue::assertPushed(GenerateCertificate::class, fn ($job) => $job->membershipId === $membership->id);
 });
 
-it('freezes the category from the primary role at issuance (D3)', function (string $roleCode, string $expected) {
+it('takes the category from the primary role (D3)', function (string $roleCode, string $expected) {
     $user = member();
     $user->academicRoles()->sync([AcademicRole::query()->where('code', $roleCode)->value('id') => ['is_primary' => true]]);
 
-    $membership = app(IssueMembership::class)->forUser($user->fresh());
-    expect($membership->type->code)->toBe($expected);
-
-    // Later role changes do not alter an issued membership.
-    $user->academicRoles()->sync([AcademicRole::query()->where('code', 'undergraduate_student')->value('id') => ['is_primary' => true]]);
-    expect(app(IssueMembership::class)->forUser($user->fresh())->membership_number)->toBe($membership->membership_number);
+    expect(app(IssueMembership::class)->forUser($user->fresh())->type->code)->toBe($expected);
 })->with([
     ['professor', 'ED'],
     ['phd_scholar', 'RS'],
@@ -79,70 +69,44 @@ it('freezes the category from the primary role at issuance (D3)', function (stri
     ['undergraduate_student', 'ST'],
 ]);
 
-it('uses one global yearly sequence across categories and the prefix from settings', function () {
-    settings()->set(['membership.prefix' => 'ABC']);
-    $a = issuedMember();
-    $b = member();
-    $b->academicRoles()->sync([AcademicRole::query()->where('code', 'phd_scholar')->value('id') => ['is_primary' => true]]);
-    app(IssueMembership::class)->forUser($b->fresh());
+it('updates the category when the primary role changes, keeps the ID and audits it', function () {
+    $user = issuedMember();
+    $before = membershipOf($user);
 
-    $year = now()->format('Y');
-    expect(membershipOf($a)->membership_number)->toBe("ABC-ED-{$year}-000001")
-        ->and(membershipOf($b)->membership_number)->toBe("ABC-RS-{$year}-000002")
-        ->and(MembershipNumberSequence::query()->where('scope_key', $year)->value('last_value'))->toBe(2);
+    $this->actingAs($user)->put('/app/profile/roles', ['roles' => ['phd_scholar', 'professor'], 'primary' => 'phd_scholar'])->assertSessionHasNoErrors();
+
+    $after = membershipOf($user);
+    expect($before->type->code)->toBe('ED')
+        ->and($after->type->code)->toBe('RS')
+        ->and($after->public_id)->toBe($before->public_id)
+        ->and(AuditLog::query()->where('action', 'membership.category_changed')->sole()->changes)->toEqual(['from' => 'ED', 'to' => 'RS']);
+
+    // Saving roles without a change of category records nothing.
+    $this->actingAs($user)->put('/app/profile/roles', ['roles' => ['phd_scholar'], 'primary' => 'phd_scholar']);
+    expect(AuditLog::query()->where('action', 'membership.category_changed')->count())->toBe(1);
 });
 
-it('creates a new format version when the prefix changes, without touching issued numbers', function () {
-    $first = issuedMember();
-    $number = membershipOf($first)->membership_number;
+it('updates the category when an organization changes its type', function () {
+    $owner = member();
+    $org = organization([], $owner);
+    $membership = app(IssueMembership::class)->forOrganization($org);
 
-    settings()->set(['membership.prefix' => 'NEWP']);
-    $second = issuedMember();
+    $this->actingAs($owner)->put("/app/org/{$org->ulid}", [
+        'official_name' => $org->official_name, 'country_code' => 'NL',
+        'organization_type_id' => OrganizationType::query()->where('code', 'academic_journal')->value('id'),
+    ])->assertSessionHasNoErrors();
 
-    expect(membershipOf($first)->fresh()->membership_number)->toBe($number)
-        ->and(membershipOf($second)->membership_number)->toStartWith('NEWP-')
-        ->and(MembershipNumberFormat::query()->count())->toBe(2)
-        ->and(MembershipNumberFormat::query()->where('is_current', true)->value('prefix'))->toBe('NEWP');
+    expect($membership->fresh()->type->code)->toBe('JR')
+        ->and($membership->fresh()->public_id)->toBe($membership->public_id)
+        ->and(AuditLog::query()->where('action', 'membership.category_changed')->exists())->toBeTrue();
 });
 
-it('never reuses a number, even after a rolled-back issuance', function () {
-    $type = MembershipType::query()->where('code', 'RS')->firstOrFail();
-
-    try {
-        DB::transaction(function () use ($type) {
-            app(MembershipNumberAllocator::class)->allocate($type, now());
-            throw new RuntimeException('boom');
-        });
-    } catch (RuntimeException) {
-    }
-
-    $member = issuedMember();
-    // SQLite rolls the sequence back too; the guarantee is uniqueness, not gap-freeness.
-    expect(Membership::query()->where('membership_number', membershipOf($member)->membership_number)->count())->toBe(1);
-});
-
-it('enforces membership number uniqueness at the database level', function () {
+it('enforces public ID uniqueness at the database level', function () {
     $a = membershipOf(issuedMember());
     $b = membershipOf(issuedMember());
 
-    $b->forceFill(['membership_number' => $a->membership_number])->save();
+    $b->forceFill(['public_id' => $a->public_id])->save();
 })->throws(UniqueConstraintViolationException::class);
-
-it('validates number patterns', function (string $pattern, string $scope, bool $ok) {
-    expect(NumberFormats::validatePattern($pattern, $scope) === null)->toBe($ok);
-})->with([
-    ['{PREFIX}-{CODE}-{YYYY}-{SEQ:6}', 'global_year', true],
-    ['{PREFIX}/{YYYY}/{CODE}{SEQ:7}', 'type_year', true],
-    ['{PREFIX}-{CODE}-{SEQ:6}', 'global_year', false],          // no year: numbers would repeat every year
-    ['{PREFIX}-{CODE}-{YYYY}', 'global_year', false],           // no sequence
-    ['{PREFIX}-{CODE}-{YYYY}-{SEQ:3}', 'global_year', false],   // too short
-    ['{PREFIX}-{CODE}-{YYYY}-{SEQ:6}<x>', 'global_year', false], // illegal characters
-    ['{PREFIX}-{CODE}-{YYYY}-{SEQ:6}', 'weekly', false],
-]);
-
-it('formats numbers from the pattern', function () {
-    expect(NumberFormats::format('{PREFIX}-{CODE}-{YYYY}-{SEQ:6}', 'NET', 'RS', 2026, 123))->toBe('NET-RS-2026-000123');
-});
 
 it('applies the lifecycle rules, records history and notifies the member', function () {
     Notification::fake();
@@ -205,7 +169,8 @@ it('issues an organization membership when its claim is approved', function () {
     event(new OrganizationApproved($org->fresh()));
 
     $membership = Membership::query()->where('organization_id', $org->id)->sole();
-    expect($membership->membership_number)->toBe('NET-JR-'.now()->format('Y').'-000001')
+    expect(PublicId::kindOf($membership->public_id))->toBe(PublicIdKind::Organization)
+        ->and($membership->type->code)->toBe('JR')
         ->and($membership->holder_type->value)->toBe('organization');
 });
 
@@ -216,4 +181,18 @@ it('backfills members verified before Phase 2', function () {
 
     expect(Membership::query()->where('user_id', $user->id)->count())->toBe(1)
         ->and(membershipOf($user)->status)->toBe(MembershipStatus::Active);
+});
+
+it('never gives an ID to an unclaimed organization imported from ROR (D6)', function () {
+    $unclaimed = organization(['created_via' => 'ror_import']);
+    $claimed = organization(['created_via' => 'ror_import']);
+    $claimed->claims()->create(['claimant_user_id' => member()->id, 'kind' => 'existing', 'claimant_position' => 'Registrar', 'status' => 'approved']);
+    $rejected = organization(['created_via' => 'ror_import']);
+    $rejected->claims()->create(['claimant_user_id' => member()->id, 'kind' => 'existing', 'claimant_position' => 'Registrar', 'status' => 'rejected']);
+    $registered = organization();
+
+    $this->artisan('membership:backfill')->assertSuccessful();
+
+    expect(Membership::query()->whereNotNull('organization_id')->pluck('organization_id')->sort()->values()->all())->toBe([$claimed->id, $registered->id])
+        ->and(fn () => app(IssueMembership::class)->forOrganization($unclaimed))->toThrow(RuntimeException::class);
 });

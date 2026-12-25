@@ -20,5 +20,5 @@
 <h2>Your documents</h2>
 <p>Documents are encrypted before they are stored, can be opened only by authorised verification staff through short-lived links, and every view is logged. They are deleted {{ settings('verification.evidence_retention_days') }} days after the final decision; you can also withdraw a request and delete them at once. Organization representatives never see your documents. Work e-mail confirmations keep only the domain, not your address, and expire after {{ settings('verification.work_email_valid_months') }} months.</p>
 <h2>Checking a membership</h2>
-<p>Anyone can check a membership number on the <a href="{{ url('/verify') }}">verification page</a>. The member's name is shown only if they allow it, or to someone who scanned the QR code on that member's certificate.</p>
+<p>Anyone can check {{ id_label() }}s and certificate IDs on the <a href="{{ url('/verify') }}">verification page</a>. The member's name is shown only if they allow it, or to someone who has the certificate and checks its QR code or certificate ID.</p>
 @endsection

@@ -88,12 +88,12 @@ class SendAccountNotifications
                 'The download link works for '.$event->context['days'].' days and only while you are signed in.',
             ], 'Download your data', (string) $event->context['url']),
             'deletion_scheduled' => new PlatformNotice('data_request', 'Your account is scheduled for deletion', [
-                'Your account and profile will be deleted on '.$event->context['scheduled_for'].' (UTC). Your membership number stays reserved and will show as closed.',
+                'Your account and profile will be deleted on '.$event->context['scheduled_for'].' (UTC). Your '.id_label().' stays reserved and will show as closed.',
                 'Changed your mind? Cancel any time before then on the Your data page.',
             ], 'Cancel deletion', url('/app/settings/data')),
             'deletion_cancelled' => new PlatformNotice('data_request', 'Account deletion cancelled', ['Your account will not be deleted and is active again.']),
             'deletion_completed' => new PlatformNotice('data_request', 'Your account has been deleted', [
-                'Your account, profile and documents have been removed. Your former membership number now shows as closed.',
+                'Your account, profile and documents have been removed. Your former '.id_label().' now shows as closed.',
                 'This is the last message we will send to this address.',
             ]),
             default => null,

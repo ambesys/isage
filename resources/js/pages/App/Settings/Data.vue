@@ -28,7 +28,7 @@ const del = useForm({ password: '', reason: '', confirm: false });
                     <button type="button" class="btn-primary" @click="router.post('/app/settings/data/delete/cancel', {}, { preserveScroll: true })">Cancel deletion</button>
                 </template>
                 <template v-else>
-                    <p class="text-sm text-ink-muted">After {{ coolingOffDays }} days your profile, documents and personal details are removed. You can cancel during that time. Your membership number is never reused: it will show as "closed" on the verification page, without your name. Consider downloading your data first.</p>
+                    <p class="text-sm text-ink-muted">After {{ coolingOffDays }} days your profile, documents and personal details are removed. You can cancel during that time. Your {{ $page.props.platform.settings.brand.short_name }} ID is never reused: it will show as "closed" on the verification page, without your name. Consider downloading your data first.</p>
                     <p v-if="isStaff" class="text-sm text-warn">Staff accounts must have their staff roles removed before they can be deleted.</p>
                     <form v-else class="space-y-3" @submit.prevent="del.post('/app/settings/data/delete', { preserveScroll: true, onSuccess: () => del.reset() })">
                         <Field v-model="del.reason" type="textarea" label="Why are you leaving? (optional)" :maxlength="1000" />

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Modules\Membership\Models\CertificateTemplate;
 use Modules\Membership\Models\Membership;
 use Modules\Platform\Models\BrandAsset;
+use Modules\Shared\Support\PublicId;
 use Throwable;
 
 /**
@@ -20,27 +21,28 @@ use Throwable;
  */
 class CertificateRenderer
 {
-    /** Numbers only contain A–Z, 0–9, "-" and "/" (NumberFormats::validatePattern), so they are URL-safe as-is. */
-    public static function verifyUrl(string $number, ?string $certificateUlid = null): string
+    /** Canonical form: uppercase, no dashes. Works for people, organizations and credentials. */
+    public static function verifyUrl(string $publicId): string
     {
-        return url('/verify/'.$number).($certificateUlid ? '?c='.$certificateUlid : '');
+        return url('/verify/'.$publicId);
     }
 
     /**
-     * @param  array{ulid: string, name: string, category: string, issued_at: CarbonInterface}  $certificate
+     * @param  array{public_id: string, name: string, category: string, issued_at: CarbonInterface}  $certificate
      */
     public function render(Membership $membership, CertificateTemplate $template, array $certificate): string
     {
-        $number = (string) $membership->membership_number;
-        $verifyUrl = self::verifyUrl($number, $certificate['ulid']);
+        $memberId = (string) $membership->displayId();
+        $verifyUrl = self::verifyUrl($certificate['public_id']);
 
         $replace = [
             '{brand}' => (string) brand('name'),
             '{member_name}' => $certificate['name'],
-            '{membership_number}' => $number,
+            '{id_label}' => id_label(),
+            '{member_id}' => $memberId,
             '{category}' => $certificate['category'],
             '{issue_date}' => $certificate['issued_at']->format('j F Y'),
-            '{verify_url}' => self::verifyUrl($number),
+            '{verify_url}' => $verifyUrl,
         ];
 
         return Pdf::loadView('membership::certificate.pdf', [
@@ -49,11 +51,12 @@ class CertificateRenderer
             'accent' => (string) brand('accent_color'),
             'logo' => $this->logoDataUri(),
             'name' => $certificate['name'],
-            'number' => $number,
+            'idLabel' => id_label(),
+            'memberId' => $memberId,
             'category' => $certificate['category'],
             'holderLabel' => $membership->isIndividual() ? 'Member' : 'Organization member',
             'issued' => $certificate['issued_at']->format('j F Y'),
-            'certificateId' => $certificate['ulid'],
+            'certificateId' => PublicId::display($certificate['public_id']),
             'statusAtIssue' => ucfirst($membership->status->value),
             'body' => strtr($template->body_text, $replace),
             'disclaimer' => strtr($template->disclaimer_text, $replace),

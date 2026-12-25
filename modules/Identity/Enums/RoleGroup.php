@@ -4,7 +4,7 @@ namespace Modules\Identity\Enums;
 
 /**
  * Groups academic roles for directories (/researchers, /educators) and the
- * membership category code frozen at issuance (Phase 2, decision D3).
+ * membership category, which follows the primary role (decision D3).
  */
 enum RoleGroup: string
 {

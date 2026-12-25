@@ -10,7 +10,7 @@ MySQL 8.4, InnoDB, `utf8mb4` / `utf8mb4_0900_ai_ci`, strict mode. All times are 
 | Public ID | `ulid CHAR(26) UNIQUE` on every entity exposed publicly or via the API. |
 | Slugs | `slug VARCHAR(191) UNIQUE` (per type). Old slugs go to `slug_history` and produce a 301. |
 | Timestamps | `created_at`, `updated_at` on all tables except pure pivots and append-only logs (`created_at` only). |
-| Soft deletes | `deleted_at` on user-owned content and core entities (marked **SD**). Never on logs, sequences or audit tables. |
+| Soft deletes | `deleted_at` on user-owned content and core entities (marked **SD**). Never on logs, the public ID register or audit tables. |
 | Status | MySQL `VARCHAR(32)` backed by PHP enums (not DB ENUM), so adding states doesn't need an `ALTER`. |
 | FKs | Always declared. `ON DELETE RESTRICT` by default. `CASCADE` only for pure child/pivot rows. `SET NULL` for optional references. |
 | Visibility | `visibility VARCHAR(16)` = `public / members / connections / private`. |
@@ -96,7 +96,8 @@ erDiagram
   membership_types ||--o{ memberships : classifies
   users ||--o| memberships : "individual member"
   organizations ||--o| memberships : "org member"
-  membership_number_sequences ||--o{ memberships : allocates
+  public_ids ||--o| memberships : "reserves ID"
+  public_ids ||--o| membership_certificates : "reserves ID"
   memberships ||--o{ membership_certificates : issues
   certificate_templates ||--o{ membership_certificates : renders
   memberships ||--o{ membership_status_history : logs
@@ -109,23 +110,17 @@ membership_types
   name · holder_type varchar(16)   -- individual | organization
   description · is_active · sort_order · timestamps
 
-membership_number_formats          -- configurable, versioned
-  id PK · prefix varchar(16)       -- "NET" placeholder, from brand settings
-  pattern varchar(64)              -- "{PREFIX}-{CODE}-{YYYY}-{SEQ:6}"
-  sequence_scope varchar(16)       -- global_year (recommended) | type_year
-  effective_from date · is_current tinyint · timestamps
-
-membership_number_sequences        -- row-locked allocator
-  id PK · scope_key varchar(64) UQ -- e.g. "2026" or "RS-2026"
-  last_value bigint unsigned · timestamps
+public_ids                         -- Platform module; append-only register of every ID ever issued (D3)
+  id PK · value varchar(16) UQ     -- uppercase, no dashes
+  kind varchar(16) IX              -- organization | person | credential
+  format_version tinyint · created_at
 
 memberships  (SD-not used: never deleted, only anonymized)
   id PK · ulid UQ
   holder_type varchar(16) · user_id ? FK→users UQ · organization_id ? FK→organizations UQ
   CHECK (exactly one of user_id / organization_id)
-  membership_type_id FK            -- primary category FROZEN at issuance (D3)
-  membership_number varchar(40) UQ -- immutable once set; NULL while pending
-  number_format_id FK · sequence_value bigint
+  membership_type_id FK            -- category; follows the primary role / organization type (D3)
+  public_id varchar(16) UQ         -- immutable once set; NULL while pending
   status varchar(16) IX            -- pending | active | suspended | revoked | expired | closed
   activated_at ? · expires_at ? (NULL for free tier) · closed_at ?
   display_name_snapshot ?          -- name at time of issue (anonymized on deletion)
@@ -138,12 +133,13 @@ membership_status_history          -- append-only, audit
 certificate_templates
   id PK · ulid · name · holder_type · membership_type_id ? FK
   version int · layout json        -- blocks, fonts, colours; brand values resolved at render
-  body_text text                   -- with placeholders {member_name} {membership_number} {issue_date}
+  body_text text                   -- with placeholders {member_name} {id_label} {member_id} {issue_date}
   disclaimer_text text             -- PRD 4.5 disclaimer; required, non-empty
   is_active · created_by FK→users · timestamps
 
 membership_certificates
-  id PK · ulid UQ (= certificate identifier shown on PDF & in QR)
+  id PK · ulid UQ (internal) · public_id varchar(16) UQ (printed on the PDF and in the QR)
+  revision int                     -- raised by a rebuild; ID and issue date stay
   membership_id FK · certificate_template_id FK
   issued_at · status varchar(16) IX  -- valid | superseded | revoked
   revoked_at ? · revoke_reason ?
@@ -153,21 +149,20 @@ membership_certificates
   IX(membership_id, status)
 
 certificate_verifications          -- lightweight log of public lookups (rate-limit + abuse analytics)
-  id PK · membership_id ? FK · certificate_id ? FK · lookup_key_hash · via varchar(8) (qr|manual|api)
+  id PK · membership_id ? FK · certificate_id ? FK · lookup_key_hash · via varchar(8) (web|api)
   result varchar(16) · ip_hash · created_at   -- retained 90 days
 ```
 
 **Allocation algorithm** (inside `IssueMembership` action):
 ```
 DB::transaction:
-  seq = SELECT * FROM membership_number_sequences WHERE scope_key=? FOR UPDATE   (insert-if-missing with INSERT IGNORE first)
-  seq.last_value += 1; save
-  membership.membership_number = format(prefix, type.code, year, seq.last_value)
+  repeat (max 20): id = random well-formed ID; INSERT IGNORE INTO public_ids; stop when 1 row was inserted
+  membership.public_id = id
   membership.status = active; save  -- UQ constraint is the final guard
   history row; audit row
 after commit: dispatch GenerateCertificate job
 ```
-Gaps after a rollback are acceptable. A number is never decremented or reused.
+The unique index decides who gets an ID. The transaction retries on a deadlock (up to 5 times), which two processes drawing the same ID can cause on MySQL. An ID is never reused.
 
 ## 3. Organizations
 
@@ -581,5 +576,5 @@ search_queries           query_hash, query_text (truncated, no PII), result_coun
 - **Audit required on:** users (status, email), memberships, certificates, verification_*, organization_members, organization_claims, publication_authors (link changes), moderation_*, platform_settings, redirects, integrations.
 - **Encrypted columns** (Laravel `encrypted` cast): contact values, 2FA secrets, OAuth tokens, message bodies, evidence filenames, session notes.
 - **Index strategy:** FK columns indexed. Every directory filter column (`country_code`, `organization_type_id`, `status`, `verification_status`, `published_year`, `publication_type`) indexed. Composite `(is_indexable, updated_at)` on all sitemap-eligible tables. FULLTEXT on directory search fields until Meilisearch.
-- **Constraint tests:** Pest tests assert UQ/FK/CHECK behaviour on MySQL 8.4 (duplicate membership number, concurrent allocation, double-claimed DOI).
+- **Constraint tests:** Pest tests assert UQ/FK/CHECK behaviour on MySQL 8.4 (duplicate public ID, concurrent allocation, double-claimed DOI).
 - **Approximate table count:** about 135 including framework and reference tables. Phase 1–4 need about 75 of them.

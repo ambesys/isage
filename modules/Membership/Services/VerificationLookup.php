@@ -8,85 +8,109 @@ use Modules\Membership\Enums\MembershipStatus;
 use Modules\Membership\Models\CertificateVerification;
 use Modules\Membership\Models\Membership;
 use Modules\Membership\Models\MembershipCertificate;
+use Modules\Shared\Enums\PublicIdKind;
+use Modules\Shared\Support\PublicId;
 
 /**
- * Public membership verification with the D4 privacy rules:
- * an individual's name is shown only if they allow it, or if the visitor
- * arrived through the QR code of one of this membership's certificates.
+ * Public verification with the D4 privacy rules:
+ * - a person's ID shows the name only if they allow it, and never reveals
+ *   that the person holds a credential or its ID;
+ * - a credential ID shows the name printed on it;
+ * - a replaced credential shows nothing except that it was replaced.
  * The same payload feeds the HTML page and the JSON endpoint.
  */
 class VerificationLookup
 {
-    public static function normalise(string $number): string
-    {
-        return mb_strtoupper(trim(preg_replace('/\s+/', '', $number) ?? ''));
-    }
-
     /** @return array<string, mixed> */
-    public function lookup(string $number, ?string $certificateUlid, string $via, Request $request): array
+    public function lookup(string $input, string $via, Request $request): array
     {
-        $number = self::normalise($number);
-        $membership = strlen($number) <= 40
-            ? Membership::query()->with(['type', 'user', 'organization'])->where('membership_number', $number)->first()
-            : null;
+        $id = PublicId::normalise($input);
+        $kind = PublicId::kindOf($id);
 
-        $certificate = null;
-        if ($membership && $certificateUlid && preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/i', $certificateUlid)) {
-            $certificate = MembershipCertificate::query()->where('membership_id', $membership->id)->where('ulid', strtoupper($certificateUlid))->first();
-        }
+        $certificate = $kind === PublicIdKind::Credential
+            ? MembershipCertificate::query()->with(['membership.type', 'membership.user', 'membership.organization'])->where('public_id', $id)->first()
+            : null;
+        $membership = match ($kind) {
+            null => null,
+            PublicIdKind::Credential => $certificate?->membership,
+            default => Membership::query()->with(['type', 'user', 'organization'])->where('public_id', $id)->first(),
+        };
+
+        $result = match (true) {
+            $certificate !== null => $this->credential($certificate),
+            $membership !== null => $this->holder($membership),
+            // Anyone can compute the check character, so telling a typo from an unknown ID reveals nothing.
+            default => ['found' => false, 'reason' => $kind ? 'not_found' : (PublicId::lookalike($id) ?? 'invalid')],
+        };
 
         CertificateVerification::query()->create([
             'membership_id' => $membership?->id,
             'certificate_id' => $certificate?->id,
-            'lookup_key_hash' => hash_hmac('sha256', $number, (string) config('app.key')),
-            'via' => $via === 'api' ? 'api' : ($certificate ? 'qr' : 'manual'),
-            'result' => $membership ? $membership->status->value : 'not_found',
+            'lookup_key_hash' => hash_hmac('sha256', $id, (string) config('app.key')),
+            'via' => $via,
+            'result' => $result['status_code'] ?? $result['reason'],
             'ip_hash' => $request->ip() ? hash_hmac('sha256', $request->ip(), (string) config('app.key')) : null,
         ]);
 
-        if (! $membership) {
-            return ['found' => false, 'number' => $number, 'checked_at' => now()->toIso8601String()];
-        }
-
-        [$name, $withheld] = $this->name($membership, $certificate);
-
-        return [
-            'found' => true,
-            'number' => $membership->membership_number,
-            'holder_type' => $membership->holder_type->value,
-            'status' => $membership->status->publicLabel(),
-            'status_code' => $membership->status === MembershipStatus::Active ? 'valid' : $membership->status->value,
-            'category' => $membership->type->name,
-            'name' => $name,
-            'name_withheld' => $withheld,
-            'member_since' => $membership->activated_at?->toDateString(),
-            'expires_at' => $membership->expires_at?->toDateString(),
-            'certificate' => $certificate ? [
-                'id' => $certificate->ulid,
-                'status' => $certificate->status->value,
-                'issued_at' => $certificate->issued_at->toDateString(),
-                'replaced' => $certificate->status === CertificateStatus::Superseded,
-            ] : null,
+        return $result + [
+            'id' => $kind ? $id : trim($input),
+            'id_display' => $kind ? PublicId::display($id) : trim($input),
+            'kind' => $kind?->value,
             'checked_at' => now()->toIso8601String(),
         ];
     }
 
-    /** @return array{0: ?string, 1: bool} */
-    private function name(Membership $membership, ?MembershipCertificate $certificate): array
+    /** @return array<string, mixed> */
+    private function holder(Membership $membership): array
     {
-        if ($membership->status === MembershipStatus::Closed) {
-            return [null, true];
+        $name = match (true) {
+            $membership->status === MembershipStatus::Closed => null,
+            // Organization names are public information.
+            ! $membership->isIndividual(), $membership->public_name_on_verify => $membership->holderName(),
+            default => null,
+        };
+
+        return [
+            'found' => true,
+            'holder_type' => $membership->holder_type->value,
+            'status' => $membership->status->publicLabel(),
+            'status_code' => $this->statusCode($membership),
+            'category' => $membership->type->name,
+            'name' => $name,
+            'name_withheld' => $name === null,
+            'member_since' => $membership->activated_at?->toDateString(),
+            'expires_at' => $membership->expires_at?->toDateString(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function credential(MembershipCertificate $certificate): array
+    {
+        // Members replace a certificate to cancel copies they shared: no name, holder or successor.
+        if ($certificate->status === CertificateStatus::Superseded) {
+            return ['found' => true, 'status' => 'Replaced', 'status_code' => 'replaced'];
         }
 
-        // Organization names are public information.
-        if (! $membership->isIndividual()) {
-            return [$membership->holderName(), false];
-        }
+        $membership = $certificate->membership;
+        $revoked = $certificate->status === CertificateStatus::Revoked;
+        $name = $membership->status === MembershipStatus::Closed ? null : $certificate->name_on_certificate;
 
-        if ($certificate) {
-            return [$certificate->name_on_certificate, false];
-        }
+        return [
+            'found' => true,
+            'holder_type' => $membership->holder_type->value,
+            'status' => $revoked && $membership->status !== MembershipStatus::Closed ? 'Revoked' : $membership->status->publicLabel(),
+            'status_code' => $revoked && $membership->status !== MembershipStatus::Closed ? 'revoked' : $this->statusCode($membership),
+            'category' => $certificate->category_on_certificate,
+            'name' => $name,
+            'name_withheld' => $name === null,
+            'issued_at' => $certificate->issued_at->toDateString(),
+            'member_id' => $membership->displayId(),
+            'membership_status' => $membership->status->publicLabel(),
+        ];
+    }
 
-        return $membership->public_name_on_verify ? [$membership->holderName(), false] : [null, true];
+    private function statusCode(Membership $membership): string
+    {
+        return $membership->status === MembershipStatus::Active ? 'valid' : $membership->status->value;
     }
 }

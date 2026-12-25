@@ -11,9 +11,24 @@
 
 ---
 
+## Public IDs (2026-12-24, D3/D4 amended)
+
+Branch `isage-public-ids`. **Merge only after the MySQL concurrency test passes in CI.** This replaces the numbering, `?c=` links and number formats described under Phase 2 below.
+
+- **IDs:** `PublicId` (format, check character) in Shared; `PublicIdGenerator`, `PublicIdAllocator` and the `public_ids` register in Platform. Rules are in PRD 4.3.
+- **Certificates:** Rebuild keeps the ID, issue date and category. Replace gives a new ID, and the old one shows "replaced" only. A failed rebuild leaves the old PDF in place.
+- **Category:** follows the primary role or organization type, audited as `membership.category_changed`.
+- **Fixed:** `membership:backfill` skips unclaimed ROR imports (D6), and issuing to one is refused.
+- **Removed:** the `membership.prefix` setting, the number format page, the sequence and format tables. `/api/v1/memberships/verify?number=` is now `/api/v1/verify?id=`.
+- **Migration:** existing test records get new IDs. Run `php artisan membership:regenerate-certificates` afterwards. It cannot be reversed.
+- **Found by running on MySQL:** two processes drawing the same ID could deadlock, so issuing now retries. The old concurrency worker also exited with success after an error; it now fails.
+- **Accepted:** Luhn mod 32 does not catch a swapped neighbouring 0 and Z.
+
+Tests: SQLite 304 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed. MySQL 8.4 in CI: not run yet. Larastan, Pint and build OK.
+
 ## Decisions and additions (2026-12-24)
 
-- **Brand:** iSage, prefix ISG, isage.org. To be entered in admin; `config/platform.php` keeps its placeholders.
+- **Brand:** iSage, isage.org. To be entered in admin; `config/platform.php` keeps its placeholders.
 - **D11 amended:** same Oracle VM as ioro.org, fully isolated, at `/var/www/isage.org` on its own disk. The capacity check passed: about 10.4 GB RAM available, about 3.5 GB budgeted. Nothing is deployed. See `DEPLOYMENT_SHARED_VM.md`.
 - **Repository:** private, `github.com/ambesys/isage`.
 - **Platform plan review:** the owner approved all 17 recommendations. The resulting rules are in PRD 2.2, 2.4, 4.3, 5.1, 11.5 and Part 20. Unchanged:
@@ -33,7 +48,7 @@
 
 ### Backlog
 
-- Admin: regenerate-all certificates button (rate-limited, audited). Acceptance: rebuilt PDFs keep the same membership number, issue date and certificate ULID, so existing QR codes keep working.
+- Admin: regenerate-all certificates button (rate-limited, audited). Acceptance: rebuilt PDFs keep the same certificate ID and issue date, so existing QR codes keep working. The command `membership:regenerate-certificates` now meets this; only the button is missing.
 
 ---
 

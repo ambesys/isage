@@ -4,7 +4,7 @@
 
 **Document purpose:** Complete product and engineering blueprint for building an independent international academic networking and membership platform.
 
-**Product name:** iSage, "The Global Society of Scholars" (decided 2026-12-24). Domain: isage.org. Membership prefix: ISG. The formal name, "International Society of Academics for Global Engagement", appears only on legal pages and in the footer. Brand values are stored in the database and entered in Admin → Settings & branding. Do not hardcode them in the application; `config/platform.php` keeps its placeholders.
+**Product name:** iSage, "The Global Society of Scholars" (decided 2026-12-24). Domain: isage.org. The formal name, "International Society of Academics for Global Engagement", appears only on legal pages and in the footer. Brand values are stored in the database and entered in Admin → Settings & branding. Do not hardcode them in the application; `config/platform.php` keeps its placeholders.
 
 **Platform type:** International academic community, professional membership network, research discovery and institutional connection platform.
 
@@ -26,7 +26,7 @@ The platform should enable researchers, research scholars, professors, lecturers
 
 The platform must be more than a researcher directory or social networking website. It should be an integrated academic identity, membership, discovery and collaboration ecosystem.
 
-Every eligible individual should be able to register for free, create an academic profile, receive a unique membership number, generate a verifiable digital membership certificate, list academic achievements and publications, connect with other members and discover relevant organizations.
+Every eligible individual should be able to register for free, create an academic profile, receive a unique iSage ID, generate a verifiable digital membership certificate, list academic achievements and publications, connect with other members and discover relevant organizations.
 
 Institutions, journals and publishers should be able to establish official organizational profiles and connect with researchers, editors, reviewers and academic communities.
 
@@ -187,7 +187,7 @@ Free membership should include:
 - Account registration.
 - Academic profile creation.
 - Public profile URL.
-- Membership number.
+- iSage ID.
 - Digital membership certificate.
 - Certificate verification page.
 - Basic publication listing.
@@ -264,7 +264,7 @@ The homepage should contain:
 
 Platform statistics must be calculated from real database records.
 
-Do not display fabricated counters, invented membership numbers or placeholder testimonials in production.
+Do not display fabricated counters, invented member IDs or placeholder testimonials in production.
 
 ## 3.3 Public directory pages
 
@@ -313,7 +313,7 @@ Each individual profile should support:
 - City or region (optional).
 - Primary language.
 - Public contact options.
-- Academic membership number.
+- iSage ID.
 - Membership category.
 - Membership status.
 
@@ -494,32 +494,31 @@ After registration:
 
 Organization membership should follow a separate workflow.
 
-## 4.3 Membership numbers
+## 4.3 Public IDs
 
-Generate unique, permanent membership numbers.
+Amended 2026-12-24. Replaces prefixed, sequential membership numbers.
 
-Use configurable prefixes.
+| Kind | Format | Issued |
+|---|---|---|
+| Person | 4-4-4 (11 random characters + check) | When the member's email is verified |
+| Organization (all types) | 3-3-3 (8 random + check), never starting with 0 | On an approved claim or membership, never for unclaimed ROR imports |
+| Credential (certificates, badges, recognitions, awards, attendance) | 4-4-4-4 (15 random + check) | With each credential |
 
-Example formats:
-
-- NET-RS-2026-000001
-- NET-ED-2026-000002
-- NET-UN-2026-000003
-- NET-JR-2026-000004
-- NET-PB-2026-000005
-
-These are examples only. The actual brand prefix must be configurable.
-
-iSage numbers use the prefix ISG and the two-letter category codes, for example ISG-RS-2027-000123. The category is frozen when the number is issued. Membership levels (see Phase 6–7 additions) never change the number.
+- Alphabet: Crockford Base32 (0-9 and A-Z without I, L, O and U), uppercase. The last character is a Luhn mod 32 check.
+- Accepted gap: the check does not notice a neighbouring 0 and Z being swapped. It catches every other swap of neighbours and every single wrong character.
+- Input is accepted in any case, with or without dashes; O is read as 0, and I and L as 1. IDs are stored in uppercase without dashes and shown with dashes.
+- At least 2 letters and 2 digits. Candidates containing offensive words are discarded.
+- No prefix, category or year. Type, category and membership level are fields and never change the ID.
+- The category follows the member's primary role or the organization's type. Changes go in the audit log. Certificates keep the category printed at issue.
+- Label: "iSage ID" for people and organizations (the short name comes from the brand settings), "Certificate ID" for certificates.
+- ROR, ISSN, ORCID and DOI identifiers are stored alongside and never replaced.
 
 Requirements:
 
-- Unique database constraint.
-- Sequential or safely allocated number generation.
-- Transaction-safe allocation.
-- No duplicate numbers under concurrent registration.
-- Membership number must never be reused.
-- Membership number must not reveal private user information.
+- Random allocation with a unique index and retry, inside the issuing transaction.
+- No duplicates under concurrent registration (tested on MySQL).
+- An ID is never reused or changed.
+- An ID reveals nothing about its holder.
 - Historical membership records must remain auditable.
 
 ## 4.4 Digital membership certificates
@@ -530,13 +529,13 @@ Certificate contents:
 
 - Platform name and logo.
 - Member name or organization name.
-- Membership number.
+- iSage ID of the holder.
 - Membership category.
 - Date of issue.
 - Current status.
 - Verification URL.
 - QR code.
-- Certificate identifier.
+- Certificate ID.
 
 Generate PDF certificates.
 
@@ -544,18 +543,23 @@ Certificate should have a professional, minimalist academic design.
 
 Support configurable templates.
 
+Two actions (2026-12-24):
+
+- **Rebuild:** new PDF with the current name and design. The certificate ID, issue date and printed category stay, so existing QR codes keep working.
+- **Replace:** new certificate with a new ID, for cancelling copies already shared. The old ID then shows "replaced" only, without a link to the new one.
+
 ## 4.5 Certificate verification
 
 Public verification route:
 
-/verify/{membership-number}
+/verify/{ID}, for people, organizations and credentials. The kind is detected from the length, and the check character is validated before any lookup. Any case or dashes redirect (301) to uppercase without dashes. ROR and ORCID IDs are recognised and named as such.
 
 Display:
 
 - Valid / inactive / expired / revoked status.
 - Member or organization name, subject to privacy policy.
 - Membership category.
-- Membership number.
+- ID.
 - Issue date.
 - Certificate status.
 - Verification timestamp.
@@ -1431,7 +1435,7 @@ The following is the minimum logical schema. Expand it as necessary after prepar
 
 - membership_types
 - memberships
-- membership_number_sequences
+- public_ids
 - membership_certificates
 - certificate_templates
 - certificate_verifications
@@ -1968,7 +1972,7 @@ Implement:
 Implement:
 
 - Membership categories.
-- Unique membership number.
+- Unique iSage ID.
 - Membership lifecycle.
 - Certificate generation.
 - QR verification.
@@ -2073,7 +2077,7 @@ Rules for everything in this section:
 - Criteria are published, and every decision is recorded in the audit log.
 - Levels, awards and badges state what was assessed. They are not academic qualifications, accreditation or a judgement of research quality.
 - No organization, publisher or sponsor receives preferential treatment.
-- Levels are stored separately from the membership category and never change the membership number (D3).
+- Levels are stored separately from the membership category and never change the iSage ID (D3).
 - Members may be featured in clearly labelled editorial spotlights. There are no ranked lists of members.
 
 ### Senior Member
@@ -2146,7 +2150,7 @@ The following end-to-end tests must pass.
 1. A person can register.
 2. Email verification works.
 3. The person can select multiple roles.
-4. The person receives a unique membership number.
+4. The person receives a unique iSage ID.
 5. The person receives a certificate.
 6. The certificate QR code opens a working verification page.
 7. The person can edit their profile.
@@ -2280,7 +2284,7 @@ Use a modular monolith.
 9. Use form requests for validation where appropriate.
 10. Use queues for expensive operations.
 11. Avoid duplicated business logic.
-12. Avoid hardcoded membership prefixes, brand names, email addresses and external credentials.
+12. Avoid hardcoded brand names, email addresses and external credentials.
 13. Use configurable settings for business rules.
 14. Never expose private information through public routes.
 15. Do not use mock data as production data.
@@ -2325,7 +2329,7 @@ Provide:
 
 Use UUID/ULID public identifiers where appropriate.
 
-Membership numbers must be allocated safely under concurrent registrations.
+Public IDs must be allocated safely under concurrent registrations.
 
 Use relational tables for core business entities.
 
@@ -2355,7 +2359,7 @@ Write authorization tests for sensitive operations.
 
 Build a configurable membership system.
 
-Every active eligible member should receive a unique membership number and certificate.
+Every active eligible member should receive a unique iSage ID and certificate.
 
 Certificate generation must:
 
@@ -2547,7 +2551,7 @@ The initial production release must allow:
 1. An individual to register for free.
 2. An individual to create a professional academic profile.
 3. An individual to hold multiple academic roles.
-4. A member to receive a unique membership number.
+4. A member to receive a unique iSage ID.
 5. A member to generate and verify a free digital certificate.
 6. A member to link an academic identity where permitted.
 7. A member to add or import scholarly publications.
