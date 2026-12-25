@@ -9,12 +9,37 @@
 | 2 Membership & verification | **Complete, awaiting owner review** | 2026-11-28 |
 | 3–7 | Not started | — |
 
+---
+
+## Decisions and additions (2026-12-24)
+
+- **Brand:** iSage, prefix ISG, isage.org. To be entered in admin; `config/platform.php` keeps its placeholders.
+- **D11 amended:** same Oracle VM as ioro.org, fully isolated, at `/var/www/isage.org` on its own disk. The capacity check passed: about 10.4 GB RAM available, about 3.5 GB budgeted. Nothing is deployed. See `DEPLOYMENT_SHARED_VM.md`.
+- **Repository:** private, `github.com/ambesys/isage`.
+- **Platform plan review:** the owner approved all 17 recommendations. The resulting rules are in PRD 2.2, 2.4, 4.3, 5.1, 11.5 and Part 20. Unchanged:
+  - URLs: `/profile/{username}`, `/researchers` and `/educators`. `/verify` stays separate from profiles (D4).
+  - The OpenAlex subject taxonomy (D9).
+  - Membership is issued once email is verified; a complete profile is encouraged, not required.
+  - Work-email and representative confirmations expire after 12 months.
+  - No degree certificates. A reviewed degree gets a badge only.
+- **Authorship:** staff review is the fallback while ORCID is off (D8). Names alone never confirm authorship. Phase 3 must allow for this review workload.
+- **Admin, done:** footer text and social links. Favicon and share image uploads already existed.
+- **Admin, before launch:** editable pages, email templates, feature switches, announcements banner, directory visibility switches, formal-name setting, secrets status (PRD 11.5).
+- **Admin, later:** badge catalogue (Phase 6); levels and nominations, awards and spotlights, partners and sponsors (Phase 7).
+- **Launch blockers:** decide the legal entity; publish a conflict-of-interest policy that discloses the owner's link to IORO; SPF, DKIM and DMARC for @isage.org before any mail is sent.
+- **Launch hardening:** Set iSage branding in admin before the first real certificate is issued.
+- **Scope:** Peer Review Recognition added to Phase 6. Senior Members, Fellows, awards, chapters, courses, Open Badges and an optional supporter tier added to Phases 6–7.
+- **Tests:** 292 passed (1,439 assertions). Larastan, Pint and the build are OK. The MySQL suite and a full browser review have not been run.
+
+### Backlog
+
+- Admin: regenerate-all certificates button (rate-limited, audited). Acceptance: rebuilt PDFs keep the same membership number, issue date and certificate ULID, so existing QR codes keep working.
 
 ---
 
 ## Phase 2: Membership & verification (2026-11-28)
 
-Branch `phase-2-membership-verification` (from `phase-1-core-platform`, commit 538efcd). Not committed yet.
+Branch `phase-2-membership-verification` (from `phase-1-core-platform`, commit 538efcd). Committed as b6ff8a5.
 
 ### Implemented
 **New modules:** Notifications, Membership, Verification. Provider order: Platform → Identity → Notifications → Organizations → Profiles → Membership → Verification → Admin.

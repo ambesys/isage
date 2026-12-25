@@ -1,5 +1,7 @@
 # Deployment Guide
 
+> **Launch hosting (D11, amended 2026-12-24):** iSage shares one Always Free VM with ioro.org. Follow [DEPLOYMENT_SHARED_VM.md](DEPLOYMENT_SHARED_VM.md) for setup, releases and backups. This guide covers the general topology, a move to a dedicated VM, and the recovery targets.
+
 ## 3. Deployment topology
 
 ### 3.1 Launch (modest VPS, e.g. Oracle Cloud Ampere A1, 2–4 OCPU / 12–24 GB, Ubuntu 24.04 LTS)
@@ -8,7 +10,7 @@
 flowchart TB
   U[Users] --> CF[Cloudflare<br/>DNS, TLS, WAF, CDN, Turnstile]
   CF --> VM
-  subgraph VM[Single VM - separate tenancy from IORO]
+  subgraph VM[Single VM - iSage services isolated from any other site]
     NG[Nginx] --> FPM[PHP 8.4-FPM]
     FPM --> MY[(MySQL 8.4)]
     FPM --> RD[(Redis)]

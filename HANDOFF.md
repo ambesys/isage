@@ -1,6 +1,6 @@
-# Handoff: Academic Network Platform
+# Handoff: iSage (Academic Network Platform)
 
-Last updated: 2026-11-28 (end of Phase 2 build). Summarises the planning and build sessions so far. Paste or attach this file at the start of a new session.
+Last updated: 2026-12-24 (after Phase 2; planning decisions and admin additions). Summarises the planning and build sessions so far. Paste or attach this file at the start of a new session.
 
 ## 1. What this project is
 
@@ -8,13 +8,13 @@ An **independent international academic network**: free membership, academic pro
 
 - Full requirements: `docs/PRODUCT_REQUIREMENTS.md` (original PRD; also at `~/Projects/ioro-workspace/tbd/requirement-plan.md`).
 - **Must stay independent from IORO Publications**: no IORO branding, data, credentials or preferential treatment. An automated test fails if "IORO" appears in application code.
-- **Brand name is undecided.** All branding (name, short name, tagline, colours, logo, contact e-mails, e-mail sender, membership prefix) is **stored in the database** and edited in Admin → Settings & branding. Placeholders: "Academic Network (Placeholder)", "ACNET", prefix "NET", `*@example.invalid` e-mails. Placeholder strings may appear **only** in `config/platform.php` (enforced by a test).
+- **Brand: iSage**, "The Global Society of Scholars" (decided 2026-12-24). Prefix ISG, domain isage.org. The formal name, "International Society of Academics for Global Engagement", is for legal pages and the footer only. The owner enters these values in admin. All branding (name, short name, tagline, colours, logo, contact e-mails, e-mail sender, membership prefix) is **stored in the database** and edited in Admin → Settings & branding. Config keeps the placeholders: "Academic Network (Placeholder)", "ACNET", prefix "NET", `*@example.invalid` e-mails. Placeholder strings may appear **only** in `config/platform.php` (enforced by a test).
 
 ## 2. Working rules agreed with the owner
 
 - Build in phases. Report after each phase (implemented, files, DB changes, routes, tests, security, limitations, next steps), then **wait for approval** before the next phase.
 - Never ask for passwords or API secrets in chat. Secrets live only in `.env`, which the owner edits.
-- Do not commit unless the owner asks. **Current state:** Phase 0 + 1 are committed on branch `phase-1-core-platform` (538efcd, not pushed). Phase 2 work is **uncommitted** on branch `phase-2-membership-verification`. `main` still holds only the Laravel skeleton.
+- Do not commit unless the owner asks. **Current state:** Phase 0 + 1 are committed on `phase-1-core-platform` (538efcd) and Phase 2 on `phase-2-membership-verification` (b6ff8a5). Both are pushed to the private repo `github.com/ambesys/isage`. The 2026-12-24 docs and admin additions belong on `isage-brand-admin` (from Phase 2), not on `phase-3-scholarly-identity`. Push only when the owner says so. `main` still holds only the Laravel skeleton.
 - Don't claim tests pass without running them.
 - The owner skims: lead with action items and keep reasoning short.
 
@@ -32,7 +32,7 @@ An **independent international academic network**: free membership, academic pro
 | D8 | ORCID adapter built but **off by default**. The Public API is non-commercial only, so ORCID membership is needed before enabling it. |
 | D9 | Subject taxonomy seeded from OpenAlex (domains → fields → subfields → topics). |
 | D10 | Launch scope = Phases 0–4 + 5a (follow, connect, block, report, collaboration requests, notifications). |
-| D11 | Separate repo `~/Projects/academic-network` and separate hosting from IORO. |
+| D11 | Separate repo `~/Projects/academic-network`. **Amended 2026-12-24:** hosted on the same Oracle Always Free VM as ioro.org, fully isolated (own Linux user, DB, PHP 8.4 pool, `.env`/APP_KEY, Redis, TLS, backups). See `docs/DEPLOYMENT_SHARED_VM.md`. |
 | D12 | Placeholder brand values as listed in section 1. |
 
 Phase 2 decisions (2026-11-28, owner said "continue" to the recommended defaults):
@@ -43,7 +43,14 @@ Phase 2 decisions (2026-11-28, owner said "continue" to the recommended defaults
 - Evidence is encrypted with `Crypt` (APP_KEY plus APP_PREVIOUS_KEYS).
 - Laravel Boost: **not installed, awaiting the owner's choice.** The repo's `CLAUDE.md` is the generic Boost bootstrap that asks for it.
 
-Still open (not code): the legal entity that operates the platform (needed for GDPR, ORCID and legal pages); final brand name, domain and logo; email provider (Phase 2 mail works but is untested against a real provider).
+Decisions of 2026-12-24: the owner approved 17 recommendations on the iSage platform plan. See `docs/PROJECT_PROGRESS.md` (top) and the PRD. Most relevant to Phase 3: authorship is never confirmed by name match, and staff review is the fallback while ORCID is off.
+
+**Launch blockers:**
+- Decide the legal entity (needed for GDPR, ORCID and legal pages), then correct the About page.
+- Publish a conflict-of-interest policy that discloses the owner's link to IORO.
+- Set up SPF, DKIM and DMARC for @isage.org before any mail is sent.
+
+Still open (not code): logo and colours; email provider (Phase 2 mail works but is untested against a real provider).
 
 ## 4. Environment (owner's Mac)
 
@@ -53,7 +60,7 @@ Still open (not code): the legal entity that operates the platform (needed for G
 - Composer 2.11.3 at `/usr/local/bin/composer`. **Don't `brew install composer`**: it pulls in PHP 8.6 and hijacks the links.
 - MySQL 9.3 is installed locally but stopped. Production target is **MySQL 8.4 LTS**. Local dev uses SQLite. CI tests MySQL 8.4.
 - Redis 8.2 running. Node 26. No Docker, no Meilisearch.
-- Production target: Linux VPS (Oracle Cloud compatible), PHP 8.4, MySQL 8.4. CI tests PHP 8.4 and 8.5. `composer.json` has `config.platform.php = 8.4.10`.
+- Production target: the Oracle VM shared with ioro.org, isolated, at `/var/www/isage.org` (`docs/DEPLOYMENT_SHARED_VM.md`). PHP 8.4, MySQL 8.4. CI tests PHP 8.4 and 8.5. `composer.json` has `config.platform.php = 8.4.10`.
 
 ## 5. Stack (installed and verified)
 
@@ -145,13 +152,14 @@ Cross-module seams added in Phase 2:
 | 4 Search & SEO (directories, Scout, JSON-LD, sitemaps, redirects manager, SEO dashboard) | Planned |
 | 5a Networking core → launch hardening → 5b community, 5c messaging, 6 events/opportunities/mentorship, 7 growth | Planned |
 
-Last verified run (PHP 8.5.13, 2026-11-28): **Pest 284 passed (1419 assertions)**, Larastan level 6 with 0 errors, Pint clean, `composer audit` and `npm audit` clean, `npm run build` OK.
+Last verified run (2026-12-24): **Pest 292 passed (1439 assertions)**, Larastan level 6 with 0 errors, Pint clean, `npm run build` OK. `composer audit` and `npm audit` were last clean on 2026-11-28.
 
 Not yet verified:
 - The MySQL 8.4 suite, including `tests/Concurrency` (parallel allocator): CI only.
 - Live Turnstile.
 - Real e-mail delivery.
-- Visual browser review of the Phase 1 and Phase 2 screens.
+- Visual browser review of the Phase 1 and Phase 2 screens and the new settings screen.
+- The deployment steps in `docs/DEPLOYMENT_SHARED_VM.md`: nothing has been run on the VM.
 
 The certificate PDF was checked once by eye, and its QR code decoded.
 
@@ -187,5 +195,6 @@ Local email goes to `storage/logs/laravel.log` (`MAIL_MAILER=log`).
 
 ## 11. Side notes
 
-- Competitor reviews: `docs/reference/COMPETITOR_OPENSCHOLAR.md` (AI evidence tool, little overlap) and `COMPETITOR_SCHOLAR9.md` (closest match; we position against its paid "impact factor"/indexing services, unsourced metrics and weak badges). This led to the "What we never do" homepage section and a Phase 6 idea for reviewer certificates confirmed by journals.
+- `docs/reference/ISAGE_PLATFORM_PLAN.md` is the owner's platform plan. It predates the 17 approved recommendations; where they differ, the approved decisions in the PRD and `PROJECT_PROGRESS.md` win.
+- Competitor reviews: `docs/reference/COMPETITOR_OPENSCHOLAR.md` (AI evidence tool, little overlap) and `COMPETITOR_SCHOLAR9.md` (closest match; we position against its paid "impact factor"/indexing services, unsourced metrics and weak badges). This led to the "What we never do" homepage section and Peer Review Recognition (Phase 6), confirmed by journals.
 - The original planning pack (pre-repo) is in `~/Projects/ioro-workspace/tbd/architecture/00–11*.md`. The repo's `docs/` is now the source of truth.

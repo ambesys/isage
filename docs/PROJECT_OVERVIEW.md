@@ -8,7 +8,7 @@
 
 **Status:** APPROVED by owner on 2026-11-27 (all recommendations D1–D12 accepted). Phase 0 started.
 **Date:** 2026-11-27
-**Brand:** Not decided. Every brand value is DB-driven (see `02_SYSTEM_ARCHITECTURE.md §4`). The placeholder used everywhere is **"Academic Network (Placeholder)"**, short name **"ACNET"**, membership prefix **"NET"**.
+**Brand:** iSage, "The Global Society of Scholars" (decided 2026-12-24). Membership prefix ISG, domain isage.org. Every brand value is DB-driven (see `02_SYSTEM_ARCHITECTURE.md §4`) and entered in admin. Config keeps the placeholders **"Academic Network (Placeholder)"**, **"ACNET"** and **"NET"**.
 
 ## Documents in this pack
 
@@ -48,7 +48,7 @@ When the project repo is created, these will be split/renamed into the 12 docume
 | Docker | Not installed | Not required; native Homebrew stack is fine. |
 | ImageMagick | 7.1 (binary, no PHP ext) | Not required. |
 
-**Production (from PRD):** Linux VPS, Oracle Cloud compatible, modest resources. It must be a **separate VM/account from ioro.org**, not co-hosted.
+**Production (from PRD):** Linux VPS, Oracle Cloud compatible, modest resources. It shares one Always Free VM with ioro.org, isolated from it (D11 as amended 2026-12-24; see `DEPLOYMENT_SHARED_VM.md`).
 
 ---
 
@@ -68,7 +68,7 @@ Each one has a recommendation. You can reply "approve all recommendations" or ov
 | D8 | ORCID access model | Build the adapter **disabled by default**. Launch with ORCID as a *self-declared, unverified* link. Apply for ORCID **membership (Member API)** before enabling OAuth, because the platform plans future revenue. | ORCID's Public API terms forbid use "in connection with any revenue-generating product or service". See `07 §3`. |
 | D9 | Subject taxonomy | Seed from **OpenAlex domains → fields → subfields → topics** (CC0). Admins can add aliases. | The PRD requires a hierarchy but doesn't name a source. Building one by hand is a project in itself. |
 | D10 | Launch scope ("initial production release") | **Phases 0–4 + Phase 5a** (follow, connect, block, report, collaboration requests, notifications). Messaging, Q&A, discussions, groups, mentorship, events and opportunities come after launch. | The PRD's own §O list of 12 launch criteria doesn't need them. They carry the highest abuse/moderation load. |
-| D11 | Repo & hosting | New git repo `~/Projects/academic-network` and a **separate** Oracle Cloud tenancy/VM, domain, mail sender and storage bucket from IORO. | PRD Part 1.2 independence. |
+| D11 | Repo & hosting | New git repo `~/Projects/academic-network`; separate domain, mail sender and storage bucket from IORO. **Amended 2026-12-24:** same Oracle Always Free VM as ioro.org, with its own Linux user, database, PHP 8.4 pool, `.env`/APP_KEY, Redis, TLS certificate and backups. | PRD Part 1.2 independence; one VM uses the whole free A1 allowance. |
 | D12 | Placeholder brand values | Name "Academic Network (Placeholder)", short "ACNET", prefix "NET", generic SVG monogram logo. All editable in Admin → Branding. | You asked for a dummy placeholder. |
 
 **Not a code decision, but needed before launch:** the legal entity that owns and operates the platform (data controller for GDPR, signatory for ORCID/Crossref membership, owner of the privacy policy and terms). Independence from IORO is a legal question as well as a technical one.

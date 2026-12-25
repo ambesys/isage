@@ -4,7 +4,7 @@
 
 **Document purpose:** Complete product and engineering blueprint for building an independent international academic networking and membership platform.
 
-**Working product name:** To be finalized. Do not hardcode a proposed brand name into the application.
+**Product name:** iSage, "The Global Society of Scholars" (decided 2026-12-24). Domain: isage.org. Membership prefix: ISG. The formal name, "International Society of Academics for Global Engagement", appears only on legal pages and in the footer. Brand values are stored in the database and entered in Admin → Settings & branding. Do not hardcode them in the application; `config/platform.php` keeps its placeholders.
 
 **Platform type:** International academic community, professional membership network, research discovery and institutional connection platform.
 
@@ -44,7 +44,7 @@ Requirements:
 - Independent membership policies and governance.
 - Independent administration and verification processes.
 - Independent privacy policy, terms and community guidelines.
-- Independent infrastructure and deployment.
+- Independent deployment. The server may be shared with another site only if users, databases, credentials, caches and backups are fully isolated (amended 2026-12-24, D11).
 - No automatic data sharing with IORO.
 - No preferential search placement or membership status for IORO.
 - IORO Publications may participate as an ordinary publisher or journal organization if separately registered and verified.
@@ -153,6 +153,7 @@ Support the following organization types:
 16. Academic Consortium
 17. Think Tank
 18. Other Academic Organization
+19. Company / Industry Partner (added 2026-12-24; needs its own membership code)
 
 Organizations must have their own registration and claim/verification process.
 
@@ -204,6 +205,8 @@ Free membership should include:
 Do not introduce mandatory payment for these features.
 
 Future optional paid services may include enhanced organization services, event services, professional tools, advanced analytics or other value-added products. These must be separately designed and must not undermine free membership.
+
+Paying organizations never get faster, cheaper or exclusive verification. Confirming staff affiliations is free for every organization; only extras such as reports and event tools may be charged for.
 
 ---
 
@@ -507,6 +510,8 @@ Example formats:
 
 These are examples only. The actual brand prefix must be configurable.
 
+iSage numbers use the prefix ISG and the two-letter category codes, for example ISG-RS-2027-000123. The category is frozen when the number is issued. Membership levels (see Phase 6–7 additions) never change the number.
+
 Requirements:
 
 - Unique database constraint.
@@ -608,6 +613,8 @@ Possible evidence:
 - Official institutional directory.
 - Other acceptable evidence reviewed by administrators.
 
+Enrollment is a separate claim for students, shown by a student email address or an enrollment letter. It expires after one year and can be renewed.
+
 ### Level 3 — Academic credentials reviewed
 
 Possible evidence:
@@ -618,6 +625,13 @@ Possible evidence:
 - Academic appointment evidence.
 
 Documents must be securely stored and visible only to authorized reviewers.
+
+### Authorship
+
+- Confirms that a member is an author of a specific publication.
+- Never approved on a name match alone. A Crossref or OpenAlex match is only a suggestion the member can claim.
+- Confirmed by an authenticated ORCID iD, or by staff review.
+- While ORCID is off (D8), staff review is the fallback and the only way to confirm authorship.
 
 ### Organization verification
 
@@ -1363,6 +1377,26 @@ An individual must not gain control of an organization merely by adding its name
 
 Require a formal claim and approval process.
 
+## 11.5 Admin configuration
+
+Added 2026-12-24.
+
+**Done:** favicon and social share image uploads, footer text and social links in Admin → Settings & branding.
+
+**Backlog:** a "regenerate all certificates" button (see `PROJECT_PROGRESS.md`). Until then, use `php artisan membership:regenerate-certificates`.
+
+**Before launch (not yet built):**
+
+| Addition | Requirements |
+|---|---|
+| Editable info pages and home page | Draft, preview, publish and version history. Restricted formatting, sanitised on the server. The membership disclaimer cannot be removed. Publishing new terms or privacy text also sets a new `policy_versions` value, so consents stay tied to the text that was accepted. |
+| Email templates | Subject and body per notification type, with a fixed list of placeholders, preview and reset to default. Security and data-request emails can be reworded but not switched off, and their action link cannot be removed. |
+| Feature switches | Registration open/closed, ORCID, Turnstile. Minimum age already exists as a setting. ORCID and Turnstile cannot be switched on until their keys are set, and ORCID also needs membership (D8). The honeypot and rate limits stay on when Turnstile is off. Every change is audited. |
+| Announcements banner | One site-wide banner with text, an optional link, and start and end dates. Plain text only. |
+| Directory visibility | Choose which public directories are open. A closed directory returns 404 and is left out of menus and sitemaps. |
+| Formal name | Its own setting, used on legal pages and in the footer. The footer text setting stays for anything else. |
+| Secrets status | Secrets stay in `.env`. Admin shows only "set" or "not set" for each one: never the value, its length or part of it, and no way to edit it. |
+
 ---
 
 # PART 12 — DATABASE DESIGN
@@ -2003,6 +2037,8 @@ Implement:
 - Calls for papers.
 - Mentorship.
 - Application workflows.
+- Peer Review Recognition: badges at 3, 10 and 25 reviews. Each review must be confirmed by the journal and is never self-claimed. The badge names the journals but never reveals which manuscripts were reviewed. Do not call it "certified".
+- Badge catalogue in admin: name, criteria, expiry and who can confirm each badge.
 
 ## Phase 7 — Growth and optimization
 
@@ -2017,6 +2053,85 @@ Implement:
 - Additional language support.
 - Advanced moderation.
 - Performance improvements.
+- Admin screens for membership levels (criteria, yearly cap, nomination rounds, committee members), awards and spotlights (categories, rounds, judges, winners, featured profiles), and partners and sponsors (list, logos, sponsored-item labels).
+
+## Launch blockers
+
+Added 2026-12-24. The platform must not launch until all of these are done:
+
+- **Decide the legal entity** that operates the platform. It is the data controller, and the owner of the terms and privacy policy. Then correct the About page, which says the network is not part of any commercial group.
+- **Publish a conflict-of-interest policy.** It must disclose the owner's link to IORO Publications and that both sites share a server. It must also state that IORO gets no preferential treatment.
+- **Set up SPF, DKIM and DMARC for @isage.org** and check that they pass, before any mail is sent from the platform. Until then, isage.society@gmail.com is a contact address only, never the sender.
+
+## Phase 6–7 additions — Recognition, chapters and learning
+
+Added 2026-12-24. All of this is after launch. Unless noted, it is Phase 7 work that builds on Phase 6 events and mentorship.
+
+Rules for everything in this section:
+
+- Recognition is earned. It cannot be bought, fast-tracked or upgraded for money.
+- Criteria are published, and every decision is recorded in the audit log.
+- Levels, awards and badges state what was assessed. They are not academic qualifications, accreditation or a judgement of research quality.
+- No organization, publisher or sponsor receives preferential treatment.
+- Levels are stored separately from the membership category and never change the membership number (D3).
+- Members may be featured in clearly labelled editorial spotlights. There are no ranked lists of members.
+
+### Senior Member
+
+- Free, by self-nomination.
+- Requires 5 or more years of academic or research work, plus verified outputs, for example 5 publications, 10 peer reviews or 3 years of teaching.
+- Checked against the member's verified record. Self-reported items do not count.
+- Peer reviews count only when the journal has confirmed them.
+
+### Fellows
+
+- Requires a sustained, recognized contribution to a field, to education or to the society.
+- Nominated by 2 Senior Members or Fellows.
+- Decided by an independent Fellows Committee. Members with a conflict of interest do not take part in that decision.
+- New Fellows are capped each year at a configurable share of membership.
+- The criteria and the list of current Fellows are public, subject to each Fellow's privacy settings.
+- Honorary Fellows are invited by the society's council.
+- Fellow status can be revoked for misconduct or false evidence.
+
+### Awards
+
+- Annual, free to enter and judged by committees against published criteria.
+- Initial categories: Outstanding Reviewer, Early-Career Researcher, Teaching Excellence, Mentor of the Year, Open Science Champion, Industry–Academia Collaboration.
+- Sponsors may fund a named award, clearly labelled, but have no part in judging.
+- These are awards given by the platform. They are separate from the self-reported awards in a member's profile.
+
+### Chapters
+
+- University and city chapters, each with a public page, local leads, members and events.
+- Chapter leads are appointed by the council and receive a Chapter Lead badge while they serve.
+- A chapter at a university does not imply that the university endorses or is affiliated with the platform.
+
+### Free courses and completion badges
+
+- Short courses with a quiz. Initial topics: research ethics, peer review, open science and academic writing.
+- Courses and completion badges are free.
+- A badge is issued automatically when the course and quiz are passed, and can be checked publicly.
+- The badge says the course was completed. It does not claim academic credit.
+
+### Open Badges 3.0 export
+
+- Members can export their credentials as signed Open Badges 3.0 credentials for use in digital wallets and other services.
+- An exported credential carries only the claim that was checked, and only data the member chose to share.
+- Revocation and expiry must be checkable after export.
+- Signing keys are kept out of the repository and the database, and can be rotated.
+
+### Supporter tier (optional)
+
+- A voluntary contribution, shown as a "Supporter" ribbon if the member wants it.
+- The ribbon must look clearly different from verification badges and membership levels.
+- It has no effect on credentials, levels, awards, search placement or visibility.
+- All core membership features remain free (see 2.4).
+
+### Decisions needed before this work starts
+
+- The yearly Fellow cap (0.5% of membership has been suggested).
+- Who sits on the council and the Fellows Committee, and how the first Fellows are chosen before there are Senior Members or Fellows to nominate them.
+- Whether Senior Members and Fellows may use post-nominals (proposed: SMiSage, FiSage, Hon. FiSage). Ordinary members have none.
 
 ---
 
