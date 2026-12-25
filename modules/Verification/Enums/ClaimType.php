@@ -98,12 +98,12 @@ enum ClaimType: string
     }
 
     /** Text of the badge shown next to the verified item only. */
-    public function badge(string $method, string $date): string
+    public function badge(string $method, string $date, ?string $domain = null): string
     {
         $brand = (string) brand('name');
 
         return match ($this) {
-            self::EmailDomain => "Affiliation confirmed · work e-mail · {$date}",
+            self::EmailDomain => ($domain ? "Email at {$domain} confirmed" : 'Work e-mail confirmed')." · {$date}",
             self::Affiliation => 'Affiliation confirmed · '.($method === 'rep_confirmation' ? 'confirmed by the organization' : "reviewed by {$brand} staff")." · {$date}",
             self::Appointment => "Appointment reviewed by {$brand} staff · {$date}",
             self::Degree => "Degree reviewed by {$brand} staff · {$date}",

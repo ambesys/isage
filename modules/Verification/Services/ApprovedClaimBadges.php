@@ -21,11 +21,11 @@ class ApprovedClaimBadges implements ClaimBadges
 
         $model = ProfileSections::model($section);
 
-        return VerificationClaim::query()->approvedNow()
+        return VerificationClaim::query()->approvedNow()->with('events')
             ->where('claimable_type', (new $model)->getMorphClass())->whereIn('claimable_id', $itemIds)
             ->whereIn('claim_type', $types)->orderBy('approved_at')->get()
             ->groupBy('claimable_id')
-            ->map(fn ($claims) => $claims->map(fn (VerificationClaim $c) => $c->claim_type->badge($c->method, (string) $c->approved_at?->format('M Y')))->unique()->values()->all())
+            ->map(fn ($claims) => $claims->map(fn (VerificationClaim $c) => $c->badge())->unique()->values()->all())
             ->all();
     }
 

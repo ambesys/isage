@@ -93,7 +93,7 @@
                 <ul class="mt-3 divide-y divide-line text-sm">
                     <li class="flex flex-wrap items-center justify-between gap-2 pb-3">
                         <div><p class="font-semibold">Lecturer, Example University</p><p class="text-ink-muted">Affiliation</p></div>
-                        <p class="inline-flex items-center gap-1.5 rounded-full border border-ok px-2.5 py-0.5 text-xs text-ok"><x-icon name="circle-check" class="size-4" />Confirmed by institutional e-mail, March 2026</p>
+                        <p class="inline-flex items-center gap-1.5 rounded-full border border-ok px-2.5 py-0.5 text-xs text-ok"><x-icon name="circle-check" class="size-4" />Email at example.edu confirmed, March 2026</p>
                     </li>
                     <li class="flex flex-wrap items-center justify-between gap-2 pt-3">
                         <div><p class="font-semibold">PhD, Example Institute</p><p class="text-ink-muted">Qualification</p></div>
