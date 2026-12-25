@@ -5,6 +5,8 @@ namespace Modules\Organizations\Http\Controllers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
+use Modules\Integrations\Models\LinkedIdentifier;
+use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Organizations\Models\Organization;
 use Modules\Platform\Services\Slugs;
 
@@ -33,9 +35,24 @@ class OrganizationPageController
         return view('organizations::show', [
             'organization' => $organization,
             'claimed' => $claimed,
-            'rorId' => $organization->rorId?->value,
+            'identifiers' => $this->identifiers($organization),
             // Unclaimed pages are never indexed (D6). Null = the site-wide rule.
             'robots' => $claimed ? null : 'noindex,follow',
         ]);
+    }
+
+    /** @return array<int, array{label: string, value: string, url: ?string, note: ?string}> */
+    private function identifiers(Organization $organization): array
+    {
+        $types = IdentifierTypes::organization($organization->type->code);
+
+        return $organization->identifiers()->whereNotIn('status', LinkedIdentifier::HIDDEN)->get()
+            ->filter(fn (LinkedIdentifier $i) => $types->has($i->type))
+            ->map(fn (LinkedIdentifier $i) => [
+                'label' => $types->labels()[$i->type],
+                'value' => $i->value,
+                'url' => $types->url($i->type, $i->value),
+                'note' => ['self_reported' => 'Self-reported', 'staff_reviewed' => 'Checked by our staff'][$i->status] ?? null,
+            ])->values()->all();
     }
 }

@@ -5,7 +5,7 @@ namespace Modules\Profiles\Rules;
 use Closure;
 use Illuminate\Contracts\Validation\DataAwareRule;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Modules\Integrations\Support\PersonIdentifiers;
+use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Profiles\Models\ProfileItem;
 use Modules\Profiles\Models\ProfileLink;
 
@@ -28,12 +28,12 @@ class IdentifierValue implements DataAwareRule, ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         $type = $this->data['type'] ?? null;
-        $label = is_string($type) ? (PersonIdentifiers::labels()[$type] ?? null) : null;
+        $label = is_string($type) ? (IdentifierTypes::person()->labels()[$type] ?? null) : null;
         if ($label === null || ! is_string($value)) {
             return; // the type field reports its own error
         }
 
-        $normalised = PersonIdentifiers::normalise($type, $value);
+        $normalised = IdentifierTypes::person()->normalise($type, $value);
         if ($normalised === null) {
             $fail("This does not look like a valid {$label}. Please check it for typing mistakes.");
 
@@ -45,7 +45,7 @@ class IdentifierValue implements DataAwareRule, ValidationRule
 
         if ((clone $others)->where('value_hash', hash('sha256', $normalised))->exists()) {
             $fail('You have already added this one.');
-        } elseif (PersonIdentifiers::isSingle($type) && $others->exists()) {
+        } elseif (IdentifierTypes::person()->isSingle($type) && $others->exists()) {
             $fail("You can add only one {$label}. Edit or remove the one you have.");
         }
     }

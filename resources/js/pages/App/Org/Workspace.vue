@@ -4,7 +4,7 @@ import AppLayout from '../../../layouts/AppLayout.vue';
 import Field from '../../../components/Field.vue';
 
 const props = defineProps({
-    organization: Object, rorUpdate: Object, departments: Array, representatives: Array, invitations: Array, myRole: String, can: Object,
+    organization: Object, rorUpdate: Object, identifiers: Object, departments: Array, representatives: Array, invitations: Array, myRole: String, can: Object,
     types: Array, countries: Object, departmentKinds: Object, roles: Array,
 });
 const o = props.organization;
@@ -17,6 +17,8 @@ const details = useForm({
 const ror = useForm({ accept: (props.rorUpdate?.fields ?? []).map((f) => f.field) });
 const decideRor = (accept) => ror.transform(() => ({ accept })).post(`${base}/ror-updates/${props.rorUpdate.ulid}`, { ...opt, onSuccess: () => router.visit(base) });
 const dept = useForm({ kind: 'department', name: '', description: '' });
+const ident = useForm({ type: null, value: '' });
+const removeIdent = (i) => confirm(`Remove ${i.label} ${i.value}?`) && ident.delete(`${base}/identifiers/${i.ulid}`, opt);
 const rep = useForm({ email: '', role: 'editor' });
 const logo = useForm({ logo: null });
 const opt = { preserveScroll: true };
@@ -81,6 +83,22 @@ const removeRep = (r) => confirm(r.is_me ? 'Leave this organization?' : `Remove 
                 <label class="btn-secondary cursor-pointer">Upload logo<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="uploadLogo" /></label>
             </div>
             <p v-if="logo.errors.logo" class="mt-2 text-sm text-bad">{{ logo.errors.logo }}</p>
+        </section>
+
+        <section class="card mt-6" aria-labelledby="identifiers">
+            <h2 id="identifiers" class="text-xl font-semibold">Identifiers</h2>
+            <p class="mt-2 max-w-reading text-sm text-ink-muted">Numbers this organization has in public registries. ROR IDs, ISSNs and LEIs belong to one organization, so our staff check them.</p>
+            <ul v-if="identifiers.items.length" class="mt-3 divide-y divide-line text-sm">
+                <li v-for="i in identifiers.items" :key="i.ulid" class="flex justify-between gap-4 py-2">
+                    <span class="min-w-0 break-words"><strong>{{ i.label }}</strong> {{ i.value }}<br /><span class="text-xs text-ink-subtle">{{ i.state }}</span></span>
+                    <button v-if="can.update && i.removable" type="button" class="shrink-0 text-bad underline" @click="removeIdent(i)">Remove</button>
+                </li>
+            </ul>
+            <form v-if="can.update && Object.keys(identifiers.types).length" class="mt-4 grid gap-3 sm:grid-cols-[14rem_1fr_auto] sm:items-start" @submit.prevent="ident.post(`${base}/identifiers`, { ...opt, onSuccess: () => ident.reset() })">
+                <Field v-model="ident.type" type="select" label="Type" :options="identifiers.types" :error="ident.errors.type" />
+                <Field v-model="ident.value" label="ID or address" :maxlength="500" :help="identifiers.examples[ident.type] ? `For example: ${identifiers.examples[ident.type]}` : null" :error="ident.errors.value" />
+                <button class="btn-secondary sm:mt-6" :disabled="ident.processing">Add</button>
+            </form>
         </section>
 
         <section class="card mt-6">
