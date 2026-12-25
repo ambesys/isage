@@ -27,6 +27,19 @@ if (! function_exists('brand')) {
     }
 }
 
+if (! function_exists('offline_brand_name')) {
+    /**
+     * The last known brand name, read from a file. Only for pages that must work
+     * without the database (500, 503). Empty until settings were loaded once.
+     */
+    function offline_brand_name(): string
+    {
+        $file = (string) config('platform.offline_brand_file');
+
+        return is_file($file) && is_readable($file) ? trim((string) file_get_contents($file)) : '';
+    }
+}
+
 if (! function_exists('id_label')) {
     /**
      * Public name of a member's or organization's ID, e.g. "{short name} ID".
