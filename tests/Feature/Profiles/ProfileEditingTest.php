@@ -94,8 +94,8 @@ it('never links to a pending organization even if its ULID is submitted', functi
 it('validates section entries from the schema', function () {
     $this->actingAs($this->user)->post('/app/profile/qualifications', ['degree_level' => 'wizardry'])
         ->assertSessionHasErrors(['degree_level', 'degree_name', 'institution']);
-    $this->actingAs($this->user)->post('/app/profile/links', ['type' => 'website', 'url' => 'javascript:alert(1)'])
-        ->assertSessionHasErrors('url');
+    $this->actingAs($this->user)->post('/app/profile/links', ['type' => 'website', 'value' => 'javascript:alert(1)', 'visibility' => 'public'])
+        ->assertSessionHasErrors('value');
 });
 
 it("cannot read, edit or delete another member's entries", function () {

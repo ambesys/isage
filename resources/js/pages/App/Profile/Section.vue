@@ -13,7 +13,7 @@ import OrgPicker from '../../../components/OrgPicker.vue';
 const props = defineProps({ section: Object, items: Array, countries: Object });
 
 const blank = () => Object.fromEntries(props.section.fields.map((f) => [
-    f.name, f.type === 'checkbox' ? false : f.type === 'organization' ? { ulid: null, ror_id: null, name: '' } : null,
+    f.name, f.type === 'checkbox' ? false : f.type === 'organization' ? { ulid: null, ror_id: null, name: '' } : f.default ?? null,
 ]));
 const editing = ref(null); // null = closed, 'new' or an item ulid
 const form = useForm(blank());
@@ -41,9 +41,9 @@ const inputType = (t) => ({ month: 'month', year: 'number', url: 'url' })[t] ?? 
 
         <ul v-if="items.length" class="mb-6 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-paper">
             <li v-for="item in items" :key="item.ulid" class="flex items-start justify-between gap-4 p-4">
-                <div>
+                <div class="min-w-0">
                     <p class="font-semibold">{{ item.summary.title }}</p>
-                    <p v-if="item.summary.subtitle" class="text-sm text-ink-muted">{{ item.summary.subtitle }}</p>
+                    <p v-if="item.summary.subtitle" class="break-words text-sm text-ink-muted">{{ item.summary.subtitle }}</p>
                     <p v-if="item.summary.meta" class="text-xs text-ink-subtle">{{ item.summary.meta }}</p>
                 </div>
                 <div class="flex shrink-0 gap-3 text-sm">
@@ -66,6 +66,7 @@ const inputType = (t) => ({ month: 'month', year: 'number', url: 'url' })[t] ?? 
                 <Field v-else-if="f.type === 'select'" v-model="form[f.name]" type="select" :label="f.label" :options="f.options" :required="f.required" :error="err(f.name)" />
                 <Field v-else-if="f.type === 'checkbox'" v-model="form[f.name]" type="checkbox" :label="f.label" />
                 <Field v-else-if="f.type === 'textarea'" v-model="form[f.name]" type="textarea" :label="f.label" :maxlength="f.max" :error="err(f.name)" />
+                <Field v-else-if="f.type === 'identifier'" v-model="form[f.name]" :label="f.label" :help="f.hints[form.type] ? `For example: ${f.hints[form.type]}` : null" :required="f.required" :maxlength="f.max" :error="err(f.name)" />
                 <Field v-else v-model="form[f.name]" :type="inputType(f.type)" :label="f.label" :required="f.required" :maxlength="f.max" :error="err(f.name)" />
             </template>
             <div class="flex gap-3">

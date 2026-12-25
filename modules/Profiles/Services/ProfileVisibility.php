@@ -39,6 +39,12 @@ class ProfileVisibility
         return $this->allows($profile->visibilityFor($section), $viewer);
     }
 
+    /** For an entry with its own setting. The section's setting applies as well, so the stricter one wins. */
+    public function canViewEntry(ViewerContext $viewer, Visibility $level): bool
+    {
+        return $viewer->isOwner || $this->allows($level, $viewer);
+    }
+
     private function allows(Visibility $level, ViewerContext $viewer): bool
     {
         return match ($level) {
