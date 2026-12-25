@@ -1,0 +1,47 @@
+<?php
+
+namespace Modules\Organizations\Services;
+
+use Modules\Identity\Models\User;
+use Modules\Organizations\Models\OrganizationClaim;
+use Modules\Organizations\Models\OrganizationInvitation;
+use Modules\Organizations\Models\OrganizationMember;
+use Modules\Shared\Contracts\PersonalDataContributor;
+
+class OrganizationsPersonalData implements PersonalDataContributor
+{
+    public function key(): string
+    {
+        return 'organizations';
+    }
+
+    public function export(int $userId): array
+    {
+        return [
+            'representative_roles' => OrganizationMember::query()->with('organization')->where('user_id', $userId)->get()
+                ->map(fn (OrganizationMember $m) => ['organization' => $m->organization->official_name, 'role' => $m->role, 'since' => $m->created_at?->toIso8601String()])->all(),
+            'claims' => OrganizationClaim::query()->with('organization')->where('claimant_user_id', $userId)->get()
+                ->map(fn (OrganizationClaim $c) => [
+                    'organization' => $c->organization->official_name, 'position' => $c->claimant_position, 'work_email' => $c->claimant_work_email,
+                    'statement' => $c->statement, 'status' => $c->status,
+                ])->all(),
+            'invitations_sent' => OrganizationInvitation::query()->where('invited_by', $userId)->count(),
+        ];
+    }
+
+    public function files(int $userId): array
+    {
+        return [];
+    }
+
+    public function anonymise(int $userId): void
+    {
+        OrganizationMember::query()->where('user_id', $userId)->delete();
+        OrganizationClaim::query()->where('claimant_user_id', $userId)->update(['claimant_work_email' => null, 'statement' => null]);
+
+        $email = User::query()->whereKey($userId)->value('email');
+        OrganizationInvitation::query()->pending()
+            ->where(fn ($q) => $q->where('invited_by', $userId)->orWhere('email_hash', OrganizationInvitation::emailHash((string) $email)))
+            ->update(['revoked_at' => now()]);
+    }
+}

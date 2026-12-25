@@ -1,0 +1,99 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Platform setting definitions
+|--------------------------------------------------------------------------
+|
+| This file DEFINES which platform settings exist, their type, and the
+| placeholder value used until an administrator sets a real one. The live
+| values are stored in the `platform_settings` table and edited in
+| Admin → Settings. Code must read values through settings()/brand(),
+| never from this file directly.
+|
+| This is the ONLY file allowed to contain placeholder brand strings
+| (enforced by tests/Arch/BrandLiteralsTest.php).
+|
+| Placeholder e-mail addresses use the reserved ".invalid" TLD (RFC 2606)
+| so a placeholder can never deliver real mail.
+|
+| Types: string, text, bool, int, email, url, color
+| public = true → safe to expose to the browser (Inertia shared props).
+| optional = true → may be left blank.
+|
+*/
+
+return [
+    'settings' => [
+        // Brand identity
+        'brand.name' => ['type' => 'string', 'default' => 'Academic Network (Placeholder)', 'public' => true, 'label' => 'Platform name'],
+        'brand.short_name' => ['type' => 'string', 'default' => 'ACNET', 'public' => true, 'label' => 'Short name'],
+        'brand.tagline' => ['type' => 'string', 'default' => 'An independent international academic network', 'public' => true, 'label' => 'Tagline'],
+        'brand.description' => ['type' => 'text', 'default' => 'A free academic identity, membership and discovery network for researchers, educators and academic organizations worldwide.', 'public' => true, 'label' => 'Default description'],
+        'brand.primary_color' => ['type' => 'color', 'default' => '#1F4E79', 'public' => true, 'label' => 'Primary colour', 'min_contrast_on_white' => 4.5],
+        'brand.accent_color' => ['type' => 'color', 'default' => '#8A5A00', 'public' => true, 'label' => 'Accent colour', 'min_contrast_on_white' => 4.5],
+        'brand.footer_text' => ['type' => 'text', 'default' => '', 'public' => true, 'optional' => true, 'max_length' => 500, 'label' => 'Footer text (e.g. the formal name; plain text, blank = hidden)'],
+
+        // Social profiles, linked from the public footer. Blank = not shown.
+        'social.linkedin' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'LinkedIn'],
+        'social.x' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'X'],
+        'social.bluesky' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'Bluesky'],
+        'social.facebook' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'Facebook'],
+        'social.instagram' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'Instagram'],
+        'social.youtube' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'YouTube'],
+
+        // Contact
+        'contact.public_email' => ['type' => 'email', 'default' => 'contact@example.invalid', 'public' => true, 'label' => 'Public contact e-mail'],
+        'contact.integration_contact_email' => ['type' => 'email', 'default' => 'api-contact@example.invalid', 'public' => false, 'label' => 'Contact e-mail sent to scholarly APIs (Crossref/OpenAlex polite pool)'],
+
+        // Outgoing e-mail display (transport credentials stay in .env)
+        'email.from_name' => ['type' => 'string', 'default' => 'Academic Network (Placeholder)', 'public' => false, 'label' => 'E-mail sender name'],
+        'email.from_address' => ['type' => 'email', 'default' => 'no-reply@example.invalid', 'public' => false, 'label' => 'E-mail sender address (must be authorised with the mail provider)'],
+
+        // Membership
+        'membership.prefix' => ['type' => 'string', 'default' => 'NET', 'public' => true, 'label' => 'Membership number prefix', 'pattern' => '/^[A-Z]{2,8}$/'],
+
+        'membership.certificate_regenerations_per_30_days' => ['type' => 'int', 'default' => 3, 'public' => false, 'label' => 'Certificate regenerations a member may request per 30 days', 'min' => 1, 'max' => 20],
+
+        // Verification
+        'verification.evidence_retention_days' => ['type' => 'int', 'default' => 90, 'public' => false, 'label' => 'Delete verification documents this many days after the final decision', 'min' => 7, 'max' => 730],
+        'verification.work_email_valid_months' => ['type' => 'int', 'default' => 12, 'public' => false, 'label' => 'Work e-mail confirmations expire after (months)', 'min' => 1, 'max' => 36],
+        'verification.more_info_timeout_days' => ['type' => 'int', 'default' => 30, 'public' => false, 'label' => 'Withdraw claims automatically when requested information is not provided within (days)', 'min' => 7, 'max' => 180],
+
+        // Privacy
+        'privacy.deletion_cooling_off_days' => ['type' => 'int', 'default' => 14, 'public' => true, 'label' => 'Account deletion cooling-off period (days)', 'min' => 1, 'max' => 60],
+        'privacy.export_link_days' => ['type' => 'int', 'default' => 7, 'public' => true, 'label' => 'Data export download links stay valid for (days)', 'min' => 1, 'max' => 30],
+
+        // SEO
+        'seo.title_template' => ['type' => 'string', 'default' => '%page% · %brand%', 'public' => false, 'label' => 'Title template (%page%, %brand%)'],
+        'seo.index_verify_pages' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Allow search engines to index membership verification pages'],
+        'seo.allow_indexing' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Allow search engines to index the site (keep off until launch)'],
+
+        // Policy
+        'policy.min_age' => ['type' => 'int', 'default' => 16, 'public' => true, 'label' => 'Minimum age to register', 'min' => 13, 'max' => 21],
+
+        // Homepage: statistics stay hidden until real counts reach this number (never faked)
+        'home.stats_threshold' => ['type' => 'int', 'default' => 100, 'public' => false, 'label' => 'Show homepage statistics once each count reaches', 'min' => 0, 'max' => 1000000],
+    ],
+
+    /*
+    | Usernames / slugs that can never be claimed (routes, system words, impersonation risks).
+    */
+    'reserved_slugs' => [
+        'admin', 'administrator', 'app', 'api', 'auth', 'login', 'logout', 'register', 'join', 'signup', 'sign-in',
+        'verify', 'verification', 'membership', 'members', 'profile', 'profiles', 'organization', 'organizations',
+        'journal', 'journals', 'publisher', 'publishers', 'publication', 'publications', 'search', 'explore',
+        'settings', 'support', 'help', 'contact', 'about', 'privacy', 'terms', 'security', 'staff', 'moderator',
+        'official', 'team', 'system', 'root', 'null', 'undefined', 'me', 'you', 'www', 'mail', 'email', 'sitemap',
+        'robots', 'up', 'status', 'researchers', 'educators', 'institutions', 'events', 'opportunities',
+    ],
+
+    /*
+    | Versions of the legal documents members consent to at registration.
+    | Bump when the text changes; consents are recorded per version.
+    */
+    'policy_versions' => [
+        'terms' => '2026-11-draft',
+        'privacy' => '2026-11-draft',
+    ],
+];

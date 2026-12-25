@@ -1,0 +1,249 @@
+<?php
+
+namespace Modules\Platform\Services;
+
+use Illuminate\Contracts\Cache\Repository as Cache;
+use Illuminate\Database\QueryException;
+use Illuminate\Validation\ValidationException;
+use Modules\Platform\Enums\SettingType;
+use Modules\Platform\Events\SettingsUpdated;
+use Modules\Platform\Models\BrandAsset;
+use Modules\Platform\Models\PlatformSetting;
+
+/**
+ * Read/write access to DB-driven platform settings (brand, contact, policy…).
+ *
+ * Values are resolved as: DB value → definition default (config/platform.php).
+ * The resolved array is cached as one entry and flushed on every write.
+ */
+class Settings
+{
+    public const CACHE_KEY = 'platform.settings.v1';
+
+    /** @var array<string, mixed>|null per-request memo */
+    private ?array $resolved = null;
+
+    public function __construct(private readonly Cache $cache) {}
+
+    /** @return array<string, array<string, mixed>> */
+    public function definitions(): array
+    {
+        return config('platform.settings', []);
+    }
+
+    public function has(string $key): bool
+    {
+        return array_key_exists($key, $this->definitions());
+    }
+
+    public function get(string $key, mixed $default = null): mixed
+    {
+        return $this->all()[$key] ?? $default;
+    }
+
+    /** @return array<string, mixed> */
+    public function all(): array
+    {
+        if ($this->resolved !== null) {
+            return $this->resolved;
+        }
+
+        $cached = $this->cache->get(self::CACHE_KEY);
+
+        if (is_array($cached)) {
+            return $this->resolved = $cached;
+        }
+
+        [$values, $fromDatabase] = $this->load();
+
+        // Only cache once the DB was actually readable; during the very first
+        // migration the table does not exist yet and we fall back to defaults.
+        if ($fromDatabase) {
+            $this->cache->forever(self::CACHE_KEY, $values);
+        }
+
+        return $this->resolved = $values;
+    }
+
+    /**
+     * Settings flagged public — safe to send to the browser.
+     *
+     * @return array<string, mixed>
+     */
+    public function public(): array
+    {
+        return collect($this->all())
+            ->filter(fn ($value, $key) => (bool) ($this->definitions()[$key]['public'] ?? false))
+            ->all();
+    }
+
+    /**
+     * All settings in a group, keyed without the group prefix.
+     *
+     * @return array<string, mixed>
+     */
+    public function group(string $group): array
+    {
+        $prefix = $group.'.';
+
+        return collect($this->all())
+            ->filter(fn ($value, $key) => str_starts_with($key, $prefix))
+            ->mapWithKeys(fn ($value, $key) => [substr($key, strlen($prefix)) => $value])
+            ->all();
+    }
+
+    /**
+     * Validate and store one or more settings.
+     *
+     * @param  array<string, mixed>  $values
+     *
+     * @throws ValidationException
+     */
+    public function set(array $values, ?int $actorUserId = null): void
+    {
+        $errors = [];
+        foreach ($values as $key => $value) {
+            if ($message = $this->validate($key, $value)) {
+                $errors[$key] = $message;
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        $before = $this->all();
+
+        foreach ($values as $key => $value) {
+            $definition = $this->definitions()[$key];
+            $type = SettingType::from($definition['type']);
+
+            PlatformSetting::query()->updateOrCreate(
+                ['key' => $key],
+                [
+                    'group' => strtok($key, '.'),
+                    'type' => $type->value,
+                    'value' => $type->serialize($value),
+                    'is_public' => (bool) ($definition['public'] ?? false),
+                    'updated_by' => $actorUserId,
+                ],
+            );
+        }
+
+        $this->flush();
+
+        $changes = [];
+        foreach (array_keys($values) as $key) {
+            $changes[$key] = ['from' => $before[$key] ?? null, 'to' => $this->get($key)];
+        }
+
+        SettingsUpdated::dispatch($changes, $actorUserId);
+    }
+
+    public function flush(): void
+    {
+        $this->resolved = null;
+        $this->cache->forget(self::CACHE_KEY);
+    }
+
+    /** Uploaded brand asset URL, or null when none has been uploaded yet. */
+    public function assetUrl(string $kind): ?string
+    {
+        $assets = $this->get('__assets', []);
+
+        return $assets[$kind] ?? null;
+    }
+
+    /** Returns an error message, or null when the value is valid. */
+    public function validate(string $key, mixed $value): ?string
+    {
+        if (! $this->has($key)) {
+            return "Unknown setting [{$key}].";
+        }
+
+        $definition = $this->definitions()[$key];
+        $type = SettingType::from($definition['type']);
+
+        // Blank form fields arrive as null (ConvertEmptyStringsToNull).
+        if (($definition['optional'] ?? false) && ($value === null || $value === '')) {
+            return null;
+        }
+
+        $error = match ($type) {
+            SettingType::String => is_scalar($value) && trim((string) $value) !== '' && mb_strlen((string) $value) <= 255
+                ? null : 'Must be a non-empty text of at most 255 characters.',
+            SettingType::Text => is_scalar($value) && mb_strlen((string) $value) <= 5000
+                ? null : 'Must be text of at most 5000 characters.',
+            SettingType::Bool => is_bool($value) || in_array($value, [0, 1, '0', '1'], true)
+                ? null : 'Must be true or false.',
+            SettingType::Int => filter_var($value, FILTER_VALIDATE_INT) !== false
+                ? null : 'Must be a whole number.',
+            SettingType::Email => filter_var($value, FILTER_VALIDATE_EMAIL) !== false
+                ? null : 'Must be a valid e-mail address.',
+            SettingType::Url => filter_var($value, FILTER_VALIDATE_URL) !== false && preg_match('#^https?://#i', (string) $value)
+                ? null : 'Must be a valid http(s) URL.',
+            SettingType::Color => is_string($value) && ColorContrast::isHex($value)
+                ? null : 'Must be a hex colour like #1F4E79.',
+        };
+
+        if ($error !== null) {
+            return $error;
+        }
+
+        if (isset($definition['pattern']) && ! preg_match($definition['pattern'], (string) $value)) {
+            return 'Has an invalid format.';
+        }
+
+        if (isset($definition['max_length']) && mb_strlen((string) $value) > $definition['max_length']) {
+            return "Must be at most {$definition['max_length']} characters.";
+        }
+
+        if (isset($definition['min']) && (int) $value < $definition['min']) {
+            return "Must be at least {$definition['min']}.";
+        }
+
+        if (isset($definition['max']) && (int) $value > $definition['max']) {
+            return "Must be at most {$definition['max']}.";
+        }
+
+        if (isset($definition['min_contrast_on_white'])) {
+            $ratio = ColorContrast::ratio($value, '#FFFFFF');
+            if ($ratio < $definition['min_contrast_on_white']) {
+                return sprintf(
+                    'Contrast with white text is %.2f:1; at least %.1f:1 is required for accessibility.',
+                    $ratio,
+                    $definition['min_contrast_on_white'],
+                );
+            }
+        }
+
+        return null;
+    }
+
+    /** @return array{0: array<string, mixed>, 1: bool} */
+    private function load(): array
+    {
+        $values = [];
+        foreach ($this->definitions() as $key => $definition) {
+            $values[$key] = $definition['default'] ?? null;
+        }
+        $values['__assets'] = [];
+
+        try {
+            $rows = PlatformSetting::query()->get(['key', 'type', 'value']);
+            foreach ($rows as $row) {
+                if (array_key_exists($row->key, $values)) {
+                    $values[$row->key] = SettingType::from($row->type)->cast($row->value);
+                }
+            }
+
+            $values['__assets'] = BrandAsset::query()->get()
+                ->mapWithKeys(fn (BrandAsset $asset) => [$asset->kind => $asset->url()])
+                ->all();
+        } catch (QueryException) {
+            return [$values, false];
+        }
+
+        return [$values, true];
+    }
+}

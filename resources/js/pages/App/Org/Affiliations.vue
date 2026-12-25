@@ -1,0 +1,21 @@
+<script setup>
+import { router } from '@inertiajs/vue3';
+import AppLayout from '../../../layouts/AppLayout.vue';
+
+defineProps({ organization: Object, pending: Array });
+const act = (org, c, a) => router.post(`/app/org/${org.ulid}/affiliations/${c.ulid}/${a}`, {}, { preserveScroll: true });
+</script>
+
+<template>
+    <AppLayout :title="`${organization.name}: affiliation confirmations`">
+        <p class="mb-4 max-w-2xl text-sm text-ink-muted">Members who list an affiliation with your organization can ask you to confirm it. Confirm only what your records show. If you decline, the member can ask our staff to review documents instead. You never see members' documents.</p>
+        <ul class="space-y-3">
+            <li v-for="c in pending" :key="c.ulid" class="card flex flex-wrap items-center justify-between gap-3">
+                <div><p class="font-semibold">{{ c.member }}</p><p class="text-sm text-ink-muted">{{ c.summary }}</p><p class="text-xs text-ink-subtle">Requested {{ c.requested_at }}</p></div>
+                <p v-if="c.is_self" class="text-sm text-warn">Your own request: another representative must decide.</p>
+                <div v-else class="flex gap-2"><button type="button" class="btn-primary" @click="act(organization, c, 'confirm')">Confirm</button><button type="button" class="btn-secondary" @click="act(organization, c, 'decline')">Decline</button></div>
+            </li>
+        </ul>
+        <p v-if="!pending.length" class="card text-sm text-ink-muted">No pending requests.</p>
+    </AppLayout>
+</template>

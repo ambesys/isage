@@ -1,0 +1,28 @@
+<script setup>
+import { Link } from '@inertiajs/vue3';
+import AppLayout from '../../../layouts/AppLayout.vue';
+
+defineProps({ requests: Array });
+const tone = (s) => ({ approved: 'text-ok border-ok', rejected: 'text-bad border-bad', revoked: 'text-bad border-bad' })[s] ?? 'text-ink-muted border-line';
+</script>
+
+<template>
+    <AppLayout title="Verification">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <p class="max-w-2xl text-sm text-ink-muted">Verification confirms specific items on your profile, one at a time: an affiliation, a degree, an appointment. Each verified item shows its own badge saying exactly what was checked. Everything else stays marked as self-reported.</p>
+            <Link href="/app/verification/new" class="btn-primary">Verify an item</Link>
+        </div>
+        <ul class="space-y-3">
+            <li v-for="r in requests" :key="r.ulid" class="card">
+                <Link :href="`/app/verification/${r.ulid}`" class="block">
+                    <div v-for="(c, i) in r.claims" :key="i" class="flex flex-wrap items-start justify-between gap-2">
+                        <div><p class="font-semibold">{{ c.summary }}</p><p class="text-xs text-ink-subtle">{{ c.type }}<span v-if="r.submitted_at"> · submitted {{ r.submitted_at }}</span></p>
+                            <p v-if="c.badge" class="mt-1 text-xs text-ok">{{ c.badge }}</p></div>
+                        <span class="rounded-full border px-2 py-0.5 text-xs" :class="tone(c.status)">{{ c.status_label }}</span>
+                    </div>
+                </Link>
+            </li>
+        </ul>
+        <p v-if="!requests.length" class="card text-sm text-ink-muted">You have not asked us to verify anything yet.</p>
+    </AppLayout>
+</template>

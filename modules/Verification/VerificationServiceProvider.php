@@ -1,0 +1,40 @@
+<?php
+
+namespace Modules\Verification;
+
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Event;
+use Modules\Organizations\Events\OrganizationClaimSubmitted;
+use Modules\Profiles\Contracts\ClaimBadges;
+use Modules\Shared\ModuleServiceProvider;
+use Modules\Verification\Console\MaintainVerification;
+use Modules\Verification\Listeners\CreateOrganizationVerification;
+use Modules\Verification\Services\ApprovedClaimBadges;
+use Modules\Verification\Services\VerificationPersonalData;
+
+class VerificationServiceProvider extends ModuleServiceProvider
+{
+    protected function moduleName(): string
+    {
+        return 'verification';
+    }
+
+    public function register(): void
+    {
+        $this->app->bind(ClaimBadges::class, ApprovedClaimBadges::class);
+        $this->app->tag([VerificationPersonalData::class], 'personal-data');
+    }
+
+    protected function bootModule(): void
+    {
+        Event::listen(OrganizationClaimSubmitted::class, CreateOrganizationVerification::class);
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('verification:maintain')->dailyAt('03:15')->withoutOverlapping();
+        });
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([MaintainVerification::class]);
+        }
+    }
+}

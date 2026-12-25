@@ -1,0 +1,15 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 6
+    paths:
+        - app
+        - modules
+    # Larastan infers model properties from migrations; module migrations live outside database/.
+    databaseMigrationsPath:
+        - database/migrations
+        - modules/Platform/Database/Migrations
+        - modules/Identity/Database/Migrations
+        - modules/Organizations/Database/Migrations
+        - modules/Profiles/Database/Migrations

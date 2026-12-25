@@ -1,0 +1,49 @@
+<script setup>
+import { useForm } from '@inertiajs/vue3';
+import AdminLayout from '../../../layouts/AdminLayout.vue';
+import Field from '../../../components/Field.vue';
+
+const props = defineProps({ member: Object, staffRoleOptions: Array, can: Object, audit: Array });
+const status = useForm({ status: props.member.status === 'suspended' ? 'active' : 'suspended', reason: '' });
+const staff = useForm({ roles: [...props.member.staff_roles] });
+const opt = { preserveScroll: true };
+</script>
+
+<template>
+    <AdminLayout :title="member.name">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <section class="card text-sm">
+                <dl class="space-y-2">
+                    <div><dt class="eyebrow">E-mail</dt><dd>{{ member.email ?? 'Hidden (requires permission)' }}</dd></div>
+                    <div><dt class="eyebrow">Status</dt><dd>{{ member.status }}</dd></div>
+                    <div><dt class="eyebrow">E-mail verified</dt><dd>{{ member.verified_at ?? 'No' }}</dd></div>
+                    <div><dt class="eyebrow">Joined / last sign-in</dt><dd>{{ member.joined }} / {{ member.last_login ?? '—' }}</dd></div>
+                    <div><dt class="eyebrow">Two-factor</dt><dd>{{ member.two_factor ? 'On' : 'Off' }}</dd></div>
+                    <div><dt class="eyebrow">Academic roles</dt><dd>{{ member.academic_roles.join(', ') || '—' }}</dd></div>
+                    <div><dt class="eyebrow">Profile</dt><dd><a v-if="member.profile_url" :href="member.profile_url" class="text-brand underline">@{{ member.username }}</a> · {{ member.completeness }}% complete</dd></div>
+                </dl>
+            </section>
+            <div class="space-y-6">
+                <form v-if="can.suspend" class="card space-y-3" @submit.prevent="status.put(`/admin/members/${member.ulid}/status`, opt)">
+                    <h2 class="text-lg font-semibold">{{ member.status === 'suspended' ? 'Restore account' : 'Suspend account' }}</h2>
+                    <Field v-model="status.reason" type="textarea" label="Reason (recorded in the audit log)" required :error="status.errors.reason || status.errors.status" />
+                    <button class="btn-primary" :class="member.status !== 'suspended' && 'bg-bad'" :disabled="status.processing">{{ member.status === 'suspended' ? 'Restore' : 'Suspend' }}</button>
+                </form>
+                <form v-if="can.manageStaff" class="card" @submit.prevent="staff.put(`/admin/members/${member.ulid}/staff-roles`, opt)">
+                    <h2 class="text-lg font-semibold">Staff roles</h2>
+                    <ul class="mt-3 grid gap-1 text-sm sm:grid-cols-2">
+                        <li v-for="r in staffRoleOptions" :key="r.value"><label class="flex items-center gap-2"><input v-model="staff.roles" type="checkbox" :value="r.value" /> {{ r.label }}</label></li>
+                    </ul>
+                    <button class="btn-secondary mt-4" :disabled="staff.processing">Save staff roles</button>
+                </form>
+            </div>
+        </div>
+        <section class="card mt-6">
+            <h2 class="text-lg font-semibold">Audit trail</h2>
+            <ul class="mt-3 divide-y divide-line text-sm">
+                <li v-for="(a, i) in audit" :key="i" class="py-2"><span class="font-mono">{{ a.action }}</span> <span class="text-ink-subtle">{{ a.at }}</span>
+                    <pre v-if="a.changes" class="mt-1 overflow-x-auto text-xs text-ink-muted">{{ JSON.stringify(a.changes) }}</pre></li>
+            </ul>
+        </section>
+    </AdminLayout>
+</template>

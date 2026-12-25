@@ -1,0 +1,51 @@
+<?php
+
+namespace Modules\Profiles\Services;
+
+use Modules\Profiles\Models\IndividualProfile;
+use Modules\Profiles\Support\ViewerContext;
+use Modules\Shared\Enums\Visibility;
+
+/**
+ * The single visibility engine. Public pages, Inertia previews, and (later)
+ * the API, search index and sitemaps must all go through this class.
+ */
+class ProfileVisibility
+{
+    public function canViewProfile(ViewerContext $viewer, IndividualProfile $profile): bool
+    {
+        if ($viewer->isOwner) {
+            return true;
+        }
+
+        $user = $profile->user;
+        if ($user->trashed() || ! $user->isActive() || ! $user->hasVerifiedEmail() || $profile->trashed()) {
+            return false;
+        }
+
+        return $this->allows($profile->visibility, $viewer);
+    }
+
+    public function canViewSection(ViewerContext $viewer, IndividualProfile $profile, string $section): bool
+    {
+        if (! $this->canViewProfile($viewer, $profile)) {
+            return false;
+        }
+
+        if ($viewer->isOwner) {
+            return true;
+        }
+
+        return $this->allows($profile->visibilityFor($section), $viewer);
+    }
+
+    private function allows(Visibility $level, ViewerContext $viewer): bool
+    {
+        return match ($level) {
+            Visibility::Public => true,
+            Visibility::Members => $viewer->isMember,
+            Visibility::Connections => $viewer->isConnection,
+            Visibility::Private => false,
+        };
+    }
+}

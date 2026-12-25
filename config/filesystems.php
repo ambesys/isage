@@ -38,6 +38,16 @@ return [
             'report' => false,
         ],
 
+        // Certificates, verification evidence and data exports. Never web-accessible:
+        // files are streamed by authorised controllers or short-lived signed URLs.
+        'private_documents' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private_documents'),
+            'visibility' => 'private',
+            'serve' => false,
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

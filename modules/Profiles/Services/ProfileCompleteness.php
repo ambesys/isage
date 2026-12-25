@@ -1,0 +1,42 @@
+<?php
+
+namespace Modules\Profiles\Services;
+
+use Illuminate\Support\Facades\DB;
+use Modules\Profiles\Models\AcademicQualification;
+use Modules\Profiles\Models\IndividualProfile;
+use Modules\Profiles\Models\OrganizationAffiliation;
+use Modules\Profiles\Models\ProfessionalExperience;
+
+/**
+ * Profile completeness (0–100) and the checklist shown on the dashboard.
+ * Used later (Phase 4) as one input to indexability — never as a quality signal.
+ */
+class ProfileCompleteness
+{
+    /** @return array<int, array{key: string, label: string, done: bool, weight: int}> */
+    public function checklist(IndividualProfile $profile): array
+    {
+        $userId = $profile->user_id;
+
+        $items = [
+            ['key' => 'headline', 'label' => 'Add a professional headline', 'done' => filled($profile->headline), 'weight' => 15],
+            ['key' => 'bio', 'label' => 'Write a short bio (100+ characters)', 'done' => mb_strlen((string) $profile->bio) >= 100, 'weight' => 15],
+            ['key' => 'photo', 'label' => 'Upload a profile photo', 'done' => $profile->photo_media_id !== null, 'weight' => 10],
+            ['key' => 'country', 'label' => 'Add your country', 'done' => filled($profile->country_code), 'weight' => 10],
+            ['key' => 'affiliation', 'label' => 'Add your current affiliation or experience', 'done' => OrganizationAffiliation::query()->where('user_id', $userId)->exists() || ProfessionalExperience::query()->where('user_id', $userId)->exists(), 'weight' => 20],
+            ['key' => 'interests', 'label' => 'Add research interests', 'done' => DB::table('profile_research_interests')->where('user_id', $userId)->exists(), 'weight' => 15],
+            ['key' => 'qualification', 'label' => 'Add an academic qualification', 'done' => AcademicQualification::query()->where('user_id', $userId)->exists(), 'weight' => 15],
+        ];
+
+        return $items;
+    }
+
+    public function refresh(IndividualProfile $profile): int
+    {
+        $score = collect($this->checklist($profile))->where('done', true)->sum('weight');
+        $profile->forceFill(['completeness_score' => min(100, $score)])->saveQuietly();
+
+        return $score;
+    }
+}

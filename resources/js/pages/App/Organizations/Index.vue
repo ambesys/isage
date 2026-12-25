@@ -1,0 +1,34 @@
+<script setup>
+import { Link } from '@inertiajs/vue3';
+import AppLayout from '../../../layouts/AppLayout.vue';
+defineProps({ represented: Array, claims: Array });
+const statusLabel = { submitted: 'Awaiting review', approved: 'Approved', rejected: 'Not approved', withdrawn: 'Withdrawn' };
+</script>
+
+<template>
+    <AppLayout title="Organizations">
+        <section class="card">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-semibold">Organizations I represent</h2>
+                <Link href="/app/organizations/propose" class="btn-primary">Register an organization</Link>
+            </div>
+            <ul v-if="represented.length" class="mt-4 divide-y divide-line">
+                <li v-for="o in represented" :key="o.ulid" class="flex items-center justify-between py-3">
+                    <div><p class="font-semibold">{{ o.name }}</p><p class="text-xs text-ink-subtle">{{ o.type }} · your role: {{ o.role }}</p></div>
+                    <Link :href="`/app/org/${o.ulid}`" class="btn-secondary">Open workspace</Link>
+                </li>
+            </ul>
+            <p v-else class="mt-4 text-sm text-ink-muted">You don't represent any organization yet. Adding an organization's name to your profile doesn't give you control of its profile; that needs an approved request.</p>
+        </section>
+        <section v-if="claims.length" class="card mt-6">
+            <h2 class="text-xl font-semibold">My requests</h2>
+            <ul class="mt-4 divide-y divide-line text-sm">
+                <li v-for="c in claims" :key="c.ulid" class="py-3">
+                    <p class="font-semibold">{{ c.organization }}</p>
+                    <p class="text-ink-subtle">{{ statusLabel[c.status] ?? c.status }} · submitted {{ c.submitted_at }}</p>
+                    <p v-if="c.reason" class="mt-1 text-bad">Reason: {{ c.reason }}</p>
+                </li>
+            </ul>
+        </section>
+    </AppLayout>
+</template>

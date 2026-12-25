@@ -1,0 +1,44 @@
+<?php
+
+namespace Modules\Admin\Http\Controllers;
+
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
+use Modules\Identity\Models\User;
+use Modules\Organizations\Models\Organization;
+use Modules\Organizations\Models\OrganizationClaim;
+use Modules\Platform\Models\AuditLog;
+use Modules\Platform\Models\SupportTicket;
+
+/**
+ * Admin dashboard. Every figure is a live database count (PRD 11.2).
+ */
+class DashboardController
+{
+    public function __invoke(): Response
+    {
+        $byGroup = DB::table('user_academic_roles')
+            ->join('academic_roles', 'academic_roles.id', '=', 'user_academic_roles.academic_role_id')
+            ->where('user_academic_roles.is_primary', true)
+            ->select('academic_roles.role_group', DB::raw('count(*) as total'))
+            ->groupBy('academic_roles.role_group')
+            ->pluck('total', 'role_group');
+
+        return Inertia::render('Admin/Dashboard', [
+            'stats' => [
+                'members_total' => User::query()->count(),
+                'members_active' => User::query()->where('status', 'active')->whereNotNull('email_verified_at')->count(),
+                'members_unverified' => User::query()->whereNull('email_verified_at')->count(),
+                'members_suspended' => User::query()->where('status', 'suspended')->count(),
+                'registrations_7d' => User::query()->where('created_at', '>=', now()->subDays(7))->count(),
+                'organizations_active' => Organization::query()->where('status', 'active')->count(),
+                'claims_pending' => OrganizationClaim::query()->where('status', 'submitted')->count(),
+                'support_open' => SupportTicket::query()->where('status', 'open')->count(),
+            ],
+            'byRoleGroup' => $byGroup,
+            'recentAudit' => AuditLog::query()->latest('id')->limit(10)->get(['action', 'actor_type', 'created_at'])
+                ->map(fn (AuditLog $a) => ['action' => $a->action, 'actor' => $a->actor_type, 'at' => $a->created_at->diffForHumans()]),
+        ]);
+    }
+}

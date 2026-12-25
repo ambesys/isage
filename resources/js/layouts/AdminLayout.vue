@@ -1,0 +1,51 @@
+<script setup>
+import { computed } from 'vue';
+import { Head, Link, usePage } from '@inertiajs/vue3';
+import BrandMark from '../components/BrandMark.vue';
+import FlashMessages from '../components/FlashMessages.vue';
+
+defineProps({ title: { type: String, required: true } });
+const page = usePage();
+const perms = computed(() => page.props.auth?.permissions ?? []);
+const can = (p) => perms.value.includes('*') || perms.value.includes(p);
+
+const nav = computed(() => [
+    { label: 'Dashboard', href: '/admin', show: true },
+    { label: 'Members', href: '/admin/members', show: can('members.view') },
+    { label: 'Memberships', href: '/admin/memberships', show: can('members.view') },
+    { label: 'Verification', href: '/admin/verification', show: can('verification.view_queue') },
+    { label: 'Organizations', href: '/admin/organizations', show: can('organizations.manage') },
+    { label: 'Number format', href: '/admin/membership-formats', show: can('memberships.configure') },
+    { label: 'Certificate templates', href: '/admin/certificate-templates', show: can('memberships.configure') },
+    { label: 'Settings & branding', href: '/admin/settings', show: can('settings.general') },
+    { label: 'Audit log', href: '/admin/audit', show: can('audit.view') },
+].filter((i) => i.show));
+const isActive = (href) => (href === '/admin' ? page.url === '/admin' : page.url.startsWith(href));
+</script>
+
+<template>
+    <Head :title="`${title} · Admin`" />
+    <div class="min-h-screen bg-paper-alt">
+        <header class="border-b border-line bg-ink text-white">
+            <div class="container-page flex h-14 items-center justify-between gap-4">
+                <div class="flex items-center gap-3"><span class="rounded bg-paper px-2 py-1"><BrandMark /></span><span class="eyebrow text-white">Administration</span></div>
+                <Link href="/app" class="text-right text-sm underline">Back to my account</Link>
+            </div>
+        </header>
+        <div class="container-page grid grid-cols-1 gap-8 py-8 md:grid-cols-[13rem_1fr]">
+            <nav aria-label="Administration">
+                <ul class="relative flex gap-1 overflow-x-auto md:flex-col">
+                    <li v-for="item in nav" :key="item.href">
+                        <Link :href="item.href" class="block whitespace-nowrap rounded-md px-3 py-2 text-sm"
+                            :class="isActive(item.href) ? 'bg-paper font-semibold shadow-[var(--shadow-card)]' : 'text-ink-muted hover:bg-paper'">{{ item.label }}</Link>
+                    </li>
+                </ul>
+            </nav>
+            <main id="main" class="min-w-0">
+                <h1 class="mb-6 text-3xl font-semibold">{{ title }}</h1>
+                <FlashMessages />
+                <slot />
+            </main>
+        </div>
+    </div>
+</template>

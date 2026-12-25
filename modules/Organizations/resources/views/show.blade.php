@@ -1,0 +1,70 @@
+@extends('layouts.public', [
+    'title' => $organization->official_name,
+    'description' => \Illuminate\Support\Str::limit(trim($organization->type->name.' in '.implode(', ', array_filter([$organization->city, $organization->countryName()])).'. '.($organization->description ?? '')), 160),
+    'canonical' => route('organizations.show', $organization->slug),
+])
+
+@section('content')
+    <div class="border-b border-line bg-paper-alt">
+        <div class="container-page flex flex-col gap-6 py-10 sm:flex-row sm:items-center">
+            @if ($organization->logo)
+                <img src="{{ $organization->logo->url() }}" alt="Logo of {{ $organization->official_name }}" class="h-24 w-24 rounded-md border border-line bg-paper object-contain p-2">
+            @endif
+            <div>
+                <p class="eyebrow">{{ $organization->type->name }}</p>
+                <h1 class="mt-1 text-3xl font-semibold sm:text-4xl">{{ $organization->official_name }}</h1>
+                <p class="mt-2 text-ink-muted">{{ implode(', ', array_filter([$organization->city, $organization->region, $organization->countryName()])) }}</p>
+                <p class="mt-3 inline-flex rounded-full border border-line bg-paper px-3 py-1 text-xs text-ink-muted">
+                    {{ $organization->verification_status === 'verified' ? 'Verified organization' : 'Profile approved · verification pending' }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-page grid gap-8 py-10 lg:grid-cols-3">
+        <div class="space-y-8 lg:col-span-2">
+            @if ($organization->description)
+                <section aria-labelledby="about">
+                    <h2 id="about" class="text-xl font-semibold">About</h2>
+                    <p class="mt-3 whitespace-pre-line text-ink-muted">{{ $organization->description }}</p>
+                </section>
+            @endif
+
+            @if ($organization->type->hasSection('departments') && $organization->departments->isNotEmpty())
+                <section aria-labelledby="units">
+                    <h2 id="units" class="text-xl font-semibold">Faculties, departments &amp; units</h2>
+                    <ul class="mt-3 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-paper">
+                        @foreach ($organization->departments as $department)
+                            <li class="p-4">
+                                <p class="font-semibold">{{ $department->name }}</p>
+                                <p class="text-xs text-ink-subtle">{{ \Modules\Organizations\Models\OrganizationDepartment::KINDS[$department->kind] ?? $department->kind }}</p>
+                                @if ($department->description)<p class="mt-1 text-sm text-ink-muted">{{ $department->description }}</p>@endif
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+        </div>
+
+        <aside class="space-y-6">
+            <section class="card">
+                <h2 class="eyebrow">Details</h2>
+                <dl class="mt-3 space-y-2 text-sm">
+                    @if ($organization->website_url)
+                        <div><dt class="text-ink-subtle">Website</dt><dd><a href="{{ $organization->website_url }}" rel="noopener" target="_blank" class="text-brand underline">{{ parse_url($organization->website_url, PHP_URL_HOST) }}</a></dd></div>
+                    @endif
+                    @if ($organization->established_year)
+                        <div><dt class="text-ink-subtle">Established</dt><dd>{{ $organization->established_year }}</dd></div>
+                    @endif
+                    @if ($organization->public_email)
+                        <div><dt class="text-ink-subtle">Contact</dt><dd>{{ $organization->public_email }}</dd></div>
+                    @endif
+                    @if ($organization->parent)
+                        <div><dt class="text-ink-subtle">Part of</dt><dd>{{ $organization->parent->official_name }}</dd></div>
+                    @endif
+                </dl>
+            </section>
+            <p class="text-xs text-ink-subtle">Listing an organization does not mean endorsement, accreditation or a quality rating.</p>
+        </aside>
+    </div>
+@endsection

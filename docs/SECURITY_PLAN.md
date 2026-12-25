@@ -1,0 +1,36 @@
+# Security & Privacy Plan
+
+## 1. Security controls
+
+| Area | Control |
+|---|---|
+| Passwords | `Hash` (argon2id if available, else bcrypt cost 12). Breached-password check (`Password::uncompromised()`). Min 10 chars. |
+| Sessions | Redis, `secure`, `httpOnly`, `SameSite=Lax`. Regenerate on login. Idle timeout 2h for admin. "Log out other sessions". |
+| 2FA | TOTP via Fortify. **Mandatory** for staff (`admin.access`), optional for members. Admin actions re-confirm the password after 15 min. |
+| CSRF / XSS / SQLi | Laravel CSRF. Blade escaping. Vue text binding (no `v-html` except sanitized via HTMLPurifier for rich text). Eloquent/bound queries only, with a lint rule banning raw string concatenation in queries. |
+| Rich text | Markdown subset → sanitized HTML server-side. Links `rel="ugc nofollow noopener"`. |
+| Authorization | Policies on every model. `authorizeResource` in controllers. API Resources whitelist fields. Feature tests for cross-account access on every write route (generated test matrix). |
+| Mass assignment | `$fillable` only, `Model::shouldBeStrict()` in non-prod. |
+| Rate limits | auth 5/min/IP+email · register 3/hour/IP · verify page 30/min · connection requests 20/day · messages 30/hour (stricter for new accounts) · API 60/min/token · DOI lookup 20/hour/user |
+| Bot protection | Cloudflare Turnstile on join/login-after-failures/contact/report. Honeypot fields. Disposable-email blocklist. |
+| Uploads | Validate extension + server-side MIME sniff + size. Images re-encoded (strips EXIF/payloads). PDFs for evidence only (max 10 MB, no active content check via `qpdf --check`/parser). Random storage names. Optional ClamAV on the private disk queue. |
+| File storage | `public_media` (CDN, images only), `private_documents` (bucket with **no** public access, SSE at rest, plus app-level encryption for evidence). Access via 5-min signed URLs after a policy check. Never under `public/`. |
+| Secrets | `.env` only (`.env.example` has placeholders). Prod via `php artisan env:encrypt` or the server's secret store. `gitleaks` pre-commit + CI. |
+| Headers | HSTS (preload after stable), CSP (nonce-based; Vite nonce), `X-Content-Type-Options`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `frame-ancestors 'none'`. |
+| Audit | `audit_logs` append-only (DB user lacks UPDATE/DELETE on the table in prod). Admin evidence views logged. |
+| Dependencies | `composer audit`, `npm audit`, Dependabot/Renovate. Weekly CI security job. |
+| Abuse | Duplicate-account signals (email normalisation, device/IP hash clusters → review flag, never auto-ban). New-account limits. Report → moderation queue. Block is enforced in every policy. |
+| Admin surface | `/admin` behind 2FA. Optional IP allowlist / Cloudflare Access. Separate stricter rate limits. |
+
+## 2. Privacy & data protection
+
+- **Data minimisation:** DOB not stored (age attestation only). IPs stored as salted hashes. Phone optional and encrypted.
+- **Visibility controls:** per section (04 §7). Indexing opt-in **default off**: members choose during onboarding with a clear explanation.
+- **Never public:** email, phone, messages, evidence, internal notes, private sections, blocked relationships. Enforced by API Resource whitelists plus a test that scans public JSON/HTML fixtures for seeded secret markers.
+- **Data export:** a queued job builds a ZIP (JSON + certificate PDFs + uploaded media). Signed download for 7 days.
+- **Deletion:** request → 14-day cooling-off (cancelable) → anonymise (profile removed, user PII nulled, membership `closed` with number retained, authored UGC reassigned to "Former member" or deleted per member choice, evidence purged) → email confirmation. Legal hold flag for disputes.
+- **Consent records:** versioned terms/privacy, `user_consents` append-only.
+- **Retention schedule:** evidence 90 days post-decision · verification lookup logs 90 days · integration logs 90 days · API logs 30 days · audit logs 6 years (IDs only) · backups 35 days.
+- **Policies:** Privacy, Terms, Cookies (only essential cookies at launch, so no banner beyond notice; analytics opt-in later), Community Guidelines, Verification Policy, Independence/Governance statement. Drafted as templates for legal review; **not legal advice**.
+- **GDPR:** the operator entity is the controller. Record of processing activities. DPA with email/storage providers. EU-friendly hosting region option.
+

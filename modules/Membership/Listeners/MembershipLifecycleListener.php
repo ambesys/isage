@@ -1,0 +1,71 @@
+<?php
+
+namespace Modules\Membership\Listeners;
+
+use Illuminate\Auth\Events\Verified;
+use Modules\Identity\Enums\AccountStatus;
+use Modules\Identity\Events\AccountStatusChanged;
+use Modules\Identity\Events\IndividualRegistered;
+use Modules\Identity\Models\User;
+use Modules\Membership\Actions\ChangeMembershipStatus;
+use Modules\Membership\Actions\IssueMembership;
+use Modules\Membership\Enums\HolderType;
+use Modules\Membership\Enums\MembershipStatus;
+use Modules\Membership\Models\Membership;
+use Modules\Membership\Services\MembershipTypes;
+use Modules\Organizations\Events\OrganizationApproved;
+
+/**
+ * Connects Identity/Organizations events to the membership lifecycle.
+ * All handlers are synchronous; certificate generation is queued.
+ */
+class MembershipLifecycleListener
+{
+    public function __construct(
+        private readonly IssueMembership $issue,
+        private readonly ChangeMembershipStatus $status,
+        private readonly MembershipTypes $types,
+    ) {}
+
+    /** Runs inside the registration transaction. */
+    public function registered(IndividualRegistered $event): void
+    {
+        Membership::query()->firstOrCreate(
+            ['user_id' => $event->user->id],
+            ['holder_type' => HolderType::Individual, 'membership_type_id' => $this->types->forUser($event->user)->id, 'status' => MembershipStatus::Pending],
+        );
+    }
+
+    public function verified(Verified $event): void
+    {
+        if ($event->user instanceof User && $event->user->isActive()) {
+            $this->issue->forUser($event->user);
+        }
+    }
+
+    public function organizationApproved(OrganizationApproved $event): void
+    {
+        $this->issue->forOrganization($event->organization, auth()->id());
+    }
+
+    public function accountStatusChanged(AccountStatusChanged $event): void
+    {
+        $membership = Membership::query()->where('user_id', $event->user->id)->first();
+        if (! $membership) {
+            return;
+        }
+
+        if ($event->to === AccountStatus::Suspended && $membership->status === MembershipStatus::Active) {
+            $this->status->handle($membership, MembershipStatus::Suspended, 'account_suspended');
+
+            return;
+        }
+
+        // Restore only a suspension that the account suspension caused; a separate membership decision stands.
+        if ($event->from === AccountStatus::Suspended && $event->to === AccountStatus::Active
+            && $membership->status === MembershipStatus::Suspended
+            && $membership->history()->value('reason_code') === 'account_suspended') {
+            $this->status->handle($membership, MembershipStatus::Active, 'account_restored');
+        }
+    }
+}

@@ -1,0 +1,65 @@
+<?php
+
+namespace Modules\Membership;
+
+use Illuminate\Auth\Events\Verified;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
+use Modules\Identity\Events\AccountStatusChanged;
+use Modules\Identity\Events\IndividualRegistered;
+use Modules\Membership\Console\BackfillMemberships;
+use Modules\Membership\Console\RegenerateCertificates;
+use Modules\Membership\Listeners\MembershipLifecycleListener;
+use Modules\Membership\Models\CertificateVerification;
+use Modules\Membership\Services\MembershipPersonalData;
+use Modules\Organizations\Events\OrganizationApproved;
+use Modules\Shared\ModuleServiceProvider;
+
+class MembershipServiceProvider extends ModuleServiceProvider
+{
+    protected function moduleName(): string
+    {
+        return 'membership';
+    }
+
+    public function register(): void
+    {
+        $this->app->tag([MembershipPersonalData::class], 'personal-data');
+    }
+
+    protected function bootRoutes(): void
+    {
+        parent::bootRoutes();
+
+        if (! $this->app->routesAreCached() && is_file($api = $this->modulePath('routes/api.php'))) {
+            $this->app['router']->middleware('api')->prefix('api')->name('api.')->group($api);
+        }
+    }
+
+    protected function bootModule(): void
+    {
+        Event::listen(IndividualRegistered::class, [MembershipLifecycleListener::class, 'registered']);
+        Event::listen(Verified::class, [MembershipLifecycleListener::class, 'verified']);
+        Event::listen(OrganizationApproved::class, [MembershipLifecycleListener::class, 'organizationApproved']);
+        Event::listen(AccountStatusChanged::class, [MembershipLifecycleListener::class, 'accountStatusChanged']);
+
+        // Public verification: 30/minute and 300/day per IP (docs §4).
+        RateLimiter::for('verify', fn (Request $request) => [
+            Limit::perMinute(30)->by('verify-m|'.$request->ip()),
+            Limit::perDay(300)->by('verify-d|'.$request->ip()),
+        ]);
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            // Lookup logs are kept 90 days (docs/SECURITY_PLAN.md retention schedule).
+            $schedule->call(fn () => CertificateVerification::query()->where('created_at', '<', now()->subDays(90))->delete())
+                ->daily()->name('membership:prune-verification-log');
+        });
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([BackfillMemberships::class, RegenerateCertificates::class]);
+        }
+    }
+}

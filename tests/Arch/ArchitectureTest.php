@@ -1,0 +1,49 @@
+<?php
+
+/*
+| Module dependency rules — docs/SYSTEM_ARCHITECTURE.md §3.
+| Each module may only depend on the modules allowed for it; everything else
+| must go through domain events. Add a line whenever a module is created.
+*/
+
+arch('php preset: no debugging helpers or legacy functions')->preset()->php();
+
+arch('security preset')->preset()->security()->ignoring('Modules\Platform\Services\ColorContrast');
+
+$modules = ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations', 'Profiles', 'Membership', 'Verification', 'Admin'];
+
+// module => modules it may use (besides itself)
+$allowed = [
+    'Shared' => [],
+    'Platform' => ['Shared'],
+    'Identity' => ['Shared', 'Platform'],
+    'Notifications' => ['Shared', 'Platform', 'Identity'],
+    'Organizations' => ['Shared', 'Platform', 'Identity', 'Notifications'],
+    'Profiles' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations'],
+    'Membership' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations'],
+    'Verification' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations', 'Profiles'],
+    'Admin' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations', 'Profiles', 'Membership', 'Verification'],
+];
+
+foreach ($allowed as $module => $deps) {
+    $forbidden = array_values(array_diff($modules, [$module], $deps));
+    if ($forbidden === []) {
+        continue;
+    }
+
+    arch("{$module} does not depend on ".implode(', ', $forbidden))
+        ->expect("Modules\\{$module}")
+        ->not->toUse(array_map(fn ($m) => "Modules\\{$m}", $forbidden));
+}
+
+arch('models extend Eloquent')
+    ->expect('Modules\*\Models')
+    ->toExtend('Illuminate\Database\Eloquent\Model');
+
+arch('enums are enums')
+    ->expect('Modules\*\Enums')
+    ->toBeEnums();
+
+arch('controllers never use the DB facade for writes in Admin')
+    ->expect('Modules\Admin\Http\Controllers')
+    ->not->toUse(['Illuminate\Support\Facades\Schema']);

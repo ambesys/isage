@@ -1,0 +1,170 @@
+# Membership, Certificate & Verification Workflows
+
+## 1. Individual registration → membership
+
+```mermaid
+sequenceDiagram
+  actor U as Visitor
+  participant W as /join (Blade)
+  participant I as Identity
+  participant M as Membership
+  participant Q as Queue
+  U->>W: Choose "Individual"
+  W->>U: Step 1: name, email, password, country, age attestation (≥ min_age), Turnstile
+  U->>W: Step 2: pick 1..n academic roles, mark primary
+  U->>W: Step 3: accept Terms + Privacy (versioned)
+  W->>I: RegisterIndividual action (transaction)
+  I->>I: create user(status=active, email unverified), profile(draft, username suggested), roles, consents
+  I->>M: create membership(status=pending, type = derived from primary role group)
+  I-->>Q: send verification email (high queue)
+  U->>I: Clicks signed verification link
+  I->>M: EmailVerified → IssueMembership (FOR UPDATE allocation)
+  M->>M: status=active, number=NET-RS-2026-000123, history row, audit row
+  M-->>Q: GenerateCertificate job → PDF to private disk
+  M-->>Q: Notifications: welcome + membership activated + certificate ready
+  U->>U: Guided profile completion (progressive; nothing else mandatory)
+```
+
+**Primary role → membership type code** (frozen at issuance, D3)
+
+| Primary role group | Code |
+|---|---|
+| researcher (scholar, PhD, postdoc, scientist, independent, consultant, professional) | RS |
+| educator (professor ranks, lecturer, teacher, faculty, administrator, supervisor, mentor, librarian) | ED |
+| editorial (journal editor, board member, peer reviewer, academic writer) | PR (Publishing & Review) |
+| student (research/graduate/undergraduate) | ST |
+| other | AP (Academic Professional) |
+
+Codes and mappings live in `membership_types` / `academic_roles.role_group` and are editable. Changes apply only to new memberships.
+
+### Organization registration
+
+```mermaid
+flowchart TD
+  A[Signed-in member clicks Register / Claim organization] --> B{Org already in DB?<br/>search name / ROR / domain}
+  B -- yes, unclaimed --> C[Claim existing]
+  B -- yes, claimed --> C2[Request to join as representative<br/>→ existing owner/admin approves]
+  B -- no --> D[Propose new org<br/>name, type, country, website, ROR lookup]
+  C & D --> E[Verification request kind=organization<br/>claims: org_existence + representative_authority]
+  E --> F[Work-email check on org domain<br/>auto evidence if domain matches website]
+  F --> G[Upload evidence: authorisation letter, official listing, etc.]
+  G --> H[Staff review]
+  H -- approve --> I[Org status active, verification_status verified,<br/>claimant = owner, org membership issued UN/CO/JR/PB…, certificate]
+  H -- more info --> G
+  H -- reject --> J[Reason shown, appeal possible; org stays unclaimed]
+```
+
+Until approved, a proposed org is **not public**. An unclaimed org imported from ROR is public but `noindex`, labelled "Unclaimed profile — information from ROR", and has no membership number. **Organizations only get membership numbers after an approved claim.**
+
+## 2. Membership lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> pending: registered
+  pending --> active: email verified (individual) / claim approved (org)
+  active --> suspended: moderation / admin (reason required)
+  suspended --> active: restored / appeal upheld
+  active --> revoked: serious breach (reason required)
+  suspended --> revoked
+  active --> expired: only if a future policy sets expires_at
+  expired --> active: renewed
+  active --> closed: account deletion completed
+  suspended --> closed
+  revoked --> closed
+  closed --> [*]
+```
+
+Every transition goes through `ChangeMembershipStatus` (transaction + `membership_status_history` + `audit_logs` + event). On `suspended` / `revoked`, all valid certificates get `status = revoked` or a suspended display. `/verify` reflects the change immediately because it reads the DB, not the PDF.
+
+## 3. Certificate generation
+
+1. `GenerateCertificate(membership)` job (`default` queue, 3 retries, backoff 30/120/600s).
+2. Mark any previous `valid` certificate for that membership `superseded`.
+3. Create a `membership_certificates` row with a new ULID and snapshot name, category and roles.
+4. Render the Blade template using the active `certificate_template`, which contains:
+   - brand name and logo (from settings at render time), member/org name, membership number, category, issue date
+   - current status, verification URL `https://{APP_URL}/verify/{number}?c={certificate_ulid}`, QR (SVG) of that URL, certificate ID
+   - the **mandatory disclaimer** (PRD 4.5)
+5. DomPDF → `private_documents/certificates/{ulid}.pdf`, store SHA-256.
+6. The member downloads through an authorised controller (stream, not a public URL). An optional public "share" link is a signed 7-day URL.
+7. Regeneration triggers: name change (rate-limited to 3 per 30 days, audited), category change by admin, template change (member is offered a regenerate), branding change.
+
+Certificate wording rule: "Member of {brand}". Never "certified", "accredited" or "qualified".
+
+## 4. Certificate verification (`/verify/{membership-number}`)
+
+```mermaid
+flowchart TD
+  R[Request /verify/NUMBER ?c=CERT] --> T{Rate limit<br/>30/min/IP, 300/day}
+  T -- exceeded --> X[429]
+  T --> L[Lookup membership by number]
+  L -- not found --> NF[200 page: 'No membership found with this number'<br/>noindex, same layout to avoid oracle differences]
+  L --> S[Compute live status from membership + certificate]
+  S --> P{Show name?}
+  P -- member allows public verification name<br/>OR c= matches a certificate of this membership --> N[Show name + category + dates]
+  P -- otherwise --> A[Show 'Name withheld by member' + category + status + dates]
+  N & A --> O[Render: status badge Valid / Inactive / Expired / Revoked / Closed,<br/>number, category, issue date, certificate status, 'verified at' timestamp, disclaimer]
+  O --> LOG[certificate_verifications row]
+```
+
+- Headers: `X-Robots-Tag: noindex` by default (setting `seo.index_verify_pages`).
+- If `c` belongs to a superseded certificate, show: "This certificate has been replaced by a newer one; membership is {status}."
+- No JSON endpoint exposes names. `/api/v1/memberships/verify` returns the same privacy-filtered payload.
+
+## 5. Verification workflow (claim-specific)
+
+### 5.1 Levels mapped to claims
+
+| PRD level | Claim types | How evidenced | Badge text (shown next to *that* item only) |
+|---|---|---|---|
+| 0 Registered | — | email verified, membership active | "Registered member" |
+| 1 Identity linked | `orcid_control` | ORCID OAuth (when enabled) | "ORCID iD authenticated" |
+| 2 Affiliation confirmed | `email_domain`, `affiliation` | work email at a verified org domain (auto), **or** confirmation by that org's representative, **or** staff review of evidence | "Affiliation confirmed · {method} · {date}" |
+| 3 Credentials reviewed | `degree`, `appointment`, `professional_cert` | uploaded documents + staff review | "Degree reviewed by {brand} staff · {date}" |
+| Org | `org_existence`, `org_representative_authority`, `journal_issn`, `publisher_identity` | domain DNS/email, official registry/URL, authorisation letter, ISSN portal check | "Verified organization" / "Verified journal profile (ISSN confirmed)" |
+
+A profile summary may show the **highest** approved level ("Affiliation confirmed"), but the tooltip and profile always list the exact claims. Self-declared items carry a neutral "self-reported" marker. There is no single generic "verified" tick.
+
+### 5.2 Claim state machine
+
+```mermaid
+stateDiagram-v2
+  [*] --> draft
+  draft --> submitted: member submits (evidence attached)
+  submitted --> under_review: reviewer picks up / auto-assigned
+  under_review --> more_info: request documents (message to member)
+  more_info --> under_review: member responds (SLA clock resets)
+  more_info --> withdrawn: no response in 30 days (auto) / member withdraws
+  under_review --> approved: scope note + optional review_due/expiry
+  under_review --> rejected: reason code + public reason
+  approved --> revoked: new evidence / complaint / affiliation ended
+  approved --> expired: expires_at passed (e.g. affiliation re-check yearly)
+  rejected --> submitted: appeal / resubmission with new evidence
+```
+
+### 5.3 Auto-verification paths (no staff needed)
+
+| Path | Rule |
+|---|---|
+| Work email | Member adds `name@dept.university.edu`; domain ∈ `organization_domains` of a **verified** org and not on the freemail list. A 6-digit code is sent. Approves an `email_domain` claim tied to that affiliation. Expires after 12 months (re-confirm). |
+| Org representative confirmation | An org admin sees "Pending affiliation confirmations" and clicks confirm. Records `rep_confirmation` evidence. |
+| ORCID OAuth | Successful authenticated iD retrieval approves `orcid_control`. |
+
+Everything else needs staff review.
+
+### 5.4 Review screen (admin)
+
+- Left: claim summary, the target record as the member entered it, member history (prior claims, reports, account age).
+- Right: evidence viewer. The document is streamed through a 5-minute signed URL and watermarked "Confidential – {reviewer} – {date}". Each view is logged.
+- Actions: Approve (requires a scope note, optional expiry), Reject (reason code + message), Request info (template + free text), Escalate, Reassign. Internal notes are separate from member-visible reasons.
+- Conflict-of-interest guard (see 04 §5).
+
+### 5.5 Evidence retention
+
+- Documents are purged **90 days after the final decision** (configurable). `verification_evidence.purged_at` is set, and the review record and hash remain.
+- Members can withdraw a claim and request immediate purge.
+- Evidence is never visible to org representatives. They only see "member asks you to confirm affiliation X".
+
+## 6. Notifications produced by these workflows
+
+Welcome · email verification · membership activated · certificate generated · verification submitted · more evidence requested · approved · rejected · claim expiring soon (30 days) · claim revoked · membership suspended/revoked/restored · org claim approved/rejected · new representative added (to existing owners) · security alerts (new login, password change, 2FA change).

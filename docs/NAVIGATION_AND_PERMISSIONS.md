@@ -1,0 +1,180 @@
+# Sitemap, Navigation, Roles & Permissions
+
+## 1. Public website sitemap (URL map)
+
+Canonical detail URLs are singular entity routes. Directories are plural. Everything is Blade server-rendered.
+
+```
+/                                   Home
+/about  /membership  /verification-policy  /contact
+/privacy  /terms  /cookies  /community-guidelines  /accessibility
+/explore                            Hub: all directories + topics
+/search?q=&type=                    Global search (noindex; canonical to /search)
+
+Directories (index, filterable, paginated)          Detail pages (canonical)
+/researchers                                         /profile/{username}
+/educators                                           /profile/{username}
+/institutions                                        /organization/{slug}
+  /universities  /colleges  /research-organizations  (curated filtered landing pages, own canonical)
+/journals                                            /journal/{slug}
+/publishers                                          /publisher/{slug}
+/publications                                        /publication/{shortid}-{slug}
+/topics                                              /topics/{subject-slug}   (only when the topic has enough real members/content)
+/research-groups            (Phase 5b)               /research-groups/{slug}
+/questions                  (Phase 5b)               /questions/{shortid}-{slug}
+/discussions                (Phase 5b)               /discussions/{shortid}-{slug}
+/events                     (Phase 6)                /events/{slug}
+/opportunities              (Phase 6)                /opportunities/{slug}
+/collaborations             (Phase 5a)               /collaborations/{shortid}-{slug}
+
+Org sub-pages: /organization/{slug}/people  /departments  /publications  /events
+Verification: /verify  (lookup form)  ·  /verify/{membership-number}  (+ ?c={certificate-ulid} from QR)
+
+Auth (noindex): /login  /join  /join/individual  /join/organization  /forgot-password  /reset-password/{token}  /email/verify
+System: /sitemap.xml (index)  /sitemaps/{type}-{n}.xml  /robots.txt  /up
+```
+
+### Primary navigation (from PRD 3.1, condensed for usability)
+
+The PRD lists 17 top-level items, which is too many for a usable header. Proposed:
+
+| Header (desktop) | Contents |
+|---|---|
+| **Explore ▾** | Researchers · Educators · Institutions · Journals · Publishers · Publications · Research Groups · Topics |
+| **Community ▾** | Discussions · Questions · Opportunities · Events · Collaborations (items hidden until each module launches) |
+| **Membership** | How membership works · Verification policy · Verify a certificate |
+| **About** | About · Governance & independence · Contact |
+| Search icon/box | Global search |
+| **Sign in** · **Join free** (primary button) | |
+
+Footer: all directories, policies, contact, verify certificate, status, sitemap (HTML), brand name/logo from settings.
+
+Mobile: hamburger with the same groups, search pinned at the top, Join Free always visible.
+
+## 2. Member area (`/app`, Inertia)
+
+```
+/app                         Dashboard: profile completeness, membership card, verification status, suggestions, notifications
+/app/profile                 Edit profile (tabs: Identity · Roles · Affiliations · Experience · Qualifications · Interests ·
+                             Publications · Links & identifiers · Contact) — each section has a visibility selector
+/app/profile/preview         Preview as: Public / Member / Connection
+/app/membership              Membership number, status, certificate download/regenerate, verification link
+/app/verification            My claims: status per claim, submit new, respond to "more info"
+/app/publications            List · Add manually · Import by DOI · Suggestions to confirm · Claims · Corrections
+/app/identities              ORCID (when enabled), external profile links
+/app/network                 Connections · Requests (in/out) · Following · Followers · Blocked     (5a)
+/app/collaborations          My requests · Interests received                                       (5a)
+/app/messages                (5c)
+/app/groups  /app/questions  /app/events  /app/opportunities  /app/mentorship                       (later phases)
+/app/notifications
+/app/settings                Account · Security (password, 2FA, sessions) · Privacy & indexing · Notifications ·
+                             Data export · Delete account
+/app/organizations           Orgs I represent · Claim an organization · Register a new organization
+/app/org/{org}/...           Org workspace: Profile · Departments · Representatives · Affiliated members (confirm) ·
+                             Journal/Publisher details · Events · Opportunities · Verification
+```
+
+## 3. Admin area (`/admin`, Inertia, 2FA required)
+
+```
+/admin                       Dashboard (PRD 11.2 metrics, all DB-driven)
+/admin/members               Search, view, suspend/restore, roles, membership actions
+/admin/memberships           Lifecycle, number formats, certificates, templates, revocations
+/admin/organizations         List, merge duplicates, representatives, claims queue
+/admin/verification          Queue (filter by kind/age/assignee), claim review screen, reason codes
+/admin/publications          Records, merge duplicates, corrections queue, import logs
+/admin/venues                Journals, publishers, indexing claims
+/admin/moderation            Reports, cases, appeals                                (grows with Phase 5)
+/admin/content               Groups, Q&A, discussions, events, opportunities approvals
+/admin/seo                   SEO dashboard, metadata overrides, redirects, sitemap runs, robots rules
+/admin/integrations          Provider status, flags, sync jobs/logs, terms-review record
+/admin/reports               Analytics, CSV exports (permission-gated, logged)
+/admin/settings              Branding (name, logo, colours), contact, email display, membership prefix/formats,
+                             policies & versions, feature flags, reference data (roles, types, subjects, reserved slugs)
+/admin/staff                 Admin users, roles, permissions
+/admin/audit                 Audit log explorer
+/admin/system                Queue health, failed jobs, scheduler, backups status
+```
+
+## 4. Role model (three separate layers)
+
+1. **Academic roles.** These are descriptive (Professor, PhD Scholar …), any number per user, and grant **no** permissions. They drive directories (`role_group`) and filters.
+2. **Platform staff roles.** spatie/laravel-permission, granular permissions, assigned only by Super/Platform admins.
+3. **Organization roles.** Per org (`organization_members.role`): owner / admin / editor / viewer. They are granted only through an approved claim, an owner invite or an admin. Adding an org name to your own profile grants nothing (PRD 11.4).
+
+Plus resource ownership. Every member can manage their own records, checked by policies.
+
+## 5. Platform permission matrix
+
+Permissions are named `{area}.{action}`. ✔ = granted by default role definition (editable by Super Admin, except `staff.*` and `settings.brand` which only Super Admin holds).
+
+| Permission | Super | Platform | Membership | Verification Officer | Org Admin* | Content Mod | Community Mod | SEO Mgr | Event Mgr | Support |
+|---|---|---|---|---|---|---|---|---|---|---|
+| admin.access | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| dashboard.view_full | ✔ | ✔ | | | | | | | | |
+| members.view | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ | | | ✔ |
+| members.view_private_fields (email) | ✔ | ✔ | ✔ | | | | | | | ✔ |
+| members.suspend / restore | ✔ | ✔ | ✔ | | | | ✔ | | | |
+| members.impersonate (logged, read-only) | ✔ | | | | | | | | | |
+| memberships.manage_lifecycle | ✔ | ✔ | ✔ | | | | | | | |
+| memberships.revoke_certificate | ✔ | ✔ | ✔ | | | | | | | |
+| memberships.configure_formats_templates | ✔ | ✔ | | | | | | | | |
+| verification.view_queue | ✔ | ✔ | ✔ | ✔ | ✔ | | | | | |
+| verification.view_queue_all (see individual requests, read-only) | ✔ | ✔ | ✔ | ✔ | | | | | | |
+| verification.decide_individual (individual claims + their evidence) | ✔ | | | ✔ | | | | | | |
+| verification.view_evidence | ✔ | | | ✔ | ✔ (org claims) | | | | | |
+| verification.decide | ✔ | | | ✔ | ✔ (org claims) | | | | | |
+| verification.revoke | ✔ | | | ✔ | | | | | | |
+| organizations.manage | ✔ | ✔ | | | ✔ | | | | | |
+| organizations.assign_representatives | ✔ | ✔ | | | ✔ | | | | | |
+| organizations.merge | ✔ | ✔ | | | ✔ | | | | | |
+| publications.manage / merge | ✔ | ✔ | | | | ✔ | | | | |
+| publications.resolve_corrections | ✔ | ✔ | | | | ✔ | | | | |
+| moderation.view_reports | ✔ | ✔ | | | | ✔ | ✔ | | | ✔ |
+| moderation.act (hide/remove) | ✔ | ✔ | | | | ✔ | ✔ | | | |
+| moderation.decide_appeals | ✔ | ✔ | | | | | | | | |
+| events.approve | ✔ | ✔ | | | | ✔ | | | ✔ | |
+| opportunities.approve | ✔ | ✔ | | | | ✔ | | | ✔ | |
+| seo.manage_metadata / redirects | ✔ | ✔ | | | | | | ✔ | | |
+| seo.run_sitemaps | ✔ | ✔ | | | | | | ✔ | | |
+| integrations.manage | ✔ | ✔ | | | | | | | | |
+| reports.view | ✔ | ✔ | ✔ | | | | | ✔ | | |
+| reports.export_csv | ✔ | ✔ | | | | | | | | |
+| support.tickets | ✔ | ✔ | ✔ | | | | | | | ✔ |
+| settings.brand / settings.general | ✔ | ✔ (general only) | | | | | | | | |
+| staff.manage | ✔ | | | | | | | | | |
+| audit.view | ✔ | ✔ | | ✔ (own area) | | | | | | |
+| system.health | ✔ | ✔ | | | | | | | | |
+
+\* "Organization Administrator" here is the **platform staff** role that handles org claims, not an org's own representative.
+
+Hard rules:
+- Staff cannot decide a verification claim they submitted, or one about an organization they represent (conflict-of-interest check in the policy).
+- Evidence viewing produces a `verification_events` row ("evidence viewed by X").
+- All admin writes are audited. CSV exports are audited with row counts.
+- 2FA is mandatory for any user with `admin.access`.
+
+## 6. Organization role matrix (per org)
+
+| Capability | Owner | Admin | Editor | Viewer |
+|---|---|---|---|---|
+| View org workspace | ✔ | ✔ | ✔ | ✔ |
+| Edit profile, departments, programs | ✔ | ✔ | ✔ | |
+| Journal/publisher detail pages | ✔ | ✔ | ✔ | |
+| Post events / opportunities (enter approval queue) | ✔ | ✔ | ✔ | |
+| Confirm member affiliations (counts toward Level 2) | ✔ | ✔ | | |
+| Invite/remove representatives (≤ own level) | ✔ | ✔ (not owners) | | |
+| Manage domains / submit org verification | ✔ | ✔ | | |
+| Transfer ownership | ✔ | | | |
+
+## 7. Member (resource) permissions, via policies
+
+| Action | Rule |
+|---|---|
+| View profile section | Visibility engine: public / members / connections / private (+ blocked users see nothing) |
+| Edit profile, publications, claims | Owner only |
+| Send connection request | Active member, not blocked, rate-limited, recipient accepts requests |
+| Message | Per recipient `messaging_policy` + not blocked + both adults if either is under 18 (D7) |
+| Post collaboration request / question | Active member, email verified, account age ≥ N hours (configurable) |
+| Create event / opportunity | Verified org representative, **or** member with ≥ Level 2 claim (PRD 8.1 "approved members"), goes to moderation queue |
+| Suspended account | Read-only: can log in, see notice, export data, appeal. Cannot post, message, connect or change public profile |

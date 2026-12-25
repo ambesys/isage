@@ -1,0 +1,2562 @@
+# INTERNATIONAL ACADEMIC NETWORK PLATFORM
+
+## Product Requirements Document (PRD), Technical Specification & Master Development Prompt
+
+**Document purpose:** Complete product and engineering blueprint for building an independent international academic networking and membership platform.
+
+**Product name:** iSage, "The Global Society of Scholars" (decided 2026-12-24). Domain: isage.org. Membership prefix: ISG. The formal name, "International Society of Academics for Global Engagement", appears only on legal pages and in the footer. Brand values are stored in the database and entered in Admin → Settings & branding. Do not hardcode them in the application; `config/platform.php` keeps its placeholders.
+
+**Platform type:** International academic community, professional membership network, research discovery and institutional connection platform.
+
+**Primary technology:** PHP, Laravel, MySQL.
+
+**Business model:** Free core membership, with optional future revenue-generating services that must not compromise the free academic identity and networking features.
+
+**Project status:** Greenfield development.
+
+---
+
+# PART 1 — PRODUCT VISION
+
+## 1.1 Vision
+
+Build a global digital platform that connects the academic and research ecosystem in one place.
+
+The platform should enable researchers, research scholars, professors, lecturers, teachers, educators, universities, colleges, academic institutions, research organizations, laboratories, academic societies, journals, publishers and scholarly publications to discover one another, establish professional identities, collaborate and participate in a worldwide academic network.
+
+The platform must be more than a researcher directory or social networking website. It should be an integrated academic identity, membership, discovery and collaboration ecosystem.
+
+Every eligible individual should be able to register for free, create an academic profile, receive a unique membership number, generate a verifiable digital membership certificate, list academic achievements and publications, connect with other members and discover relevant organizations.
+
+Institutions, journals and publishers should be able to establish official organizational profiles and connect with researchers, editors, reviewers and academic communities.
+
+## 1.2 Independence and governance
+
+This platform must be an independent organization and product.
+
+It must not be built as a sub-platform, subsidiary or extension of IORO Publications.
+
+Requirements:
+
+- Independent brand identity and domain.
+- Independent database and application.
+- Independent user accounts and authentication.
+- Independent membership policies and governance.
+- Independent administration and verification processes.
+- Independent privacy policy, terms and community guidelines.
+- Independent deployment. The server may be shared with another site only if users, databases, credentials, caches and backups are fully isolated (amended 2026-12-24, D11).
+- No automatic data sharing with IORO.
+- No preferential search placement or membership status for IORO.
+- IORO Publications may participate as an ordinary publisher or journal organization if separately registered and verified.
+- Other publishers and journals must receive equivalent treatment.
+
+Do not include IORO-specific branding, journal identifiers, Crossref credentials or business rules in the core application.
+
+## 1.3 Primary objectives
+
+1. Establish a credible international academic membership network.
+2. Provide free academic identity and professional profile pages.
+3. Connect researchers and educators with academic institutions.
+4. Connect universities and organizations with researchers and educators.
+5. Improve discovery of publications, journals, publishers and scholarly organizations.
+6. Enable collaboration, academic discussions, mentoring and professional opportunities.
+7. Establish transparent, evidence-based verification.
+8. Provide searchable public academic profiles that are SEO-friendly.
+9. Build an extensible platform that can support additional academic services later.
+
+## 1.4 Core product principles
+
+- Free core membership.
+- One account per individual, with multiple professional roles.
+- Organization profiles are separate from individual profiles.
+- Membership does not equal academic qualification.
+- Verification must be evidence-based and transparent.
+- Self-declared information must be distinguishable from verified information.
+- Imported data must retain source attribution.
+- No fabricated metrics or academic credentials.
+- No misleading institutional accreditation claims.
+- No misleading impact factors or journal quality rankings.
+- No paid verification badge.
+- No preferential visibility for paying organizations.
+- Privacy and member control must be built into the architecture.
+
+---
+
+# PART 2 — MEMBERSHIP CATEGORIES
+
+The system must support multiple member categories from the initial architecture.
+
+## 2.1 Individual members
+
+The following are supported professional roles:
+
+1. Research Scholar
+2. PhD Scholar / Doctoral Researcher
+3. Postdoctoral Researcher
+4. Independent Researcher
+5. Research Scientist
+6. Professor
+7. Associate Professor
+8. Assistant Professor
+9. Lecturer
+10. Senior Lecturer
+11. Teacher
+12. School Educator
+13. College Educator
+14. University Faculty
+15. Academic Administrator
+16. Research Supervisor
+17. Academic Mentor
+18. Journal Editor
+19. Editorial Board Member
+20. Peer Reviewer
+21. Research Consultant
+22. Research Professional
+23. Librarian / Information Specialist
+24. Academic Writer
+25. Research Student
+26. Graduate Student
+27. Undergraduate Student
+28. Other Academic Professional
+
+An individual can select multiple roles.
+
+For example, one person may simultaneously be:
+
+- Professor
+- Researcher
+- Research Supervisor
+- Journal Editor
+- Peer Reviewer
+
+Do not force users to create multiple accounts for different professional roles.
+
+## 2.2 Organizational members
+
+Support the following organization types:
+
+1. University
+2. College
+3. School
+4. Research Institute
+5. Research Center
+6. Laboratory
+7. Academic Society
+8. Professional Association
+9. Scholarly Association
+10. Academic Journal
+11. Journal Publisher
+12. Academic Publishing House
+13. Research Organization
+14. Educational Organization
+15. Conference Organization
+16. Academic Consortium
+17. Think Tank
+18. Other Academic Organization
+19. Company / Industry Partner (added 2026-12-24; needs its own membership code)
+
+Organizations must have their own registration and claim/verification process.
+
+## 2.3 Publication records
+
+Publications are scholarly output records, not individual membership types.
+
+Support:
+
+- Journal articles
+- Review articles
+- Conference papers
+- Conference proceedings
+- Books
+- Book chapters
+- Research reports
+- Theses and dissertations
+- Preprints
+- Working papers
+- Datasets
+- Software
+- Patents
+- Other scholarly outputs
+
+## 2.4 Membership policy
+
+Core membership must remain free.
+
+Free membership should include:
+
+- Account registration.
+- Academic profile creation.
+- Public profile URL.
+- Membership number.
+- Digital membership certificate.
+- Certificate verification page.
+- Basic publication listing.
+- Basic organization affiliation.
+- Research interest listing.
+- Member directory access.
+- Organization directory access.
+- Follow/connect functionality.
+- Collaboration requests.
+- Basic notifications.
+- Profile privacy controls.
+- Profile editing.
+- Data export and account deletion requests.
+
+Do not introduce mandatory payment for these features.
+
+Future optional paid services may include enhanced organization services, event services, professional tools, advanced analytics or other value-added products. These must be separately designed and must not undermine free membership.
+
+Paying organizations never get faster, cheaper or exclusive verification. Confirming staff affiliations is free for every organization; only extras such as reports and event tools may be charged for.
+
+---
+
+# PART 3 — USER EXPERIENCE AND MAIN APPLICATION STRUCTURE
+
+## 3.1 Public website
+
+Create a modern, professional, minimalist academic design.
+
+The design should be comparable in clarity and usability to established academic platforms, university directories and scholarly publishing websites.
+
+Avoid an overly social-media-like design.
+
+Primary navigation:
+
+- Home
+- About
+- Explore
+- Researchers
+- Educators
+- Institutions
+- Journals
+- Publishers
+- Publications
+- Research Groups
+- Opportunities
+- Events
+- Discussions
+- Membership
+- Contact
+- Sign In
+- Join Free
+
+Navigation should be responsive and support mobile devices.
+
+## 3.2 Homepage
+
+The homepage should contain:
+
+1. Hero section explaining the platform.
+2. Clear Join Free call to action.
+3. Search box for researchers, institutions, journals and publications.
+4. Membership category overview.
+5. Featured researchers.
+6. Featured educators.
+7. Featured institutions.
+8. Featured journals and publishers.
+9. Research and collaboration opportunities.
+10. Recent academic discussions.
+11. Upcoming academic events.
+12. Platform statistics.
+13. Explanation of membership and verification.
+14. Benefits of joining.
+15. Footer with policies, contact details and important links.
+
+Platform statistics must be calculated from real database records.
+
+Do not display fabricated counters, invented membership numbers or placeholder testimonials in production.
+
+## 3.3 Public directory pages
+
+Create separate searchable directories:
+
+- /researchers
+- /educators
+- /institutions
+- /universities
+- /colleges
+- /research-organizations
+- /journals
+- /publishers
+- /publications
+- /research-groups
+- /events
+- /opportunities
+
+All directory pages should support:
+
+- Search.
+- Pagination.
+- Relevant filters.
+- Sorting.
+- SEO-friendly URLs.
+- Canonical metadata.
+- Appropriate structured data.
+- Empty-state handling.
+
+## 3.4 Individual member profile
+
+Suggested URL:
+
+/profile/{username}
+
+Each individual profile should support:
+
+### Identity
+
+- Profile photograph.
+- Full name.
+- Display name.
+- Professional headline.
+- Unique username.
+- Country.
+- City or region (optional).
+- Primary language.
+- Public contact options.
+- Academic membership number.
+- Membership category.
+- Membership status.
+
+### Professional information
+
+- Current designation.
+- Current institution.
+- Department.
+- Employment history.
+- Academic experience.
+- Teaching experience.
+- Research experience.
+- Areas of specialization.
+- Research interests.
+- Academic qualifications.
+- Professional certifications.
+- Awards and achievements.
+- Professional memberships.
+- Research supervision experience.
+
+### Scholarly information
+
+- ORCID iD.
+- Publications.
+- Books and chapters.
+- Conference presentations.
+- Research projects.
+- Datasets.
+- Patents.
+- Research profiles on external platforms.
+- Citation information where reliable source data is available.
+
+### Networking
+
+- Follow.
+- Connect.
+- Send collaboration request.
+- Request mentorship.
+- View shared research interests.
+- View mutual connections.
+- Invite to research group.
+- Report profile.
+- Block member.
+
+### Profile sections
+
+Each section must have independent visibility controls:
+
+- Public.
+- Members only.
+- Connections only.
+- Private.
+
+Members must be able to preview their public profile.
+
+## 3.5 Organization profiles
+
+Suggested URL:
+
+/organization/{slug}
+
+Support organization profile types including universities, colleges, research institutes, societies, journals and publishers.
+
+Common organization fields:
+
+- Official name.
+- Logo.
+- Organization type.
+- Description.
+- Country.
+- City.
+- Website.
+- Official email domain.
+- Address (optional).
+- Established year (optional).
+- External identifiers.
+- Organization verification status.
+- Authorized representatives.
+- Departments.
+- Related organizations.
+- Members.
+- Activities.
+- News and announcements.
+- Events.
+- Contact information.
+- Social links.
+
+Organization profiles should have different detail sections depending on their type.
+
+### University and college pages
+
+- Faculties.
+- Schools.
+- Departments.
+- Academic programs.
+- Faculty directory.
+- Research centers.
+- Research areas.
+- Institutional website.
+- Official representatives.
+
+### Research institute pages
+
+- Research areas.
+- Laboratories.
+- Research projects.
+- Principal investigators.
+- Researchers.
+- Research outputs.
+- Collaborations.
+
+### Journal pages
+
+- Journal title.
+- ISSN print.
+- ISSN online.
+- Publisher.
+- Journal website.
+- Subject areas.
+- Aims and scope.
+- Publication frequency.
+- Open access policy.
+- Peer review policy.
+- Editorial board.
+- Indexing information.
+- Publication ethics policy.
+- Article processing charges, if applicable.
+- Journal identifiers.
+- Published works.
+
+Do not automatically label a journal as indexed, accredited, approved or high-impact based only on a member's claim.
+
+### Publisher pages
+
+- Publisher name.
+- Description.
+- Website.
+- Country.
+- Publisher type.
+- Portfolio of journals.
+- Publications.
+- Associated organizations.
+- Authorized representatives.
+
+---
+
+# PART 4 — MEMBERSHIP MANAGEMENT
+
+## 4.1 Registration
+
+Support:
+
+- Email registration.
+- Email verification.
+- Password reset.
+- Secure login.
+- Optional social login.
+- Optional ORCID authentication.
+- Account suspension and recovery.
+- Account deletion request.
+
+Registration should ask users for only essential information initially.
+
+Additional academic information should be collected progressively.
+
+## 4.2 Membership application
+
+After registration:
+
+1. User selects individual or organization.
+2. Individual selects one or more professional roles.
+3. User enters basic information.
+4. User confirms terms and privacy policy.
+5. Email is verified.
+6. Membership record is generated.
+7. User completes academic profile.
+8. User may submit optional verification evidence.
+
+Organization membership should follow a separate workflow.
+
+## 4.3 Membership numbers
+
+Generate unique, permanent membership numbers.
+
+Use configurable prefixes.
+
+Example formats:
+
+- NET-RS-2026-000001
+- NET-ED-2026-000002
+- NET-UN-2026-000003
+- NET-JR-2026-000004
+- NET-PB-2026-000005
+
+These are examples only. The actual brand prefix must be configurable.
+
+iSage numbers use the prefix ISG and the two-letter category codes, for example ISG-RS-2027-000123. The category is frozen when the number is issued. Membership levels (see Phase 6–7 additions) never change the number.
+
+Requirements:
+
+- Unique database constraint.
+- Sequential or safely allocated number generation.
+- Transaction-safe allocation.
+- No duplicate numbers under concurrent registration.
+- Membership number must never be reused.
+- Membership number must not reveal private user information.
+- Historical membership records must remain auditable.
+
+## 4.4 Digital membership certificates
+
+Every eligible active member should receive a free digital membership certificate.
+
+Certificate contents:
+
+- Platform name and logo.
+- Member name or organization name.
+- Membership number.
+- Membership category.
+- Date of issue.
+- Current status.
+- Verification URL.
+- QR code.
+- Certificate identifier.
+
+Generate PDF certificates.
+
+Certificate should have a professional, minimalist academic design.
+
+Support configurable templates.
+
+## 4.5 Certificate verification
+
+Public verification route:
+
+/verify/{membership-number}
+
+Display:
+
+- Valid / inactive / expired / revoked status.
+- Member or organization name, subject to privacy policy.
+- Membership category.
+- Membership number.
+- Issue date.
+- Certificate status.
+- Verification timestamp.
+
+Important disclaimer:
+
+"Membership confirms registration with this network. It does not independently certify academic qualifications, professional licensing, institutional accreditation or research quality."
+
+Certificate verification must use database records, not merely validate that a PDF exists.
+
+## 4.6 Membership lifecycle
+
+Support:
+
+- Pending.
+- Active.
+- Suspended.
+- Revoked.
+- Expired, if a future membership policy requires expiry.
+- Deleted or anonymized, subject to legal retention requirements.
+
+The initial free membership should not expire automatically.
+
+Certificate revocation and suspension must be logged.
+
+---
+
+# PART 5 — VERIFICATION SYSTEM
+
+Verification must be layered and claim-specific.
+
+Do not use one generic verified badge to imply that every profile detail is confirmed.
+
+## 5.1 Verification levels
+
+### Level 0 — Registered
+
+- Email verified.
+- Account active.
+- Membership generated.
+
+### Level 1 — Identity linked
+
+- ORCID authenticated through OAuth, where legally and technically permitted.
+- Other supported identity integrations may be added later.
+
+This confirms control of the linked identity, not academic qualifications.
+
+### Level 2 — Affiliation confirmed
+
+Possible evidence:
+
+- Institutional email verification.
+- Confirmation from an authorized institutional representative.
+- Official institutional directory.
+- Other acceptable evidence reviewed by administrators.
+
+Enrollment is a separate claim for students, shown by a student email address or an enrollment letter. It expires after one year and can be renewed.
+
+### Level 3 — Academic credentials reviewed
+
+Possible evidence:
+
+- Degree certificate.
+- Professional qualification.
+- Institutional employment confirmation.
+- Academic appointment evidence.
+
+Documents must be securely stored and visible only to authorized reviewers.
+
+### Authorship
+
+- Confirms that a member is an author of a specific publication.
+- Never approved on a name match alone. A Crossref or OpenAlex match is only a suggestion the member can claim.
+- Confirmed by an authenticated ORCID iD, or by staff review.
+- While ORCID is off (D8), staff review is the fallback and the only way to confirm authorship.
+
+### Organization verification
+
+Organization verification must require:
+
+- Evidence that the organization exists.
+- Official website or domain.
+- Relevant registration or institutional information where appropriate.
+- Evidence that the applicant is authorized to represent it.
+- Manual review where automated verification is insufficient.
+
+### Journal and publisher verification
+
+Require appropriate evidence such as:
+
+- Official journal website.
+- ISSN information.
+- Publisher identity.
+- Editorial and publishing information.
+- Official contact details.
+- Evidence of authority to manage the profile.
+
+Do not imply that membership equals quality certification.
+
+## 5.2 Verification administration
+
+Admin must be able to:
+
+- Review applications.
+- Request additional documents.
+- Approve or reject individual claims.
+- Record reasons.
+- Add internal reviewer notes.
+- Set verification scope.
+- Set expiry/review dates where appropriate.
+- Revoke previously approved verification.
+- View complete audit history.
+
+---
+
+# PART 6 — SCHOLARLY PUBLICATIONS AND EXTERNAL IDENTIFIERS
+
+## 6.1 Publication records
+
+Create a central publication database.
+
+Fields:
+
+- Title.
+- Abstract.
+- Publication type.
+- Authors.
+- Author order.
+- Journal or publisher.
+- Publication date.
+- Volume.
+- Issue.
+- Page range.
+- DOI.
+- ISBN.
+- ISSN where relevant.
+- URL.
+- License.
+- Language.
+- Keywords.
+- Subject classifications.
+- Source.
+- Source record identifier.
+- Metadata verification status.
+
+## 6.2 Publication ownership and authorship
+
+Support multiple authors per publication.
+
+Each author may be linked to a member profile.
+
+Do not automatically assign a publication to a person merely because their name matches.
+
+Author matching should use a combination of:
+
+- ORCID.
+- DOI metadata.
+- Institutional affiliation.
+- Name.
+- Co-authorship relationships.
+- Manual confirmation.
+
+Imported publication records should be marked as imported.
+
+Members should be able to:
+
+- Claim an unlinked publication.
+- Reject an incorrect author match.
+- Add a missing publication.
+- Request correction.
+- Report inaccurate metadata.
+
+## 6.3 External integrations
+
+Build an integration layer with separate provider adapters.
+
+### ORCID
+
+Potential functionality:
+
+- OAuth authentication.
+- Authenticated ORCID iD collection.
+- Read permitted public profile data.
+- Import works and affiliations where permitted.
+- Synchronize records where authorized.
+- Preserve user control and consent.
+
+Critical compliance requirement:
+
+Do not assume the ORCID Public API is suitable for a platform that may generate revenue or be connected to a revenue-generating service.
+
+Before production implementation:
+
+- Review current ORCID terms.
+- Determine the correct API access model.
+- Obtain appropriate credentials and permissions.
+- Test against ORCID sandbox.
+- Document approved use cases.
+- Store consent and access tokens securely.
+
+Design the application so the ORCID adapter can be disabled or replaced without affecting the rest of the platform.
+
+### Crossref
+
+Potential functionality:
+
+- DOI metadata lookup.
+- Publication metadata import.
+- Author metadata.
+- Journal metadata.
+- Publisher information.
+- Reference information where available.
+
+### ROR
+
+Potential functionality:
+
+- Institution identity lookup.
+- ROR identifier storage.
+- Organization matching.
+- Institution metadata import.
+
+### OpenAlex
+
+Potential functionality:
+
+- Scholarly works discovery.
+- Author and institution matching.
+- Research topic discovery.
+- Publication metadata enrichment.
+
+Observe provider terms, rate limits and attribution requirements.
+
+### DataCite
+
+Potential functionality:
+
+- Dataset metadata.
+- DOI records.
+- Research software and other research outputs.
+
+### Google Scholar
+
+Do not scrape Google Scholar automatically.
+
+Allow members to link their Google Scholar profile as an external profile URL.
+
+## 6.4 Integration data principles
+
+Every imported record should retain:
+
+- Provider.
+- External ID.
+- Source URL.
+- Import date.
+- Last synchronization date.
+- Data provenance.
+- Consent status where applicable.
+- Verification status.
+
+Do not silently overwrite member-entered data.
+
+Provide conflict resolution and manual correction.
+
+---
+
+# PART 7 — ACADEMIC NETWORKING AND COMMUNITY
+
+## 7.1 Connections and follows
+
+Support:
+
+- Follow member.
+- Unfollow member.
+- Send connection request.
+- Accept connection.
+- Reject connection.
+- Withdraw request.
+- Remove connection.
+- Block member.
+- Report member.
+
+Connection states must be properly managed.
+
+## 7.2 Collaboration requests
+
+Members should be able to post collaboration requests.
+
+Examples:
+
+- Seeking co-author.
+- Research collaboration.
+- Research methodology assistance.
+- Joint grant application.
+- Academic supervision.
+- Conference collaboration.
+- Research group formation.
+- Interdisciplinary project.
+
+Fields:
+
+- Title.
+- Description.
+- Subject area.
+- Required expertise.
+- Collaboration type.
+- Country or location preference.
+- Remote / in-person.
+- Deadline.
+- Visibility.
+- Status.
+
+## 7.3 Research groups
+
+Allow members to create groups around:
+
+- Research topics.
+- Academic disciplines.
+- Projects.
+- Institutions.
+- Interdisciplinary interests.
+
+Features:
+
+- Group profile.
+- Description.
+- Membership requests.
+- Group administrators.
+- Group discussions.
+- Shared resources.
+- Events.
+- Member directory.
+- Group visibility settings.
+
+## 7.4 Academic Q&A
+
+Provide a question-and-answer module.
+
+Features:
+
+- Ask question.
+- Add description.
+- Select discipline.
+- Add keywords.
+- Answer question.
+- Comment.
+- Vote/helpful response.
+- Mark accepted answer.
+- Report content.
+- Moderator controls.
+- Search and filters.
+
+Use structured URLs and public indexing for approved public questions and answers.
+
+Do not allow spam or automated low-quality content to flood search engines.
+
+## 7.5 Mentorship
+
+Support:
+
+- Mentor profiles.
+- Mentor availability.
+- Expertise areas.
+- Mentorship requests.
+- Request acceptance/rejection.
+- Session scheduling.
+- Session notes visible only to authorized participants.
+- Reviews and feedback, with moderation.
+
+The basic mentorship discovery and request feature should be free.
+
+Paid sessions may be introduced later as an optional service.
+
+## 7.6 Messaging
+
+Support private messaging between members.
+
+Requirements:
+
+- Permission-controlled messaging.
+- Connection-based messaging option.
+- Message requests.
+- Block/report.
+- Spam protection.
+- Notification preferences.
+- Secure storage.
+- Rate limits.
+
+Do not expose private messages in search engines or public profile pages.
+
+---
+
+# PART 8 — EVENTS AND ACADEMIC OPPORTUNITIES
+
+## 8.1 Events
+
+Allow verified organizations and approved members to create:
+
+- Conferences.
+- Webinars.
+- Seminars.
+- Workshops.
+- Faculty development programs.
+- Academic meetings.
+- Research presentations.
+- Training events.
+
+Event fields:
+
+- Event title.
+- Description.
+- Organizer.
+- Start/end date.
+- Time zone.
+- Venue.
+- Online meeting URL.
+- Registration URL.
+- Subject areas.
+- Event image.
+- Contact information.
+- Registration deadline.
+- Visibility.
+- Approval status.
+
+## 8.2 Opportunities
+
+Support listings for:
+
+- Reviewer opportunities.
+- Editorial board opportunities.
+- Research assistantships.
+- PhD positions.
+- Postdoctoral positions.
+- Faculty openings.
+- Research collaboration.
+- Scholarships.
+- Grants.
+- Fellowships.
+- Academic internships.
+- Conference calls for papers.
+
+Each listing must include:
+
+- Listing organization.
+- Description.
+- Eligibility.
+- Required skills.
+- Location.
+- Deadline.
+- External application URL or internal application workflow.
+- Approval status.
+- Expiry date.
+
+Do not imply that an opportunity is legitimate until its source and listing have been appropriately reviewed.
+
+---
+
+# PART 9 — SEARCH AND DISCOVERY
+
+## 9.1 Global search
+
+Implement a central search experience covering:
+
+- Researchers.
+- Educators.
+- Institutions.
+- Departments.
+- Journals.
+- Publishers.
+- Publications.
+- Research groups.
+- Events.
+- Opportunities.
+- Questions and discussions.
+
+## 9.2 Advanced filters
+
+For people:
+
+- Country.
+- Academic role.
+- Institution.
+- Discipline.
+- Research interest.
+- ORCID linked.
+- Verification level.
+- Publication type.
+- Research experience.
+
+For organizations:
+
+- Country.
+- Organization type.
+- Subject area.
+- Verification status.
+- ROR identifier.
+
+For journals:
+
+- Subject.
+- Publisher.
+- ISSN.
+- Publication model.
+- Open access status.
+- Country.
+- Verification status.
+
+For publications:
+
+- Author.
+- DOI.
+- Publication type.
+- Year.
+- Subject.
+- Journal.
+- Publisher.
+
+## 9.3 Search technology
+
+Start with database-backed search if necessary.
+
+Design an abstraction that allows future integration with Meilisearch or another dedicated search engine.
+
+Search requirements:
+
+- Full-text search.
+- Typo tolerance where supported.
+- Relevance ranking.
+- Filtering.
+- Pagination.
+- Search indexing jobs.
+- Reindexing support.
+- Synonyms and aliases where useful.
+
+Never rank profiles purely by publication count or citation count.
+
+---
+
+# PART 10 — SEO AND AEO REQUIREMENTS
+
+SEO must be a core architectural requirement, not a plugin added at the end.
+
+The platform should be designed to acquire organic search traffic from genuine academic profiles, institutional pages, journals, publications, research topics and useful public discussions.
+
+## 10.1 Technical SEO
+
+Implement:
+
+- Server-side rendered public pages.
+- Human-readable URLs.
+- Unique title tags.
+- Unique meta descriptions.
+- Canonical URLs.
+- XML sitemap index.
+- Separate sitemap files by content type.
+- Robots.txt.
+- Open Graph metadata.
+- Social sharing metadata.
+- Breadcrumbs.
+- Clean pagination.
+- Correct HTTP status codes.
+- Redirect management.
+- Image optimization.
+- Fast loading.
+- Mobile-friendly layout.
+- Accessible semantic HTML.
+- HTTPS.
+- Internal linking.
+- Structured data.
+
+Avoid relying entirely on client-side rendering for public pages.
+
+## 10.2 SEO-friendly URLs
+
+Examples:
+
+/profile/john-smith
+
+/researchers/john-smith
+
+/organization/university-of-example
+
+/journal/international-journal-of-example
+
+/publisher/example-academic-publishing
+
+/publication/example-research-paper
+
+/research-groups/artificial-intelligence
+
+/questions/research-methodology-example
+
+/events/international-research-conference
+
+Use stable slugs.
+
+If a slug changes, create a permanent redirect from the old URL.
+
+## 10.3 Metadata management
+
+Create a reusable SEO service.
+
+Every indexable public entity should support:
+
+- SEO title.
+- Meta description.
+- Canonical URL.
+- Open Graph title.
+- Open Graph description.
+- Open Graph image.
+- Robots directives.
+- Structured data settings.
+
+Allow administrators to configure global defaults and individual pages to override them.
+
+Prevent duplicate metadata across large directories.
+
+## 10.4 Structured data
+
+Implement appropriate Schema.org structured data where the page content supports it.
+
+Possible types:
+
+- Person.
+- Organization.
+- EducationalOrganization.
+- CollegeOrUniversity.
+- ScholarlyArticle.
+- Article.
+- Book.
+- Event.
+- DiscussionForumPosting.
+- BreadcrumbList.
+- WebSite.
+- ProfilePage.
+
+Use accurate data only.
+
+Do not add unsupported claims or misleading review/rating markup.
+
+Validate generated structured data.
+
+## 10.5 XML sitemaps
+
+Generate dynamic XML sitemaps for:
+
+- Public researcher profiles.
+- Public educator profiles.
+- Organizations.
+- Universities.
+- Journals.
+- Publishers.
+- Publications.
+- Public research groups.
+- Public events.
+- Approved public questions.
+
+Requirements:
+
+- Include only canonical URLs.
+- Exclude private profiles.
+- Exclude drafts.
+- Exclude suspended or deleted records.
+- Exclude thin or incomplete pages.
+- Exclude duplicate URLs.
+- Use last-modified timestamps where reliable.
+- Split sitemaps according to search engine limits.
+- Generate a sitemap index.
+- Support automatic regeneration or cache invalidation.
+
+## 10.6 Robots and indexing rules
+
+Implement clear indexing policies.
+
+Examples:
+
+- Public complete profiles: indexable if member opts in.
+- Private profiles: noindex and inaccessible to anonymous users.
+- Admin pages: noindex and protected.
+- Login and registration pages: noindex.
+- Search-result filter combinations: carefully controlled to avoid crawl traps.
+- Draft and pending content: noindex.
+- Duplicate pages: canonicalized.
+- Public verification pages: indexability configurable; default should avoid exposing unnecessary personal information.
+
+Do not expose private profile details through JSON endpoints or sitemap files.
+
+## 10.7 AEO and answer-engine visibility
+
+Create high-quality, crawlable pages that clearly answer academic identity and research discovery questions.
+
+Examples:
+
+- Researcher profile pages.
+- University and institution descriptions.
+- Journal scope pages.
+- Publisher profiles.
+- Publication records.
+- Research topic pages.
+- Academic event pages.
+- Public Q&A pages.
+
+Implement:
+
+- Clear headings.
+- Descriptive introductions.
+- Accurate entity information.
+- Consistent names and identifiers.
+- Author and affiliation relationships.
+- Structured data.
+- Strong internal links.
+- Descriptive image alt text.
+- Accurate publication metadata.
+
+Do not create mass-generated, low-value SEO pages.
+
+Do not create artificial FAQs or invented statistics simply to target search queries.
+
+## 10.8 SEO administration
+
+Provide an SEO dashboard showing:
+
+- Indexable URL counts.
+- Sitemap generation status.
+- Pages with missing titles.
+- Pages with missing descriptions.
+- Duplicate metadata.
+- Missing canonical URLs.
+- Broken internal links where detectable.
+- Redirect chains.
+- Pages returning errors.
+- Structured data validation status.
+- Last sitemap generation time.
+
+Support future integration with:
+
+- Google Search Console.
+- Bing Webmaster Tools.
+- Analytics platforms.
+
+Store API credentials securely and make integrations optional.
+
+---
+
+# PART 11 — ADMINISTRATION AND GOVERNANCE
+
+Build a complete administration area.
+
+## 11.1 Admin roles
+
+- Super Administrator.
+- Platform Administrator.
+- Membership Administrator.
+- Verification Officer.
+- Organization Administrator.
+- Content Moderator.
+- Community Moderator.
+- SEO Manager.
+- Event Manager.
+- Support Administrator.
+
+Use granular permissions rather than relying only on broad role names.
+
+## 11.2 Admin dashboard
+
+Show:
+
+- Total members.
+- Active members.
+- Pending members.
+- New registrations.
+- Individual members by role.
+- Organization counts.
+- Verified organizations.
+- Verification requests.
+- Publications.
+- Connections.
+- Active research groups.
+- Questions and answers.
+- Upcoming events.
+- Opportunities.
+- Reports and moderation cases.
+- Integration health.
+- Queue status.
+- System health.
+
+Statistics must be database-driven.
+
+## 11.3 Moderation
+
+Admin must be able to:
+
+- Review reported profiles.
+- Review discussions.
+- Review questions and answers.
+- Review events.
+- Review opportunities.
+- Suspend accounts.
+- Restrict content.
+- Remove inappropriate material.
+- Handle appeals.
+- Maintain audit history.
+
+Use moderation reasons and internal notes.
+
+## 11.4 Organization representatives
+
+An organization may have multiple authorized administrators.
+
+Support:
+
+- Organization owner.
+- Organization administrator.
+- Editor.
+- Read-only representative.
+
+An individual must not gain control of an organization merely by adding its name to their profile.
+
+Require a formal claim and approval process.
+
+## 11.5 Admin configuration
+
+Added 2026-12-24.
+
+**Done:** favicon and social share image uploads, footer text and social links in Admin → Settings & branding.
+
+**Backlog:** a "regenerate all certificates" button (see `PROJECT_PROGRESS.md`). Until then, use `php artisan membership:regenerate-certificates`.
+
+**Before launch (not yet built):**
+
+| Addition | Requirements |
+|---|---|
+| Editable info pages and home page | Draft, preview, publish and version history. Restricted formatting, sanitised on the server. The membership disclaimer cannot be removed. Publishing new terms or privacy text also sets a new `policy_versions` value, so consents stay tied to the text that was accepted. |
+| Email templates | Subject and body per notification type, with a fixed list of placeholders, preview and reset to default. Security and data-request emails can be reworded but not switched off, and their action link cannot be removed. |
+| Feature switches | Registration open/closed, ORCID, Turnstile. Minimum age already exists as a setting. ORCID and Turnstile cannot be switched on until their keys are set, and ORCID also needs membership (D8). The honeypot and rate limits stay on when Turnstile is off. Every change is audited. |
+| Announcements banner | One site-wide banner with text, an optional link, and start and end dates. Plain text only. |
+| Directory visibility | Choose which public directories are open. A closed directory returns 404 and is left out of menus and sitemaps. |
+| Formal name | Its own setting, used on legal pages and in the footer. The footer text setting stays for anything else. |
+| Secrets status | Secrets stay in `.env`. Admin shows only "set" or "not set" for each one: never the value, its length or part of it, and no way to edit it. |
+
+---
+
+# PART 12 — DATABASE DESIGN
+
+Use MySQL with InnoDB, appropriate indexes, foreign keys, unique constraints and migrations.
+
+Use UUIDs or ULIDs for internal public-safe identifiers where appropriate.
+
+Use numeric primary keys internally if beneficial for database performance.
+
+Never expose sequential internal IDs as the only public identifier.
+
+The following is the minimum logical schema. Expand it as necessary after preparing the entity relationship diagram.
+
+## 12.1 Identity and accounts
+
+- users
+- user_roles
+- roles
+- permissions
+- role_permissions
+- individual_profiles
+- profile_contacts
+- profile_visibility_settings
+- profile_social_links
+- external_identities
+- user_preferences
+- user_consents
+- user_sessions
+
+## 12.2 Membership
+
+- membership_types
+- memberships
+- membership_number_sequences
+- membership_certificates
+- certificate_templates
+- certificate_verifications
+- membership_status_history
+
+## 12.3 Organizations
+
+- organizations
+- organization_types
+- organization_identifiers
+- organization_domains
+- organization_profiles
+- organization_members
+- organization_roles
+- organization_claims
+- organization_departments
+- organization_affiliations
+- organization_verification_requests
+
+## 12.4 Verification
+
+- verification_requests
+- verification_claims
+- verification_evidence
+- verification_reviews
+- verification_events
+- verification_statuses
+
+## 12.5 Academic information
+
+- academic_qualifications
+- professional_experience
+- research_interests
+- profile_research_interests
+- subject_areas
+- subject_area_hierarchies
+- academic_specializations
+- professional_certifications
+- awards
+
+## 12.6 Publications
+
+- publications
+- publication_authors
+- publication_identifiers
+- publication_sources
+- publication_subjects
+- publication_claims
+- publication_import_logs
+- publication_corrections
+- journals
+- publishers
+- journal_editors
+- journal_publisher_links
+
+## 12.7 Research activities
+
+- research_projects
+- research_project_members
+- research_groups
+- research_group_members
+- research_group_posts
+- research_group_resources
+
+## 12.8 Networking
+
+- follows
+- connections
+- connection_requests
+- collaboration_requests
+- collaboration_interests
+- mentorship_profiles
+- mentorship_requests
+- mentorship_sessions
+- conversations
+- conversation_members
+- messages
+- message_attachments
+- notifications
+- notification_preferences
+
+## 12.9 Community
+
+- questions
+- question_tags
+- answers
+- answer_comments
+- votes
+- discussions
+- discussion_comments
+- content_reports
+- moderation_cases
+
+## 12.10 Events and opportunities
+
+- events
+- event_organizers
+- event_registrations
+- opportunities
+- opportunity_categories
+- opportunity_applications
+- calls_for_papers
+
+## 12.11 Integrations and system
+
+- integrations
+- integration_accounts
+- integration_tokens
+- integration_sync_jobs
+- integration_sync_logs
+- api_logs
+- webhook_logs
+- audit_logs
+- system_settings
+- seo_metadata
+- redirects
+- sitemap_generations
+- support_tickets
+- data_export_requests
+- account_deletion_requests
+
+## 12.12 Database requirements
+
+For each table, define:
+
+- Primary key.
+- Foreign keys.
+- Unique constraints.
+- Required fields.
+- Nullable fields.
+- Appropriate indexes.
+- Created and updated timestamps.
+- Soft deletes where appropriate.
+- Status fields.
+- Data ownership.
+- Audit requirements.
+
+Use pivot tables for many-to-many relationships.
+
+Avoid putting multiple IDs or lists into comma-separated text fields.
+
+Use JSON only for flexible attributes that genuinely need it, not as a substitute for relational database design.
+
+Create an ER diagram and document all major relationships before implementation.
+
+---
+
+# PART 13 — APPLICATION ARCHITECTURE
+
+## 13.1 Technology stack
+
+Preferred stack:
+
+- PHP 8.4.
+- Latest stable Laravel release compatible with the production environment.
+- MySQL 8.x.
+- Laravel Eloquent ORM.
+- Laravel queues.
+- Redis for caching and queues where available.
+- Vue 3.
+- Inertia.js.
+- Tailwind CSS.
+- Vite.
+- Meilisearch for advanced search when justified.
+- S3-compatible storage or Cloudflare R2 for uploaded documents and images.
+- PDF generation library for certificates.
+- Laravel scheduler for scheduled operations.
+- REST API with versioning.
+
+Claude must verify current framework compatibility before installing dependencies.
+
+Do not use abandoned packages.
+
+## 13.2 Architecture approach
+
+Use a modular monolith.
+
+Do not start with microservices.
+
+Organize the application into clearly separated domains:
+
+1. Identity.
+2. Membership.
+3. Individual Profiles.
+4. Organizations.
+5. Verification.
+6. Publications.
+7. Integrations.
+8. Search.
+9. Networking.
+10. Community.
+11. Events.
+12. Opportunities.
+13. Notifications.
+14. SEO.
+15. Administration.
+16. Reporting.
+
+Use service classes, actions, policies, events, listeners, jobs and repositories only where they add genuine value.
+
+Avoid unnecessary abstraction.
+
+## 13.3 API
+
+Prepare a versioned API:
+
+/api/v1
+
+Potential endpoints:
+
+- /api/v1/members
+- /api/v1/profiles
+- /api/v1/organizations
+- /api/v1/memberships
+- /api/v1/publications
+- /api/v1/journals
+- /api/v1/publishers
+- /api/v1/search
+- /api/v1/events
+- /api/v1/opportunities
+
+API access must use authentication, authorization, throttling and appropriate response validation.
+
+Private information must never be exposed through public API responses.
+
+---
+
+# PART 14 — SECURITY, PRIVACY AND COMPLIANCE
+
+Security is mandatory.
+
+Implement:
+
+- Secure password hashing.
+- CSRF protection.
+- XSS protection.
+- SQL injection prevention.
+- Input validation.
+- Output escaping.
+- Rate limiting.
+- Email verification.
+- Secure password reset.
+- Session security.
+- Permission checks.
+- File upload validation.
+- Private file storage.
+- Encrypted secrets.
+- Secure token storage.
+- Audit logging.
+- Admin MFA where practical.
+- Backup and recovery.
+- Security headers.
+- HTTPS enforcement.
+- Dependency vulnerability checks.
+
+## 14.1 Privacy
+
+Users must control:
+
+- Profile visibility.
+- Contact information.
+- Academic history visibility.
+- Publication display preferences.
+- Organization affiliation display.
+- Search-engine indexing preference.
+- Notification preferences.
+
+Never expose private email addresses, phone numbers, private messages or verification documents publicly.
+
+## 14.2 Data protection
+
+Provide:
+
+- Privacy policy.
+- Terms of service.
+- Cookie policy where applicable.
+- Data export.
+- Account deletion request.
+- Consent records.
+- Retention policies.
+- Data correction process.
+
+Consider applicable privacy laws, including GDPR where relevant.
+
+## 14.3 File management
+
+Support profile photographs, organization logos, verification documents and permitted attachments.
+
+Validate file type, extension, MIME type and size.
+
+Store verification documents in private storage.
+
+Use temporary signed URLs for authorized access.
+
+Never place private verification documents in public web directories.
+
+## 14.4 Abuse prevention
+
+Implement:
+
+- Registration throttling.
+- CAPTCHA or equivalent risk-based protection.
+- Spam detection.
+- Suspicious account monitoring.
+- Duplicate account detection.
+- Reporting and blocking.
+- Message rate limits.
+- Moderation queues.
+
+---
+
+# PART 15 — EMAIL AND NOTIFICATIONS
+
+Create reusable email templates.
+
+Required notifications:
+
+- Welcome email.
+- Email verification.
+- Password reset.
+- Membership activated.
+- Membership certificate generated.
+- Verification submitted.
+- Verification approved.
+- Verification rejected.
+- Additional evidence requested.
+- Connection request received.
+- Connection accepted.
+- Collaboration request received.
+- Mentorship request received.
+- Message received.
+- Event registration confirmation.
+- Opportunity application confirmation.
+- Moderation notice.
+- Security alert.
+
+Support:
+
+- Email.
+- In-app notifications.
+- Future push notifications.
+
+All notifications should be queue-driven.
+
+Members must be able to manage notification preferences.
+
+---
+
+# PART 16 — PERFORMANCE AND SCALABILITY
+
+Design for gradual growth.
+
+Requirements:
+
+- Database indexing.
+- Query optimization.
+- Eager loading.
+- Pagination.
+- Caching.
+- Queue processing.
+- Background publication imports.
+- Background PDF generation.
+- Image resizing.
+- CDN compatibility.
+- Sitemap caching.
+- Search indexing.
+- Rate limiting.
+- Slow query monitoring.
+- Queue failure monitoring.
+
+Do not perform large external API calls during normal page rendering.
+
+External integrations must run asynchronously wherever possible.
+
+---
+
+# PART 17 — BACKUP, DEPLOYMENT AND OPERATIONS
+
+Provide deployment instructions for a Linux server, including Oracle Cloud compatibility.
+
+Requirements:
+
+- Nginx.
+- PHP-FPM.
+- MySQL.
+- Redis where available.
+- Queue worker management.
+- Scheduler configuration.
+- SSL.
+- Firewall configuration.
+- Environment configuration.
+- Log rotation.
+- Database backups.
+- File storage backups.
+- Monitoring.
+- Health checks.
+- Deployment rollback procedure.
+
+Do not assume unlimited server resources.
+
+The application must be able to run on a modest VPS initially and scale as membership increases.
+
+Provide separate local, staging and production environments.
+
+Never commit production credentials or API secrets to Git.
+
+Provide `.env.example` with placeholders only.
+
+---
+
+# PART 18 — ANALYTICS AND BUSINESS INTELLIGENCE
+
+Create an internal analytics dashboard.
+
+Track:
+
+- Registrations.
+- Active members.
+- Completed profiles.
+- Member categories.
+- Verified identities.
+- Confirmed affiliations.
+- Verified organizations.
+- Publications linked to members.
+- ORCID connections.
+- Connections formed.
+- Collaboration requests.
+- Research group activity.
+- Q&A activity.
+- Events.
+- Opportunities.
+- Search usage.
+- Member retention.
+
+Do not use publication counts as a proxy for academic quality.
+
+Provide CSV export for authorized administrators.
+
+Support future integration with Google Analytics 4 and Google Search Console.
+
+---
+
+# PART 19 — UI AND DESIGN SYSTEM
+
+The design should feel like a credible international academic network.
+
+Design direction:
+
+- Minimalist.
+- Professional.
+- Modern.
+- Academic.
+- Accessible.
+- Responsive.
+- Fast.
+- Consistent.
+
+Avoid excessive gradients, decorative animation, cluttered cards and social-media-style visual noise.
+
+Use:
+
+- Clear typography.
+- Strong information hierarchy.
+- Consistent spacing.
+- Accessible color contrast.
+- Professional profile layouts.
+- Well-designed data tables.
+- Clear forms.
+- Helpful empty states.
+- Responsive navigation.
+
+Create reusable components:
+
+- Header.
+- Footer.
+- Sidebar.
+- Profile card.
+- Organization card.
+- Publication card.
+- Membership badge.
+- Verification indicator.
+- Search component.
+- Filter component.
+- Pagination.
+- Modal.
+- Form fields.
+- Notification panel.
+- Breadcrumb.
+- Dashboard widgets.
+
+Create a cohesive design system with documented tokens.
+
+---
+
+# PART 20 — DEVELOPMENT PHASES
+
+Build in controlled phases. Do not attempt to implement everything in one unreviewed code-generation step.
+
+## Phase 0 — Architecture and project foundation
+
+Deliver:
+
+- Confirmed technology stack.
+- Product architecture.
+- ER diagram.
+- Database schema proposal.
+- Module structure.
+- UI design direction.
+- Security plan.
+- Development roadmap.
+- Installation and setup documentation.
+
+Do not start large feature development until the architecture is reviewed.
+
+## Phase 1 — Core platform
+
+Implement:
+
+- Laravel project.
+- Authentication.
+- Email verification.
+- User roles.
+- Individual registration.
+- Organization registration.
+- Basic profiles.
+- Organization profiles.
+- Admin panel.
+- Permissions.
+- Responsive public website.
+- Core navigation.
+
+## Phase 2 — Membership and verification
+
+Implement:
+
+- Membership categories.
+- Unique membership number.
+- Membership lifecycle.
+- Certificate generation.
+- QR verification.
+- Verification requests.
+- Evidence upload.
+- Admin review.
+- Organization claims.
+
+## Phase 3 — Scholarly identity
+
+Implement:
+
+- ORCID integration framework.
+- External identity links.
+- Publication database.
+- DOI lookup.
+- Crossref adapter.
+- ROR adapter.
+- OpenAlex adapter.
+- Publication claiming.
+- Author matching.
+- Data provenance.
+
+Enable each provider only after its terms, credentials and permissions are confirmed.
+
+## Phase 4 — Search and SEO
+
+Implement:
+
+- Global search.
+- Directory filters.
+- Search indexing.
+- Public profile pages.
+- Organization pages.
+- Journal and publisher pages.
+- SEO metadata.
+- Structured data.
+- XML sitemaps.
+- Robots.txt.
+- Canonical URLs.
+- Redirect management.
+- Search engine diagnostics.
+
+## Phase 5 — Networking and community
+
+Implement:
+
+- Follow.
+- Connections.
+- Collaboration requests.
+- Research groups.
+- Q&A.
+- Discussions.
+- Messaging.
+- Notifications.
+- Moderation.
+
+## Phase 6 — Events and opportunities
+
+Implement:
+
+- Events.
+- Registration.
+- Opportunities.
+- Reviewer opportunities.
+- Calls for papers.
+- Mentorship.
+- Application workflows.
+- Peer Review Recognition: badges at 3, 10 and 25 reviews. Each review must be confirmed by the journal and is never self-claimed. The badge names the journals but never reveals which manuscripts were reviewed. Do not call it "certified".
+- Badge catalogue in admin: name, criteria, expiry and who can confirm each badge.
+
+## Phase 7 — Growth and optimization
+
+Implement:
+
+- Bulk onboarding.
+- Organization imports.
+- Advanced analytics.
+- Search optimization.
+- PWA capabilities.
+- API expansion.
+- Additional language support.
+- Advanced moderation.
+- Performance improvements.
+- Admin screens for membership levels (criteria, yearly cap, nomination rounds, committee members), awards and spotlights (categories, rounds, judges, winners, featured profiles), and partners and sponsors (list, logos, sponsored-item labels).
+
+## Launch blockers
+
+Added 2026-12-24. The platform must not launch until all of these are done:
+
+- **Decide the legal entity** that operates the platform. It is the data controller, and the owner of the terms and privacy policy. Then correct the About page, which says the network is not part of any commercial group.
+- **Publish a conflict-of-interest policy.** It must disclose the owner's link to IORO Publications and that both sites share a server. It must also state that IORO gets no preferential treatment.
+- **Set up SPF, DKIM and DMARC for @isage.org** and check that they pass, before any mail is sent from the platform. Until then, isage.society@gmail.com is a contact address only, never the sender.
+
+## Phase 6–7 additions — Recognition, chapters and learning
+
+Added 2026-12-24. All of this is after launch. Unless noted, it is Phase 7 work that builds on Phase 6 events and mentorship.
+
+Rules for everything in this section:
+
+- Recognition is earned. It cannot be bought, fast-tracked or upgraded for money.
+- Criteria are published, and every decision is recorded in the audit log.
+- Levels, awards and badges state what was assessed. They are not academic qualifications, accreditation or a judgement of research quality.
+- No organization, publisher or sponsor receives preferential treatment.
+- Levels are stored separately from the membership category and never change the membership number (D3).
+- Members may be featured in clearly labelled editorial spotlights. There are no ranked lists of members.
+
+### Senior Member
+
+- Free, by self-nomination.
+- Requires 5 or more years of academic or research work, plus verified outputs, for example 5 publications, 10 peer reviews or 3 years of teaching.
+- Checked against the member's verified record. Self-reported items do not count.
+- Peer reviews count only when the journal has confirmed them.
+
+### Fellows
+
+- Requires a sustained, recognized contribution to a field, to education or to the society.
+- Nominated by 2 Senior Members or Fellows.
+- Decided by an independent Fellows Committee. Members with a conflict of interest do not take part in that decision.
+- New Fellows are capped each year at a configurable share of membership.
+- The criteria and the list of current Fellows are public, subject to each Fellow's privacy settings.
+- Honorary Fellows are invited by the society's council.
+- Fellow status can be revoked for misconduct or false evidence.
+
+### Awards
+
+- Annual, free to enter and judged by committees against published criteria.
+- Initial categories: Outstanding Reviewer, Early-Career Researcher, Teaching Excellence, Mentor of the Year, Open Science Champion, Industry–Academia Collaboration.
+- Sponsors may fund a named award, clearly labelled, but have no part in judging.
+- These are awards given by the platform. They are separate from the self-reported awards in a member's profile.
+
+### Chapters
+
+- University and city chapters, each with a public page, local leads, members and events.
+- Chapter leads are appointed by the council and receive a Chapter Lead badge while they serve.
+- A chapter at a university does not imply that the university endorses or is affiliated with the platform.
+
+### Free courses and completion badges
+
+- Short courses with a quiz. Initial topics: research ethics, peer review, open science and academic writing.
+- Courses and completion badges are free.
+- A badge is issued automatically when the course and quiz are passed, and can be checked publicly.
+- The badge says the course was completed. It does not claim academic credit.
+
+### Open Badges 3.0 export
+
+- Members can export their credentials as signed Open Badges 3.0 credentials for use in digital wallets and other services.
+- An exported credential carries only the claim that was checked, and only data the member chose to share.
+- Revocation and expiry must be checkable after export.
+- Signing keys are kept out of the repository and the database, and can be rotated.
+
+### Supporter tier (optional)
+
+- A voluntary contribution, shown as a "Supporter" ribbon if the member wants it.
+- The ribbon must look clearly different from verification badges and membership levels.
+- It has no effect on credentials, levels, awards, search placement or visibility.
+- All core membership features remain free (see 2.4).
+
+### Decisions needed before this work starts
+
+- The yearly Fellow cap (0.5% of membership has been suggested).
+- Who sits on the council and the Fellows Committee, and how the first Fellows are chosen before there are Senior Members or Fellows to nominate them.
+- Whether Senior Members and Fellows may use post-nominals (proposed: SMiSage, FiSage, Hon. FiSage). Ordinary members have none.
+
+---
+
+# PART 21 — ACCEPTANCE CRITERIA
+
+The platform is not considered complete merely because pages render.
+
+The following end-to-end tests must pass.
+
+### Individual membership
+
+1. A person can register.
+2. Email verification works.
+3. The person can select multiple roles.
+4. The person receives a unique membership number.
+5. The person receives a certificate.
+6. The certificate QR code opens a working verification page.
+7. The person can edit their profile.
+8. The person can control visibility.
+9. The person can connect an external academic identity where permitted.
+10. The person can add and claim publications.
+
+### Organization membership
+
+1. An organization can register.
+2. An authorized representative can claim the organization.
+3. Admin can review the claim.
+4. Multiple representatives can be assigned.
+5. Organization details can be edited by authorized users.
+6. The organization can connect departments and members.
+7. Its public profile has appropriate SEO metadata.
+
+### Search
+
+1. Members can find researchers.
+2. Members can find educators.
+3. Members can find organizations.
+4. Members can find journals.
+5. Members can find publishers.
+6. Members can find publications.
+7. Filters and pagination work.
+8. Private records do not leak into public results.
+
+### Networking
+
+1. Follow/unfollow works.
+2. Connection requests work.
+3. Blocking works.
+4. Reporting works.
+5. Collaboration requests work.
+6. Private messages are not publicly accessible.
+
+### SEO
+
+1. Public pages return server-rendered content.
+2. Each indexable page has unique metadata.
+3. Canonical URLs are correct.
+4. Sitemaps contain only eligible URLs.
+5. Private pages are not indexed.
+6. Structured data is valid for the page type.
+7. Redirects work.
+8. Public pages have appropriate HTTP status codes.
+
+### Administration
+
+1. Role-based permissions work.
+2. Verification review works.
+3. Moderation works.
+4. Audit logs are generated.
+5. Admin exports respect permissions.
+6. Suspended accounts cannot use restricted features.
+
+### Security
+
+1. Authorization tests prevent cross-account data access.
+2. Upload validation works.
+3. Rate limits work.
+4. Sensitive documents remain private.
+5. Secrets are not committed.
+6. Database backups can be restored.
+
+---
+
+# PART 22 — MASTER PROMPT FOR CLAUDE
+
+You are acting as the Lead Software Architect, Senior Laravel Developer, Database Architect, UI/UX Engineer, SEO Engineer, Security Engineer and QA Lead for this project.
+
+Your task is to design and build a complete international academic network platform using the requirements in this document.
+
+This is a real production-oriented product, not a demonstration application.
+
+## A. Your responsibilities
+
+You must:
+
+1. Understand the complete product vision.
+2. Convert the requirements into a technical architecture.
+3. Design the relational database.
+4. Build the application in manageable modules.
+5. Implement complete workflows.
+6. Build a professional responsive interface.
+7. Implement SEO from the beginning.
+8. Implement security and authorization properly.
+9. Integrate external academic APIs where permitted.
+10. Test every important workflow.
+11. Maintain technical documentation.
+12. Provide deployment and maintenance instructions.
+
+Think like a product engineering team, not a code snippet generator.
+
+## B. Technology rules
+
+Use:
+
+- PHP 8.4 unless the production environment requires another supported version.
+- The latest stable Laravel version compatible with the chosen PHP environment.
+- MySQL 8.x.
+- Laravel Eloquent.
+- Vue 3.
+- Inertia.js.
+- Tailwind CSS.
+- Vite.
+- Redis where available.
+- Laravel queues and scheduler.
+- Meilisearch when justified.
+- S3-compatible storage where appropriate.
+
+Before installing anything, verify current stable versions and compatibility.
+
+Do not use outdated or abandoned packages.
+
+Do not introduce unnecessary microservices.
+
+Use a modular monolith.
+
+## C. Critical development rules
+
+1. Do not generate the entire application in one enormous code dump.
+2. First inspect the repository and existing project structure.
+3. Never overwrite existing work without understanding it.
+4. Create a development plan before coding.
+5. Build one complete module at a time.
+6. Keep migrations, models, controllers, services, policies, jobs, events, tests and documentation organized.
+7. Use database transactions for important operations.
+8. Use policies and gates for authorization.
+9. Use form requests for validation where appropriate.
+10. Use queues for expensive operations.
+11. Avoid duplicated business logic.
+12. Avoid hardcoded membership prefixes, brand names, email addresses and external credentials.
+13. Use configurable settings for business rules.
+14. Never expose private information through public routes.
+15. Do not use mock data as production data.
+16. Clearly identify unfinished features.
+17. Do not mark a feature complete until its workflow and tests work.
+
+## D. Required initial deliverables
+
+Before implementing major functionality, create:
+
+1. `PROJECT_OVERVIEW.md`
+2. `PRODUCT_REQUIREMENTS.md`
+3. `SYSTEM_ARCHITECTURE.md`
+4. `DATABASE_DESIGN.md`
+5. `DATABASE_ERD.md`
+6. `MODULE_IMPLEMENTATION_PLAN.md`
+7. `SECURITY_PLAN.md`
+8. `SEO_IMPLEMENTATION_PLAN.md`
+9. `INTEGRATION_SPECIFICATION.md`
+10. `DEPLOYMENT_GUIDE.md`
+11. `TESTING_PLAN.md`
+12. `PROJECT_PROGRESS.md`
+
+The documents must reflect the actual implementation and be updated as development proceeds.
+
+## E. Database instructions
+
+Design a normalized MySQL database.
+
+Provide:
+
+- Entity relationship diagram.
+- Table definitions.
+- Field descriptions.
+- Foreign keys.
+- Indexes.
+- Unique constraints.
+- Pivot relationships.
+- Status definitions.
+- Soft-delete strategy.
+- Audit strategy.
+
+Use UUID/ULID public identifiers where appropriate.
+
+Membership numbers must be allocated safely under concurrent registrations.
+
+Use relational tables for core business entities.
+
+Do not put relational data into arbitrary JSON columns.
+
+Create migrations and seeders.
+
+Seeders must only create clearly identified demonstration records and essential system configuration.
+
+## F. Authentication and authorization
+
+Implement secure authentication.
+
+Support separate individual and organization workflows.
+
+Use granular permissions.
+
+An individual can have multiple academic roles.
+
+An organization can have multiple authorized representatives.
+
+Do not allow users to access or modify records they do not own or administer.
+
+Write authorization tests for sensitive operations.
+
+## G. Membership and certificate rules
+
+Build a configurable membership system.
+
+Every active eligible member should receive a unique membership number and certificate.
+
+Certificate generation must:
+
+- Use a configurable template.
+- Generate a PDF.
+- Include a QR code.
+- Link to a public verification page.
+- Show actual membership status.
+- Support revocation.
+- Maintain audit history.
+
+Do not describe membership as academic accreditation or qualification.
+
+## H. Verification rules
+
+Build claim-specific verification.
+
+Separate:
+
+- Email verification.
+- Identity linking.
+- Affiliation verification.
+- Qualification review.
+- Organization verification.
+
+Never infer that one verified item validates all other profile claims.
+
+Store evidence securely.
+
+Allow administrators to request more evidence, approve, reject or revoke claims.
+
+## I. Integration rules
+
+Create independent service adapters for:
+
+- ORCID.
+- Crossref.
+- ROR.
+- OpenAlex.
+- DataCite.
+
+Do not hardcode external credentials.
+
+Use environment variables or encrypted integration settings.
+
+Use queue jobs and retry/backoff logic.
+
+Store external IDs, provenance, sync timestamps and logs.
+
+Do not scrape Google Scholar.
+
+Do not implement any API integration in violation of its current terms.
+
+For ORCID, verify the API licence and access model before production activation. The platform may have future revenue-generating services even though core membership is free. Design an adapter that can be disabled without breaking the application.
+
+## J. SEO rules
+
+SEO must be implemented at the architectural level.
+
+Use server-rendered public pages.
+
+Every public entity must have:
+
+- Stable URL.
+- Unique title.
+- Meta description.
+- Canonical URL.
+- Open Graph metadata.
+- Appropriate structured data.
+- Sitemap inclusion rules.
+- Visibility controls.
+
+Implement:
+
+- Sitemap index.
+- Dynamic sitemaps.
+- Robots.txt.
+- Redirect management.
+- Breadcrumbs.
+- Internal linking.
+- Schema.org structured data.
+- Image alt text.
+- SEO dashboard.
+- Indexability controls.
+
+Do not expose private profiles.
+
+Do not generate mass low-value SEO pages.
+
+Do not create fabricated academic information.
+
+## K. UI/UX requirements
+
+Create a polished international academic platform.
+
+Use a minimalist professional design.
+
+The interface must be responsive and accessible.
+
+Build reusable components and consistent design tokens.
+
+Do not use generic default Laravel screens as the final product.
+
+The public website, member dashboard and admin panel should feel like parts of the same coherent application.
+
+## L. Testing requirements
+
+Use automated tests.
+
+At minimum, implement:
+
+- Unit tests.
+- Feature tests.
+- Authorization tests.
+- API tests.
+- Database constraint tests.
+- Integration adapter tests.
+- Membership workflow tests.
+- Certificate verification tests.
+- SEO metadata tests.
+- Sitemap tests.
+- Upload security tests.
+
+Use realistic test fixtures.
+
+Run the test suite after each major module.
+
+Do not claim tests pass unless they have actually been executed.
+
+## M. Working method
+
+Follow this sequence:
+
+**Step 1:** Inspect the existing repository, runtime, PHP version, Composer, Laravel version and available infrastructure.
+
+**Step 2:** Report the existing environment and any compatibility issues.
+
+**Step 3:** Produce the architecture, ERD and implementation plan.
+
+**Step 4:** Identify essential decisions that require approval. Do not ask questions whose answers are already defined in this specification.
+
+**Step 5:** Build the project foundation.
+
+**Step 6:** Implement Phase 1 completely.
+
+**Step 7:** Run tests, inspect the interface and correct problems.
+
+**Step 8:** Update project documentation and progress tracker.
+
+**Step 9:** Continue to the next phase.
+
+After each phase, report:
+
+- What was implemented.
+- Files and modules created.
+- Database changes.
+- Routes added.
+- Tests executed.
+- Test results.
+- Security considerations.
+- Known limitations.
+- Remaining work.
+- Next implementation steps.
+
+## N. Important product boundaries
+
+Do not turn this platform into a journal publishing management system during the initial release.
+
+Its primary purpose is academic identity, membership, networking, discovery and collaboration.
+
+Do not recreate a full editorial workflow, manuscript submission platform or DOI registration system.
+
+Do not make IORO the default publisher.
+
+Do not make any single publisher or institution the preferred organization.
+
+Do not introduce paid membership as a prerequisite for academic identity.
+
+Do not make unverified academic claims.
+
+Do not invent citation metrics, journal rankings or accreditation.
+
+## O. Final objective
+
+Deliver a complete, secure, maintainable, SEO-friendly and scalable academic network application.
+
+The initial production release must allow:
+
+1. An individual to register for free.
+2. An individual to create a professional academic profile.
+3. An individual to hold multiple academic roles.
+4. A member to receive a unique membership number.
+5. A member to generate and verify a free digital certificate.
+6. A member to link an academic identity where permitted.
+7. A member to add or import scholarly publications.
+8. An organization to register and claim its profile.
+9. Administrators to review verification applications.
+10. Visitors to discover public researchers, educators, organizations, journals, publishers and publications.
+11. Members to connect and submit collaboration requests.
+12. Public pages to be technically SEO-ready and indexable according to member privacy settings.
+
+Build the platform as a long-term academic infrastructure product, not a disposable website.
+
+Begin by inspecting the repository and producing the architecture and implementation plan. Do not start by generating every module at once.
