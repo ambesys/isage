@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, isage-public-ids]
+    branches: [main]
   pull_request:        # every PR, whatever branch it targets
   workflow_dispatch:
 

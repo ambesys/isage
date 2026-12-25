@@ -13,7 +13,7 @@
 
 ## Public IDs (2026-12-24, D3/D4 amended)
 
-Branch `isage-public-ids`. **Merge only after the MySQL concurrency test passes in CI.** This replaces the numbering, `?c=` links and number formats described under Phase 2 below.
+The MySQL concurrency test passes in CI. This replaces the numbering, `?c=` links and number formats described under Phase 2 below.
 
 - **IDs:** `PublicId` (format, check character) in Shared; `PublicIdGenerator`, `PublicIdAllocator` and the `public_ids` register in Platform. Rules are in PRD 4.3.
 - **Lengths changed 2026-12-25 (owner):** person 3-3-3, organization 4-4, credential 4-4-4-4. Person IDs, not organization IDs, now avoid a leading 0 (ROR). `/verify` also recognises ISSNs, which look like 4-4 IDs. Strength table in PRD 4.3.
@@ -26,7 +26,7 @@ Branch `isage-public-ids`. **Merge only after the MySQL concurrency test passes 
 - **Found by running on MySQL:** two processes drawing the same ID could deadlock, so issuing now retries. The old concurrency worker also exited with success after an error; it now fails.
 - **Accepted:** Luhn mod 32 does not catch a swapped neighbouring 0 and Z.
 
-Tests: SQLite 317 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed before the length change, not rerun since. MySQL 8.4 in CI: not run yet. Larastan, Pint and build OK.
+Tests: SQLite 317 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed before the length change, not rerun since. MySQL 8.4 in CI: 324 passed (2026-12-25, with the link fix). Larastan, Pint and build OK.
 
 ## Plan re-review and approvals (2026-12-25)
 
@@ -37,7 +37,9 @@ Tests: SQLite 317 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed 
 - **Analytics:** Google Analytics is out; third-party badges load only on click.
 - **Packages:** 66 security advisories in 15 PHP packages fixed by updating within the existing ranges.
 - **Dead links:** menu links to pages that are not built yet are hidden until their route exists (PR #2).
-- **CI:** has not started on GitHub yet. The owner is enabling Actions.
+- **CI:** runs on every pull request, on pushes to `main` and on demand. First results (2026-12-25, PHP 8.4 and 8.5) for the public-ID code: SQLite 319 passed; MySQL 8.4 324 passed, including the concurrency tests; dependency audit clean.
+- **Merge history:** #1–#3 were merged before CI ran; main was fixed by PR #4.
+- **Old numbering race bug:** the sequential number allocator lost sign-ups under parallel load on MySQL 8.4. In CI only 62 to 77 of 120 members got a number. Fixed by the new random IDs, which retry after a deadlock.
 
 ## Decisions and additions (2026-12-24)
 
