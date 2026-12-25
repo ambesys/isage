@@ -24,7 +24,6 @@ use Symfony\Component\Intl\Countries;
  * @property string|null $headline
  * @property string|null $bio
  * @property string|null $country_code
- * @property string|null $region
  * @property string|null $city
  * @property string|null $primary_language
  * @property Visibility $visibility
@@ -38,7 +37,7 @@ class IndividualProfile extends Model
 
     protected $fillable = [
         'user_id', 'username', 'given_name', 'family_name', 'display_name', 'headline', 'bio', 'photo_media_id',
-        'country_code', 'region', 'city', 'primary_language', 'visibility', 'completeness_score', 'is_demo',
+        'country_code', 'city', 'primary_language', 'visibility', 'completeness_score', 'is_demo',
     ];
 
     protected function casts(): array

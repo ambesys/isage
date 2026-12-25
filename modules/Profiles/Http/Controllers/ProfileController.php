@@ -46,7 +46,7 @@ class ProfileController
 
         return Inertia::render('App/Profile/Edit', [
             'profile' => [
-                ...$profile->only(['username', 'given_name', 'family_name', 'headline', 'bio', 'country_code', 'region', 'city', 'primary_language']),
+                ...$profile->only(['username', 'given_name', 'family_name', 'headline', 'bio', 'country_code', 'city', 'primary_language']),
                 'visibility' => $profile->visibility->value,
                 'photo_url' => $profile->photo?->url(),
                 'public_url' => $profile->publicUrl(),
@@ -81,7 +81,6 @@ class ProfileController
             'headline' => ['nullable', 'string', 'max:220'],
             'bio' => ['nullable', 'string', 'max:5000'],
             'country_code' => ['nullable', Rule::in(Countries::getCountryCodes())],
-            'region' => ['nullable', 'string', 'max:100'],
             'city' => ['nullable', 'string', 'max:100'],
             'primary_language' => ['nullable', Rule::in(array_keys(Languages::getNames()))],
             'visibility' => ['required', Rule::in(['public', 'members', 'private'])],

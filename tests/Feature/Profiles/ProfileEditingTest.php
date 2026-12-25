@@ -135,3 +135,11 @@ it('rejects uploads that are not real images', function (UploadedFile $file) {
     'pdf' => fn () => UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf'),
     'too large' => fn () => UploadedFile::fake()->image('big.jpg', 800, 800)->size(5000),
 ]);
+
+it('stores only country and city for people, never a region', function () {
+    $this->actingAs($this->user)->put('/app/profile/basics', [
+        'given_name' => 'Ada', 'country_code' => 'GB', 'region' => 'Surrey', 'city' => 'London', 'visibility' => 'public',
+    ])->assertSessionHasNoErrors();
+
+    expect($this->profile->fresh()->getAttributes())->not->toHaveKey('region')->toHaveKey('city', 'London');
+});

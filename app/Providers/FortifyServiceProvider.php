@@ -30,9 +30,10 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::redirectUserForTwoFactorAuthenticationUsing(RedirectIfTwoFactorAuthenticatable::class);
 
         Fortify::loginView(fn () => view('auth.login'));
-        Fortify::registerView(fn () => view('auth.register', [
+        Fortify::registerView(fn (Request $request) => view('auth.register', [
             'roleGroups' => AcademicRole::groupedOptions(),
             'countries' => Countries::getNames(),
+            'suggestedCountry' => $this->suggestedCountry($request),
         ]));
         Fortify::requestPasswordResetLinkView(fn () => view('auth.forgot-password'));
         Fortify::resetPasswordView(fn (Request $request) => view('auth.reset-password', ['request' => $request]));
@@ -47,5 +48,16 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by($request->session()->get('login.id')));
+    }
+
+    /**
+     * Cloudflare's country guess, used only to pre-select the sign-up field and
+     * never stored. Unknown (XX), Tor (T1) and anything unexpected give null.
+     */
+    private function suggestedCountry(Request $request): ?string
+    {
+        $code = strtoupper((string) $request->header('CF-IPCountry'));
+
+        return in_array($code, Countries::getCountryCodes(), true) ? $code : null;
     }
 }

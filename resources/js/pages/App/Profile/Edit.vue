@@ -11,7 +11,7 @@ const props = defineProps({
 
 const basics = useForm({
     given_name: props.profile.given_name, family_name: props.profile.family_name, headline: props.profile.headline,
-    bio: props.profile.bio, country_code: props.profile.country_code, region: props.profile.region, city: props.profile.city,
+    bio: props.profile.bio, country_code: props.profile.country_code, city: props.profile.city,
     primary_language: props.profile.primary_language, visibility: props.profile.visibility,
 });
 const username = useForm({ username: props.profile.username });
@@ -64,9 +64,8 @@ const opt = { preserveScroll: true };
                 </div>
                 <Field v-model="basics.headline" label="Professional headline" :maxlength="220" placeholder="e.g. Associate Professor of Chemistry researching catalysis" :error="basics.errors.headline" />
                 <Field v-model="basics.bio" type="textarea" label="About" :maxlength="5000" :error="basics.errors.bio" />
-                <div class="grid gap-5 sm:grid-cols-3">
+                <div class="grid gap-5 sm:grid-cols-2">
                     <Field v-model="basics.country_code" type="select" label="Country" :options="countries" :error="basics.errors.country_code" />
-                    <Field v-model="basics.region" label="Region / state" :error="basics.errors.region" />
                     <Field v-model="basics.city" label="City" :error="basics.errors.city" />
                 </div>
                 <div class="grid gap-5 sm:grid-cols-2">
