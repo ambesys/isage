@@ -8,7 +8,8 @@ const values = {};
 Object.values(props.groups).flat().forEach((s) => (values[s.key] = s.value));
 const form = useForm({ values });
 const upload = useForm({ kind: null, file: null });
-const groupTitles = { brand: 'Brand identity', contact: 'Contact', email: 'E-mail sender', membership: 'Membership', seo: 'Search engines', policy: 'Policy', home: 'Homepage' };
+const assetHints = { logo_light: 'PNG or WebP with a transparent background', favicon: 'Square, at least 64 × 64 px', og_default: '1200 × 630 px, shown when a page is shared' };
+const groupTitles = { brand: 'Brand identity', social: 'Social links', contact: 'Contact', email: 'E-mail sender', membership: 'Membership', seo: 'Search engines', policy: 'Policy', home: 'Homepage' };
 const inputType = { int: 'number', email: 'email', url: 'url', color: 'text', bool: 'checkbox', text: 'textarea' };
 function uploadAsset(kind, e) { upload.kind = kind; upload.file = e.target.files[0]; upload.post('/admin/settings/assets', { forceFormData: true, preserveScroll: true }); }
 const removeAsset = (kind) => upload.delete(`/admin/settings/assets/${kind}`, { preserveScroll: true });
@@ -32,7 +33,7 @@ const removeAsset = (kind) => upload.delete(`/admin/settings/assets/${kind}`, { 
             <div v-for="(label, kind) in assetKinds" :key="kind" class="flex items-center gap-4">
                 <img v-if="assets[kind]" :src="assets[kind]" :alt="label" class="h-12 w-auto rounded border border-line bg-paper p-1" />
                 <span v-else class="text-sm text-ink-subtle">Placeholder in use</span>
-                <span class="flex-1 text-sm">{{ label }}</span>
+                <span class="flex-1 text-sm">{{ label }}<span class="block text-xs text-ink-subtle">{{ assetHints[kind] }}</span></span>
                 <label class="btn-secondary cursor-pointer">Upload<input type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" @change="uploadAsset(kind, $event)" /></label>
                 <button v-if="assets[kind]" type="button" class="text-sm text-bad underline" @click="removeAsset(kind)">Remove</button>
             </div>

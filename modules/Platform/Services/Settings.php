@@ -164,6 +164,11 @@ class Settings
         $definition = $this->definitions()[$key];
         $type = SettingType::from($definition['type']);
 
+        // Blank form fields arrive as null (ConvertEmptyStringsToNull).
+        if (($definition['optional'] ?? false) && ($value === null || $value === '')) {
+            return null;
+        }
+
         $error = match ($type) {
             SettingType::String => is_scalar($value) && trim((string) $value) !== '' && mb_strlen((string) $value) <= 255
                 ? null : 'Must be a non-empty text of at most 255 characters.',
@@ -187,6 +192,10 @@ class Settings
 
         if (isset($definition['pattern']) && ! preg_match($definition['pattern'], (string) $value)) {
             return 'Has an invalid format.';
+        }
+
+        if (isset($definition['max_length']) && mb_strlen((string) $value) > $definition['max_length']) {
+            return "Must be at most {$definition['max_length']} characters.";
         }
 
         if (isset($definition['min']) && (int) $value < $definition['min']) {

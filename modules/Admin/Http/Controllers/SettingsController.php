@@ -16,7 +16,7 @@ use Modules\Platform\Services\Settings;
 /**
  * Admin → Settings: brand identity, contact, e-mail display, membership
  * prefix, SEO switches and policy values — all DB-driven.
- * Brand-group settings require settings.brand; everything else settings.general.
+ * Brand and social settings require settings.brand; everything else settings.general.
  */
 class SettingsController
 {
@@ -95,6 +95,6 @@ class SettingsController
 
     private function canEdit(User $user, string $key): bool
     {
-        return str_starts_with($key, 'brand.') ? $user->can('settings.brand') : $user->can('settings.general');
+        return str_starts_with($key, 'brand.') || str_starts_with($key, 'social.') ? $user->can('settings.brand') : $user->can('settings.general');
     }
 }

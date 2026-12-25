@@ -20,4 +20,5 @@
 <meta property="og:type" content="website">
 @if ($og = settings()->assetUrl('og_default'))
     <meta property="og:image" content="{{ $og }}">
+    <meta name="twitter:card" content="summary_large_image">
 @endif

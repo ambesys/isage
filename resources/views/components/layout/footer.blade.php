@@ -3,6 +3,16 @@
         <div>
             <x-brand.logo size="sm" />
             <p class="mt-3 text-ink-muted">{{ brand('tagline') }}</p>
+            @if (filled(brand('footer_text')))
+                <p class="mt-3 whitespace-pre-line text-ink-muted">{{ brand('footer_text') }}</p>
+            @endif
+            @if ($social = array_filter(settings()->group('social')))
+                <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-2" aria-label="Social media">
+                    @foreach ($social as $network => $url)
+                        <li><a href="{{ $url }}" rel="me noopener" class="text-ink-muted hover:text-ink">{{ settings()->definitions()['social.'.$network]['label'] }}</a></li>
+                    @endforeach
+                </ul>
+            @endif
         </div>
         <nav aria-label="Directories">
             <p class="eyebrow">Explore</p>

@@ -19,6 +19,7 @@
 |
 | Types: string, text, bool, int, email, url, color
 | public = true → safe to expose to the browser (Inertia shared props).
+| optional = true → may be left blank.
 |
 */
 
@@ -31,6 +32,15 @@ return [
         'brand.description' => ['type' => 'text', 'default' => 'A free academic identity, membership and discovery network for researchers, educators and academic organizations worldwide.', 'public' => true, 'label' => 'Default description'],
         'brand.primary_color' => ['type' => 'color', 'default' => '#1F4E79', 'public' => true, 'label' => 'Primary colour', 'min_contrast_on_white' => 4.5],
         'brand.accent_color' => ['type' => 'color', 'default' => '#8A5A00', 'public' => true, 'label' => 'Accent colour', 'min_contrast_on_white' => 4.5],
+        'brand.footer_text' => ['type' => 'text', 'default' => '', 'public' => true, 'optional' => true, 'max_length' => 500, 'label' => 'Footer text (e.g. the formal name; plain text, blank = hidden)'],
+
+        // Social profiles, linked from the public footer. Blank = not shown.
+        'social.linkedin' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'LinkedIn'],
+        'social.x' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'X'],
+        'social.bluesky' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'Bluesky'],
+        'social.facebook' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'Facebook'],
+        'social.instagram' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'Instagram'],
+        'social.youtube' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'YouTube'],
 
         // Contact
         'contact.public_email' => ['type' => 'email', 'default' => 'contact@example.invalid', 'public' => true, 'label' => 'Public contact e-mail'],
