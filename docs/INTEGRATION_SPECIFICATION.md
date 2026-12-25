@@ -62,20 +62,23 @@ Every imported row stores provider, external ID, source URL, imported_at, last_s
 ### Crossref
 - **Uses:** DOI lookup (`/works/{doi}`), works by ORCID (as matching *hints*), journal lookup by ISSN (`/journals/{issn}`), member/publisher (`/members/{id}`).
 - **Access:** public REST API with `mailto` (polite pool). An optional Metadata Plus token can go in env later.
-- **Abstracts:** stored only if Crossref provides them, and displayed with attribution when the licence permits. Otherwise the record shows "Abstract available at publisher".
+- **Abstracts:** not imported by default. An abstract is stored and shown, with attribution, only if its licence clearly allows it. Otherwise the record links to the publisher. Crossref's CC0 statement does not cover abstracts.
 - **Not built:** DOI deposit/registration. That is out of scope per PRD §N.
 
 ### ROR
 - **Uses:** organisation autocomplete during org registration and affiliation entry; work-email domains (PRD 5.1); store the `ror` identifier; import name, aliases, types, country, city, domains, links and relationships.
 - **Data:** CC0. The full dump is imported into a local copy and refreshed monthly.
-- **Identifier format:** always the full URL (`https://ror.org/…`).
+- **Identifier format:** always the full URL (`https://ror.org/…`). Organization pages show it in full, linked to its ROR record. The organization's name is never the link to ROR. If the ROR icon is used, it is an unaltered official file at least 16 px high.
+- **Text:** ror.org's own site text is CC BY 4.0. Do not copy it.
 - **Autocomplete** reads the local copy only, never the live API.
 - **Live API:** only a fallback for one ROR ID that is missing from the local copy, in a queued job.
 - **Client ID:** ROR has paused registration (checked 2026-12-25). Send the `Client-Id` header once registration reopens and we have one. The value lives in `.env`.
 
 #### Monthly ROR sync (Phase 3)
 
-A scheduled job, one run at a time.
+A scheduled command (`php artisan ror:sync`, on the 20th of each month), one run at a time. It runs as its own process because it takes longer than a queued job may. Steps 1–5 and 7 are built in the Integrations module; step 6 follows in story 1b.
+
+An organization page is created only when a member first picks that institution. All records are searchable without one. No import ever creates a member or a profile.
 
 1. **Check for a release.** Ask Zenodo for the latest version of the ROR dataset (DOI `10.5281/zenodo.6347574`, which always points to the newest). If it is the version already imported, stop.
 2. **Download** to private storage and verify it:
@@ -84,7 +87,7 @@ A scheduled job, one run at a time.
    - The record count is plausible. A fall of more than 5% (a config value) stops the import.
 3. **Check the schema version** on the records. A new major version (today 2.x) is not imported, and staff are alerted. A new minor version is imported and noted in the summary.
 4. **Import** into a staging table.
-5. **Swap** staging and live in one atomic step (`RENAME TABLE` on MySQL). Keep the previous copy for rollback.
+5. **Swap** staging and live in one atomic step (`RENAME TABLE` on MySQL). Keep the previous copy for rollback (`php artisan ror:rollback`). The schedule does not import a rolled-back release again.
 6. **Update linked organizations** in queued batches that can safely run twice (table below).
 7. **Email staff a summary:** version, records added, changed and retired, references moved, items for review, and any error. A run that finds no new release also sends one.
 

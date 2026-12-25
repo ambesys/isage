@@ -20,12 +20,16 @@ class NotificationPreferences
         return (bool) ($row ? $row->{$channel} : $definition[$channel]);
     }
 
-    /** @return array<int, array{type: string, label: string, group: string, required: bool, mail: bool, in_app: bool}> */
-    public function forUser(int $userId): array
+    /**
+     * Staff-only types are listed for staff, not for ordinary members.
+     *
+     * @return array<int, array{type: string, label: string, group: string, required: bool, mail: bool, in_app: bool}>
+     */
+    public function forUser(int $userId, bool $staff = false): array
     {
         $rows = NotificationPreference::query()->where('user_id', $userId)->get()->keyBy('type');
 
-        return collect(NotificationTypes::TYPES)->map(fn (array $d, string $type) => [
+        return collect(NotificationTypes::TYPES)->reject(fn (array $d) => ! $staff && ($d['staff'] ?? false))->map(fn (array $d, string $type) => [
             'type' => $type,
             'label' => $d['label'],
             'group' => $d['group'],

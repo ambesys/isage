@@ -86,3 +86,9 @@ it('still renders the 500 page when the brand file is missing or cannot be writt
     expect(settings('brand.name'))->toBe('Renamed')
         ->and(view('errors.500')->render())->toContain('Something went wrong')->not->toContain('class="brand"');
 });
+
+it('names the data sources with their licences and links them from the footer', function () {
+    $this->get('/credits')->assertOk()
+        ->assertSee(['https://ror.org', 'Crossref', 'OpenAlex', 'GLEIF', 'https://creativecommons.org/publicdomain/zero/1.0/'], false);
+    $this->get('/')->assertSee('Data sources &amp; credits', false);
+});
