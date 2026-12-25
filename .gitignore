@@ -31,3 +31,7 @@ Thumbs.db
 
 # Third-party reference pages with personal data: never commit
 /docs/vidwan/
+
+# Server secrets are created on the server, never here
+/deploy/.env
+/deploy/secrets/

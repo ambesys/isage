@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Only entry point for the GitHub Actions deploy key. Reads a release archive on
+# standard input, unpacks it as the isage user and releases it. Nothing else.
+# Called as: isage-receive "<release name>"
+set -euo pipefail
+NAME=${1:-}
+[[ $NAME =~ ^[0-9]{14}-[0-9a-f]{7}$ ]] || { echo "invalid release name"; exit 2; }
+exec 9>/run/isage-receive.lock
+flock -n 9 || { echo "another deploy is running"; exit 3; }
+R=/var/www/isage.org/releases/$NAME
+sudo -u isage test ! -e "$R" || { echo "release already exists"; exit 4; }
+free=$(df --output=avail -BM / | tail -1 | tr -dc 0-9)
+[ "$free" -ge 3000 ] || { echo "less than 3 GB free on the server"; exit 5; }
+sudo -u isage mkdir -m 750 "$R"
+head -c 104857600 | sudo -u isage tar -xz -C "$R" --no-same-owner --no-same-permissions
+/usr/local/sbin/isage-release "$NAME" < /dev/null

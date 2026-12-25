@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Checks iSage/IORO isolation. Read-only; prints no secret values.
+H=${1:-staging.isage.org}
+I=/var/www/isage.org; D=/srv/isage.org/deploy
+fails=0
+yes() { local d=$1; shift; if "$@" >/dev/null 2>&1; then echo "ok    $d"; else echo "FAIL  $d"; fails=$((fails+1)); fi; }
+no()  { local d=$1; shift; if "$@" >/dev/null 2>&1; then echo "FAIL  $d"; fails=$((fails+1)); else echo "ok    $d"; fi; }
+in_code() { curl -s -o /dev/null -w '%{http_code}' --path-as-is -H "Host: $H" "http://127.0.0.1:8081$1"; }
+yes ".env is isage:isage, mode 640" test "$(stat -c '%U:%G %a' $I/shared/.env)" = "isage:isage 640"
+yes "release .env links to the shared one" test "$(readlink -f $I/current/.env)" = "$(readlink -f $I/shared/.env)"
+yes "isage group has no other members" test -z "$(getent group isage | cut -d: -f4)"
+yes "TLS key is root:root, mode 600" test "$(stat -c '%U:%G %a' /etc/ssl/isage/origin.key)" = "root:root 600"
+no  "www-data is not in the docker group" sh -c "id -nG www-data | grep -qwE 'docker|sudo|isage'"
+for u in www-data nobody ubuntu; do
+  no "$u cannot read .env" sudo -u $u cat $I/shared/.env
+  no "$u cannot read the cached config" sudo -u $u cat $I/current/bootstrap/cache/config.php
+  no "$u cannot list the iSage folder" sudo -u $u ls $I
+  no "$u cannot read the TLS key" sudo -u $u cat /etc/ssl/isage/origin.key
+  no "$u cannot read iSage's secrets" sudo -u $u ls $D/secrets
+  no "$u cannot reach the PHP socket" sudo -u $u test -w /srv/isage.org/run/php.sock
+done
+for s in app worker scheduler web redis; do yes "$s runs as isage" test "$(docker inspect -f '{{.Config.User}}' isage-$s-1)" = "$(id -u isage):$(id -g isage)"; done
+no  "no container can see IORO's folders" sh -c "docker inspect -f '{{range .Mounts}}{{.Source}} {{end}}' \$(docker ps -q) | grep -E '/var/www/ioro|/etc/nginx'"
+no  "no container is privileged" sh -c "docker inspect -f '{{.HostConfig.Privileged}}' \$(docker ps -q) | grep true"
+no  "MySQL and Redis have no port on the server" sh -c "{ docker port isage-mysql-1; docker port isage-redis-1; } | grep ."
+no  "web server is not public" sh -c "ss -ltn | grep ':8081 ' | grep -v '127.0.0.1:8081'"
+no  "Redis refuses without a password" sh -c "docker exec isage-redis-1 redis-cli ping | grep PONG"
+yes "/.env is refused" test "$(in_code /.env)" = 403
+yes "/.git/config is refused" test "$(in_code /.git/config)" = 403
+no  "no .env through a parent path" sh -c "curl -s --path-as-is -H 'Host: $H' http://127.0.0.1:8081/../.env | grep APP_KEY"
+no  "main Nginx has no iSage file path" grep -q "$I" /etc/nginx/sites-enabled/$H
+no  "iSage scripts never name IORO's folder" grep -rl "/var/www/ioro" /usr/local/sbin/isage-release /usr/local/sbin/isage-dc $D/compose.yml $D/setup.sh
+no  "isage cannot read IORO's .env" sudo -u isage cat /var/www/ioro/.env
+no  "isage cannot enter IORO's folder" sudo -u isage ls /var/www/ioro
+yes "php is still 8.3 for IORO" sh -c "php -v | grep -q '^PHP 8.3'"
+yes "ioro.org answers" curl -fsS -o /dev/null https://ioro.org
+yes "iSage answers inside the server" test "$(in_code /up)" = 200
+echo; [ $fails -eq 0 ] && echo "All checks passed." || { echo "$fails check(s) failed."; exit 1; }
