@@ -7,9 +7,34 @@
 | 0 Architecture & foundation | Complete (approved) | 2026-11-27 |
 | 1 Core platform | Complete (approved) | 2026-11-28 |
 | 2 Membership & verification | **Complete, awaiting owner review** | 2026-11-28 |
-| 3–7 | Not started | — |
+| 3 Scholarly identity | In progress (story 1a) | 2026-12-25 |
+| 4–7 | Not started | — |
 
 ---
+
+## Phase 3 stories (approved 2026-12-25)
+
+Each story is its own pull request; story 1 has two. No story ever creates a person profile from public data.
+
+| # | Story | Status |
+|---|---|---|
+| 1a | ROR sync into a local copy | Built, in review |
+| 1b | ROR in organizations: search, updates, prompts, successors | Next |
+| 2 | Test data for staging: a separate command, never in production | |
+| 3 | Linked identifiers | |
+| 4 | Claim an existing organization | |
+| 5 | Work email for institutions that have not joined | |
+| 6 | Journals and companies: lookups on demand, no bulk import | |
+| 7 | Publications by DOI: metadata only | |
+| 8 | Authorship | |
+| 9 | Subjects and suggestions | |
+| 10 | More profile sections | |
+| 11 | ORCID connection, built but off (D8) | |
+
+- **Owner's choices:** an organization page is created when a member first picks the institution. Unclaimed pages are never indexed. Test data comes from a separate staging command.
+- **Story 1a:** Integrations module, `ror:sync` on the 20th of each month, `ror:rollback`, a staff summary for every run, and data sources on `/credits`.
+- **App shell:** wireframes and the four recommendations are confirmed.
+- **Backups:** every staging deploy backs up the database first (confirmed 2026-12-25).
 
 ## Public IDs (2026-12-24, D3/D4 amended)
 
@@ -43,7 +68,7 @@ Tests: SQLite 317 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed 
 - **Automatic deploys are on:** merge to `main`, CI passes, staging updates.
 - **Space:** 15 GB on the VM's boot disk, chosen by the owner for staging instead of the planned 50 GB volume.
 - **Fixed after going live:** new certificates and queued emails kept the old brand until the worker restarted (PR #8).
-- **Next:** a database backup before every deploy (last 7) and only the last 5 releases kept.
+- **Every deploy** backs up the database first (last 7) and keeps only the last 5 releases.
 - **Before launch:** iSage's own volume, off-server backups with a tested restore, real email with SPF, DKIM and DMARC, live Turnstile keys, the Cloudflare rule for `/verify`, and an age limit on the internal web server's log (30-day promise on the privacy page).
 
 ## Affiliation and lookups approved (2026-12-25)
@@ -57,7 +82,7 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 - **IP addresses:** 30 days in web server logs, 90 days as keyed hashes in the app.
 - **Built (2026-12-25):** badge wording (PR #11), region field removed and country pre-fill (PR #12), IP hashes deleted after 90 days (PR #10).
 - **Still to build (Phase 3):** work email for institutions that have not joined. `WorkEmailVerification` still requires a verified organization.
-- **App shell wireframes** are in `docs/design/wireframes/`. They await the owner's approval; no shell code before that.
+- **App shell wireframes** are in `docs/design/wireframes/`. Confirmed by the owner on 2026-12-25.
 
 ## Plan re-review and approvals (2026-12-25)
 

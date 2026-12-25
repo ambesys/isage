@@ -18,7 +18,7 @@ class PageController
         'privacy' => ['title' => 'Privacy policy', 'description' => 'How member data is collected, used, protected and controlled.', 'draft' => true],
         'terms' => ['title' => 'Terms of service', 'description' => 'The terms that apply to using the network.', 'draft' => true],
         'community-guidelines' => ['title' => 'Community guidelines', 'description' => 'Standards of conduct for members and organizations.', 'draft' => true],
-        'credits' => ['title' => 'Credits', 'description' => 'Sources and licences of the images and icons on this site.'],
+        'credits' => ['title' => 'Data sources & credits', 'description' => 'Where the public data, images and icons on this site come from, and their licences.'],
     ];
 
     public function show(Request $request): View

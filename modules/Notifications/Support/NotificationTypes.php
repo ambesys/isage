@@ -5,11 +5,12 @@ namespace Modules\Notifications\Support;
 /**
  * Every notification the platform sends (docs/MEMBERSHIP_AND_VERIFICATION_WORKFLOWS.md §6).
  * `required` types cannot be switched off: they concern account security,
- * account status or a request the member made themselves.
+ * account status or a request the member made themselves. `staff` types are
+ * shown only to staff in the notification settings.
  */
 final class NotificationTypes
 {
-    /** @var array<string, array{label: string, group: string, mail: bool, in_app: bool, required: bool}> */
+    /** @var array<string, array{label: string, group: string, mail: bool, in_app: bool, required: bool, staff?: bool}> */
     public const TYPES = [
         'welcome' => ['label' => 'Welcome message', 'group' => 'Account', 'mail' => true, 'in_app' => true, 'required' => false],
         'security_alert' => ['label' => 'Security alerts (new sign-in, password or two-factor changes)', 'group' => 'Account', 'mail' => true, 'in_app' => true, 'required' => true],
@@ -22,9 +23,10 @@ final class NotificationTypes
         'affiliation_confirmation' => ['label' => 'Members asking your organization to confirm an affiliation', 'group' => 'Organizations', 'mail' => true, 'in_app' => true, 'required' => false],
         'organization_update' => ['label' => 'Organization claims and representative changes', 'group' => 'Organizations', 'mail' => true, 'in_app' => true, 'required' => false],
         'representative_invitation' => ['label' => 'Invitations to represent an organization', 'group' => 'Organizations', 'mail' => true, 'in_app' => true, 'required' => true],
+        'data_import' => ['label' => 'Results of data imports (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
     ];
 
-    /** @return array{label: string, group: string, mail: bool, in_app: bool, required: bool} */
+    /** @return array{label: string, group: string, mail: bool, in_app: bool, required: bool, staff?: bool} */
     public static function get(string $type): array
     {
         return self::TYPES[$type] ?? throw new \InvalidArgumentException("Unknown notification type [{$type}].");

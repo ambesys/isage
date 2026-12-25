@@ -734,7 +734,7 @@ Create a central publication database.
 Fields:
 
 - Title.
-- Abstract.
+- Abstract, only if its licence allows it. Otherwise link to the publisher (2026-12-25).
 - Publication type.
 - Authors.
 - Author order.
@@ -841,6 +841,8 @@ The ROR data is imported into a local copy and refreshed monthly (added 2026-12-
 - Unclaimed organizations update automatically. On a claimed organization, the representative sees "ROR update available" and chooses what to accept.
 - When ROR retires a record, references move to its successor and are flagged for staff review.
 - Staff receive an email summary of every run.
+- An organization page is created only when a member first picks that institution (2026-12-25).
+- The import never creates a member or a profile.
 
 The full rules are in `INTEGRATION_SPECIFICATION.md`, section 3.
 

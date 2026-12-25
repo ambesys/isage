@@ -126,9 +126,10 @@ flowchart TD
   Verification --> Organizations
   Publications --> Profiles
   Publications --> Organizations
-  Integrations --> Publications
-  Integrations --> Organizations
   Integrations --> Identity
+  Integrations --> Notifications
+  Organizations --> Integrations
+  Publications --> Integrations
   Networking --> Profiles
   Community --> Profiles
   Community --> Organizations
@@ -158,7 +159,7 @@ flowchart TD
   Admin --> Seo
 ```
 
-Read the diagram bottom-up for build order: **Shared → Platform → Identity → Membership → Profiles/Organizations → Verification → Publications → Integrations → Search/Seo → Networking → Community → Events/Opportunities → Reporting/Admin.** Notifications and Moderation are thin early and grow with each phase.
+Read the diagram bottom-up for build order: **Shared → Platform → Identity → Notifications → Integrations → Organizations → Profiles → Membership → Verification → Publications → Search/Seo → Networking → Community → Events/Opportunities → Reporting/Admin.** Notifications and Moderation are thin early and grow with each phase.
 
 Domain events (examples):
 

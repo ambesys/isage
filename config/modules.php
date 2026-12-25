@@ -2,6 +2,7 @@
 
 use Modules\Admin\AdminServiceProvider;
 use Modules\Identity\IdentityServiceProvider;
+use Modules\Integrations\IntegrationsServiceProvider;
 use Modules\Membership\MembershipServiceProvider;
 use Modules\Notifications\NotificationsServiceProvider;
 use Modules\Organizations\OrganizationsServiceProvider;
@@ -25,6 +26,7 @@ return [
         PlatformServiceProvider::class,
         IdentityServiceProvider::class,
         NotificationsServiceProvider::class,
+        IntegrationsServiceProvider::class,
         OrganizationsServiceProvider::class,
         ProfilesServiceProvider::class,
         MembershipServiceProvider::class,

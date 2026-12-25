@@ -10,7 +10,7 @@ arch('php preset: no debugging helpers or legacy functions')->preset()->php();
 
 arch('security preset')->preset()->security()->ignoring('Modules\Platform\Services\ColorContrast');
 
-$modules = ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations', 'Profiles', 'Membership', 'Verification', 'Admin'];
+$modules = ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations', 'Profiles', 'Membership', 'Verification', 'Admin'];
 
 // module => modules it may use (besides itself)
 $allowed = [
@@ -18,11 +18,12 @@ $allowed = [
     'Platform' => ['Shared'],
     'Identity' => ['Shared', 'Platform'],
     'Notifications' => ['Shared', 'Platform', 'Identity'],
-    'Organizations' => ['Shared', 'Platform', 'Identity', 'Notifications'],
-    'Profiles' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations'],
+    'Integrations' => ['Shared', 'Platform', 'Identity', 'Notifications'],
+    'Organizations' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations'],
+    'Profiles' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations'],
     'Membership' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations'],
     'Verification' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations', 'Profiles'],
-    'Admin' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations', 'Profiles', 'Membership', 'Verification'],
+    'Admin' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations', 'Profiles', 'Membership', 'Verification'],
 ];
 
 foreach ($allowed as $module => $deps) {
@@ -35,6 +36,11 @@ foreach ($allowed as $module => $deps) {
         ->expect("Modules\\{$module}")
         ->not->toUse(array_map(fn ($m) => "Modules\\{$m}", $forbidden));
 }
+
+// Public data may describe institutions and publications, never create people.
+arch('integrations never create members or profiles')
+    ->expect('Modules\Integrations')
+    ->not->toUse(['Modules\Identity\Actions', 'Modules\Identity\Events', 'Modules\Profiles']);
 
 arch('models extend Eloquent')
     ->expect('Modules\*\Models')

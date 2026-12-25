@@ -21,8 +21,8 @@ Resolution order: per-entity override (`seo_metadata`) → entity-type builder (
 | Page type | Indexable when | Otherwise |
 |---|---|---|
 | Individual profile | membership active **and** profile visibility public **and** `indexing_opt_in` **and** completeness ≥ threshold (photo optional; requires headline, ≥1 role, country, ≥1 interest, and affiliation or bio ≥ 200 chars) **and** account age ≥ 7 days **and** no open moderation case | `noindex,follow`. Members-only/private: anonymous users get 404. |
-| Organization | claimed + verified, **or** unclaimed with description + identifiers (ROR) **and** ≥ 1 affiliated public member | `noindex` |
-| Journal / publisher | claimed, **or** ≥ N linked publications by members | `noindex` (D6) |
+| Organization | claimed + verified. **Unclaimed pages are never indexed** (owner, 2026-12-25) | `noindex`, and left out of sitemaps |
+| Journal / publisher | claimed (owner, 2026-12-25) | `noindex` (D6) |
 | Publication | metadata_status ≠ disputed **and** ≥ 1 confirmed member author **and** public | `noindex` (pure imports with no member link stay out of the index) |
 | Topic page | ≥ N public members or publications (admin threshold) | page returns 404 until then |
 | Research group / Q&A / discussion | public, approved, not reported, ≥ 1 answer (questions) | `noindex` |
