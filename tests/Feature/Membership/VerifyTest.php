@@ -139,6 +139,15 @@ it('redirects any case, dashes and lookalike letters to the canonical address', 
     $this->get('/verify')->assertOk()->assertSee('Verify a membership or certificate');
 });
 
+it('states the real ID lengths on the verify form', function () {
+    $this->get('/verify')->assertSee(sprintf(
+        '%d characters for an organization, %d for a person, %d for a certificate.',
+        PublicIdKind::Organization->length(),
+        PublicIdKind::Person->length(),
+        PublicIdKind::Credential->length(),
+    ));
+});
+
 it('rate-limits verification lookups per IP', function () {
     foreach (range(1, 30) as $i) {
         $this->get('/verify/TEST'.$i)->assertOk();

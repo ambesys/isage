@@ -30,7 +30,7 @@ Scale path: (1) move MySQL to a managed DB or a second VM; (2) add Meilisearch o
 2. Packages: Nginx, PHP 8.4-FPM (+ intl, mbstring, gd, mysql, redis, zip, bcmath, opcache), MySQL 8.4 LTS, Redis 7+, Supervisor, Composer, Node 22 (build only or build in CI).
 3. MySQL: dedicated DB + app user (least privilege, no `SUPER`). Separate audit grant. `innodb_buffer_pool_size` ≈ 40–50% RAM. Slow query log on (1s).
 4. PHP-FPM: `pm = dynamic` sized to RAM. OPcache + JIT off (no benefit for web). `expose_php=Off`. Upload limits aligned with validation.
-5. Nginx: HTTP→HTTPS, gzip/brotli, static caching, `client_max_body_size 12m`, block dotfiles, real IP from Cloudflare, Cloudflare Origin cert or Let's Encrypt (certbot auto-renew).
+5. Nginx: HTTP→HTTPS, gzip/brotli, static caching, `client_max_body_size 12m`, block dotfiles, real IP from Cloudflare, Cloudflare Origin Certificate in `/etc/ssl/isage/` with SSL mode Full (strict) (steps in `DEPLOYMENT_SHARED_VM.md` 3.7).
 6. Queue: Horizon (if Redis) or `queue:work` via Supervisor, queues `high,default,imports,low`, `--max-time=3600`, restart on deploy.
 7. Scheduler: `* * * * * php artisan schedule:run`. Jobs: sitemaps, indexability sweep, evidence purge, claim expiry, ROR dump refresh, analytics rollups, backups, prune logs.
 8. Logs: Laravel `daily` channel, 14 days. logrotate for Nginx/PHP. Errors to a self-hosted or hosted tracker (Sentry-compatible, DSN in env).
