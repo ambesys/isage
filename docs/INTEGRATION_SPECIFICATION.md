@@ -54,7 +54,7 @@ Every imported row stores provider, external ID, source URL, imported_at, last_s
 | Uses | OAuth `/authenticate` (proves iD control → Level 1), read public record (works, employments, educations) with consent, optional write-back (later) |
 | Terms risk | ORCID Public API licence is **non-commercial only**: no use "in connection with any revenue-generating product or service". ORCID says commercial service providers must be ORCID members in their own right. Our PRD allows future paid services, so plan for **ORCID membership (Member API)**. |
 | Before enabling in prod | 1) Legal entity exists. 2) Review current ORCID terms and record the version and date in `integrations.terms_reviewed_at`. 3) Join ORCID or document a non-commercial basis in writing. 4) Register the client; secrets in env. 5) Pass the sandbox test suite. 6) Record the approved use cases. |
-| Flow | Settings → "Connect ORCID" → OAuth (state + PKCE) → callback stores the iD (`external_identities.is_authenticated=1`) and tokens encrypted in `integration_tokens` → consent screen "Import my works/affiliations?" → `ImportOrcidRecord` job → suggestions the member confirms → Level 1 claim auto-approved. |
+| Flow | Settings → "Connect ORCID" → OAuth (state + PKCE) → callback stores the iD (`linked_identifiers.status = verified`, `source = oauth`) and tokens encrypted in `integration_tokens` → consent screen "Import my works/affiliations?" → `ImportOrcidRecord` job → suggestions the member confirms → Level 1 claim auto-approved. |
 | Disconnect | Revoke tokens, keep the iD as self-declared only if the member chooses, and remove the authenticated badge. |
 | Without ORCID enabled | Members can type their ORCID iD. It shows as "self-reported", is not used for auto-linking, and has no badge. |
 
@@ -76,7 +76,7 @@ Every imported row stores provider, external ID, source URL, imported_at, last_s
 - **Uses:** dataset/software DOIs (`/dois/{doi}`) when Crossref returns 404 (the DOI registration agency is detected via `doi.org/ra/{prefix}`).
 
 ### Google Scholar
-- **Never scraped.** Members add a profile URL (`profile_links.type = google_scholar`), shown as a link only.
+- **Never scraped.** Members add a profile URL (`linked_identifiers.type = google_scholar`), shown as a link only.
 
 ## 4. Author matching (PRD 6.2)
 

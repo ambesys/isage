@@ -53,8 +53,8 @@ flowchart LR
 ```
 app/                         # framework glue only (Providers, Http/Kernel bits, Console)
 modules/
-  Platform/                  # settings, branding, reference data (countries, languages), feature flags
-  Identity/                  # users, auth, sessions, consents, external identities, admin roles
+  Platform/                  # settings, branding, reference data (countries, languages), public IDs, linked identifiers, feature flags
+  Identity/                  # users, auth, sessions, consents, admin roles
   Membership/                # membership types, lifecycle, certificates, /verify
   Profiles/                  # individual profiles, sections, visibility, academic history
   Organizations/             # orgs, types, domains, representatives, departments, claims

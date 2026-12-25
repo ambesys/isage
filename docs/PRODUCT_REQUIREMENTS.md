@@ -262,6 +262,8 @@ The homepage should contain:
 14. Benefits of joining.
 15. Footer with policies, contact details and important links.
 
+The hero is a single message with two actions, Join and Verify an ID. No rotating carousel. The search box appears when search is built (Phase 4).
+
 Platform statistics must be calculated from real database records.
 
 Do not display fabricated counters, invented member IDs or placeholder testimonials in production.
@@ -343,8 +345,17 @@ Each individual profile should support:
 - Research projects.
 - Datasets.
 - Patents.
+- Theses guided.
 - Research profiles on external platforms.
 - Citation information where reliable source data is available.
+
+Rules (added 2026-12-25):
+
+- Quick stats use Crossref and OpenAlex only, and each number is labelled with its source.
+- Empty sections and rows of zeros are shown to the owner only, with a prompt to fill them in.
+- Profile views are visible to the owner only.
+- Related profiles (Phase 4) show confirmed co-authors, similar fields and the same organization.
+- Gender is not collected.
 
 ### Networking
 
@@ -474,6 +485,12 @@ Support:
 - Optional ORCID authentication.
 - Account suspension and recovery.
 - Account deletion request.
+
+Sign-in rules (added 2026-12-25):
+
+- Members sign in with their email address, never with an iSage ID, because IDs are printed on certificates.
+- A code sent by email may be added later as an option. It never replaces two-factor sign-in for staff.
+- Google and LinkedIn sign-in are backlog. ORCID sign-in waits for ORCID membership (D8).
 
 Registration should ask users for only essential information initially.
 
@@ -838,6 +855,29 @@ Do not silently overwrite member-entered data.
 
 Provide conflict resolution and manual correction.
 
+Import publications by DOI and from OpenAlex only. Google Scholar, ResearchGate, Academia.edu and Vidwan are links only and are never scraped.
+
+## 6.5 Linked identifiers
+
+Added 2026-12-25. Linked identifiers are secondary references. The iSage ID is the primary one.
+
+One table, `linked_identifiers`, serves people and organizations. Fields: entity, type, normalized value, status, visibility, source, verified_at and verified_by.
+
+| For | Types at the start |
+|---|---|
+| People | ORCID, Scopus, ResearcherID, Google Scholar, ResearchGate, Academia.edu, LinkedIn, GitHub, X, Vidwan ID, website |
+| Organizations | ROR, ISSN print, ISSN online (journals only), ISNI, Wikidata, Crossref member, website |
+
+- **Types are a config list.** A new type needs no migration, and no code unless it needs a new kind of check digit.
+- **Checks:** ORCID, ISSN, ROR and ISNI check digits, and an address pattern for each link type.
+- **Status:** self-reported, verified (by OAuth or a registry together with proof of control) or staff-reviewed. A self-reported link never shows a verified mark.
+- **A registry match is not verification.** Finding a ROR or ISSN in its registry proves it exists, not who owns it. A confirmed domain or staff review is also needed.
+- **ORCID** stays self-reported until ORCID sign-in is enabled (D8). Staff cannot mark it as reviewed.
+- **ISSNs** belong to journal pages only. Publishers connect through their journals (D5).
+- **One owner:** a verified or staff-reviewed ORCID, ROR or ISSN belongs to one entity. A competing claim is hidden and goes to the review queue, and the claimant is not told who holds it.
+- **Visibility** is set per link. The stricter of the link's and the section's setting applies.
+- The organization's website stays in `organizations.website_url`, because domain checks use it.
+
 ---
 
 # PART 7 — ACADEMIC NETWORKING AND COMMUNITY
@@ -1059,7 +1099,9 @@ For people:
 - Discipline.
 - Research interest.
 - ORCID linked.
-- Verification level.
+- Verified claim.
+- Region.
+- Organization type.
 - Publication type.
 - Research experience.
 
@@ -1109,6 +1151,13 @@ Search requirements:
 - Synonyms and aliases where useful.
 
 Never rank profiles purely by publication count or citation count.
+
+Filter rules (added 2026-12-25):
+
+- Publications can also be filtered by citation range, open access and "has DOI", and sorted by relevance, date or citations.
+- Filter counts below a minimum are hidden, so small groups cannot be singled out. The minimum is an admin setting (default 10).
+- There is no gender filter.
+- Directories do not search by iSage ID. That stays on `/verify`, which keeps the name private unless the member allows it (D4).
 
 ---
 
@@ -1211,6 +1260,8 @@ Possible types:
 - ProfilePage.
 
 Use accurate data only.
+
+`sameAs` lists only linked identifiers that are public and either verified or staff-reviewed (6.5).
 
 Do not add unsupported claims or misleading review/rating markup.
 
@@ -1438,8 +1489,7 @@ The following is the minimum logical schema. Expand it as necessary after prepar
 - individual_profiles
 - profile_contacts
 - profile_visibility_settings
-- profile_social_links
-- external_identities
+- linked_identifiers (people and organizations, 6.5)
 - user_preferences
 - user_consents
 - user_sessions
@@ -1458,7 +1508,6 @@ The following is the minimum logical schema. Expand it as necessary after prepar
 
 - organizations
 - organization_types
-- organization_identifiers
 - organization_domains
 - organization_profiles
 - organization_members
@@ -1887,7 +1936,7 @@ Do not use publication counts as a proxy for academic quality.
 
 Provide CSV export for authorized administrators.
 
-Support future integration with Google Analytics 4 and Google Search Console.
+Use privacy-friendly analytics that do not share visitor data with third parties. Third-party badges (for example Altmetric or Dimensions) load only when a visitor clicks them. Support Google Search Console.
 
 ---
 
@@ -1940,6 +1989,20 @@ Create reusable components:
 - Dashboard widgets.
 
 Create a cohesive design system with documented tokens.
+
+## Images, video and animation
+
+Added 2026-12-25.
+
+- **Plan first:** a list of pages and what each one gains, approved before anything is built.
+- **Sources:** Unsplash, Pexels, Openverse (CC0 or CC BY only), Wikimedia Commons (each file checked) and open SVG sets. No NC or ND licences.
+- **Never:** university or journal logos, photos or AI images presented as real members, or fake testimonials.
+- **Self-hosted:** no hotlinking.
+- **Credits:** every file is recorded in `docs/MEDIA_CREDITS.md` with its source URL, author and licence. A public `/credits` page carries the CC BY attributions.
+- **Formats:** WebP or AVIF with `srcset` and lazy loading. Short muted MP4 or WebM with a poster image instead of GIF.
+- **Animation:** CSS or SVG only, with no new JavaScript libraries on public pages. It must explain something, not decorate, and respect `prefers-reduced-motion`.
+- **Accessibility:** alt text on every image and captions on any video with speech.
+- **Budget:** home page under about 500 KB on first load, and Lighthouse performance and accessibility at 90 or more. Report sizes before and after.
 
 ---
 
@@ -2008,6 +2071,9 @@ Implement:
 - Publication claiming.
 - Author matching.
 - Data provenance.
+- Linked identifiers for people and organizations (6.5), built first because author matching uses ORCID.
+- Profile sections for research projects, patents and theses guided.
+- Open-access label on publications.
 
 Enable each provider only after its terms, credentials and permissions are confirmed.
 
@@ -2028,6 +2094,10 @@ Implement:
 - Canonical URLs.
 - Redirect management.
 - Search engine diagnostics.
+- Reviewer and expert finder by field, institution and region.
+- Quick stats, related profiles and owner-only profile views.
+- Completeness score shown to the member only.
+- `sameAs` from linked identifiers.
 
 ## Phase 5 — Networking and community
 
@@ -2056,21 +2126,31 @@ Implement:
 - Application workflows.
 - Peer Review Recognition: badges at 3, 10 and 25 reviews. Each review must be confirmed by the journal and is never self-claimed. The badge names the journals but never reveals which manuscripts were reviewed. Do not call it "certified".
 - Badge catalogue in admin: name, criteria, expiry and who can confirm each badge.
+- iSage memberships and recognitions shown on the profile with their credential ID.
 
 ## Phase 7 — Growth and optimization
 
 Implement:
 
-- Bulk onboarding.
+- Bulk onboarding by organization representatives, only with each member's consent. Staff never edit a member's profile without it.
 - Organization imports.
 - Advanced analytics.
 - Search optimization.
 - PWA capabilities.
 - API expansion.
-- Additional language support.
+- Additional language support, including an on-page translation option.
+- Map of projects, events and opportunities. OpenStreetMap with attribution; map code loads only on that page, and tiles only when the visitor opens the map.
+- iSage awards shown on the profile with their credential ID.
 - Advanced moderation.
 - Performance improvements.
 - Admin screens for membership levels (criteria, yearly cap, nomination rounds, committee members), awards and spotlights (categories, rounds, judges, winners, featured profiles), and partners and sponsors (list, logos, sponsored-item labels).
+
+## Launch hardening additions
+
+Added 2026-12-25. See also 11.5.
+
+- Accessibility help page. The skip-to-content link already exists.
+- Images, video and animation (Part 19), with media credits.
 
 ## Launch blockers
 

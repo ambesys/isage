@@ -32,7 +32,7 @@ erDiagram
   users ||--o{ model_has_roles : "admin roles (spatie)"
   roles ||--o{ role_has_permissions : ""
   permissions ||--o{ role_has_permissions : ""
-  users ||--o{ external_identities : links
+  users ||--o{ linked_identifiers : links
   users ||--o{ user_consents : gives
   users ||--o{ user_preferences : sets
   users ||--o{ user_sessions : ""
@@ -68,14 +68,16 @@ user_academic_roles                -- multi-role pivot
 roles / permissions / model_has_roles / model_has_permissions / role_has_permissions
   -- spatie/laravel-permission, guard "web"; PLATFORM admin roles only (see 04)
 
-external_identities                -- ORCID, Google Scholar URL, Scopus ID, ResearcherID, LinkedIn, etc.
-  id PK · user_id FK→users CASCADE
-  provider varchar(32) · external_id varchar(191)
-  profile_url ? · display_value ?
-  is_authenticated tinyint         -- 1 only when proven via OAuth; 0 = self-declared
-  authenticated_at ? · visibility
+linked_identifiers                 -- Phase 3 (PRD 6.5). Replaces profile_links; types and checks live in config/identifiers.php
+  id PK · ulid UQ · user_id ? FK→users CASCADE · organization_id ? FK CASCADE   -- exactly one is set
+  type varchar(32) · value varchar(500) (normalised) · label ? · sort_order
+  status varchar(16)               -- self_reported | verified | staff_reviewed
+  visibility · source varchar(32)  -- member | oauth | registry | staff
+  verified_at ? · verified_by ? FK→users · verification_claim_id ? FK
+  exclusive_key varchar(64) ? UQ   -- "orcid:…", "ror:…" or "issn:…" once verified or staff-reviewed, else NULL
   timestamps
-  UQ(provider, external_id) WHERE authenticated (enforced in app + UQ(provider, external_id, is_authenticated)) · IX(user_id)
+  UQ(user_id, type, value_hash) · UQ(organization_id, type, value_hash)         -- value_hash = SHA-256 of value
+  -- The UNIQUE exclusive_key gives each ORCID, ROR and ISSN one owner (print and online ISSN share the key).
 
 user_consents                      -- append-only
   id PK · user_id FK→users · consent_type varchar(48)   -- terms, privacy, marketing_email, orcid_import, indexing
@@ -170,7 +172,7 @@ The unique index decides who gets an ID. The transaction retries on a deadlock (
 erDiagram
   organization_types ||--o{ organizations : types
   organizations ||--o{ organizations : "parent_of"
-  organizations ||--o{ organization_identifiers : has
+  organizations ||--o{ linked_identifiers : has
   organizations ||--o{ organization_domains : owns
   organizations ||--o{ organization_departments : contains
   organizations ||--o{ organization_members : "representatives"
@@ -205,11 +207,6 @@ organizations  (SD)
   verified_at ? · created_via varchar(16)  -- registration | ror_import | admin
   source/provenance columns · is_demo · timestamps · deleted_at
   FT(official_name, short_name, description)
-
-organization_identifiers
-  id PK · organization_id FK CASCADE · scheme varchar(16) (ror|grid|isni|wikidata|crossref_funder|national_reg)
-  value varchar(191) · is_verified · source · timestamps
-  UQ(scheme, value) · IX(organization_id)
 
 organization_domains
   id PK · organization_id FK CASCADE · domain varchar(191) UQ
@@ -313,7 +310,6 @@ erDiagram
   users ||--|| individual_profiles : ""
   individual_profiles ||--o{ profile_section_visibility : ""
   individual_profiles ||--o{ profile_contacts : ""
-  individual_profiles ||--o{ profile_links : ""
   individual_profiles ||--o{ name_variants : ""
   users ||--o{ academic_qualifications : ""
   users ||--o{ professional_experiences : ""
@@ -352,9 +348,6 @@ profile_section_visibility
 
 profile_contacts
   id PK · profile_id FK · type (email|phone|website|office) · value_encrypted · visibility · is_verified
-
-profile_links                      -- external academic profiles (Google Scholar URL, ResearchGate, LinkedIn, personal site)
-  id PK · profile_id FK · type · url · visibility · sort_order
 
 academic_qualifications  (SD)
   id PK · ulid · user_id FK · degree_level (doctorate|masters|bachelors|diploma|other) · degree_name · field_of_study ?

@@ -11,7 +11,7 @@ erDiagram
   users ||--o{ model_has_roles : "admin roles (spatie)"
   roles ||--o{ role_has_permissions : ""
   permissions ||--o{ role_has_permissions : ""
-  users ||--o{ external_identities : links
+  users ||--o{ linked_identifiers : links
   users ||--o{ user_consents : gives
   users ||--o{ user_preferences : sets
   users ||--o{ user_sessions : ""
@@ -39,7 +39,7 @@ erDiagram
 erDiagram
   organization_types ||--o{ organizations : types
   organizations ||--o{ organizations : "parent_of"
-  organizations ||--o{ organization_identifiers : has
+  organizations ||--o{ linked_identifiers : has
   organizations ||--o{ organization_domains : owns
   organizations ||--o{ organization_departments : contains
   organizations ||--o{ organization_members : "representatives"
@@ -71,7 +71,6 @@ erDiagram
   users ||--|| individual_profiles : ""
   individual_profiles ||--o{ profile_section_visibility : ""
   individual_profiles ||--o{ profile_contacts : ""
-  individual_profiles ||--o{ profile_links : ""
   individual_profiles ||--o{ name_variants : ""
   users ||--o{ academic_qualifications : ""
   users ||--o{ professional_experiences : ""
