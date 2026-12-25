@@ -41,7 +41,7 @@ Scale path: (1) move MySQL to a managed DB or a second VM; (2) add Meilisearch o
 - Git → CI (Pint, Larastan, Pest incl. MySQL 8.4 service, `composer audit`, `npm audit`, `npm run build`) → tagged release.
 - Zero-downtime deploy with atomic symlink releases (Deployer, or a simple script): `releases/{ts}` → `composer install --no-dev -o` → assets from CI artifact → `php artisan migrate --force` (migrations must be backward-compatible: expand → deploy → contract) → `config:cache route:cache view:cache event:cache` → switch `current` symlink → `php-fpm reload` → `queue:restart`.
 - **Rollback:** switch the symlink to the previous release + `queue:restart`. DB rollbacks are avoided by expand/contract. For destructive migrations, take a pre-deploy DB snapshot.
-- Environments: local / staging (separate VM or same VM with a separate DB + `noindex` + basic auth) / production. Separate `.env` per environment. Staging uses the ORCID sandbox.
+- Environments: local / staging (separate VM or same VM with a separate DB + `noindex` + Cloudflare Access) / production. Separate `.env` per environment. Staging uses the ORCID sandbox.
 
 ### 3.4 Backups & recovery
 

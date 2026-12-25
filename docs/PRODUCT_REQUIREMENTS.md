@@ -312,12 +312,14 @@ Each individual profile should support:
 - Professional headline.
 - Unique username.
 - Country.
-- City or region (optional).
+- City (optional).
 - Primary language.
 - Public contact options.
 - iSage ID.
 - Membership category.
 - Membership status.
+
+People store country and city only (added 2026-12-25). Both are suggested from the institution's ROR record where possible. There is no street address, no region field and no address lookup.
 
 ### Professional information
 
@@ -492,6 +494,8 @@ Sign-in rules (added 2026-12-25):
 - A code sent by email may be added later as an option. It never replaces two-factor sign-in for staff.
 - Google and LinkedIn sign-in are backlog. ORCID sign-in waits for ORCID membership (D8).
 
+Country pre-fill (added 2026-12-25): the country field starts with Cloudflare's guess (`CF-IPCountry`), and the person can change it. An unknown country (`XX`) or Tor (`T1`) leaves it blank. Only the country the person submits is stored, never the guess.
+
 Registration should ask users for only essential information initially.
 
 Additional academic information should be collected progressively.
@@ -646,6 +650,21 @@ Possible evidence:
 - Confirmation from an authorized institutional representative.
 - Official institutional directory.
 - Other acceptable evidence reviewed by administrators.
+
+**Work email rules** (added 2026-12-25)
+
+- **What it proves:** control of a mailbox at that domain. The badge says "Email at <domain> confirmed" and never names a role or job title.
+- **What it doesn't do:** it never verifies the organization's page or gives control of it.
+- **Accepted domains** for the institution the member chose:
+  1. Domains listed for it in ROR.
+  2. Domains confirmed by its representatives.
+  3. Domains approved by staff.
+- **It works for institutions that have not joined iSage.**
+- **No domain in ROR:** staff approve the domain of the institution's website once. It then works for everyone there.
+- **Staff approval** uses the Public Suffix List to find the registrable domain. If the institution sits under a larger one's domain, staff approve only its own host name.
+- **Never accepted:** public suffixes, shared or free hosting domains (blogspot.com, wixsite.com, sites.google.com, github.io and similar), free webmail and disposable email domains. The shared-hosting blocklist lives in config. It applies to every source, including ROR and representatives.
+- **Subdomains** count (`name@dept.example.edu`). Alumni subdomains do not.
+- **Expiry:** the member confirms again every 12 months.
 
 Enrollment is a separate claim for students, shown by a student email address or an enrollment letter. It expires after one year and can be renewed.
 
@@ -803,6 +822,7 @@ Potential functionality:
 - Journal metadata.
 - Publisher information.
 - Reference information where available.
+- Journal lookup by ISSN.
 
 ### ROR
 
@@ -812,6 +832,17 @@ Potential functionality:
 - ROR identifier storage.
 - Organization matching.
 - Institution metadata import.
+- Email domains for work-email checks (5.1).
+
+The ROR data is imported into a local copy and refreshed monthly (added 2026-12-25):
+
+- Organization autocomplete uses the local copy only, never the live API.
+- A failed or suspicious import changes nothing. The last good copy stays in use.
+- Unclaimed organizations update automatically. On a claimed organization, the representative sees "ROR update available" and chooses what to accept.
+- When ROR retires a record, references move to its successor and are flagged for staff review.
+- Staff receive an email summary of every run.
+
+The full rules are in `INTEGRATION_SPECIFICATION.md`, section 3.
 
 ### OpenAlex
 
@@ -821,6 +852,7 @@ Potential functionality:
 - Author and institution matching.
 - Research topic discovery.
 - Publication metadata enrichment.
+- Journal lookup by ISSN.
 
 Observe provider terms, rate limits and attribution requirements.
 
@@ -831,6 +863,22 @@ Potential functionality:
 - Dataset metadata.
 - DOI records.
 - Research software and other research outputs.
+
+### Journals and ISSN
+
+Added 2026-12-25.
+
+- The ISSN check digit is tested offline first. Crossref and OpenAlex are then searched by ISSN.
+- The ISSN Portal is a link only, because its API is paid.
+- A valid ISSN says nothing about a journal's quality, and the interface must never suggest that it does.
+
+### Companies
+
+Added 2026-12-25.
+
+- Company names come from GLEIF (legal entity identifiers, CC0) and from ROR's company records.
+- Many companies are in neither, so free text is always allowed.
+- OpenCorporates is not used.
 
 ### Google Scholar
 
@@ -866,15 +914,16 @@ One table, `linked_identifiers`, serves people and organizations. Fields: entity
 | For | Types at the start |
 |---|---|
 | People | ORCID, Scopus, ResearcherID, Google Scholar, ResearchGate, Academia.edu, LinkedIn, GitHub, X, Vidwan ID, website |
-| Organizations | ROR, ISSN print, ISSN online (journals only), ISNI, Wikidata, Crossref member, website |
+| Organizations | ROR, ISSN print, ISSN online (journals only), ISNI, Wikidata, LEI (companies), Crossref member, website |
 
 - **Types are a config list.** A new type needs no migration, and no code unless it needs a new kind of check digit.
-- **Checks:** ORCID, ISSN, ROR and ISNI check digits, and an address pattern for each link type.
+- **Checks:** ORCID, ISSN, ROR, ISNI and LEI check digits, and an address pattern for each link type.
 - **Status:** self-reported, verified (by OAuth or a registry together with proof of control) or staff-reviewed. A self-reported link never shows a verified mark.
-- **A registry match is not verification.** Finding a ROR or ISSN in its registry proves it exists, not who owns it. A confirmed domain or staff review is also needed.
+- **A registry match is not verification.** Finding a ROR, ISSN or LEI in its registry proves it exists, not who owns it. A confirmed domain or staff review is also needed.
 - **ORCID** stays self-reported until ORCID sign-in is enabled (D8). Staff cannot mark it as reviewed.
 - **ISSNs** belong to journal pages only. Publishers connect through their journals (D5).
-- **One owner:** a verified or staff-reviewed ORCID, ROR or ISSN belongs to one entity. A competing claim is hidden and goes to the review queue, and the claimant is not told who holds it.
+- **One owner:** a verified or staff-reviewed ORCID, ROR, ISSN or LEI belongs to one entity. A competing claim is hidden and goes to the review queue, and the claimant is not told who holds it.
+- **ROR IDs** are stored as full URLs (`https://ror.org/…`).
 - **Visibility** is set per link. The stricter of the link's and the section's setting applies.
 - The organization's website stays in `organizations.website_url`, because domain checks use it.
 
@@ -1100,7 +1149,7 @@ For people:
 - Research interest.
 - ORCID linked.
 - Verified claim.
-- Region.
+- Region (worked out from the country, not stored on the profile).
 - Organization type.
 - Publication type.
 - Research experience.
@@ -1782,6 +1831,17 @@ Provide:
 
 Consider applicable privacy laws, including GDPR where relevant.
 
+### IP addresses
+
+Added 2026-12-25.
+
+- Used only for security and rate limits.
+- Never shown to anyone, including staff.
+- No city-level lookup and no third-party IP lookup service. The country guess at sign-up comes from Cloudflare (4.1).
+- Web server logs keep full addresses for 30 days.
+- The app stores only a keyed hash, and clears it after 90 days. This covers audit, sign-up, sign-in and consent records.
+- Consent records keep the date and policy version after the hash is cleared.
+
 ## 14.3 File management
 
 Support profile photographs, organization logos, verification documents and permitted attachments.
@@ -2072,6 +2132,11 @@ Implement:
 - Author matching.
 - Data provenance.
 - Linked identifiers for people and organizations (6.5), built first because author matching uses ORCID.
+- Local ROR copy with a monthly refresh (6.3).
+- Work-email rules for institutions that have not joined (5.1).
+- Journal lookup by ISSN and company lookup through GLEIF (6.3).
+- Country pre-fill (4.1), and removal of the region field from profiles (3.4).
+- Clearing of IP hashes after 90 days (14.2). This must work before launch, because the privacy page promises it.
 - Profile sections for research projects, patents and theses guided.
 - Open-access label on publications.
 
@@ -2152,6 +2217,17 @@ Added 2026-12-25. See also 11.5.
 - Accessibility help page. The skip-to-content link already exists.
 - Images, video and animation (Part 19), with media credits.
 
+## Backlog: affiliation and lookups
+
+Added 2026-12-25.
+
+- Institutional login through eduGAIN or InAcademia.
+- ORCID trusted affiliations, after ORCID membership (D8).
+- Address autocomplete for organizations, if needed. Geoapify is the candidate; recheck its storage and attribution terms first.
+- Flagging of data-centre and VPN sign-ups with IPinfo Lite. Build only if abuse appears.
+
+**Not planned:** SheerID, ID.me, ipify, OpenCorporates and Google address lookup.
+
 ## Launch blockers
 
 Added 2026-12-24. The platform must not launch until all of these are done:
@@ -2159,6 +2235,7 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 - **Decide the legal entity** that operates the platform. It is the data controller, and the owner of the terms and privacy policy. Then correct the About page, which says the network is not part of any commercial group.
 - **Publish a conflict-of-interest policy.** It must disclose the owner's link to IORO Publications and that both sites share a server. It must also state that IORO gets no preferential treatment.
 - **Set up SPF, DKIM and DMARC for @isage.org** and check that they pass, before any mail is sent from the platform. Until then, isage.society@gmail.com is a contact address only, never the sender.
+- **IP and consent-hash deletion jobs built and tested before production; privacy page wording must match the code.** Added 2026-12-25. See 14.2.
 
 ## Phase 6–7 additions — Recognition, chapters and learning
 

@@ -24,13 +24,13 @@
 
 ## 2. Privacy & data protection
 
-- **Data minimisation:** DOB not stored (age attestation only). IPs stored as salted hashes. Phone optional and encrypted.
+- **Data minimisation:** DOB not stored (age attestation only). IP addresses are used only for security and rate limits, never shown to anyone (staff included), and stored in the app only as keyed hashes. People store country and city only. Phone optional and encrypted.
 - **Visibility controls:** per section (04 §7). Indexing opt-in **default off**: members choose during onboarding with a clear explanation.
 - **Never public:** email, phone, messages, evidence, internal notes, private sections, blocked relationships. Enforced by API Resource whitelists plus a test that scans public JSON/HTML fixtures for seeded secret markers.
 - **Data export:** a queued job builds a ZIP (JSON + certificate PDFs + uploaded media). Signed download for 7 days.
 - **Deletion:** request → 14-day cooling-off (cancelable) → anonymise (profile removed, user PII nulled, membership `closed` with number retained, authored UGC reassigned to "Former member" or deleted per member choice, evidence purged) → email confirmation. Legal hold flag for disputes.
-- **Consent records:** versioned terms/privacy, `user_consents` append-only.
-- **Retention schedule:** evidence 90 days post-decision · verification lookup logs 90 days · integration logs 90 days · API logs 30 days · audit logs 6 years (IDs only) · backups 35 days.
+- **Consent records:** versioned terms/privacy, `user_consents` append-only. Each keeps the date and policy version. Its IP is a keyed hash, cleared after 90 days.
+- **Retention schedule:** evidence 90 days post-decision · verification lookup logs 90 days · integration logs 90 days · API logs 30 days · web server logs with full IP addresses 30 days · IP hashes in the app 90 days (audit, sign-up, sign-in, consent) · audit logs 6 years (IDs only, no IP hash after 90 days) · backups 35 days.
 - **Policies:** Privacy, Terms, Cookies (only essential cookies at launch, so no banner beyond notice; analytics opt-in later), Community Guidelines, Verification Policy, Independence/Governance statement. Drafted as templates for legal review; **not legal advice**.
 - **GDPR:** the operator entity is the controller. Record of processing activities. DPA with email/storage providers. EU-friendly hosting region option.
 

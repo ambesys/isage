@@ -32,7 +32,7 @@ An **independent international academic network**: free membership, academic pro
 | D8 | ORCID adapter built but **off by default**. The Public API is non-commercial only, so ORCID membership is needed before enabling it. |
 | D9 | Subject taxonomy seeded from OpenAlex (domains → fields → subfields → topics). |
 | D10 | Launch scope = Phases 0–4 + 5a (follow, connect, block, report, collaboration requests, notifications). |
-| D11 | Separate repo `~/Projects/academic-network`. **Amended 2026-12-24:** hosted on the same Oracle Always Free VM as ioro.org, fully isolated (own Linux user, DB, PHP 8.4 pool, `.env`/APP_KEY, Redis, TLS, backups). See `docs/DEPLOYMENT_SHARED_VM.md`. |
+| D11 | Separate repo `~/Projects/academic-network`. **Amended 2026-12-24:** hosted on the same Oracle Always Free VM as ioro.org, fully isolated (own Linux user, DB, PHP 8.4, `.env`/APP_KEY, Redis, TLS, backups), in containers. See `docs/DEPLOYMENT_SHARED_VM.md`. |
 | D12 | Placeholder brand values as listed in section 1. |
 
 Phase 2 decisions (2026-11-28, owner said "continue" to the recommended defaults):
@@ -159,7 +159,7 @@ Not yet verified:
 - Live Turnstile.
 - Real e-mail delivery.
 - Visual browser review of the Phase 1 and Phase 2 screens and the new settings screen.
-- The deployment steps in `docs/DEPLOYMENT_SHARED_VM.md`: nothing has been run on the VM.
+- Production deployment, off-server backups, real email and live Turnstile keys. Staging has run at https://staging.isage.org since 2026-12-25 (`docs/DEPLOYMENT_SHARED_VM.md`).
 
 The certificate PDF was checked once by eye, and its QR code decoded.
 
@@ -173,7 +173,7 @@ Known limitations (details in `docs/PROJECT_PROGRESS.md`, Phase 2):
 
 ## 9. Phase 3 scope (next, after owner approval)
 
-ORCID framework (adapter built, off by default, D8); publications (manual, DOI import, claims, corrections); Crossref/ROR/OpenAlex/DataCite adapters with recorded test fixtures; subject taxonomy seeded from OpenAlex (D9); ROR-imported unclaimed organizations (noindex, D6) and "claim existing organization". Design references: `docs/DATABASE_DESIGN.md` §6 and §10, `docs/INTEGRATION_SPECIFICATION.md`.
+ORCID framework (adapter built, off by default, D8); publications (manual, DOI import, claims, corrections); Crossref/ROR/OpenAlex/DataCite adapters with recorded test fixtures; subject taxonomy seeded from OpenAlex (D9); ROR-imported unclaimed organizations (noindex, D6) and "claim existing organization". Also approved on 2026-12-25: monthly ROR sync into a local copy, work-email domains for institutions that have not joined, journal and company lookups, country pre-fill, and clearing IP hashes after 90 days (PRD 5.1, 6.3, 14.2). Design references: `docs/DATABASE_DESIGN.md` §6 and §10, `docs/INTEGRATION_SPECIFICATION.md`.
 
 ## 10. Commands
 

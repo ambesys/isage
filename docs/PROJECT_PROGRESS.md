@@ -17,7 +17,7 @@ The MySQL concurrency test passes in CI. This replaces the numbering, `?c=` link
 
 - **IDs:** `PublicId` (format, check character) in Shared; `PublicIdGenerator`, `PublicIdAllocator` and the `public_ids` register in Platform. Rules are in PRD 4.3.
 - **Lengths changed 2026-12-25 (owner):** person 3-3-3, organization 4-4, credential 4-4-4-4. Person IDs, not organization IDs, now avoid a leading 0 (ROR). `/verify` also recognises ISSNs, which look like 4-4 IDs. Strength table in PRD 4.3.
-- **IPv6 gap closed:** lookup, sign-up and sign-in limits count an IPv6 /64 as one visitor (`ClientNetwork`). Failed person and organization lookups have a site-wide cap of 1,000 an hour; certificates are exempt. Nginx and Cloudflare steps are in `DEPLOYMENT_SHARED_VM.md`, not yet tried on the server.
+- **IPv6 gap closed:** lookup, sign-up and sign-in limits count an IPv6 /64 as one visitor (`ClientNetwork`). Failed person and organization lookups have a site-wide cap of 1,000 an hour; certificates are exempt. The Nginx part runs on staging; whether the Cloudflare rule for `/verify` is set up is not confirmed (`DEPLOYMENT_SHARED_VM.md` 3.9).
 - **Certificates:** Rebuild keeps the ID, issue date and category. Replace gives a new ID, and the old one shows "replaced" only. A failed rebuild leaves the old PDF in place.
 - **Category:** follows the primary role or organization type, audited as `membership.category_changed`.
 - **Fixed:** `membership:backfill` skips unclaimed ROR imports (D6), and issuing to one is refused.
@@ -32,9 +32,32 @@ Tests: SQLite 317 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed 
 
 - **Done:** home, `/verify`, error pages (403, 404, 419, 429, 500, 503) and a public `/credits` page. Original SVG artwork plus eight Tabler icons (MIT); see `MEDIA_CREDITS.md`. No video and no new JavaScript library.
 - **Accessibility:** `--color-ink-subtle` is slightly darker so that small grey text passes contrast on the light grey background.
-- **500 and 503 pages** use no database, settings or built assets, so they work when those are failing. They show no brand name for that reason.
+- **500 and 503 pages** use no database, settings or built assets, so they work when those are failing. They read the brand name from a small file (PR #13).
 - **Part 2, done:** Membership (labelled certificate), How we verify (diagram), About (Pexels photo by Ahmet Polat), Join, Register an organization, and member empty states.
 - **Next:** design system story: an app shell for the member area, wireframes approved before any code.
+
+## Staging is live (2026-12-25)
+
+- **https://staging.isage.org** runs in containers on the VM shared with ioro.org. All 43 isolation checks pass, and IORO's files are unchanged. Details: `DEPLOYMENT_SHARED_VM.md`.
+- **Private:** behind Cloudflare Access since 2026-12-25; only the owner can open it, with a one-time PIN.
+- **Automatic deploys are on:** merge to `main`, CI passes, staging updates.
+- **Space:** 15 GB on the VM's boot disk, chosen by the owner for staging instead of the planned 50 GB volume.
+- **Fixed after going live:** new certificates and queued emails kept the old brand until the worker restarted (PR #8).
+- **Next:** a database backup before every deploy (last 7) and only the last 5 releases kept.
+- **Before launch:** iSage's own volume, off-server backups with a tested restore, real email with SPF, DKIM and DMARC, live Turnstile keys, the Cloudflare rule for `/verify`, and an age limit on the internal web server's log (30-day promise on the privacy page).
+
+## Affiliation and lookups approved (2026-12-25)
+
+Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATION.md` section 3.
+
+- **Work email** will also work for institutions that have not joined, using ROR, representative or staff-approved domains. The badge says "Email at <domain> confirmed", never a role.
+- **ROR** is a local copy, synced monthly from Zenodo. Claimed organizations accept updates themselves.
+- **Journals:** ISSN check offline, then Crossref and OpenAlex. **Companies:** GLEIF, ROR or free text.
+- **People** store country and city only. The region field goes.
+- **IP addresses:** 30 days in web server logs, 90 days as keyed hashes in the app.
+- **Built (2026-12-25):** badge wording (PR #11), region field removed and country pre-fill (PR #12), IP hashes deleted after 90 days (PR #10).
+- **Still to build (Phase 3):** work email for institutions that have not joined. `WorkEmailVerification` still requires a verified organization.
+- **App shell wireframes** are in `docs/design/wireframes/`. They await the owner's approval; no shell code before that.
 
 ## Plan re-review and approvals (2026-12-25)
 
@@ -52,7 +75,7 @@ Tests: SQLite 317 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed 
 ## Decisions and additions (2026-12-24)
 
 - **Brand:** iSage, isage.org. To be entered in admin; `config/platform.php` keeps its placeholders.
-- **D11 amended:** same Oracle VM as ioro.org, fully isolated, at `/var/www/isage.org` on its own disk. The capacity check passed: about 10.4 GB RAM available, about 3.5 GB budgeted. Nothing is deployed. See `DEPLOYMENT_SHARED_VM.md`.
+- **D11 amended:** same Oracle VM as ioro.org, fully isolated, at `/var/www/isage.org`. See "Staging is live" above and `DEPLOYMENT_SHARED_VM.md`.
 - **Repository:** private, `github.com/ambesys/isage`.
 - **Platform plan review:** the owner approved all 17 recommendations. The resulting rules are in PRD 2.2, 2.4, 4.3, 5.1, 11.5 and Part 20. Unchanged:
   - URLs: `/profile/{username}`, `/researchers` and `/educators`. `/verify` stays separate from profiles (D4).
@@ -73,6 +96,10 @@ Tests: SQLite 317 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed 
 
 - Admin: regenerate-all certificates button (rate-limited, audited). Acceptance: rebuilt PDFs keep the same certificate ID and issue date, so existing QR codes keep working. The command `membership:regenerate-certificates` now meets this; only the button is missing.
 - Sign-in code by email, as an option for members.
+- Institutional login through eduGAIN or InAcademia.
+- ORCID trusted affiliations, after ORCID membership (D8).
+- Address autocomplete for organizations (Geoapify; recheck its terms first).
+- Data-centre and VPN sign-up flagging with IPinfo Lite. Build only if abuse appears.
 - Google and LinkedIn sign-in.
 - Co-author network graph, opened on request.
 - Brochures.
