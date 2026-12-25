@@ -34,12 +34,25 @@ sudo isage-dc --profile released up -d
 sudo isage-check
 ```
 
+**Every release** first backs up the database to `/srv/isage.org/backups/pre-deploy-<time>.sql.gz` and stops if the backup is not complete. The last 7 are kept, and the last 5 releases. The release in use and backups with other names are never removed. These backups are on the same disk as the database, so they undo a bad deploy but do not protect against losing the server.
+
 **Roll back** to an earlier release (database changes are not undone):
 
 ```bash
-ls /var/www/isage.org/releases                    # as root
+sudo ls /var/www/isage.org/releases
 sudo isage-release <earlier release name>
 ```
+
+**Restore the database** from a pre-deploy backup. This replaces everything saved since that backup:
+
+```bash
+sudo ls -l /srv/isage.org/backups
+sudo isage-dc --profile released stop web worker scheduler
+sudo sh -c 'gzip -dc /srv/isage.org/backups/<file> | isage-dc exec -T mysql sh -c "MYSQL_PWD=\$(cat /run/secrets/mysql_isage) mysql -h127.0.0.1 -uisage isage"'
+sudo isage-release <release that matches the backup>
+```
+
+Tables added after the backup stay in place. If the next deploy then fails because a table already exists, remove that table first.
 
 ## Automatic deploys
 
