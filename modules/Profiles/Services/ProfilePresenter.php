@@ -5,6 +5,8 @@ namespace Modules\Profiles\Services;
 use Illuminate\Support\Facades\DB;
 use Modules\Profiles\Contracts\ClaimBadges;
 use Modules\Profiles\Models\IndividualProfile;
+use Modules\Profiles\Models\ProfileItem;
+use Modules\Profiles\Models\ProfileLink;
 use Modules\Profiles\Support\ProfileSections;
 use Modules\Profiles\Support\ViewerContext;
 
@@ -39,7 +41,7 @@ class ProfilePresenter
                 $key === 'about' => $profile->bio ? ['text' => $profile->bio] : null,
                 $key === 'roles' => ($roles = $profile->user->academicRoles->pluck('name')->all()) ? ['list' => $roles] : null,
                 $key === 'interests' => ($interests = $this->interests($profile->user_id)) ? ['tags' => $interests] : null,
-                ProfileSections::isItemSection($key) => ($rows = $this->itemSummaries($profile->user_id, $key)) ? ['items' => $rows] : null,
+                ProfileSections::isItemSection($key) => ($rows = $this->itemSummaries($profile->user_id, $key, $viewer)) ? ['items' => $rows] : null,
                 default => null,
             };
 
@@ -76,11 +78,12 @@ class ProfilePresenter
     }
 
     /** @return array<int, array<string, mixed>> */
-    private function itemSummaries(int $userId, string $section): array
+    private function itemSummaries(int $userId, string $section, ViewerContext $viewer): array
     {
         $model = ProfileSections::model($section);
 
-        $items = $model::query()->where('user_id', $userId)->orderBy('sort_order')->orderByDesc('id')->get();
+        $items = $model::query()->where('user_id', $userId)->orderBy('sort_order')->orderByDesc('id')->get()
+            ->filter(fn (ProfileItem $item) => ! $item instanceof ProfileLink || $this->visibility->canViewEntry($viewer, $item->visibility))->values();
         $verifiable = in_array($section, self::VERIFIABLE_SECTIONS, true);
         $badges = $verifiable ? $this->badges->forItems($section, $items->modelKeys()) : [];
 

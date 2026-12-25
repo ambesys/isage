@@ -2,11 +2,15 @@
 
 namespace Modules\Profiles\Services;
 
+use BackedEnum;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use Modules\Integrations\Support\PersonIdentifiers;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Ror\OrganizationFromRor;
 use Modules\Profiles\Models\ProfileItem;
+use Modules\Profiles\Models\ProfileLink;
+use Modules\Profiles\Rules\IdentifierValue;
 use Modules\Profiles\Support\ProfileSections;
 use Symfony\Component\Intl\Countries;
 
@@ -20,7 +24,7 @@ class ProfileItems
     public function __construct(private readonly OrganizationFromRor $fromRor) {}
 
     /** @return array<string, mixed> */
-    public function rules(string $section): array
+    public function rules(string $section, ProfileItem $item): array
     {
         $rules = [];
         foreach (ProfileSections::items()[$section]['fields'] as $field) {
@@ -30,6 +34,7 @@ class ProfileItems
             $rules += match ($field['type']) {
                 'text', 'textarea' => [$name => [$presence, 'string', 'max:'.($field['max'] ?? 255)]],
                 'url' => [$name => [$presence, 'url:http,https', 'max:'.($field['max'] ?? 500)]],
+                'identifier' => [$name => [$presence, 'string', 'max:'.($field['max'] ?? 500), new IdentifierValue($item)]],
                 'select' => [$name => [$presence, Rule::in(array_keys($field['options']))]],
                 'month' => [$name => ['nullable', 'date_format:Y-m']],
                 'year' => [$name => ['nullable', 'integer', 'min:1900', 'max:'.(now()->year + 10)]],
@@ -49,6 +54,16 @@ class ProfileItems
     }
 
     /**
+     * Field labels for error messages.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(string $section): array
+    {
+        return array_column(ProfileSections::items()[$section]['fields'], 'label', 'name');
+    }
+
+    /**
      * Copy validated input onto the model according to the schema.
      *
      * @param  array<string, mixed>  $data
@@ -65,6 +80,9 @@ class ProfileItems
                     break;
                 case 'checkbox':
                     $item->setAttribute($name, (bool) $value);
+                    break;
+                case 'identifier':
+                    $item->setAttribute($name, PersonIdentifiers::normalise((string) $data['type'], (string) $value));
                     break;
                 case 'organization':
                     $organization = match (true) {
@@ -101,12 +119,20 @@ class ProfileItems
             $out[$name] = match ($field['type']) {
                 'month' => $item->getAttribute($name)?->format('Y-m'),
                 'checkbox' => (bool) $item->getAttribute($name),
+                'select' => ($value = $item->getAttribute($name)) instanceof BackedEnum ? $value->value : $value,
                 'organization' => $this->organizationValue($item, $field),
                 default => $item->getAttribute($name),
             };
         }
 
-        return $out + ['summary' => $this->summary($item, $section)];
+        $summary = $this->summary($item, $section);
+        if ($item instanceof ProfileLink) {
+            // Only the member's own list says who can see each link.
+            $summary['subtitle'] ??= $item->value;
+            $summary['meta'] .= ' · '.$item->visibility->label();
+        }
+
+        return $out + ['summary' => $summary];
     }
 
     /**
@@ -164,7 +190,11 @@ class ProfileItems
             'certifications' => ['title' => $v('name'), 'subtitle' => $v('issuer'), 'meta' => $v('issued_on')?->format('M Y'), 'url' => $v('credential_url')],
             'awards' => ['title' => $v('title'), 'subtitle' => $v('awarding_body'), 'meta' => $v('year') ? (string) $v('year') : null, 'body' => $v('description')],
             'memberships' => ['title' => $v('body_name'), 'subtitle' => $v('membership_role'), 'meta' => $v('since_year') ? 'Since '.$v('since_year') : null],
-            'links' => ['title' => $v('label') ?: (ProfileSections::LINK_TYPES[$v('type')] ?? $v('type')), 'subtitle' => null, 'meta' => 'Self-reported', 'url' => $v('url')],
+            'links' => [
+                'title' => $v('label') ?: (PersonIdentifiers::labels()[$v('type')] ?? $v('type')),
+                'subtitle' => $v('type') === 'orcid' ? PersonIdentifiers::url('orcid', $v('value')) : null,
+                'meta' => 'Self-reported', 'url' => PersonIdentifiers::url($v('type'), $v('value')),
+            ],
             'contact' => ['title' => $v('value'), 'subtitle' => ['email' => 'E-mail', 'phone' => 'Phone', 'office' => 'Office'][$v('type')] ?? $v('type'), 'meta' => null],
             default => ['title' => '', 'subtitle' => null, 'meta' => null],
         };

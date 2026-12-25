@@ -56,9 +56,9 @@ class ProfileItemController
 
         abort_if($model::query()->where('user_id', $request->user()->id)->count() >= 50, 422, 'Too many entries in this section.');
 
-        $data = $request->validate($this->items->rules($section));
         $item = new $model;
         $item->user_id = $request->user()->id;
+        $data = $request->validate($this->items->rules($section, $item), [], $this->items->attributes($section));
         $this->items->fill($item, $section, $data)->save();
         $this->refresh($request);
 
@@ -68,7 +68,7 @@ class ProfileItemController
     public function update(Request $request, string $section, string $ulid): RedirectResponse
     {
         $item = $this->ownItem($request, $section, $ulid);
-        $data = $request->validate($this->items->rules($section));
+        $data = $request->validate($this->items->rules($section, $item), [], $this->items->attributes($section));
         $this->items->fill($item, $section, $data)->save();
         $this->refresh($request);
 

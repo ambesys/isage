@@ -21,7 +21,8 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 1a | ROR sync into a local copy | Live on staging: v2.17 imported 2026-12-25, 153,858 records in 125 seconds |
 | 1b | ROR in organizations: search, updates, prompts, successors | Live on staging |
 | 2 | Test data for staging: a separate command, never in production | Built, in review |
-| 3 | Linked identifiers | |
+| 3a | Linked identifiers for people: 11 types, check digits, visibility per link; replaces `profile_links` | Built, in review |
+| 3b | Linked identifiers for organizations: ISSN, ISNI, Wikidata, LEI, Crossref; one owner and the staff review queue | |
 | 4 | Claim an existing organization | |
 | 5 | Work email for institutions that have not joined | |
 | 6 | Journals and companies: lookups on demand, no bulk import | |

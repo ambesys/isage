@@ -2,6 +2,7 @@
 
 namespace Modules\Profiles\Support;
 
+use Modules\Integrations\Support\PersonIdentifiers;
 use Modules\Profiles\Models\AcademicQualification;
 use Modules\Profiles\Models\Award;
 use Modules\Profiles\Models\OrganizationAffiliation;
@@ -59,7 +60,7 @@ final class ProfileSections
     /**
      * Repeatable sections: model + field schema.
      *
-     * Field types: text, textarea, url, select, month, year, checkbox, country, organization.
+     * Field types: text, textarea, url, identifier, select, month, year, checkbox, country, organization.
      * "organization" maps to an organization picker storing either a linked
      * organization id or free text when the organization is not on the platform.
      *
@@ -150,11 +151,13 @@ final class ProfileSections
             'links' => [
                 'model' => ProfileLink::class,
                 'label' => 'Link',
-                'help' => 'Identifiers you enter here are shown as self-reported. ORCID sign-in verification arrives in a later release.',
+                'help' => 'Links to your pages elsewhere, such as ORCID or Google Scholar. They are shown as self-reported: we check that the ID or address is well formed, not that it is yours.',
                 'fields' => [
-                    ['name' => 'type', 'type' => 'select', 'label' => 'Type', 'required' => true, 'options' => self::LINK_TYPES],
-                    ['name' => 'url', 'type' => 'url', 'label' => 'URL', 'required' => true, 'max' => 500],
+                    ['name' => 'type', 'type' => 'select', 'label' => 'Type', 'required' => true, 'options' => PersonIdentifiers::labels()],
+                    ['name' => 'value', 'type' => 'identifier', 'label' => 'ID or address', 'required' => true, 'max' => 500, 'hints' => PersonIdentifiers::examples()],
                     ['name' => 'label', 'type' => 'text', 'label' => 'Label (optional)', 'max' => 100],
+                    ['name' => 'visibility', 'type' => 'select', 'label' => 'Who sees this link', 'required' => true, 'default' => Visibility::Public->value,
+                        'options' => array_column(Visibility::options(), 'label', 'value')],
                 ],
             ],
             'contact' => [
@@ -168,9 +171,4 @@ final class ProfileSections
             ],
         ];
     }
-
-    public const LINK_TYPES = [
-        'orcid' => 'ORCID iD', 'google_scholar' => 'Google Scholar', 'scopus' => 'Scopus Author ID',
-        'researchgate' => 'ResearchGate', 'linkedin' => 'LinkedIn', 'website' => 'Personal website', 'other' => 'Other',
-    ];
 }
