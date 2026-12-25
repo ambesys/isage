@@ -92,3 +92,26 @@ it('sends unverified members to the verification notice', function () {
     $user = member(['email_verified_at' => null]);
     $this->actingAs($user)->get('/app')->assertRedirect('/email/verify');
 });
+
+it('pre-selects the country Cloudflare reports, and leaves it blank when unknown', function (?string $header, ?string $selected) {
+    $html = $this->withHeaders(array_filter(['CF-IPCountry' => $header]))->get('/register')->assertOk()->getContent();
+    preg_match('/<select id="f-country_code".*?<\/select>/s', $html, $select);
+    preg_match_all('/value="([A-Z]*)"\s+selected/', $select[0], $matches);
+
+    expect($matches[1])->toBe($selected ? [$selected] : [])
+        ->and(str_contains($html, 'Suggested from your connection'))->toBe($selected !== null);
+})->with([
+    'known country' => ['IN', 'IN'],
+    'unknown' => ['XX', null],
+    'Tor' => ['T1', null],
+    'junk' => ['"><script>', null],
+    'no header' => [null, null],
+]);
+
+it('stores the submitted country, not the suggested one', function () {
+    Notification::fake();
+
+    $this->withHeaders(['CF-IPCountry' => 'IN'])->post('/register', registration())->assertRedirect('/app');
+
+    expect(profileOf(User::query()->where('email', 'grace@example.org')->firstOrFail())->country_code)->toBe('US');
+});

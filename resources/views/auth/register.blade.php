@@ -18,9 +18,10 @@
                 <select id="f-country_code" name="country_code" required class="block w-full rounded-md border border-line bg-paper px-3 py-2 text-sm">
                     <option value="">Select a country…</option>
                     @foreach ($countries as $code => $countryName)
-                        <option value="{{ $code }}" @selected(old('country_code') === $code)>{{ $countryName }}</option>
+                        <option value="{{ $code }}" @selected(old('country_code', $suggestedCountry) === $code)>{{ $countryName }}</option>
                     @endforeach
                 </select>
+                @if ($suggestedCountry)<p class="text-xs text-ink-subtle">Suggested from your connection. Change it if it is wrong.</p>@endif
                 @error('country_code')<p class="text-sm text-bad">{{ $message }}</p>@enderror
             </div>
         </fieldset>
