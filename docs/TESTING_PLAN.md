@@ -36,7 +36,7 @@ These use a small fixture dump committed to the repo, a faked Zenodo response an
 - Failure during import: the last good copy still answers autocomplete.
 - Swap: readers see the old copy or the new one, never a mix (MySQL suite).
 - Successors: one, a chain, several, none, a loop, and one that already has its own page.
-- Unclaimed organizations update. Claimed ones get a prompt and change only when the representative accepts. A verified ROR ID is never moved automatically.
+- Unclaimed organizations update. Claimed ones get a prompt and change only when the representative accepts, or staff do after 60 days. Reminder at 30 days. A verified ROR ID is never moved automatically.
 - Running the same import twice changes nothing the second time.
 - Autocomplete makes no HTTP request.
 - The summary email is sent for every run, including failures.

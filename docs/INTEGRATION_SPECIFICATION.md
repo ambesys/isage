@@ -97,7 +97,7 @@ An organization page is created only when a member first picks that institution.
 | Case | What happens |
 |---|---|
 | Unclaimed organization | Updates automatically. Fields edited by staff are kept, and the difference is recorded as a conflict (section 2). |
-| Claimed organization | Nothing changes. The representative sees "ROR update available", compares the fields and accepts or declines each one. A declined value is not offered again until ROR changes it. |
+| Claimed organization | Nothing changes. The representative sees "ROR update available", compares the fields and accepts or declines each one. A declined value is not offered again until ROR changes it. After 30 days without a decision they get one reminder. After 60 days it also goes to the staff queue; representatives can still answer. **Nothing is ever accepted automatically on a claimed page.** After a decline, ROR's version is kept next to the organization's own, visible to staff only. |
 | Retired record (inactive or withdrawn), one successor | Follow the links until an active record is reached. Move the references, keep the old ROR ID in the history and flag the change for review. |
 | Retired record, several successors | Do not guess. Staff choose. |
 | Retired record, no successor, or a chain that loops or ends in a retired record | Keep the reference, mark it "retired in ROR" and flag it for review. |

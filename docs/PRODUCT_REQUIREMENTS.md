@@ -838,7 +838,7 @@ The ROR data is imported into a local copy and refreshed monthly (added 2026-12-
 
 - Organization autocomplete uses the local copy only, never the live API.
 - A failed or suspicious import changes nothing. The last good copy stays in use.
-- Unclaimed organizations update automatically. On a claimed organization, the representative sees "ROR update available" and chooses what to accept.
+- Unclaimed organizations update automatically. On a claimed organization, the representative sees "ROR update available" and chooses what to accept. They are reminded after 30 days, and staff can decide after 60. Nothing is accepted automatically. After a decline, staff can still see ROR's version.
 - When ROR retires a record, references move to its successor and are flagged for staff review.
 - Staff receive an email summary of every run.
 - An organization page is created only when a member first picks that institution (2026-12-25).
