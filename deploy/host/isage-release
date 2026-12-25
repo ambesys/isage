@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Usage: isage-release <release name>. A release must not contain a storage folder.
+set -euo pipefail
+B=/var/www/isage.org
+R=$B/releases/${1:?release name}
+S=$B/shared
+as() { sudo -u isage -H "$@"; }
+in_app() { isage-dc run --rm -T --no-deps -w "$R" -e HOME=/tmp app "$@"; }
+
+[ "$(stat -c '%U:%G %a' $S/.env)" = "isage:isage 640" ] || { echo ".env must be isage:isage, mode 640"; exit 1; }
+as test -f "$R/artisan" || { echo "no such release"; exit 1; }
+if as test -e "$R/storage" && ! as test -L "$R/storage"; then echo "release contains a storage folder"; exit 1; fi
+
+as ln -sfn $S/storage "$R/storage"
+as ln -sfn $S/.env "$R/.env"
+as mkdir -p "$R/bootstrap/cache"
+as chmod 700 "$R/bootstrap/cache"            # cached config contains secrets
+in_app composer install --no-dev -o --no-interaction --no-progress
+in_app php artisan storage:link --force
+in_app php artisan migrate --force
+for c in config route view event; do in_app php artisan $c:cache; done
+
+as ln -sfn "$R" $B/current.new
+as mv -T $B/current.new $B/current
+isage-dc --profile released up -d --no-build
+isage-dc kill -s USR2 app
+isage-dc --profile released restart worker scheduler
+sleep 4
+curl -fsS -o /dev/null -H 'Host: staging.isage.org' http://127.0.0.1:8081/up
+echo "Released $1"
