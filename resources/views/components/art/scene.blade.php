@@ -35,5 +35,17 @@
     @case('fallen')
         <rect x="18" y="24" width="13" height="54" rx="1.5" fill="var(--color-brand)"/><rect x="33" y="18" width="11" height="60" rx="1.5" fill="var(--color-accent)"/><rect x="46" y="28" width="14" height="50" rx="1.5" fill="var(--color-ink-subtle)"/><rect x="100" y="22" width="12" height="56" rx="1.5" fill="var(--color-brand)"/><rect x="114" y="30" width="14" height="48" rx="1.5" fill="var(--color-accent)"/><rect x="130" y="20" width="11" height="58" rx="1.5" fill="var(--color-ink-subtle)"/><rect x="8" y="78" width="144" height="5" rx="1" fill="var(--color-ink-muted)"/><rect x="72" y="26" width="13" height="52" rx="1.5" fill="var(--color-brand)" transform="rotate(20 80 60)"/>
         @break
+    @case('claim')
+        <rect x="28" y="20" width="104" height="56" rx="5" fill="var(--color-paper)" stroke="var(--color-line)" stroke-width="2"/><rect x="40" y="34" width="60" height="5" rx="2.5" fill="var(--color-brand)"/><rect x="40" y="46" width="40" height="5" rx="2.5" fill="var(--color-line)"/><rect x="40" y="58" width="46" height="10" rx="5" fill="none" stroke="var(--color-ink-subtle)" stroke-width="1.5" stroke-dasharray="3 2"/>
+        @break
+    @case('evidence')
+        <path d="M68 10h34l14 14v50h-48z" fill="var(--color-paper)" stroke="var(--color-line)" stroke-width="2" stroke-linejoin="round"/><g class="pop"><path d="M48 20h34l14 14v50h-48z" fill="var(--color-paper)" stroke="var(--color-brand)" stroke-width="2" stroke-linejoin="round"/><rect x="56" y="44" width="30" height="5" rx="2.5" fill="var(--color-line)"/><rect x="56" y="55" width="30" height="5" rx="2.5" fill="var(--color-line)"/><rect x="56" y="66" width="20" height="5" rx="2.5" fill="var(--color-line)"/></g>
+        @break
+    @case('review')
+        <path d="M40 16h34l14 14v50h-48z" fill="var(--color-paper)" stroke="var(--color-brand)" stroke-width="2" stroke-linejoin="round"/><rect x="48" y="38" width="26" height="5" rx="2.5" fill="var(--color-line)"/><rect x="48" y="49" width="30" height="5" rx="2.5" fill="var(--color-line)"/><rect x="48" y="60" width="18" height="5" rx="2.5" fill="var(--color-line)"/><g class="pop"><circle cx="98" cy="52" r="17" fill="var(--color-paper)" stroke="var(--color-accent)" stroke-width="3"/><path d="M110 64l14 14" stroke="var(--color-accent)" stroke-width="5" stroke-linecap="round"/><rect x="89" y="46" width="18" height="5" rx="2.5" fill="var(--color-brand)"/><rect x="89" y="55" width="12" height="5" rx="2.5" fill="var(--color-line)"/></g>
+        @break
+    @case('badge')
+        <rect x="28" y="20" width="104" height="56" rx="5" fill="var(--color-paper)" stroke="var(--color-line)" stroke-width="2"/><rect x="40" y="34" width="60" height="5" rx="2.5" fill="var(--color-brand)"/><rect x="40" y="46" width="40" height="5" rx="2.5" fill="var(--color-line)"/><rect x="40" y="58" width="58" height="10" rx="5" fill="none" stroke="var(--color-ok)" stroke-width="1.5"/><rect x="46" y="60.5" width="44" height="5" rx="2.5" fill="var(--color-ok)"/><g class="pop"><circle cx="124" cy="70" r="13" fill="var(--color-ok)"/><path d="M118.5 70l4 4 7-8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+        @break
 @endswitch
 </svg>

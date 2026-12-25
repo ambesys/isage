@@ -7,6 +7,7 @@
 
         <div class="mt-10 grid gap-6 md:grid-cols-2">
             <div class="card flex flex-col">
+                <x-icon name="user" class="mb-3 size-9 text-brand" />
                 <h2 class="text-2xl font-semibold">Individual</h2>
                 <p class="mt-2 text-ink-muted">Researchers, scholars, educators, editors, reviewers, librarians and students.</p>
                 <ul class="mt-4 space-y-1 text-sm text-ink-muted">
@@ -18,6 +19,7 @@
                 <a href="{{ route('register') }}" class="btn-primary mt-6 self-start px-6 py-3">Join as an individual</a>
             </div>
             <div class="card flex flex-col">
+                <x-icon name="building-bank" class="mb-3 size-9 text-brand" />
                 <h2 class="text-2xl font-semibold">Organization</h2>
                 <p class="mt-2 text-ink-muted">Universities, colleges, institutes, laboratories, societies, journals and publishers.</p>
                 <ul class="mt-4 space-y-1 text-sm text-ink-muted">
