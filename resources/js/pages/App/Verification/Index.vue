@@ -1,6 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import EmptyState from '../../../components/EmptyState.vue';
 
 defineProps({ requests: Array });
 const tone = (s) => ({ approved: 'text-ok border-ok', rejected: 'text-bad border-bad', revoked: 'text-bad border-bad' })[s] ?? 'text-ink-muted border-line';
@@ -23,6 +24,6 @@ const tone = (s) => ({ approved: 'text-ok border-ok', rejected: 'text-bad border
                 </Link>
             </li>
         </ul>
-        <p v-if="!requests.length" class="card text-sm text-ink-muted">You have not asked us to verify anything yet.</p>
+        <EmptyState v-if="!requests.length" art="check" text="You have not asked us to verify anything yet. Start with an item already on your profile."><Link href="/app/profile" class="btn-secondary">Go to my profile</Link></EmptyState>
     </AppLayout>
 </template>

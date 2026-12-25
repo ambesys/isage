@@ -49,3 +49,18 @@ it('renders the 500 and 503 pages without the database, settings or built assets
 it('credits third-party work with its licence', function () {
     $this->get('/credits')->assertOk()->assertSee('Tabler Icons')->assertSee('Permission is hereby granted');
 });
+
+it('serves every image the About page asks for, and credits the photographer', function () {
+    preg_match_all('#/images/[a-z0-9.-]+#', $this->get('/about')->assertOk()->getContent(), $found);
+    $files = array_unique($found[0]);
+
+    expect($files)->toHaveCount(4);
+    foreach ($files as $file) {
+        expect(public_path($file))->toBeFile();
+    }
+    $this->get('/credits')->assertSee('Ahmet Polat');
+});
+
+it('labels the parts of the sample certificate on the membership page', function () {
+    $this->get('/membership')->assertOk()->assertSee('Identifies this one certificate.')->assertSee('>4</text>', false);
+});

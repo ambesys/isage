@@ -1,6 +1,7 @@
 <script setup>
 import { router } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import EmptyState from '../../../components/EmptyState.vue';
 import Pagination from '../../../components/Pagination.vue';
 
 defineProps({ notifications: Object });
@@ -23,7 +24,7 @@ const open = (n) => router.post(`/app/notifications/${n.id}/read`);
                 <button v-if="n.url || !n.read" type="button" class="btn-secondary shrink-0" @click="open(n)">{{ n.url ? 'Open' : 'Mark read' }}</button>
             </li>
         </ul>
-        <p v-if="!notifications.data.length" class="card text-sm text-ink-muted">You have no notifications.</p>
+        <EmptyState v-if="!notifications.data.length" art="bell" text="You have no notifications. News about your membership and verification requests appears here." />
         <Pagination :links="notifications.links" />
     </AppLayout>
 </template>

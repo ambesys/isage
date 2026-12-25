@@ -33,7 +33,8 @@ Tests: SQLite 317 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed 
 - **Done:** home, `/verify`, error pages (403, 404, 419, 429, 500, 503) and a public `/credits` page. Original SVG artwork plus eight Tabler icons (MIT); see `MEDIA_CREDITS.md`. No video and no new JavaScript library.
 - **Accessibility:** `--color-ink-subtle` is slightly darker so that small grey text passes contrast on the light grey background.
 - **500 and 503 pages** use no database, settings or built assets, so they work when those are failing. They show no brand name for that reason.
-- **Next:** part 2: Membership, How we verify, About (photo to be chosen by the owner), Join, and member empty states.
+- **Part 2, done:** Membership (labelled certificate), How we verify (diagram), About (Pexels photo by Ahmet Polat), Join, Register an organization, and member empty states.
+- **Next:** design system story: an app shell for the member area, wireframes approved before any code.
 
 ## Plan re-review and approvals (2026-12-25)
 
@@ -75,6 +76,7 @@ Tests: SQLite 317 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed 
 - Google and LinkedIn sign-in.
 - Co-author network graph, opened on request.
 - Brochures.
+- Brand name on the 500 and 503 pages without using the database, for example from a small cached file updated whenever branding is saved.
 - Admin media library for hero images and banners, with a required licence field.
 
 ---

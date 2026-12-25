@@ -10,6 +10,17 @@
 <li>Listing of affiliations, qualifications, experience, awards and research interests.</li>
 <li>Organization profiles managed by authorised representatives.</li>
 </ul>
+<h2>Your certificate</h2>
+<figure class="grid items-center gap-6 sm:grid-cols-[1.2fr_1fr]">
+    <x-art.certificate numbered class="h-auto w-full drop-shadow-md" />
+    <figcaption>
+        <dl class="space-y-3 text-sm">
+            @foreach ([id_label() => 'Permanent. It identifies you and never changes.', 'Category' => 'Your main role when the certificate was issued.', 'Certificate ID' => 'Identifies this one certificate.', 'QR code' => 'Opens the current status of the certificate.'] as $term => $meaning)
+                <div class="flex gap-3"><span aria-hidden="true" class="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-semibold text-white">{{ $loop->iteration }}</span><div><dt class="font-semibold text-ink">{{ $term }}</dt><dd>{{ $meaning }}</dd></div></div>
+            @endforeach
+        </dl>
+    </figcaption>
+</figure>
 <h2>What membership means and what it does not</h2>
 <p><strong>Membership confirms registration with this network. It does not independently certify academic qualifications, professional licensing, institutional accreditation or research quality.</strong> Details on a profile are self-reported unless a specific item is marked as verified. See <a href="{{ url('/verification-policy') }}">how we verify</a>.</p>
 <h2>Paid services</h2>

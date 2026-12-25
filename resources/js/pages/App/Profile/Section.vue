@@ -5,6 +5,7 @@
 import { ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import EmptyState from '../../../components/EmptyState.vue';
 import Field from '../../../components/Field.vue';
 import OrgPicker from '../../../components/OrgPicker.vue';
 
@@ -52,11 +53,13 @@ const inputType = (t) => ({ month: 'month', year: 'number', url: 'url' })[t] ?? 
                 </div>
             </li>
         </ul>
-        <p v-else-if="!editing" class="card mb-6 text-sm text-ink-muted">No entries yet.</p>
+        <EmptyState v-else-if="!editing" text="Nothing here yet.">
+            <button type="button" class="btn-primary" @click="openNew">Add {{ section.itemLabel.toLowerCase() }}</button>
+        </EmptyState>
 
-        <button v-if="!editing" type="button" class="btn-primary" @click="openNew">Add {{ section.itemLabel.toLowerCase() }}</button>
+        <button v-if="!editing && items.length" type="button" class="btn-primary" @click="openNew">Add {{ section.itemLabel.toLowerCase() }}</button>
 
-        <form v-else class="card space-y-5" @submit.prevent="submit">
+        <form v-if="editing" class="card space-y-5" @submit.prevent="submit">
             <h2 class="text-xl font-semibold">{{ editing === 'new' ? `Add ${section.itemLabel.toLowerCase()}` : `Edit ${section.itemLabel.toLowerCase()}` }}</h2>
             <template v-for="f in section.fields" :key="f.name">
                 <OrgPicker v-if="f.type === 'organization'" v-model="form[f.name]" :label="f.label" :required="f.required" :error="err(f.name)" />

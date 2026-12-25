@@ -1,4 +1,5 @@
 {{-- Sample only: the name is a placeholder and neither ID passes the ID check. Original artwork. --}}
+@props(['numbered' => false])
 @php($qr = \Modules\Platform\Support\SampleQr::make(url('/verify')))
 <svg {{ $attributes }} viewBox="0 0 480 340" role="img" aria-label="Sample membership certificate showing a name, {{ id_label() }}, certificate ID and QR code" font-family="var(--font-sans)">
     <rect width="480" height="340" rx="6" fill="var(--color-paper)" stroke="var(--color-line)"/>
@@ -22,4 +23,11 @@
     <g transform="translate(346 180) scale({{ round(84 / $qr['size'], 4) }})"><path d="{{ $qr['path'] }}" fill="var(--color-ink)" shape-rendering="crispEdges"/></g>
     <text x="388" y="279" font-size="9" text-anchor="middle" fill="var(--color-ink-muted)">Scan to verify</text>
     <g transform="translate(44 272)"><rect width="74" height="24" rx="12" fill="var(--color-accent)"/><text x="37" y="16.5" font-size="11" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#fff">SAMPLE</text></g>
+    @if ($numbered)
+        <g font-size="13" font-weight="700" text-anchor="middle">
+            @foreach ([[32, 196], [32, 220], [32, 244], [444, 222]] as $i => [$x, $y])
+                <circle cx="{{ $x }}" cy="{{ $y }}" r="9" fill="var(--color-brand)"/><text x="{{ $x }}" y="{{ $y + 4.5 }}" fill="#fff">{{ $i + 1 }}</text>
+            @endforeach
+        </g>
+    @endif
 </svg>

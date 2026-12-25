@@ -1,6 +1,7 @@
 <script setup>
 import { router } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import EmptyState from '../../../components/EmptyState.vue';
 
 defineProps({ organization: Object, pending: Array });
 const act = (org, c, a) => router.post(`/app/org/${org.ulid}/affiliations/${c.ulid}/${a}`, {}, { preserveScroll: true });
@@ -16,6 +17,6 @@ const act = (org, c, a) => router.post(`/app/org/${org.ulid}/affiliations/${c.ul
                 <div v-else class="flex gap-2"><button type="button" class="btn-primary" @click="act(organization, c, 'confirm')">Confirm</button><button type="button" class="btn-secondary" @click="act(organization, c, 'decline')">Decline</button></div>
             </li>
         </ul>
-        <p v-if="!pending.length" class="card text-sm text-ink-muted">No pending requests.</p>
+        <EmptyState v-if="!pending.length" art="check" text="No pending requests. When a member asks you to confirm an affiliation, it appears here." />
     </AppLayout>
 </template>
