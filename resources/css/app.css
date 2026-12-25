@@ -27,7 +27,7 @@
     /* Neutrals: ink (text) and paper (surfaces) */
     --color-ink: #1b1f24;
     --color-ink-muted: #4a5360;
-    --color-ink-subtle: #6b7380;
+    --color-ink-subtle: #616975;
     --color-paper: #ffffff;
     --color-paper-alt: #f6f7f9;
     --color-line: #dde1e6;
@@ -134,4 +134,55 @@
     text-transform: uppercase;
     letter-spacing: var(--tracking-wider);
     color: var(--color-ink-subtle);
+}
+
+/*
+| One-time explainer animations. The finished picture is the default, so it is
+| what people see without JavaScript or with reduced motion. public.js adds
+| .is-waiting / .is-playing to [data-animate] elements.
+*/
+@media (prefers-reduced-motion: no-preference) {
+    .is-waiting :is(.draw, .pop, .grow) {
+        opacity: 0;
+    }
+
+    .is-playing .draw {
+        stroke-dasharray: 1;
+        animation: art-draw 700ms ease-out both;
+    }
+
+    .is-playing .pop {
+        animation: art-pop 400ms ease-out both;
+    }
+
+    .is-playing .grow {
+        transform-origin: left;
+        animation: art-grow 350ms ease-out both;
+    }
+
+    .is-playing :is(.draw, .pop, .grow) {
+        animation-delay: calc(var(--step, 0) * 500ms + 200ms);
+    }
+
+    .is-playing .grow {
+        animation-delay: calc(var(--step, 0) * 500ms - 150ms);
+    }
+}
+
+@keyframes art-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
+
+@keyframes art-pop {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes art-grow {
+    from {
+        transform: scaleX(0);
+    }
 }

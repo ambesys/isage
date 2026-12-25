@@ -9,6 +9,7 @@
 
         @if (! $result['found'])
             <div class="card mt-6" role="status">
+                <x-icon name="help-circle" class="mb-3 size-8 text-ink-subtle" />
                 @switch($result['reason'])
                     @case('ror')
                         <p class="text-lg font-semibold">This looks like a ROR ID</p>
@@ -33,13 +34,13 @@
             </div>
         @elseif ($result['status_code'] === 'replaced')
             <div class="card mt-6 space-y-4" role="status">
-                <p><span class="inline-flex rounded-full border border-warn px-3 py-1 text-sm font-semibold text-warn">Replaced</span></p>
+                <p><span class="inline-flex items-center gap-1.5 rounded-full border border-warn px-3 py-1 text-sm font-semibold text-warn"><x-icon name="replace" class="size-5" />Replaced</span></p>
                 <p class="text-sm">This certificate has been replaced and is no longer valid. Ask the holder for their current certificate.</p>
             </div>
         @else
             @php($tone = match ($result['status_code']) { 'valid' => 'text-ok border-ok', 'revoked' => 'text-bad border-bad', default => 'text-warn border-warn' })
             <div class="card mt-6 space-y-4" role="status">
-                <p><span class="inline-flex rounded-full border px-3 py-1 text-sm font-semibold {{ $tone }}">{{ $result['status'] }}</span></p>
+                <p><span class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-semibold {{ $tone }}"><x-icon :name="match ($result['status_code']) { 'valid' => 'circle-check', 'revoked' => 'circle-x', default => 'help-circle' }" class="size-5" />{{ $result['status'] }}</span></p>
                 @if ($isCredential && $result['status_code'] === 'revoked')
                     <p class="text-sm text-bad">This certificate has been revoked.</p>
                 @endif

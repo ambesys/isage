@@ -39,6 +39,7 @@
                 <li><a href="{{ url('/privacy') }}" class="text-ink-muted hover:text-ink">Privacy</a></li>
                 <li><a href="{{ url('/terms') }}" class="text-ink-muted hover:text-ink">Terms</a></li>
                 <li><a href="{{ url('/community-guidelines') }}" class="text-ink-muted hover:text-ink">Community guidelines</a></li>
+                <li><a href="{{ url('/credits') }}" class="text-ink-muted hover:text-ink">Credits</a></li>
                 <li><a href="mailto:{{ settings('contact.public_email') }}" class="text-ink-muted hover:text-ink">{{ settings('contact.public_email') }}</a></li>
             </ul>
         </nav>

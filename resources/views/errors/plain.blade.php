@@ -1,0 +1,17 @@
+{{-- Used when the site itself is failing: no database, settings, session or built assets. --}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{{ $title }}</title>
+<style>
+:root{--color-brand:#1f4e79;--color-accent:#8a5a00;--color-paper:#fff;--color-line:#dde1e6;--color-ink-muted:#4a5360;--color-ink-subtle:#616975}
+body{margin:0;min-height:100vh;display:grid;place-items:center;font:16px/1.5 system-ui,sans-serif;color:#1b1f24;background:#fff}
+main{max-width:34rem;padding:2rem;text-align:center}svg{height:9rem}h1{font:600 1.9rem/1.2 Georgia,serif;margin:1.5rem 0 .75rem}p{color:#4a5360;margin:0 0 1.5rem}
+a{display:inline-block;background:#1f4e79;color:#fff;padding:.75rem 1.5rem;border-radius:.375rem;font-weight:600;text-decoration:none}
+</style>
+</head>
+<body><main><x-art.scene :name="$scene" /><h1>{{ $title }}</h1><p>{{ $message }}</p><a href="/">Try the home page</a></main></body>
+</html>

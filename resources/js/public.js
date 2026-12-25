@@ -13,3 +13,19 @@ document.addEventListener('click', (event) => {
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeMenus();
 });
+
+// Play each explainer picture once, when it scrolls into view. Without this
+// script, or with reduced motion, the finished picture is simply shown.
+if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const observer = new IntersectionObserver((entries) => {
+        entries.filter((e) => e.isIntersecting).forEach(({ target }) => {
+            target.classList.replace('is-waiting', 'is-playing');
+            observer.unobserve(target);
+        });
+    }, { rootMargin: '0px 0px -20% 0px' });
+
+    document.querySelectorAll('[data-animate]').forEach((el) => {
+        el.classList.add('is-waiting');
+        observer.observe(el);
+    });
+}
