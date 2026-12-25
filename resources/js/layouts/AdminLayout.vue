@@ -19,7 +19,9 @@ const nav = computed(() => [
     { label: 'Settings & branding', href: '/admin/settings', show: can('settings.general') },
     { label: 'Audit log', href: '/admin/audit', show: can('audit.view') },
 ].filter((i) => i.show));
-const isActive = (href) => (href === '/admin' ? page.url === '/admin' : page.url.startsWith(href));
+// Whole path segments only: /admin/memberships must not also match /admin/members.
+const path = computed(() => page.url.split(/[?#]/)[0]);
+const isActive = (href) => path.value === href || (href !== '/admin' && path.value.startsWith(`${href}/`));
 </script>
 
 <template>

@@ -593,39 +593,53 @@ systemctl is-active isage-web            # active
 sudo ss -ltnp | grep 8081                # 127.0.0.1 only
 ```
 
-**Main Nginx.** Until iSage has its own block here, requests for isage.org fall through to IORO's site, so **create the block before pointing DNS at the VM**. Issue iSage's own certificate, separate from IORO's.
+**Certificate.** iSage uses its own Cloudflare Origin Certificate, separate from IORO's. It lives in `/etc/ssl/isage/`, on the boot disk and outside iSage's folder, on purpose: if iSage's disk failed to mount at a restart, a certificate stored there would stop the main Nginx from starting, and ioro.org with it.
 
-Start with `/etc/nginx/sites-available/isage.org`, HTTP only:
+1. Cloudflare dashboard → the **isage.org** zone → **SSL/TLS** → **Origin Server** → **Create Certificate**. Keep the generated key type, the hostnames `isage.org` and `*.isage.org` (this covers `www` and `staging`), and PEM format.
+2. Leave that page open: Cloudflare shows the private key **only once**. Never paste it into a chat, ticket or git.
+3. On the VM, run each command, paste the matching text, press Enter, then Ctrl-D. The key does not end up in the shell history:
+
+```bash
+sudo install -d -o root -g root -m 755 /etc/ssl/isage
+sudo sh -c 'umask 022; cat > /etc/ssl/isage/origin.pem'     # paste the Origin Certificate
+sudo sh -c 'umask 077; cat > /etc/ssl/isage/origin.key'     # paste the Private Key
+sudo chown root:root /etc/ssl/isage/origin.pem /etc/ssl/isage/origin.key
+sudo chmod 644 /etc/ssl/isage/origin.pem && sudo chmod 600 /etc/ssl/isage/origin.key
+```
+
+4. Check. The two checksums must be identical, and both `cat` commands must fail:
+
+```bash
+sudo stat -c '%a %U:%G %n' /etc/ssl/isage/*                  # 600 root:root for origin.key
+sudo openssl x509 -in /etc/ssl/isage/origin.pem -noout -pubkey | sha256sum
+sudo openssl pkey -in /etc/ssl/isage/origin.key -pubout | sha256sum
+sudo openssl x509 -in /etc/ssl/isage/origin.pem -noout -enddate -ext subjectAltName
+sudo -u www-data cat /etc/ssl/isage/origin.key               # Permission denied
+sudo -u isage cat /etc/ssl/isage/origin.key                  # Permission denied
+```
+
+5. In the same zone, set **SSL/TLS → Overview** to **Full (strict)** and turn on **Edge Certificates → Always Use HTTPS**.
+
+Only Cloudflare trusts this certificate, so every iSage DNS record must be **Proxied** (orange cloud). It does not renew itself: put the end date in your calendar. To replace it, repeat steps 1 to 4 and reload Nginx.
+
+**Main Nginx.** Until iSage has its own block here, requests for isage.org fall through to IORO's site, so **create the block before pointing DNS at the VM**.
+
+Create `/etc/nginx/sites-available/isage.org`. There is no `root` here on purpose: the main Nginx never opens iSage's files. For staging, use a separate file with `staging.isage.org` in place of `isage.org` and no `www` block.
 
 ```nginx
 server {
     listen 80;
     server_name isage.org www.isage.org;
-    location ^~ /.well-known/acme-challenge/ { root /var/www/letsencrypt; }
     location ~ /\. { deny all; }
     location / { return 301 https://isage.org$request_uri; }
 }
-```
 
-`/var/www/letsencrypt` holds only public certificate challenges, never iSage files.
-
-```bash
-sudo mkdir -p /var/www/letsencrypt
-sudo ln -s /etc/nginx/sites-available/isage.org /etc/nginx/sites-enabled/isage.org
-sudo nginx -t && sudo systemctl reload nginx
-# Now point DNS for isage.org and www at the VM, then:
-sudo certbot certonly --webroot -w /var/www/letsencrypt -d isage.org -d www.isage.org --deploy-hook "systemctl reload nginx"
-```
-
-Then add these blocks to the same file and run `sudo nginx -t && sudo systemctl reload nginx` again. There is no `root` here on purpose: the main Nginx never opens iSage's files.
-
-```nginx
 server {
     listen 443 ssl;
     server_name www.isage.org;
-    ssl_certificate     /etc/letsencrypt/live/isage.org/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/isage.org/privkey.pem;
-    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_certificate     /etc/ssl/isage/origin.pem;
+    ssl_certificate_key /etc/ssl/isage/origin.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
     return 301 https://isage.org$request_uri;
 }
 
@@ -636,9 +650,9 @@ server {
     access_log /var/log/nginx/isage.access.log;
     error_log  /var/log/nginx/isage.error.log;
 
-    ssl_certificate     /etc/letsencrypt/live/isage.org/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/isage.org/privkey.pem;
-    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_certificate     /etc/ssl/isage/origin.pem;
+    ssl_certificate_key /etc/ssl/isage/origin.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
 
     location ~ /\. { deny all; }
     location / {
@@ -651,6 +665,16 @@ server {
     }
 }
 ```
+
+Add the visitor-address lines from section 3.8 to this file, then enable it:
+
+```bash
+sudo ln -s /etc/nginx/sites-available/isage.org /etc/nginx/sites-enabled/isage.org
+sudo nginx -t && sudo systemctl reload nginx
+curl -s -o /dev/null -w '%{http_code}\n' https://ioro.org    # still 200
+```
+
+Only now add the **Proxied** DNS records for isage.org and www.
 
 ### 3.8 Behind Cloudflare: real visitor addresses
 
@@ -863,10 +887,12 @@ yes ".env is isage:isage, mode 640"          test "$(stat -c '%U:%G %a' $I/share
 yes "release .env links to the shared one"   test "$(readlink -f $I/current/.env)" = "$(readlink -f $I/shared/.env)"
 yes "isage can read its .env"                sudo -u isage cat $I/shared/.env
 yes "isage group has no other members"       test -z "$(getent group isage | cut -d: -f4)"
+yes "TLS key is root:root, mode 600"         test "$(stat -c '%U:%G %a' /etc/ssl/isage/origin.key)" = "root:root 600"
 for u in $IORO_USER nobody ubuntu; do
   no "$u cannot read .env"                   sudo -u $u cat $I/shared/.env
   no "$u cannot read the cached config"      sudo -u $u cat $I/current/bootstrap/cache/config.php
   no "$u cannot list the iSage folder"       sudo -u $u ls $I
+  no "$u cannot read the TLS key"            sudo -u $u cat /etc/ssl/isage/origin.key
 done
 
 # 2. Processes, sockets and services

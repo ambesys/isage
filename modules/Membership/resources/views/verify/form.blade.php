@@ -10,7 +10,7 @@
                 <label for="id" class="block text-sm font-medium">{{ id_label() }} or certificate ID</label>
                 <input id="id" name="id" required maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="id-help"
                     class="block w-full rounded-md border border-line bg-paper px-3 py-2 font-mono text-sm uppercase">
-                <p id="id-help" class="text-xs text-ink-subtle">9 characters for an organization, 12 for a person, 16 for a certificate.</p>
+                <p id="id-help" class="text-xs text-ink-subtle">8 characters for an organization, 9 for a person, 16 for a certificate.</p>
             </div>
             <button class="btn-primary" type="submit">Check</button>
         </form>
