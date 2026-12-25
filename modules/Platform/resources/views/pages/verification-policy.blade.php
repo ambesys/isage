@@ -10,12 +10,12 @@
 <ul>
 <li><strong>Registered.</strong> E-mail confirmed and membership active. This says nothing about academic claims.</li>
 <li><strong>Identity linked.</strong> Control of an ORCID iD, proven by signing in to ORCID. Planned, and enabled only once the applicable ORCID terms have been met.</li>
-<li><strong>Affiliation confirmed.</strong> Confirmed through an institutional e-mail address on a verified domain, by an authorised representative of the institution, or by staff review of evidence.</li>
+<li><strong>Affiliation confirmed.</strong> Confirmed through a work e-mail address at the institution, by an authorised representative of the institution, or by staff review of evidence.</li>
 <li><strong>Credentials reviewed.</strong> A degree or appointment reviewed by staff from documents you provide. Documents are stored privately, seen only by authorised reviewers and deleted after review.</li>
 <li><strong>Organization verified.</strong> The organization exists, and the person managing its profile is authorised to represent it.</li>
 </ul>
 <h2>How a badge reads</h2>
-<p>Every badge appears next to the exact item it confirms and states the method and date, for example "Affiliation confirmed by institutional e-mail, March 2026". Anything not marked as verified is self-reported.</p>
+<p>Every badge appears next to the exact item it confirms and states the method and date, for example "Email at example.edu confirmed, March 2026". A work e-mail badge confirms the address only, never a role or job title. Anything not marked as verified is self-reported.</p>
 <h2>What we never do</h2>
 <ul>
 <li>Sell verification badges, or let payment influence verification.</li>

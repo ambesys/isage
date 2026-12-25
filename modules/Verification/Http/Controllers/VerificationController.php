@@ -35,7 +35,7 @@ class VerificationController
 
     public function index(Request $request): Response
     {
-        $requests = VerificationRequest::query()->with('claims')->where('requester_user_id', $request->user()->id)->latest('id')->get();
+        $requests = VerificationRequest::query()->with('claims.events')->where('requester_user_id', $request->user()->id)->latest('id')->get();
 
         return Inertia::render('App/Verification/Index', [
             'requests' => $requests->map(fn (VerificationRequest $r) => [
@@ -45,7 +45,7 @@ class VerificationController
                 'submitted_at' => $r->submitted_at?->toFormattedDateString(),
                 'claims' => $r->claims->map(fn (VerificationClaim $c) => [
                     'type' => $c->claim_type->label(), 'summary' => $c->claim_summary, 'status' => $c->status->value,
-                    'status_label' => $c->status->label(), 'badge' => $c->isCurrentlyApproved() ? $c->claim_type->badge($c->method, (string) $c->approved_at?->format('M Y')) : null,
+                    'status_label' => $c->status->label(), 'badge' => $c->isCurrentlyApproved() ? $c->badge() : null,
                 ]),
             ]),
         ]);
