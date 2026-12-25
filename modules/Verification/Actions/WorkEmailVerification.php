@@ -141,7 +141,7 @@ class WorkEmailVerification
         });
 
         if ($claim->fresh()?->status === ClaimStatus::Approved) {
-            $this->notifier->toRequester($claim->request, 'Affiliation confirmed', ['Your affiliation "'.$claim->claim_summary.'" is now confirmed by work e-mail. The confirmation lasts '.settings('verification.work_email_valid_months').' months.']);
+            $this->notifier->toRequester($claim->request, 'Work e-mail confirmed', ['Your work e-mail at '.$record->domain.' is now confirmed for "'.$claim->claim_summary.'". This confirms your address, not your role. The confirmation lasts '.settings('verification.work_email_valid_months').' months.']);
         }
     }
 

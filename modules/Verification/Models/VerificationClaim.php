@@ -93,6 +93,16 @@ class VerificationClaim extends Model
         $query->where('status', ClaimStatus::Approved)->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
     }
 
+    /** Text of the badge for this claim. A work e-mail names the confirmed domain, never a role. */
+    public function badge(): string
+    {
+        $domain = $this->claim_type === ClaimType::EmailDomain
+            ? $this->events->last(fn (VerificationEvent $e) => $e->event === 'work_email_confirmed')?->meta['domain'] ?? null
+            : null;
+
+        return $this->claim_type->badge($this->method, (string) $this->approved_at?->format('M Y'), $domain);
+    }
+
     public function isCurrentlyApproved(): bool
     {
         return $this->status === ClaimStatus::Approved && ($this->expires_at === null || $this->expires_at->isFuture());

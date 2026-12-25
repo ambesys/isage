@@ -67,7 +67,8 @@ describe('work e-mail', function () {
             expect(json_encode(DB::table($table)->get()))->not->toContain('ada.l@');
         }
 
-        $this->get('/profile/'.profileOf($user)->username)->assertSee('Affiliation confirmed · work e-mail');
+        $this->get('/profile/'.profileOf($user)->username)
+            ->assertSee('Email at chem.example-uni.edu confirmed · '.now()->format('M Y'))->assertDontSee('Affiliation confirmed · work');
     });
 
     it('refuses freemail, foreign domains and unverified organizations', function () {

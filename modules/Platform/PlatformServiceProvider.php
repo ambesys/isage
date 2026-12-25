@@ -2,8 +2,10 @@
 
 namespace Modules\Platform;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
+use Modules\Platform\Console\PurgeAuditIpHashes;
 use Modules\Platform\Events\SettingsUpdated;
 use Modules\Platform\Http\Middleware\HandleInertiaRequests;
 use Modules\Platform\Listeners\ApplyBrandedSender;
@@ -20,7 +22,9 @@ class PlatformServiceProvider extends ModuleServiceProvider
 
     public function register(): void
     {
-        $this->app->singleton(Settings::class, fn ($app) => new Settings($app['cache.store']));
+        // Scoped, not singleton: queue workers run for a long time and must re-read the
+        // settings for each job, or certificates and emails keep an old brand.
+        $this->app->scoped(Settings::class, fn ($app) => new Settings($app['cache.store']));
     }
 
     protected function bootModule(): void
@@ -32,5 +36,13 @@ class PlatformServiceProvider extends ModuleServiceProvider
         Event::listen(SettingsUpdated::class, function (SettingsUpdated $event): void {
             app(Audit::class)->record('settings.updated', null, $event->changes, $event->actorUserId, $event->actorUserId ? 'admin' : 'system');
         });
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('audit:purge-ip-hashes')->daily()->withoutOverlapping();
+        });
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([PurgeAuditIpHashes::class]);
+        }
     }
 }

@@ -64,3 +64,25 @@ it('serves every image the About page asks for, and credits the photographer', f
 it('labels the parts of the sample certificate on the membership page', function () {
     $this->get('/membership')->assertOk()->assertSee('Identifies this one certificate.')->assertSee('>4</text>', false);
 });
+
+it('shows the current brand on the 500 and 503 pages without the database', function (int $status) {
+    settings()->set(['brand.name' => 'Example <Society>']);
+    settings()->all();
+
+    DB::enableQueryLog();
+    expect(view('errors.'.$status)->render())->toContain('Example &lt;Society&gt;')->not->toContain('Example <Society>')
+        ->and(DB::getQueryLog())->toBe([]);
+
+    // Saving a new name replaces the old one.
+    settings()->set(['brand.name' => 'Renamed']);
+    settings()->all();
+    expect(view('errors.'.$status)->render())->toContain('Renamed')->not->toContain('Society');
+})->with([500, 503]);
+
+it('still renders the 500 page when the brand file is missing or cannot be written', function () {
+    config(['platform.offline_brand_file' => '/nonexistent/folder/brand-name.txt']);
+    settings()->set(['brand.name' => 'Renamed']);
+
+    expect(settings('brand.name'))->toBe('Renamed')
+        ->and(view('errors.500')->render())->toContain('Something went wrong')->not->toContain('class="brand"');
+});

@@ -18,7 +18,7 @@ use Modules\Platform\Models\PlatformSetting;
  */
 class Settings
 {
-    public const CACHE_KEY = 'platform.settings.v1';
+    public const CACHE_KEY = 'platform.settings.v2';
 
     /** @var array<string, mixed>|null per-request memo */
     private ?array $resolved = null;
@@ -60,9 +60,23 @@ class Settings
         // migration the table does not exist yet and we fall back to defaults.
         if ($fromDatabase) {
             $this->cache->forever(self::CACHE_KEY, $values);
+            $this->rememberBrandOffline((string) ($values['brand.name'] ?? ''));
         }
 
         return $this->resolved = $values;
+    }
+
+    /**
+     * Keeps the brand name in a small file for the 500 and 503 pages, which must
+     * work without the database or cache. Failing to write never breaks a request.
+     */
+    private function rememberBrandOffline(string $name): void
+    {
+        $file = (string) config('platform.offline_brand_file');
+
+        if ($file !== '' && $name !== offline_brand_name()) {
+            rescue(fn () => app('files')->replace($file, $name), report: false);
+        }
     }
 
     /**

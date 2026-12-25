@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Modules\Identity\Console\GrantStaffRole;
 use Modules\Identity\Console\ProcessDataRequests;
+use Modules\Identity\Console\PurgeAccountIpHashes;
 use Modules\Identity\Http\Middleware\EnsureAccountActive;
 use Modules\Identity\Http\Middleware\EnsureStaff;
 use Modules\Identity\Models\User;
@@ -37,10 +38,11 @@ class IdentityServiceProvider extends ModuleServiceProvider
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('accounts:process-data-requests')->hourly()->withoutOverlapping();
+            $schedule->command('accounts:purge-ip-hashes')->daily()->withoutOverlapping();
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([GrantStaffRole::class, ProcessDataRequests::class]);
+            $this->commands([GrantStaffRole::class, ProcessDataRequests::class, PurgeAccountIpHashes::class]);
         }
     }
 }

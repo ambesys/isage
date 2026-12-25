@@ -1,0 +1,3 @@
+#!/bin/sh
+# docker compose, for iSage only
+exec docker compose --project-directory /srv/isage.org/deploy "$@"
