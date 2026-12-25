@@ -74,6 +74,17 @@ jobs:
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
             "isage-deploy@$HOST" "$REL" < "$RUNNER_TEMP/release.tgz"
 
-      - name: Check the public site
+      # isage-release has already checked, on the server, that the new version answers.
+      # From outside, staging must show Cloudflare Access and never the site itself.
+      - name: Check that staging is behind Cloudflare Access
         if: steps.newest.outputs.yes == 'true'
-        run: curl -fsS --retry 5 --retry-delay 5 --retry-all-errors -o /dev/null https://staging.isage.org/up
+        run: |
+          for i in 1 2 3 4 5; do
+            answer=$(curl -sS -m 15 -o /dev/null -w '%{http_code} %{redirect_url}' https://staging.isage.org/up || true)
+            case "$answer" in
+              "302 https://"*".cloudflareaccess.com/cdn-cgi/access/login/staging.isage.org"*) echo "Behind Cloudflare Access: ok"; exit 0 ;;
+              2*) echo "::error::Staging is open to everyone. Turn Cloudflare Access back on."; exit 1 ;;
+            esac
+            sleep 5
+          done
+          echo "::error::Unexpected answer from staging: ${answer%%\?*}"; exit 1
