@@ -24,6 +24,9 @@
 */
 
 return [
+
+    // Copy of the brand name for the 500 and 503 pages, which cannot use the database.
+    'offline_brand_file' => storage_path('framework/brand-name.txt'),
     'settings' => [
         // Brand identity
         'brand.name' => ['type' => 'string', 'default' => 'Academic Network (Placeholder)', 'public' => true, 'label' => 'Platform name'],
