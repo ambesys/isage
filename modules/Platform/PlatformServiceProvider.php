@@ -20,7 +20,9 @@ class PlatformServiceProvider extends ModuleServiceProvider
 
     public function register(): void
     {
-        $this->app->singleton(Settings::class, fn ($app) => new Settings($app['cache.store']));
+        // Scoped, not singleton: queue workers run for a long time and must re-read the
+        // settings for each job, or certificates and emails keep an old brand.
+        $this->app->scoped(Settings::class, fn ($app) => new Settings($app['cache.store']));
     }
 
     protected function bootModule(): void

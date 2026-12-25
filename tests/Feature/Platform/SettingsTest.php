@@ -84,3 +84,20 @@ it('exposes only public settings to the browser', function () {
         ->not->toHaveKey('seo.allow_indexing')
         ->not->toHaveKey('__assets');
 });
+
+it('gives a long-running queue worker the current brand for every job', function () {
+    config(['queue.default' => 'database']);
+    $work = function (): string {
+        dispatch(fn () => cache()->put('brand-seen-by-job', brand('name')));
+        $this->artisan('queue:work', ['connection' => 'database', '--stop-when-empty' => true, '--sleep' => 0])->assertSuccessful();
+
+        return cache('brand-seen-by-job');
+    };
+
+    expect($work())->toBe(config('platform.settings')['brand.name']['default']);
+
+    // An administrator saves the brand in another process: the worker's own copy is not told.
+    (new Settings(app('cache.store')))->set(['brand.name' => 'Real Brand']);
+
+    expect($work())->toBe('Real Brand');
+});
