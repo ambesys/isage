@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property array<int, array{type: string, value: string}> $links
  * @property array<int, array{type: string, id: string, label: string}> $relationships
  * @property string $record_hash
+ * @property int $relation_count
  */
 class RorRecord extends Model
 {

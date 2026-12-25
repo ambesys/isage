@@ -24,7 +24,7 @@ class RorTables
         DB::table(self::STAGING)->truncate();
     }
 
-    /** @param array<int, array<string, string|null>> $rows */
+    /** @param array<int, array<string, string|int|null>> $rows */
     public function addToStaging(array $rows): void
     {
         DB::table(self::STAGING)->insert($rows);

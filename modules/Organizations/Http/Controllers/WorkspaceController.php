@@ -18,6 +18,9 @@ use Modules\Organizations\Models\OrganizationDepartment;
 use Modules\Organizations\Models\OrganizationInvitation;
 use Modules\Organizations\Models\OrganizationMember;
 use Modules\Organizations\Models\OrganizationType;
+use Modules\Organizations\Models\RorUpdateProposal;
+use Modules\Organizations\Ror\DecideRorProposal;
+use Modules\Organizations\Ror\RorFields;
 use Modules\Platform\Services\Audit;
 use Modules\Platform\Services\ImageUploader;
 use Symfony\Component\Intl\Countries;
@@ -41,6 +44,7 @@ class WorkspaceController
                 'logo_url' => $organization->logo?->url(),
                 'public_url' => $organization->isPublic() ? route('organizations.show', $organization->slug) : null,
             ],
+            'rorUpdate' => Gate::allows('update', $organization) ? $this->rorUpdate($organization) : null,
             'departments' => $organization->departments->map(fn (OrganizationDepartment $d) => $d->only(['ulid', 'kind', 'name', 'description'])),
             'representatives' => $organization->representatives->map(fn (OrganizationMember $m) => [
                 'id' => $m->id,
@@ -78,6 +82,28 @@ class WorkspaceController
         }
 
         return back()->with('success', 'Organization details saved.');
+    }
+
+    public function decideRorUpdate(Request $request, Organization $organization, RorUpdateProposal $proposal, DecideRorProposal $decide): RedirectResponse
+    {
+        Gate::authorize('update', $organization);
+        abort_unless($proposal->organization_id === $organization->id && $proposal->audience === 'representative' && $proposal->kind === 'fields', 404);
+        $data = $request->validate(['accept' => ['present', 'array'], 'accept.*' => [Rule::in(array_keys($proposal->changes))]]);
+
+        $decide->fields($proposal, $request->user(), $data['accept']);
+
+        return back()->with('success', $data['accept'] === [] ? 'Your current details were kept.' : 'The chosen details were updated from ROR.');
+    }
+
+    /** @return array{ulid: string, fields: array<int, array{field: string, label: string, from: string|null, to: string}>}|null */
+    private function rorUpdate(Organization $organization): ?array
+    {
+        $proposal = RorUpdateProposal::query()->pending()->where('organization_id', $organization->id)->where('audience', 'representative')->latest('id')->first();
+
+        return $proposal === null ? null : [
+            'ulid' => $proposal->ulid,
+            'fields' => RorFields::describe($proposal->changes),
+        ];
     }
 
     public function uploadLogo(Request $request, Organization $organization, ImageUploader $uploader): RedirectResponse

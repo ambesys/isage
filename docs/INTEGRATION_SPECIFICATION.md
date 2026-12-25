@@ -71,12 +71,13 @@ Every imported row stores provider, external ID, source URL, imported_at, last_s
 - **Identifier format:** always the full URL (`https://ror.org/…`). Organization pages show it in full, linked to its ROR record. The organization's name is never the link to ROR. If the ROR icon is used, it is an unaltered official file at least 16 px high.
 - **Text:** ror.org's own site text is CC BY 4.0. Do not copy it.
 - **Autocomplete** reads the local copy only, never the live API.
-- **Live API:** only a fallback for one ROR ID that is missing from the local copy, in a queued job.
+- **Search order:** an exact name, alias or acronym first, then matches in the main name, then other names. Within each group, institutions with the most related ones come first.
+- **Live API (not built yet):** only a fallback for one ROR ID that is missing from the local copy, in a queued job.
 - **Client ID:** ROR has paused registration (checked 2026-12-25). Send the `Client-Id` header once registration reopens and we have one. The value lives in `.env`.
 
 #### Monthly ROR sync (Phase 3)
 
-A scheduled command (`php artisan ror:sync`, on the 20th of each month), one run at a time. It runs as its own process because it takes longer than a queued job may. Steps 1–5 and 7 are built in the Integrations module; step 6 follows in story 1b.
+A scheduled command (`php artisan ror:sync`, on the 20th of each month), one run at a time. It runs as its own process because it takes longer than a queued job may. Built in the Integrations module; step 6 is `FollowRorChanges` in Organizations.
 
 An organization page is created only when a member first picks that institution. All records are searchable without one. No import ever creates a member or a profile.
 
@@ -88,7 +89,7 @@ An organization page is created only when a member first picks that institution.
 3. **Check the schema version** on the records. A new major version (today 2.x) is not imported, and staff are alerted. A new minor version is imported and noted in the summary.
 4. **Import** into a staging table.
 5. **Swap** staging and live in one atomic step (`RENAME TABLE` on MySQL). Keep the previous copy for rollback (`php artisan ror:rollback`). The schedule does not import a rolled-back release again.
-6. **Update linked organizations** in queued batches that can safely run twice (table below).
+6. **Update linked organizations** (table below), in the same process so that the summary can report it. It also runs when there is no new release, which makes good an earlier failure. Running it twice changes nothing the second time.
 7. **Email staff a summary:** version, records added, changed and retired, references moved, items for review, and any error. A run that finds no new release also sends one.
 
 **If any step before the swap fails,** the live copy is untouched, staging is emptied and staff are alerted.

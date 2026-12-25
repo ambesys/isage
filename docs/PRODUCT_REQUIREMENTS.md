@@ -920,7 +920,7 @@ One table, `linked_identifiers`, serves people and organizations. Fields: entity
 
 - **Types are a config list.** A new type needs no migration, and no code unless it needs a new kind of check digit.
 - **Checks:** ORCID, ISSN, ROR, ISNI and LEI check digits, and an address pattern for each link type.
-- **Status:** self-reported, verified (by OAuth or a registry together with proof of control) or staff-reviewed. A self-reported link never shows a verified mark.
+- **Status:** self-reported, verified (by OAuth or a registry together with proof of control) or staff-reviewed. A page made from ROR has the status "imported", which never shows a verified mark. A self-reported link never shows a verified mark.
 - **A registry match is not verification.** Finding a ROR, ISSN or LEI in its registry proves it exists, not who owns it. A confirmed domain or staff review is also needed.
 - **ORCID** stays self-reported until ORCID sign-in is enabled (D8). Staff cannot mark it as reviewed.
 - **ISSNs** belong to journal pages only. Publishers connect through their journals (D5).

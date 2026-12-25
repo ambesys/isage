@@ -21,7 +21,7 @@ final class NotificationTypes
         'verification_update' => ['label' => 'Verification: submitted, approved, rejected, information requested, revoked', 'group' => 'Verification', 'mail' => true, 'in_app' => true, 'required' => false],
         'verification_expiring' => ['label' => 'Verification expiring soon', 'group' => 'Verification', 'mail' => true, 'in_app' => true, 'required' => false],
         'affiliation_confirmation' => ['label' => 'Members asking your organization to confirm an affiliation', 'group' => 'Organizations', 'mail' => true, 'in_app' => true, 'required' => false],
-        'organization_update' => ['label' => 'Organization claims and representative changes', 'group' => 'Organizations', 'mail' => true, 'in_app' => true, 'required' => false],
+        'organization_update' => ['label' => 'Organization claims, representative changes and ROR updates', 'group' => 'Organizations', 'mail' => true, 'in_app' => true, 'required' => false],
         'representative_invitation' => ['label' => 'Invitations to represent an organization', 'group' => 'Organizations', 'mail' => true, 'in_app' => true, 'required' => true],
         'data_import' => ['label' => 'Results of data imports (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
     ];

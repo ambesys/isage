@@ -32,7 +32,7 @@ class DashboardController
                 'members_unverified' => User::query()->whereNull('email_verified_at')->count(),
                 'members_suspended' => User::query()->where('status', 'suspended')->count(),
                 'registrations_7d' => User::query()->where('created_at', '>=', now()->subDays(7))->count(),
-                'organizations_active' => Organization::query()->where('status', 'active')->count(),
+                'organizations_active' => Organization::query()->claimed()->where('status', 'active')->count(),
                 'claims_pending' => OrganizationClaim::query()->where('status', 'submitted')->count(),
                 'support_open' => SupportTicket::query()->where('status', 'open')->count(),
             ],

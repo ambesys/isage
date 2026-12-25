@@ -12,14 +12,14 @@ import OrgPicker from '../../../components/OrgPicker.vue';
 const props = defineProps({ section: Object, items: Array, countries: Object });
 
 const blank = () => Object.fromEntries(props.section.fields.map((f) => [
-    f.name, f.type === 'checkbox' ? false : f.type === 'organization' ? { ulid: null, name: '' } : null,
+    f.name, f.type === 'checkbox' ? false : f.type === 'organization' ? { ulid: null, ror_id: null, name: '' } : null,
 ]));
 const editing = ref(null); // null = closed, 'new' or an item ulid
 const form = useForm(blank());
 
 function openNew() { form.defaults(blank()); form.reset(); form.clearErrors(); editing.value = 'new'; }
 function openEdit(item) {
-    const data = Object.fromEntries(props.section.fields.map((f) => [f.name, item[f.name] ?? (f.type === 'organization' ? { ulid: null, name: '' } : null)]));
+    const data = Object.fromEntries(props.section.fields.map((f) => [f.name, item[f.name] ?? (f.type === 'organization' ? { ulid: null, ror_id: null, name: '' } : null)]));
     form.defaults(data); form.reset(); form.clearErrors(); editing.value = item.ulid;
 }
 function submit() {
