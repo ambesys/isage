@@ -1,10 +1,42 @@
 #!/usr/bin/env bash
 # Usage: isage-release <release name>. A release must not contain a storage folder.
+# Backs up the database first (keeps 7), and removes old releases afterwards (keeps 5).
 set -euo pipefail
 B=/var/www/isage.org
 R=$B/releases/${1:?release name}
 S=$B/shared
+BACKUPS=/srv/isage.org/backups
+KEEP_BACKUPS=7
+KEEP_RELEASES=5
 as() { sudo -u isage -H "$@"; }
+
+# Dumps the database, and stops the release unless the dump is complete.
+backup_database() {
+  local file="$BACKUPS/pre-deploy-$(date -u +%Y%m%d%H%M%S).sql.gz" old
+  install -d -o root -g root -m 700 "$BACKUPS"
+  (umask 077; isage-dc exec -T mysql sh -c 'MYSQL_PWD=$(cat /run/secrets/mysql_isage) mysqldump -h127.0.0.1 -uisage --single-transaction --no-tablespaces isage' < /dev/null | gzip > "$file.part") \
+    || { rm -f -- "$file.part"; echo "database backup failed; nothing was released"; exit 1; }
+  gzip -dc "$file.part" | tail -n 1 | grep -q '^-- Dump completed' \
+    || { rm -f -- "$file.part"; echo "database backup is incomplete; nothing was released"; exit 1; }
+  mv -- "$file.part" "$file"
+  echo "Database backup: $file"
+  # Only this script's own files; manual backups are never removed.
+  find "$BACKUPS" -maxdepth 1 -type f -name 'pre-deploy-*.sql.gz' | sort -r | tail -n +$((KEEP_BACKUPS + 1)) |
+    while IFS= read -r old; do rm -f -- "$old"; echo "Removed old backup: ${old##*/}"; done
+}
+
+# Keeps the newest releases and the one in use, whatever its age.
+remove_old_releases() {
+  local current old
+  current=$(basename "$(as readlink "$B/current")")
+  as ls -1 "$B/releases" | grep -E '^[0-9]{14}(-[0-9a-f]{7})?$' | sort -r | tail -n +$((KEEP_RELEASES + 1)) |
+    while IFS= read -r old; do
+      [ "$old" != "$current" ] || continue
+      as rm -rf -- "$B/releases/$old" < /dev/null
+      echo "Removed old release: $old"
+    done
+}
+
 in_app() { isage-dc run --rm -T --no-deps -w "$R" -e HOME=/tmp app "$@"; }
 
 [ "$(stat -c '%U:%G %a' $S/.env)" = "isage:isage 640" ] || { echo ".env must be isage:isage, mode 640"; exit 1; }
@@ -17,6 +49,7 @@ as mkdir -p "$R/bootstrap/cache"
 as chmod 700 "$R/bootstrap/cache"            # cached config contains secrets
 in_app composer install --no-dev -o --no-interaction --no-progress
 in_app php artisan storage:link --force
+backup_database
 in_app php artisan migrate --force
 for c in config route view event; do in_app php artisan $c:cache; done
 
@@ -27,4 +60,5 @@ isage-dc kill -s USR2 app
 isage-dc --profile released restart worker scheduler
 sleep 4
 curl -fsS -o /dev/null -H 'Host: staging.isage.org' http://127.0.0.1:8081/up
+remove_old_releases || echo "warning: old releases were not removed"
 echo "Released $1"
