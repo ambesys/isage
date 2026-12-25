@@ -46,7 +46,7 @@ Brand colours are validated on save: they must be `#RRGGBB` with **≥ 4.5:1 con
 
 ## Components (utilities)
 
-`container-page` · `btn` · `btn-primary` · `btn-secondary` · `card` · `eyebrow`. Blade components: `<x-brand.logo>`, `<x-layout.header>`, `<x-layout.footer>`, `<x-seo.head>`. Vue: `BrandMark.vue`, `TopBar.vue`, `NavIcon.vue`.
+`container-page` · `btn` · `btn-primary` · `btn-secondary` · `card` · `form-card` (fields stop at 640 px) · `seal-frame` (the certificate's double line) · `mark-ok` / `mark` (checked / self-reported) · `eyebrow`. Blade components: `<x-brand.logo>`, `<x-layout.header>`, `<x-layout.footer>`, `<x-seo.head>`. Vue: `BrandMark.vue`, `TopBar.vue`, `NavIcon.vue`, `InfoCard.vue`, `SettingsMenu.vue`. Member pages put their sidebar in the `aside` slot of `AppLayout.vue`.
 
 To be added per phase: form fields, badges (membership, verification-per-claim), profile/organization/publication cards, filters, pagination, breadcrumb, modal, notification panel, dashboard widgets.
 

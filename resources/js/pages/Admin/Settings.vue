@@ -18,7 +18,7 @@ const removeAsset = (kind) => upload.delete(`/admin/settings/assets/${kind}`, { 
 <template>
     <AdminLayout title="Settings & branding">
         <form class="space-y-6" @submit.prevent="form.put('/admin/settings', { preserveScroll: true })">
-            <section v-for="(rows, group) in groups" :key="group" class="card space-y-4">
+            <section v-for="(rows, group) in groups" :key="group" class="form-card space-y-4">
                 <h2 class="text-xl font-semibold">{{ groupTitles[group] ?? group }}</h2>
                 <div v-for="s in rows" :key="s.key" class="flex items-end gap-3">
                     <div class="flex-1"><Field v-model="form.values[s.key]" :type="inputType[s.type] ?? 'text'" :label="s.label" :error="form.errors[`values.${s.key}`] || form.errors[s.key]" /></div>
@@ -28,7 +28,7 @@ const removeAsset = (kind) => upload.delete(`/admin/settings/assets/${kind}`, { 
             <button class="btn-primary" :disabled="form.processing">Save settings</button>
         </form>
 
-        <section v-if="Object.keys(assetKinds).length" class="card mt-6 space-y-4">
+        <section v-if="Object.keys(assetKinds).length" class="form-card mt-6 space-y-4">
             <h2 class="text-xl font-semibold">Brand images</h2>
             <div v-for="(label, kind) in assetKinds" :key="kind" class="flex items-center gap-4">
                 <img v-if="assets[kind]" :src="assets[kind]" :alt="label" class="h-12 w-auto rounded border border-line bg-paper p-1" />

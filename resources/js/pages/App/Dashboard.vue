@@ -1,11 +1,15 @@
 <script setup>
-import { Link } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../layouts/AppLayout.vue';
+import NavIcon from '../../components/NavIcon.vue';
 
-defineProps({
-    name: String, score: Number, checklist: Array, publicUrl: String, profileVisibility: String,
+const props = defineProps({
+    name: String, card: Object, score: Number, checklist: Array, unverifiedItem: String, activity: Array, publicUrl: String, profileVisibility: String,
     twoFactorEnabled: Boolean, isStaff: Boolean, accountActive: Boolean,
 });
+const page = usePage();
+const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((n) => [...n][0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase());
 </script>
 
 <template>
@@ -13,29 +17,56 @@ defineProps({
         <div v-if="isStaff && !twoFactorEnabled" class="mb-6 rounded-md border-l-4 border-warn bg-paper px-4 py-3 text-sm text-warn">
             Your account has staff access. <a href="/app/settings/security" class="underline">Enable two-factor authentication</a> to use the admin area.
         </div>
-        <div class="grid gap-6 lg:grid-cols-3">
-            <section class="card lg:col-span-2">
-                <div class="flex items-baseline justify-between">
-                    <h2 class="text-xl font-semibold">Complete your profile</h2>
-                    <span class="font-serif text-2xl font-semibold">{{ score }}%</span>
+        <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-rows-none xl:grid-cols-[17.5rem_minmax(0,1fr)_19rem]">
+            <section class="card p-5 text-center lg:order-2 xl:order-none" aria-labelledby="me">
+                <img v-if="card.photo_url" :src="card.photo_url" alt="" class="mx-auto size-19 rounded-full object-cover" />
+                <span v-else aria-hidden="true" class="mx-auto flex size-19 items-center justify-center rounded-full bg-brand font-serif text-2xl font-semibold text-white">{{ initials }}</span>
+                <h2 id="me" class="mt-3 text-xl font-semibold break-words">{{ card.name }}</h2>
+                <p v-if="card.headline" class="mt-1 text-sm break-words text-ink-muted">{{ card.headline }}</p>
+                <div v-if="page.props.memberId" class="seal-frame mt-4 px-3 py-4">
+                    <p class="eyebrow normal-case">{{ page.props.platform.settings.brand.short_name }} ID</p>
+                    <p class="mt-0.5 font-mono font-semibold">{{ page.props.memberId }}</p>
+                    <Link href="/app/membership" class="text-xs text-brand underline">Certificate</Link>
                 </div>
-                <div class="mt-3 h-2 rounded-full bg-paper-alt" role="progressbar" :aria-valuenow="score" aria-valuemin="0" aria-valuemax="100">
-                    <div class="h-2 rounded-full bg-brand" :style="{ width: `${score}%` }" />
+                <div class="mt-4 text-left">
+                    <h3 class="eyebrow font-sans">Verifications</h3>
+                    <ul class="mt-2 space-y-1.5">
+                        <li v-if="card.email_confirmed"><span class="mark-ok"><NavIcon name="check" class="size-3.5 shrink-0" />E-mail</span></li>
+                        <li v-for="b in card.badges" :key="b"><span class="mark-ok"><NavIcon name="check" class="size-3.5 shrink-0" />{{ b }}</span></li>
+                    </ul>
+                    <Link href="/app/verification" class="mt-2 inline-block text-sm text-brand underline">All verifications</Link>
                 </div>
-                <ul class="mt-5 space-y-2 text-sm">
-                    <li v-for="item in checklist" :key="item.key" class="flex items-center gap-2">
-                        <span :class="item.done ? 'text-ok' : 'text-ink-subtle'" aria-hidden="true">{{ item.done ? '✓' : '○' }}</span>
-                        <span :class="item.done ? 'text-ink-muted line-through' : ''">{{ item.label }}</span>
-                    </li>
-                </ul>
-                <Link href="/app/profile" class="btn-primary mt-6">Edit profile</Link>
+                <a :href="publicUrl" class="btn-secondary mt-4 w-full">View public profile</a>
             </section>
-            <section class="card space-y-4">
-                <h2 class="text-xl font-semibold">Your public profile</h2>
-                <p class="text-sm text-ink-muted">Visibility: <strong>{{ profileVisibility }}</strong></p>
-                <a :href="publicUrl" class="btn-secondary w-full">View public profile</a>
-                <a href="/app/profile/preview?as=public" class="btn-secondary w-full">Preview as a visitor</a>
-                <p class="text-xs text-ink-subtle">Your {{ $page.props.platform.settings.brand.short_name }} ID and certificate are on the Membership page.</p>
+
+            <div class="min-w-0 space-y-6 lg:order-1 lg:row-span-2 xl:order-none xl:row-span-1">
+                <section class="card" aria-labelledby="steps">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 id="steps" class="text-xl font-semibold">Next steps</h2><p class="text-sm text-ink-subtle">Only you see this · {{ score }}%</p></div>
+                    <div class="mt-3 h-2 rounded-full bg-line" role="progressbar" aria-label="Profile completeness" :aria-valuenow="score" aria-valuemin="0" aria-valuemax="100"><div class="h-2 rounded-full bg-brand" :style="{ width: `${score}%` }" /></div>
+                    <ul class="mt-4 divide-y divide-line">
+                        <li v-for="item in [...checklist].sort((a, b) => a.done - b.done)" :key="item.key" class="flex min-h-14 items-center gap-3 py-2 text-sm">
+                            <span aria-hidden="true" class="flex size-5 shrink-0 items-center justify-center rounded-full border" :class="item.done ? 'border-ok bg-ok text-white' : 'border-ink-subtle'"><NavIcon v-if="item.done" name="check" class="size-3.5" /></span>
+                            <span class="min-w-0 flex-1" :class="item.done ? 'text-ink-muted' : 'font-semibold'">{{ item.label }}<span v-if="item.done" class="sr-only"> (done)</span></span>
+                            <a v-if="!item.done" :href="item.href" class="btn-secondary" :aria-label="item.label">Add</a>
+                        </li>
+                    </ul>
+                </section>
+                <section class="card" aria-labelledby="activity">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 id="activity" class="text-xl font-semibold">Your activity</h2><Link v-if="activity.length" href="/app/notifications" class="text-sm text-brand underline">All notifications</Link></div>
+                    <ul v-if="activity.length" class="mt-2 divide-y divide-line text-sm">
+                        <li v-for="a in activity" :key="a.id" class="py-3 break-words"><p class="font-semibold">{{ a.title }}</p><p class="mt-0.5 max-w-reading text-ink-muted">{{ a.body }}</p><p class="mt-0.5 text-xs text-ink-subtle">{{ a.at }}</p></li>
+                    </ul>
+                    <p v-else class="mt-2 text-sm text-ink-muted">Nothing yet. News about your membership and verification requests appears here.</p>
+                </section>
+            </div>
+
+            <section class="card p-5 lg:order-3 xl:order-none" aria-labelledby="suggestions">
+                <h2 id="suggestions" class="text-xl font-semibold">Suggestions</h2>
+                <ul class="mt-1 divide-y divide-line text-sm">
+                    <li v-if="unverifiedItem" class="py-3"><Link href="/app/verification/new" class="font-semibold text-brand underline">Verify an item</Link><p class="mt-0.5 break-words text-ink-muted">"{{ unverifiedItem }}" is still marked as self-reported.</p></li>
+                    <li v-if="!twoFactorEnabled" class="py-3"><a href="/app/settings/security" class="font-semibold text-brand underline">Turn on two-factor sign-in</a><p class="mt-0.5 text-ink-muted">Protects your account if someone learns your password.</p></li>
+                    <li class="py-3"><a href="/app/profile/preview?as=public" class="font-semibold text-brand underline">Preview your profile</a><p class="mt-0.5 text-ink-muted">See it as a visitor does. Visibility: {{ profileVisibility }}.</p></li>
+                </ul>
             </section>
         </div>
     </AppLayout>

@@ -36,7 +36,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 1b:** the organization picker also searches ROR. The page is made when the member saves. Unclaimed pages update by themselves; representatives accept changes in their workspace; staff review successors in Admin → Organizations → ROR updates.
 - **Unanswered updates on claimed pages** (owner, 2026-12-25): reminder after 30 days, staff queue after 60, never accepted automatically. Staff can see ROR's version after a decline.
 - **Left for later in 1b's area:** the live ROR API for an ID missing from our copy, because nobody can enter a ROR ID by hand until story 3 or 4. Merging two pages is still done by hand.
-- **App shell:** wireframes and the four recommendations are confirmed. **Part 1:** width tokens, one top bar for the public site, member area and admin, phone tab bar, two-column public pages. **Part 2 (next):** member home, profiles and member forms.
+- **App shell:** wireframes and the four recommendations are confirmed. **Part 1:** width tokens, one top bar for the public site, member area and admin, phone tab bar, two-column public pages. **Part 2:** member home (three columns), one card per section on profiles and organization pages, member forms at 640 px beside a supporting panel.
 - **Backups:** every staging deploy backs up the database first (confirmed 2026-12-25).
 
 ## Public IDs (2026-12-24, D3/D4 amended)

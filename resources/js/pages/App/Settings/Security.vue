@@ -4,6 +4,8 @@
 import { ref, onMounted } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import SettingsMenu from '../../../components/SettingsMenu.vue';
+import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 import { csrfToken } from '../../../csrf';
 
@@ -26,7 +28,7 @@ const savePassword = () => password.put('/app/settings/password', { preserveScro
 
 <template>
     <AppLayout title="Security">
-        <section class="card">
+        <section class="form-card">
             <h2 class="text-xl font-semibold">Two-factor authentication</h2>
             <p class="mt-1 text-sm text-ink-muted">
                 Adds a one-time code from an authenticator app when you sign in.
@@ -66,12 +68,16 @@ const savePassword = () => password.put('/app/settings/password', { preserveScro
             </div>
         </section>
 
-        <form class="card mt-6 max-w-xl space-y-4" @submit.prevent="savePassword">
+        <form class="form-card mt-6 space-y-4" @submit.prevent="savePassword">
             <h2 class="text-xl font-semibold">Change password</h2>
             <Field v-model="password.current_password" type="password" label="Current password" :error="password.errors.current_password" />
             <Field v-model="password.password" type="password" label="New password" help="At least 10 characters, with letters and numbers." :error="password.errors.password" />
             <Field v-model="password.password_confirmation" type="password" label="Confirm new password" />
             <button class="btn-primary" :disabled="password.processing">Update password</button>
         </form>
+        <template #aside>
+            <SettingsMenu />
+            <InfoCard title="Keep your account safe"><p>Use a password you use nowhere else. We never ask for your password or a code by e-mail.</p></InfoCard>
+        </template>
     </AppLayout>
 </template>

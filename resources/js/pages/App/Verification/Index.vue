@@ -1,6 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import InfoCard from '../../../components/InfoCard.vue';
 import EmptyState from '../../../components/EmptyState.vue';
 
 defineProps({ requests: Array });
@@ -25,5 +26,12 @@ const tone = (s) => ({ approved: 'text-ok border-ok', rejected: 'text-bad border
             </li>
         </ul>
         <EmptyState v-if="!requests.length" art="check" text="You have not asked us to verify anything yet. Start with an item already on your profile."><Link href="/app/profile" class="btn-secondary">Go to my profile</Link></EmptyState>
+        <template #aside>
+            <InfoCard title="How a check works">
+                <ol class="list-decimal space-y-1.5 pl-5"><li>You choose one item on your profile.</li><li>You confirm a work e-mail, ask the institution or upload documents.</li><li>The item gets a badge that says what was checked, how and when.</li></ol>
+                <p><a href="/verification-policy" class="text-brand underline">How we verify</a></p>
+            </InfoCard>
+            <InfoCard title="Your documents"><p>Encrypted, seen only by verification staff and deleted after the decision.</p></InfoCard>
+        </template>
     </AppLayout>
 </template>

@@ -1,6 +1,8 @@
 <script setup>
-import { useForm } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import SettingsMenu from '../../../components/SettingsMenu.vue';
+import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
 const props = defineProps({ preferences: Object });
@@ -9,12 +11,16 @@ const form = useForm({ ...props.preferences });
 
 <template>
     <AppLayout title="Privacy">
-        <form class="card max-w-2xl space-y-5" @submit.prevent="form.put('/app/settings/privacy', { preserveScroll: true })">
+        <form class="form-card space-y-5" @submit.prevent="form.put('/app/settings/privacy', { preserveScroll: true })">
             <Field v-model="form.indexing_opt_in" type="checkbox" label="Allow search engines to index my public profile" />
             <p class="-mt-3 text-sm text-ink-muted">Off by default. Only sections you have made public can ever be indexed. Your choice is recorded.</p>
             <Field v-model="form.show_in_directories" type="checkbox" label="Show me in member directories" />
             <p class="-mt-3 text-sm text-ink-muted">Directories and search launch in a later release.</p>
             <button class="btn-primary" :disabled="form.processing">Save</button>
         </form>
+        <template #aside>
+            <SettingsMenu />
+            <InfoCard title="Each section of your profile"><p>You choose who sees each section on <Link href="/app/profile" class="text-brand underline">your profile page</Link>.</p></InfoCard>
+        </template>
     </AppLayout>
 </template>

@@ -118,6 +118,40 @@
     box-shadow: var(--shadow-card);
 }
 
+/* A card whose text and fields stop at the form width. */
+@utility form-card {
+    @apply card;
+
+    & > * {
+        max-width: var(--container-form);
+    }
+}
+
+/* Double line of the certificate, for the profile header and the member's ID. */
+@utility seal-frame {
+    border: 1px solid var(--color-brand);
+    border-radius: var(--radius-md);
+    outline: 1px solid var(--color-accent);
+    outline-offset: -4px;
+}
+
+/* One mark per checked item; a dashed line means nobody has checked it. */
+@utility mark {
+    display: inline-flex;
+    align-items: center;
+    gap: --spacing(1);
+    border-radius: var(--radius-xl);
+    border: 1px dashed var(--color-ink-subtle);
+    padding: --spacing(0.5) --spacing(2.5);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs--line-height);
+    color: var(--color-ink-muted);
+}
+
+@utility mark-ok {
+    @apply mark border-solid border-ok text-ok;
+}
+
 /* Wide tables: keep columns readable and let the wrapper scroll on phones. */
 @utility data-table {
     width: 100%;

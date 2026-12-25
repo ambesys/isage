@@ -2,6 +2,7 @@
 import { reactive } from 'vue';
 import { useForm, router } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
 const props = defineProps({ request: Object, claims: Array });
@@ -18,7 +19,7 @@ const tone = (s) => ({ approved: 'text-ok', rejected: 'text-bad', revoked: 'text
 
 <template>
     <AppLayout title="Verification request">
-        <div class="grid max-w-3xl grid-cols-1 gap-6">
+        <div class="grid grid-cols-1 gap-6">
             <section v-for="c in claims" :key="c.ulid" class="card space-y-3">
                 <p class="eyebrow">{{ c.type_label }}</p>
                 <h2 class="text-xl font-semibold">{{ c.summary }}</h2>
@@ -58,5 +59,12 @@ const tone = (s) => ({ approved: 'text-ok', rejected: 'text-bad', revoked: 'text
             </section>
             <p v-else class="text-sm text-ink-muted">Documents are deleted {{ request.retention_days }} days after the final decision. The decision record remains.</p>
         </div>
+        <template #aside>
+            <InfoCard title="How a check works">
+                <ol class="list-decimal space-y-1.5 pl-5"><li>You choose one item on your profile.</li><li>You confirm a work e-mail, ask the institution or upload documents.</li><li>The item gets a badge that says what was checked, how and when.</li></ol>
+                <p><a href="/verification-policy" class="text-brand underline">How we verify</a></p>
+            </InfoCard>
+            <InfoCard title="Your documents"><p>Encrypted, seen only by verification staff and deleted after the decision.</p></InfoCard>
+        </template>
     </AppLayout>
 </template>

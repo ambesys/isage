@@ -73,7 +73,7 @@ final class ProfileSections
             'affiliations' => [
                 'model' => OrganizationAffiliation::class,
                 'label' => 'Affiliation',
-                'help' => 'Your institutional affiliations. In a later release an affiliation can be confirmed by the institution or by staff review.',
+                'help' => 'Your institutional affiliations. An affiliation can be confirmed with a work e-mail, by the institution or by staff review.',
                 'fields' => [
                     ['name' => 'organization', 'type' => 'organization', 'label' => 'Institution or organization', 'required' => true, 'columns' => ['id' => 'organization_id', 'text' => 'organization_name_text']],
                     ['name' => 'department', 'type' => 'text', 'label' => 'Department', 'max' => 200],

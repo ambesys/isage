@@ -1,6 +1,7 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import InfoCard from '../../../components/InfoCard.vue';
 defineProps({ represented: Array, claims: Array });
 const statusLabel = { submitted: 'Awaiting review', approved: 'Approved', rejected: 'Not approved', withdrawn: 'Withdrawn' };
 </script>
@@ -8,7 +9,7 @@ const statusLabel = { submitted: 'Awaiting review', approved: 'Approved', reject
 <template>
     <AppLayout title="Organizations">
         <section class="card">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-xl font-semibold">Organizations I represent</h2>
                 <Link href="/app/organizations/propose" class="btn-primary">Register an organization</Link>
             </div>
@@ -18,7 +19,7 @@ const statusLabel = { submitted: 'Awaiting review', approved: 'Approved', reject
                     <Link :href="`/app/org/${o.ulid}`" class="btn-secondary">Open workspace</Link>
                 </li>
             </ul>
-            <p v-else class="mt-4 text-sm text-ink-muted">You don't represent any organization yet. Adding an organization's name to your profile doesn't give you control of its profile; that needs an approved request.</p>
+            <p v-else class="mt-4 text-sm text-ink-muted">You don't represent any organization yet.</p>
         </section>
         <section v-if="claims.length" class="card mt-6">
             <h2 class="text-xl font-semibold">My requests</h2>
@@ -30,5 +31,8 @@ const statusLabel = { submitted: 'Awaiting review', approved: 'Approved', reject
                 </li>
             </ul>
         </section>
+        <template #aside>
+            <InfoCard title="Who controls a page"><p>Naming an organization on your profile does not give you control of its page. That needs an approved request.</p></InfoCard>
+        </template>
     </AppLayout>
 </template>
