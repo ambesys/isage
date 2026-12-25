@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Modules\Membership\Actions\ChangeMembershipStatus;
 use Modules\Membership\Actions\IssueMembership;
@@ -7,6 +8,7 @@ use Modules\Membership\Enums\MembershipStatus;
 use Modules\Membership\Jobs\GenerateCertificate;
 use Modules\Membership\Models\CertificateVerification;
 use Modules\Membership\Services\CertificateRenderer;
+use Modules\Membership\Services\VerificationLookup;
 use Modules\Platform\Services\PublicIdGenerator;
 use Modules\Shared\Enums\PublicIdKind;
 
@@ -143,6 +145,44 @@ it('rate-limits verification lookups per IP', function () {
     }
 
     $this->get('/verify/TEST31')->assertStatus(429);
+});
+
+it('counts one IPv6 network as one visitor', function () {
+    foreach (range(1, 30) as $i) {
+        $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:2::'.dechex($i)])->get('/verify/TEST'.$i)->assertOk();
+    }
+
+    $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:2:ffff::1'])->get('/verify/TEST')->assertStatus(429);
+    $this->withServerVariables(['REMOTE_ADDR' => '2001:db8:1:3::1'])->get('/verify/TEST')->assertOk();
+});
+
+it('ignores forwarded-address headers sent by the visitor', function () {
+    foreach (range(1, 30) as $i) {
+        $this->get('/verify/TEST'.$i, ['X-Forwarded-For' => "198.51.100.{$i}", 'CF-Connecting-IP' => "198.51.100.{$i}", 'X-Real-IP' => "198.51.100.{$i}"])->assertOk();
+    }
+
+    $this->get('/verify/TEST', ['X-Forwarded-For' => '198.51.100.99', 'CF-Connecting-IP' => '198.51.100.99', 'X-Real-IP' => '198.51.100.99'])->assertStatus(429);
+});
+
+it('pauses person and organization lookups site-wide after too many failed ones, but never certificates', function () {
+    $membership = membershipOf(issuedMember());
+    $certificate = $membership->currentCertificate()->value('public_id');
+    $guess = fn (PublicIdKind $kind = PublicIdKind::Person) => '/verify/'.app(PublicIdGenerator::class)->generate($kind);
+    RateLimiter::increment('verify-failed-lookups', 3600, VerificationLookup::FAILED_LOOKUPS_PER_HOUR - 1);
+
+    // Successful, mistyped and certificate lookups do not count.
+    $this->get("/verify/{$membership->public_id}")->assertOk();
+    $this->get('/verify/NOT-AN-ID')->assertOk();
+    $this->get($guess(PublicIdKind::Credential))->assertOk();
+    $this->get($guess())->assertOk();
+
+    $this->get($guess())->assertStatus(429)->assertHeader('Retry-After');
+    $this->get("/verify/{$membership->public_id}")->assertStatus(429);
+    $this->getJson("/api/v1/verify?id={$membership->public_id}")->assertStatus(429);
+    $this->get("/verify/{$certificate}")->assertOk()->assertSee($membership->displayId());
+
+    $this->travel(61)->minutes();
+    $this->get("/verify/{$membership->public_id}")->assertOk();
 });
 
 it('serves the same privacy-filtered payload through the API', function () {

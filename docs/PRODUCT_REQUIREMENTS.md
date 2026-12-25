@@ -522,6 +522,8 @@ Strength (usable IDs measured with the real generator, after all rules):
 | Organization | about 26 billion | about 26,000 | about 3 months per hit; organization names are public anyway |
 | Credential | about 3.7 × 10^22 | about 3.7 × 10^16 | not practical |
 
+Limits count an IPv6 /64 network as one visitor. Site-wide, after 1,000 failed person or organization lookups in an hour those lookups pause, so even many networks together need about 36 days per hit on a person. Certificate lookups are never paused.
+
 A hit on a person's ID shows the category and status, and the name only if the member allows it (D4).
 
 Requirements:

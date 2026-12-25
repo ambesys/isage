@@ -3,6 +3,8 @@
 namespace Modules\Membership\Services;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 use Modules\Membership\Enums\CertificateStatus;
 use Modules\Membership\Enums\MembershipStatus;
 use Modules\Membership\Models\CertificateVerification;
@@ -10,6 +12,7 @@ use Modules\Membership\Models\Membership;
 use Modules\Membership\Models\MembershipCertificate;
 use Modules\Shared\Enums\PublicIdKind;
 use Modules\Shared\Support\PublicId;
+use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 /**
  * Public verification with the D4 privacy rules:
@@ -21,11 +24,27 @@ use Modules\Shared\Support\PublicId;
  */
 class VerificationLookup
 {
+    /**
+     * Site-wide cap on well-formed person and organization IDs that match
+     * nothing: honest typos fail the check character, so these are guesses.
+     * Credential IDs are too long to guess and are never capped, so nobody can
+     * use the cap to stop certificates from being verified.
+     */
+    public const FAILED_LOOKUPS_PER_HOUR = 1000;
+
+    private const FAILED_LOOKUPS_KEY = 'verify-failed-lookups';
+
     /** @return array<string, mixed> */
     public function lookup(string $input, string $via, Request $request): array
     {
         $id = PublicId::normalise($input);
         $kind = PublicId::kindOf($id);
+        $guessable = $kind !== null && $kind !== PublicIdKind::Credential;
+
+        // Applies to known IDs too: answering only those would confirm a guess.
+        if ($guessable && RateLimiter::tooManyAttempts(self::FAILED_LOOKUPS_KEY, self::FAILED_LOOKUPS_PER_HOUR)) {
+            throw new TooManyRequestsHttpException(RateLimiter::availableIn(self::FAILED_LOOKUPS_KEY), 'Too many lookups. Please try again later.');
+        }
 
         $certificate = $kind === PublicIdKind::Credential
             ? MembershipCertificate::query()->with(['membership.type', 'membership.user', 'membership.organization'])->where('public_id', $id)->first()
@@ -42,6 +61,10 @@ class VerificationLookup
             // Anyone can compute the check character, so telling a typo from an unknown ID reveals nothing.
             default => ['found' => false, 'reason' => $kind ? 'not_found' : (PublicId::lookalike($id) ?? 'invalid')],
         };
+
+        if ($guessable && $membership === null && RateLimiter::hit(self::FAILED_LOOKUPS_KEY, 3600) === self::FAILED_LOOKUPS_PER_HOUR) {
+            Log::warning('Verification: the hourly cap on failed lookups was reached. Person and organization lookups are paused.');
+        }
 
         CertificateVerification::query()->create([
             'membership_id' => $membership?->id,

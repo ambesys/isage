@@ -95,7 +95,7 @@ Certificate wording rule: "Member of {brand}". Never "certified", "accredited" o
 
 ```mermaid
 flowchart TD
-  R[Request /verify/ID] --> T{Rate limit<br/>30/min/IP, 300/day}
+  R[Request /verify/ID] --> T{Rate limit<br/>30/min, 300/day per IPv4 or IPv6 /64}
   T -- exceeded --> X[429]
   T --> C{Other case, dashes, or O I L?}
   C -- yes, and valid --> RD[301 to uppercase without dashes]

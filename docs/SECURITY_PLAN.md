@@ -11,7 +11,7 @@
 | Rich text | Markdown subset → sanitized HTML server-side. Links `rel="ugc nofollow noopener"`. |
 | Authorization | Policies on every model. `authorizeResource` in controllers. API Resources whitelist fields. Feature tests for cross-account access on every write route (generated test matrix). |
 | Mass assignment | `$fillable` only, `Model::shouldBeStrict()` in non-prod. |
-| Rate limits | auth 5/min/IP+email · register 3/hour/IP · verify page 30/min · connection requests 20/day · messages 30/hour (stricter for new accounts) · API 60/min/token · DOI lookup 20/hour/user |
+| Rate limits | auth 5/min/IP+email · register 5/hour/IP · verify page 30/min and 300/day (all three count an IPv6 /64 as one visitor), plus a site-wide cap of 1,000 failed person or organization lookups an hour; certificate lookups are never capped · connection requests 20/day · messages 30/hour (stricter for new accounts) · API 60/min/token · DOI lookup 20/hour/user |
 | Bot protection | Cloudflare Turnstile on join/login-after-failures/contact/report. Honeypot fields. Disposable-email blocklist. |
 | Uploads | Validate extension + server-side MIME sniff + size. Images re-encoded (strips EXIF/payloads). PDFs for evidence only (max 10 MB, no active content check via `qpdf --check`/parser). Random storage names. Optional ClamAV on the private disk queue. |
 | File storage | `public_media` (CDN, images only), `private_documents` (bucket with **no** public access, SSE at rest, plus app-level encryption for evidence). Access via 5-min signed URLs after a policy check. Never under `public/`. |

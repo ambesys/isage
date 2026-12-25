@@ -13,6 +13,7 @@ use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Fortify;
 use Modules\Identity\Actions\RegisterIndividual;
 use Modules\Identity\Models\AcademicRole;
+use Modules\Shared\Support\ClientNetwork;
 use Symfony\Component\Intl\Countries;
 
 /**
@@ -40,7 +41,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::confirmPasswordView(fn () => view('auth.confirm-password'));
 
         RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower((string) $request->input(Fortify::username())).'|'.$request->ip());
+            $throttleKey = Str::transliterate(Str::lower((string) $request->input(Fortify::username())).'|'.ClientNetwork::key($request->ip()));
 
             return Limit::perMinute(5)->by($throttleKey);
         });
