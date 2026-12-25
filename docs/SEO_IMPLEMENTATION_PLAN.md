@@ -29,7 +29,7 @@ Resolution order: per-entity override (`seo_metadata`) → entity-type builder (
 | Event / opportunity | approved, not expired. After expiry: stays 200 with "past" label, `noindex` after 90 days | |
 | Directory listing | page 1 of unfiltered + curated filtered landing pages (`/universities`, `/researchers?country=in` only if whitelisted) | arbitrary filter combinations: `noindex,follow`, canonical to base |
 | Search results, auth, `/app`, `/admin`, `/verify/*` | never (verify configurable) | `noindex` + `X-Robots-Tag` |
-| Staging | never | basic auth + `noindex` header + `Disallow: /` |
+| Staging | never | Cloudflare Access login + `noindex` header |
 
 `is_indexable` is **materialised** on each entity, recomputed by listeners on relevant events plus a nightly sweep. Sitemaps, the robots meta tag and search all read this single flag.
 

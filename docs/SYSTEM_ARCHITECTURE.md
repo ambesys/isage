@@ -304,5 +304,5 @@ brew install meilisearch      # only from Phase 4b
 |---|---|---|
 | local | Development | Seeded *demo* records clearly flagged `is_demo = 1` |
 | testing | CI / Pest | SQLite in-memory for unit tests; MySQL 8.4 service for feature/constraint tests (FULLTEXT, `FOR UPDATE`) |
-| staging | Pre-release, ORCID **sandbox**, Crossref test | Anonymised or demo data only; `noindex` everywhere + HTTP basic auth |
+| staging | Pre-release, ORCID **sandbox**, Crossref test | Anonymised or demo data only; `noindex` everywhere + Cloudflare Access login |
 | production | Live | Real data; demo seeders refused (`app()->isProduction()` guard) |
