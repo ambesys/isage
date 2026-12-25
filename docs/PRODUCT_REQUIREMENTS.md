@@ -500,8 +500,8 @@ Amended 2026-12-24. Replaces prefixed, sequential membership numbers.
 
 | Kind | Format | Issued |
 |---|---|---|
-| Person | 4-4-4 (11 random characters + check) | When the member's email is verified |
-| Organization (all types) | 3-3-3 (8 random + check), never starting with 0 | On an approved claim or membership, never for unclaimed ROR imports |
+| Person | 3-3-3 (8 random characters + check), never starting with 0 | When the member's email is verified |
+| Organization (all types) | 4-4 (7 random + check) | On an approved claim or membership, never for unclaimed ROR imports |
 | Credential (certificates, badges, recognitions, awards, attendance) | 4-4-4-4 (15 random + check) | With each credential |
 
 - Alphabet: Crockford Base32 (0-9 and A-Z without I, L, O and U), uppercase. The last character is a Luhn mod 32 check.
@@ -512,6 +512,17 @@ Amended 2026-12-24. Replaces prefixed, sequential membership numbers.
 - The category follows the member's primary role or the organization's type. Changes go in the audit log. Certificates keep the category printed at issue.
 - Label: "iSage ID" for people and organizations (the short name comes from the brand settings), "Certificate ID" for certificates.
 - ROR, ISSN, ORCID and DOI identifiers are stored alongside and never replaced.
+- Profiles are shared by username address (`/profile/{username}`). The iSage ID is for verification.
+
+Strength (usable IDs measured with the real generator, after all rules):
+
+| Kind | Usable IDs | Guesses per hit with 1 million issued | One address at 300 a day |
+|---|---|---|---|
+| Person | about 870 billion | about 870,000 | about 8 years per hit |
+| Organization | about 26 billion | about 26,000 | about 3 months per hit; organization names are public anyway |
+| Credential | about 3.7 × 10^22 | about 3.7 × 10^16 | not practical |
+
+A hit on a person's ID shows the category and status, and the name only if the member allows it (D4).
 
 Requirements:
 
@@ -552,7 +563,7 @@ Two actions (2026-12-24):
 
 Public verification route:
 
-/verify/{ID}, for people, organizations and credentials. The kind is detected from the length, and the check character is validated before any lookup. Any case or dashes redirect (301) to uppercase without dashes. ROR and ORCID IDs are recognised and named as such.
+/verify/{ID}, for people, organizations and credentials. The kind is detected from the length, and the check character is validated before any lookup. Any case or dashes redirect (301) to uppercase without dashes. ROR IDs, ORCID iDs and ISSNs are recognised and named as such.
 
 Display:
 

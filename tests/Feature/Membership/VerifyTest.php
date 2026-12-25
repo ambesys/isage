@@ -104,13 +104,15 @@ it('answers unknown and mistyped IDs with the same status code', function () {
     expect(CertificateVerification::query()->latest('id')->value('result'))->toBe('invalid');
 });
 
-it('recognises ROR and ORCID IDs', function (string $input, string $message) {
+it('recognises ROR, ORCID and ISSN identifiers', function (string $input, string $message) {
     $this->get('/verify/'.$input)->assertOk()->assertSee($message);
     $this->followingRedirects()->get('/verify?id='.urlencode('https://example.test/'.$input))->assertSee($message);
 })->with([
     ['03yrm5c26', 'This looks like a ROR ID'],
     ['0000-0002-1825-0097', 'This looks like an ORCID iD'],
     ['0000-0002-1694-233X', 'This looks like an ORCID iD'],
+    ['2434-561X', 'This looks like an ISSN'],
+    ['0378-5955', 'This looks like an ISSN'],
 ]);
 
 it('logs lookups without storing the raw ID or IP', function () {

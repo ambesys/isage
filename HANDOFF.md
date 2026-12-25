@@ -24,7 +24,7 @@ An **independent international academic network**: free membership, academic pro
 |---|---|
 | D1 | Public pages are **Blade, server-rendered** (only 0.25 kB JS). Member area `/app` and admin `/admin` use **Inertia v3 + Vue 3**. **Inertia SSR is off** (no Node process in production). |
 | D2 | Custom admin built with Inertia + Vue (not Filament). |
-| D3 | **Amended 2026-12-24.** Random, permanent public IDs (Crockford Base32 + Luhn mod 32 check): organization 3-3-3, person 4-4-4, credential 4-4-4-4. No prefix, category or year. Category is a field that follows the primary role. Never reused. |
+| D3 | **Amended 2026-12-24.** Random, permanent public IDs (Crockford Base32 + Luhn mod 32 check): person 3-3-3, organization 4-4, credential 4-4-4-4. No prefix, category or year. Category is a field that follows the primary role. Never reused. |
 | D4 | **Amended 2026-12-24.** `/verify/{ID}` shows a person's name only if they allow it; a credential ID shows the name printed on it; a replaced credential shows "replaced" only. Rate-limited. |
 | D5 | Journals and publishers are bibliographic venue records (ISSN-keyed) that can be *claimed* and linked to an organization profile. |
 | D6 | Unclaimed venue pages are noindex and kept out of sitemaps. |

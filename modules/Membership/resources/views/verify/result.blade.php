@@ -18,9 +18,13 @@
                         <p class="text-lg font-semibold">This looks like an ORCID iD</p>
                         <p class="mt-2 text-sm text-ink-muted">ORCID iDs identify researchers and are not issued by {{ brand('name') }}. You can look it up at <a href="https://orcid.org/" rel="noopener nofollow" class="text-brand underline">orcid.org</a>.</p>
                         @break
+                    @case('issn')
+                        <p class="text-lg font-semibold">This looks like an ISSN</p>
+                        <p class="mt-2 text-sm text-ink-muted">ISSNs identify journals and are not issued by {{ brand('name') }}. You can look it up at <a href="https://portal.issn.org/" rel="noopener nofollow" class="text-brand underline">portal.issn.org</a>.</p>
+                        @break
                     @case('invalid')
                         <p class="text-lg font-semibold">This is not a valid ID</p>
-                        <p class="mt-2 text-sm text-ink-muted">Check it for typing mistakes. {{ id_label() }}s have 9 or 12 characters and certificate IDs have 16.</p>
+                        <p class="mt-2 text-sm text-ink-muted">Check it for typing mistakes. {{ id_label() }}s have 9 characters for people and 8 for organizations, and certificate IDs have 16.</p>
                         @break
                     @default
                         <p class="text-lg font-semibold">Nothing found with this ID</p>

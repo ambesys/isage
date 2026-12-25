@@ -39,16 +39,17 @@ final class PublicId
     }
 
     /**
-     * At least 2 letters and 2 digits. Organization IDs never start with 0,
-     * because every 9-character ROR ID does. ORCID iDs cannot collide with
-     * credential IDs: they contain at most one letter (X).
+     * At least 2 letters and 2 digits. Person IDs never start with 0, because
+     * every ROR ID does and is also 9 characters long. ISSNs and ORCID iDs
+     * cannot collide with organization and credential IDs of the same length:
+     * they contain at most one letter (X).
      */
     public static function wellFormed(PublicIdKind $kind, string $id): bool
     {
         $digits = strlen((string) preg_replace('/\D/', '', $id));
 
         return $digits >= 2 && strlen($id) - $digits >= 2
-            && ! ($kind === PublicIdKind::Organization && $id[0] === '0');
+            && ! ($kind === PublicIdKind::Person && $id[0] === '0');
     }
 
     public static function checkCharacter(string $body): string
@@ -70,7 +71,7 @@ final class PublicId
         return self::ALPHABET[($base - $sum % $base) % $base];
     }
 
-    /** Grouped for people to read: 3-3-3, 4-4-4 or 4-4-4-4. */
+    /** Grouped for people to read: person 3-3-3, organization 4-4, credential 4-4-4-4. */
     public static function display(string $id): string
     {
         $kind = PublicIdKind::forLength(strlen($id));
@@ -78,12 +79,13 @@ final class PublicId
         return $kind === null ? $id : implode('-', str_split($id, $kind->groupSize()));
     }
 
-    /** "ror" or "orcid" when a normalised value has the shape of one of those. */
+    /** "ror", "orcid" or "issn" when a normalised value has the shape of one of those. */
     public static function lookalike(string $id): ?string
     {
         return match (1) {
             preg_match('/^0[0-9A-HJKMNP-TV-Z]{6}\d{2}$/', $id) => 'ror',
             preg_match('/^\d{15}[\dX]$/', $id) => 'orcid',
+            preg_match('/^\d{7}[\dX]$/', $id) => 'issn',
             default => null,
         };
     }

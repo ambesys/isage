@@ -16,6 +16,8 @@
 Branch `isage-public-ids`. **Merge only after the MySQL concurrency test passes in CI.** This replaces the numbering, `?c=` links and number formats described under Phase 2 below.
 
 - **IDs:** `PublicId` (format, check character) in Shared; `PublicIdGenerator`, `PublicIdAllocator` and the `public_ids` register in Platform. Rules are in PRD 4.3.
+- **Lengths changed 2026-12-25 (owner):** person 3-3-3, organization 4-4, credential 4-4-4-4. Person IDs, not organization IDs, now avoid a leading 0 (ROR). `/verify` also recognises ISSNs, which look like 4-4 IDs. Strength table in PRD 4.3.
+- **Open:** the lookup limit counts each IPv6 address separately, so one connection can get round it. Group by /64 before launch (awaiting approval).
 - **Certificates:** Rebuild keeps the ID, issue date and category. Replace gives a new ID, and the old one shows "replaced" only. A failed rebuild leaves the old PDF in place.
 - **Category:** follows the primary role or organization type, audited as `membership.category_changed`.
 - **Fixed:** `membership:backfill` skips unclaimed ROR imports (D6), and issuing to one is refused.
@@ -24,7 +26,7 @@ Branch `isage-public-ids`. **Merge only after the MySQL concurrency test passes 
 - **Found by running on MySQL:** two processes drawing the same ID could deadlock, so issuing now retries. The old concurrency worker also exited with success after an error; it now fails.
 - **Accepted:** Luhn mod 32 does not catch a swapped neighbouring 0 and Z.
 
-Tests: SQLite 304 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed. MySQL 8.4 in CI: not run yet. Larastan, Pint and build OK.
+Tests: SQLite 307 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed before the length change, not rerun since. MySQL 8.4 in CI: not run yet. Larastan, Pint and build OK.
 
 ## Decisions and additions (2026-12-24)
 

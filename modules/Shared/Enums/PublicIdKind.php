@@ -16,8 +16,8 @@ enum PublicIdKind: string
     public function length(): int
     {
         return match ($this) {
-            self::Organization => 9,
-            self::Person => 12,
+            self::Organization => 8,
+            self::Person => 9,
             self::Credential => 16,
         };
     }
@@ -25,7 +25,7 @@ enum PublicIdKind: string
     /** Characters between dashes when the ID is displayed. */
     public function groupSize(): int
     {
-        return $this === self::Organization ? 3 : 4;
+        return $this === self::Person ? 3 : 4;
     }
 
     public static function forLength(int $length): ?self

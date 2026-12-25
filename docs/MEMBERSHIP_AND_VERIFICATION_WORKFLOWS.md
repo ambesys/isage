@@ -100,7 +100,7 @@ flowchart TD
   T --> C{Other case, dashes, or O I L?}
   C -- yes, and valid --> RD[301 to uppercase without dashes]
   C -- no --> K{Length and check character}
-  K -- ROR or ORCID pattern --> F[200: 'This looks like a ROR ID / ORCID iD']
+  K -- ROR, ORCID or ISSN pattern --> F[200: 'This looks like a ROR ID / ORCID iD / ISSN']
   K -- invalid --> I[200: 'This is not a valid ID']
   K -- 9 or 12 --> H[Person or organization]
   K -- 16 --> CR[Credential]

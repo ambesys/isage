@@ -23,18 +23,18 @@ it('generates well-formed IDs of every kind', function (PublicIdKind $kind, stri
     }
     expect(array_unique($ids))->toHaveCount(1000);
 
-    if ($kind === PublicIdKind::Organization) {
+    if ($kind === PublicIdKind::Person) {
         expect(array_filter($ids, fn ($id) => $id[0] === '0'))->toBe([]);
     }
 })->with([
-    [PublicIdKind::Organization, '/^\w{3}-\w{3}-\w{3}$/'],
-    [PublicIdKind::Person, '/^\w{4}-\w{4}-\w{4}$/'],
+    [PublicIdKind::Organization, '/^\w{4}-\w{4}$/'],
+    [PublicIdKind::Person, '/^\w{3}-\w{3}-\w{3}$/'],
     [PublicIdKind::Credential, '/^\w{4}-\w{4}-\w{4}-\w{4}$/'],
 ]);
 
 it('detects every single-character error, and every neighbour swap except 0 and Z', function () {
     $alphabet = str_split(PublicId::ALPHABET);
-    $body = '7K3M9QX2RTB';
+    $body = '7K3M9QX2';
     $check = PublicId::checkCharacter($body);
 
     foreach (range(0, strlen($body) - 1) as $i) {
@@ -61,9 +61,9 @@ it('reads O as 0 and I or L as 1, and ignores spaces and any kind of dash', func
     expect(PublicId::normalise(" oil-7k3m\u{2013}ab "))->toBe('0117K3MAB');
 });
 
-it('rejects organization IDs that start with 0 and IDs without 2 letters and 2 digits', function (string $body) {
+it('rejects person IDs that start with 0 and IDs without 2 letters and 2 digits', function (string $body) {
     expect(PublicId::kindOf($body.PublicId::checkCharacter($body)))->toBeNull();
-})->with(['0AB12CD3', 'ABCDEFGH', '12345678901', 'ABCDEFGHJKM']);
+})->with(['0AB12CD3', 'ABCDEFGH', '12345678', 'ABCDEFG', '1234567']);
 
 it('blocks offensive words, including digit lookalikes', function (string $id, bool $blocked) {
     expect(PublicIdGenerator::offensive($id))->toBe($blocked);
