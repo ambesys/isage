@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useForm, usePage, router } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
 const props = defineProps({ membership: Object, manage: Boolean, organization: Object, shareUrl: String });
@@ -24,12 +25,12 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
 
 <template>
     <AppLayout :title="organization ? `${organization.name}: membership` : 'Membership'">
-        <div v-if="!m" class="card max-w-2xl text-sm text-ink-muted">
+        <div v-if="!m" class="card text-sm text-ink-muted">
             <p v-if="organization">This organization receives its {{ idLabel }} once its claim has been approved.</p>
             <p v-else>Your membership is being set up. Confirm your e-mail address to receive your {{ idLabel }}.</p>
         </div>
 
-        <div v-else class="grid max-w-4xl gap-6">
+        <div v-else class="grid grid-cols-1 gap-6">
             <section class="card" aria-labelledby="card-h">
                 <h2 id="card-h" class="sr-only">Membership details</h2>
                 <div class="flex flex-wrap items-start justify-between gap-4">
@@ -71,7 +72,7 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
 
             <section v-if="manage" class="card" aria-labelledby="set-h">
                 <h2 id="set-h" class="text-xl font-semibold">Verification page and printed name</h2>
-                <form class="mt-4 space-y-4" @submit.prevent="save">
+                <form class="mt-4 max-w-form space-y-4" @submit.prevent="save">
                     <template v-if="!organization">
                         <Field v-model="form.public_name_on_verify" type="checkbox" label="Show my name on the public verification page" />
                         <p class="-mt-3 text-sm text-ink-muted">Off by default. When off, people who look up your {{ idLabel }} only see that the membership is valid. People who scan the QR code or enter the ID of your certificate always see the name printed on it.</p>
@@ -81,13 +82,19 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
                     <button class="btn-primary" :disabled="form.processing">Save</button>
                 </form>
             </section>
-
-            <section v-if="m.history.length" class="card" aria-labelledby="hist-h">
-                <h2 id="hist-h" class="text-xl font-semibold">History</h2>
+        </div>
+        <template #aside>
+            <InfoCard title="Your two IDs">
+                <p><strong class="text-ink">{{ idLabel }}:</strong> permanent. It identifies {{ organization ? 'the organization' : 'you' }} and never changes.</p>
+                <p><strong class="text-ink">Certificate ID:</strong> identifies one certificate. Its QR code opens the current status.</p>
+            </InfoCard>
+            <InfoCard title="What it means"><p>Membership confirms registration only. It is not an academic qualification. <a href="/membership" class="text-brand underline">How membership works</a></p></InfoCard>
+            <section v-if="m?.history.length" class="card" aria-labelledby="hist-h">
+                <h2 id="hist-h" class="eyebrow">History</h2>
                 <ul class="mt-3 space-y-1 text-sm">
                     <li v-for="(h, i) in m.history" :key="i"><span class="text-ink-subtle">{{ h.at }}</span> · {{ h.to }} <span class="text-ink-muted">({{ h.reason }})</span></li>
                 </ul>
             </section>
-        </div>
+        </template>
     </AppLayout>
 </template>

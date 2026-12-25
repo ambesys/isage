@@ -1,6 +1,7 @@
 <script setup>
-import { router } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import InfoCard from '../../../components/InfoCard.vue';
 import EmptyState from '../../../components/EmptyState.vue';
 import Pagination from '../../../components/Pagination.vue';
 
@@ -10,8 +11,7 @@ const open = (n) => router.post(`/app/notifications/${n.id}/read`);
 
 <template>
     <AppLayout title="Notifications">
-        <div class="mb-4 flex flex-wrap justify-between gap-3">
-            <a href="/app/settings/notifications" class="text-sm text-brand underline">Notification settings</a>
+        <div class="mb-4 flex justify-end empty:hidden">
             <button v-if="notifications.data.some((n) => !n.read)" type="button" class="btn-secondary" @click="router.post('/app/notifications/read-all', {}, { preserveScroll: true })">Mark all as read</button>
         </div>
         <ul class="space-y-3">
@@ -26,5 +26,8 @@ const open = (n) => router.post(`/app/notifications/${n.id}/read`);
         </ul>
         <EmptyState v-if="!notifications.data.length" art="bell" text="You have no notifications. News about your membership and verification requests appears here." />
         <Pagination :links="notifications.links" />
+        <template #aside>
+            <InfoCard title="Choose what you hear about"><p><Link href="/app/settings/notifications" class="text-brand underline">Notification settings</Link> cover e-mail and in-app messages. Security messages are always sent.</p></InfoCard>
+        </template>
     </AppLayout>
 </template>

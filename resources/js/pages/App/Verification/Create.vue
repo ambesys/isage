@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { useForm, Link } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
 const props = defineProps({ targets: Object, types: Array, orcidEnabled: Boolean });
@@ -22,7 +23,7 @@ const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.err
 
 <template>
     <AppLayout title="Verify an item">
-        <form class="card max-w-2xl space-y-5" @submit.prevent="submit">
+        <form class="form-card space-y-5" @submit.prevent="submit">
             <Field v-model="docs.claim_type" type="select" label="What would you like verified?" :options="types" @update:model-value="docs.target = null; method = 'documents'" />
             <Field v-model="docs.target" type="select" label="Which item on your profile?" :options="items.map((i) => ({ value: i.ulid, label: i.label }))" placeholder="Choose an item" :error="errors.target" />
             <p v-if="!items.length" class="text-sm text-ink-muted">You have no items of this kind yet. <Link href="/app/profile" class="text-brand underline">Add them to your profile</Link> first.</p>
@@ -51,5 +52,12 @@ const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.err
             <p class="text-xs text-ink-subtle">ORCID iD verification will be available once the platform's ORCID integration is enabled.</p>
             <button class="btn-primary" :disabled="!docs.target || docs.processing || email.processing || confirm.processing">Continue</button>
         </form>
+        <template #aside>
+            <InfoCard title="How a check works">
+                <ol class="list-decimal space-y-1.5 pl-5"><li>You choose one item on your profile.</li><li>You confirm a work e-mail, ask the institution or upload documents.</li><li>The item gets a badge that says what was checked, how and when.</li></ol>
+                <p><a href="/verification-policy" class="text-brand underline">How we verify</a></p>
+            </InfoCard>
+            <InfoCard title="Your documents"><p>Encrypted, seen only by verification staff and deleted after the decision.</p></InfoCard>
+        </template>
     </AppLayout>
 </template>

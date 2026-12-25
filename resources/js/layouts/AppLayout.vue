@@ -23,7 +23,11 @@ const brandName = computed(() => page.props.platform.settings.brand.name);
         <main id="main" class="container-page py-8 pb-28 lg:pb-12">
             <h1 class="mb-6 text-3xl font-semibold">{{ title }}</h1>
             <FlashMessages />
-            <slot />
+            <div v-if="$slots.aside" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <div class="min-w-0"><slot /></div>
+                <aside class="min-w-0 space-y-5 lg:sticky lg:top-22"><slot name="aside" /></aside>
+            </div>
+            <slot v-else />
         </main>
     </div>
 </template>

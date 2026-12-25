@@ -3,11 +3,12 @@
     'description' => \Illuminate\Support\Str::limit(trim($organization->type->name.' in '.implode(', ', array_filter([$organization->city, $organization->countryName()])).'. '.($organization->description ?? '')), 160),
     'canonical' => route('organizations.show', $organization->slug),
     'robots' => $robots,
+    'tinted' => true,
 ])
 
 @section('content')
-    <div class="border-b border-line bg-paper-alt">
-        <div class="container-page flex flex-col gap-6 py-10 sm:flex-row sm:items-center">
+    <div class="container-page space-y-6 py-8">
+        <header class="card p-2"><div class="seal-frame flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
             @if ($organization->logo)
                 <img src="{{ $organization->logo->url() }}" alt="Logo of {{ $organization->official_name }}" class="h-24 w-24 rounded-md border border-line bg-paper object-contain p-2">
             @endif
@@ -19,31 +20,33 @@
                     {{ ! $claimed ? 'Unclaimed profile · information from ROR' : ($organization->verification_status === 'verified' ? 'Verified organization' : 'Profile approved · verification pending') }}
                 </p>
             </div>
-        </div>
-    </div>
+        </div></header>
 
-    <div class="container-page grid gap-8 py-10 lg:grid-cols-3">
-        <div class="space-y-8 lg:col-span-2">
+        <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div class="min-w-0 space-y-6">
+            @if ($claimed && ! $organization->description && ! ($organization->type->hasSection('departments') && $organization->departments->isNotEmpty()))
+                <p class="card text-ink-muted">This organization has not added a description yet.</p>
+            @endif
             @unless ($claimed)
-                <section aria-labelledby="unclaimed">
+                <section class="card" aria-labelledby="unclaimed">
                     <h2 id="unclaimed" class="text-xl font-semibold">About this page</h2>
-                    <p class="mt-3 text-ink-muted">A member named this organization on their profile. The details come from ROR, a public registry of research organizations. Nobody at the organization has confirmed them or manages this page yet.</p>
+                    <p class="mt-3 max-w-reading text-ink-muted">A member named this organization on their profile. The details come from ROR, a public registry of research organizations. Nobody at the organization has confirmed them or manages this page yet.</p>
                 </section>
             @endunless
 
             @if ($organization->description)
-                <section aria-labelledby="about">
+                <section class="card" aria-labelledby="about">
                     <h2 id="about" class="text-xl font-semibold">About</h2>
-                    <p class="mt-3 whitespace-pre-line text-ink-muted">{{ $organization->description }}</p>
+                    <p class="mt-3 max-w-reading whitespace-pre-line text-ink-muted">{{ $organization->description }}</p>
                 </section>
             @endif
 
             @if ($organization->type->hasSection('departments') && $organization->departments->isNotEmpty())
-                <section aria-labelledby="units">
+                <section class="card" aria-labelledby="units">
                     <h2 id="units" class="text-xl font-semibold">Faculties, departments &amp; units</h2>
-                    <ul class="mt-3 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-paper">
+                    <ul class="mt-1 divide-y divide-line">
                         @foreach ($organization->departments as $department)
-                            <li class="p-4">
+                            <li class="py-4 last:pb-0">
                                 <p class="font-semibold">{{ $department->name }}</p>
                                 <p class="text-xs text-ink-subtle">{{ \Modules\Organizations\Models\OrganizationDepartment::KINDS[$department->kind] ?? $department->kind }}</p>
                                 @if ($department->description)<p class="mt-1 text-sm text-ink-muted">{{ $department->description }}</p>@endif
@@ -54,7 +57,7 @@
             @endif
         </div>
 
-        <aside class="space-y-6">
+        <aside class="min-w-0 space-y-6">
             <section class="card">
                 <h2 class="eyebrow">Details</h2>
                 <dl class="mt-3 space-y-2 text-sm">
@@ -77,5 +80,6 @@
             </section>
             <p class="text-xs text-ink-subtle">Listing an organization does not mean endorsement, accreditation or a quality rating.</p>
         </aside>
+        </div>
     </div>
 @endsection

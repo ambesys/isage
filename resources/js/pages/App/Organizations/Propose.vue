@@ -1,6 +1,7 @@
 <script setup>
 import { useForm } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
 const props = defineProps({ types: Array, countries: Object });
@@ -14,9 +15,8 @@ const typeOptions = props.types.map((t) => ({ value: t.id, label: t.name }));
 
 <template>
     <AppLayout title="Register an organization">
-        <p class="mb-6 max-w-2xl text-sm text-ink-muted">The organization profile stays private until our staff approve your request. Once approved, you become its owner and can add other representatives.</p>
         <form class="space-y-6" @submit.prevent="form.post('/app/organizations')">
-            <section class="card space-y-5">
+            <section class="form-card space-y-5">
                 <h2 class="text-xl font-semibold">Organization</h2>
                 <Field v-model="form.official_name" label="Official name" required :error="form.errors.official_name" />
                 <div class="grid gap-5 sm:grid-cols-2">
@@ -34,7 +34,7 @@ const typeOptions = props.types.map((t) => ({ value: t.id, label: t.name }));
                 </div>
                 <Field v-model="form.description" type="textarea" label="Description" :maxlength="5000" :error="form.errors.description" />
             </section>
-            <section class="card space-y-5">
+            <section class="form-card space-y-5">
                 <h2 class="text-xl font-semibold">Your authority</h2>
                 <Field v-model="form.claimant_position" label="Your position at this organization" required :error="form.errors.claimant_position" />
                 <Field v-model="form.claimant_work_email" type="email" label="Your work e-mail at this organization" help="An address on the organization's own domain makes review faster. It is not shown publicly." :error="form.errors.claimant_work_email" />
@@ -44,5 +44,11 @@ const typeOptions = props.types.map((t) => ({ value: t.id, label: t.name }));
             </section>
             <button class="btn-primary" :disabled="form.processing">Submit for review</button>
         </form>
+        <template #aside>
+            <InfoCard title="What happens next">
+                <ol class="list-decimal space-y-1.5 pl-5"><li>Our staff review your request.</li><li>The organization profile stays private until they approve it.</li><li>You then become its owner and can add other representatives.</li></ol>
+            </InfoCard>
+            <InfoCard title="What helps the review"><p>A work e-mail address on the organization's own domain, and its official website.</p></InfoCard>
+        </template>
     </AppLayout>
 </template>

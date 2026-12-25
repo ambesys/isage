@@ -5,6 +5,7 @@
 import { ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import InfoCard from '../../../components/InfoCard.vue';
 import EmptyState from '../../../components/EmptyState.vue';
 import Field from '../../../components/Field.vue';
 import OrgPicker from '../../../components/OrgPicker.vue';
@@ -36,9 +37,7 @@ const inputType = (t) => ({ month: 'month', year: 'number', url: 'url' })[t] ?? 
 
 <template>
     <AppLayout :title="section.title">
-        <p class="mb-2 text-sm"><Link href="/app/profile" class="text-brand underline">← Back to profile</Link></p>
-        <p v-if="section.help" class="mb-4 text-sm text-ink-muted">{{ section.help }}</p>
-        <p class="mb-6 text-sm text-ink-subtle">Visible to: <strong>{{ section.visibility }}</strong> (change on the profile page).</p>
+        <p class="mb-4 text-sm"><Link href="/app/profile" class="text-brand underline">← Back to profile</Link></p>
 
         <ul v-if="items.length" class="mb-6 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-paper">
             <li v-for="item in items" :key="item.ulid" class="flex items-start justify-between gap-4 p-4">
@@ -59,7 +58,7 @@ const inputType = (t) => ({ month: 'month', year: 'number', url: 'url' })[t] ?? 
 
         <button v-if="!editing && items.length" type="button" class="btn-primary" @click="openNew">Add {{ section.itemLabel.toLowerCase() }}</button>
 
-        <form v-if="editing" class="card space-y-5" @submit.prevent="submit">
+        <form v-if="editing" class="form-card space-y-5" @submit.prevent="submit">
             <h2 class="text-xl font-semibold">{{ editing === 'new' ? `Add ${section.itemLabel.toLowerCase()}` : `Edit ${section.itemLabel.toLowerCase()}` }}</h2>
             <template v-for="f in section.fields" :key="f.name">
                 <OrgPicker v-if="f.type === 'organization'" v-model="form[f.name]" :label="f.label" :required="f.required" :error="err(f.name)" />
@@ -74,5 +73,12 @@ const inputType = (t) => ({ month: 'month', year: 'number', url: 'url' })[t] ?? 
                 <button type="button" class="btn-secondary" @click="editing = null">Cancel</button>
             </div>
         </form>
+        <template #aside>
+            <InfoCard v-if="section.help" title="About this section"><p>{{ section.help }}</p></InfoCard>
+            <InfoCard title="Who sees this"><p><strong class="text-ink">{{ section.visibility }}</strong> · <a href="/app/profile#h-sections" class="text-brand underline">Change</a></p></InfoCard>
+            <InfoCard v-if="section.verifiable" title="Getting it verified">
+                <p>Entries are marked "Self-reported" until one is checked. Once saved, you can <Link href="/app/verification/new" class="text-brand underline">ask us to verify it</Link>.</p>
+            </InfoCard>
+        </template>
     </AppLayout>
 </template>

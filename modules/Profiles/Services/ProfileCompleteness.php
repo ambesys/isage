@@ -14,7 +14,7 @@ use Modules\Profiles\Models\ProfessionalExperience;
  */
 class ProfileCompleteness
 {
-    /** @return array<int, array{key: string, label: string, done: bool, weight: int}> */
+    /** @return array<int, array{key: string, label: string, done: bool, weight: int, href: string}> */
     public function checklist(IndividualProfile $profile): array
     {
         $userId = $profile->user_id;
@@ -29,7 +29,9 @@ class ProfileCompleteness
             ['key' => 'qualification', 'label' => 'Add an academic qualification', 'done' => AcademicQualification::query()->where('user_id', $userId)->exists(), 'weight' => 15],
         ];
 
-        return $items;
+        $place = ['headline' => '#h-basics', 'bio' => '#h-basics', 'photo' => '#h-photo', 'country' => '#h-basics', 'affiliation' => '/affiliations', 'interests' => '#h-interests', 'qualification' => '/qualifications'];
+
+        return array_map(fn (array $item) => $item + ['href' => '/app/profile'.$place[$item['key']]], $items);
     }
 
     public function refresh(IndividualProfile $profile): int

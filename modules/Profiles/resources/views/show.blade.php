@@ -3,11 +3,12 @@
     'description' => \Illuminate\Support\Str::limit(trim(($headline ? $headline.'. ' : '').($location ? 'Based in '.$location.'. ' : '').'Academic profile on '.brand('name').'.'), 160),
     'canonical' => route('profiles.show', $profile->username),
     'robots' => $robots ?? null,
+    'tinted' => true,
 ])
 
 @section('content')
     @isset($previewAs)
-        <div class="border-b border-warn bg-paper-alt">
+        <div class="border-b border-warn bg-paper">
             <div class="container-page flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
                 <p><strong>Preview:</strong> this is how your profile looks to
                     {{ ['public' => 'visitors who are not signed in', 'member' => 'signed-in members', 'connection' => 'your connections'][$previewAs] }}.</p>
@@ -29,53 +30,59 @@
             </div>
         </div>
     @else
-    <div class="border-b border-line bg-paper-alt">
-        <div class="container-page flex flex-col gap-6 py-10 sm:flex-row sm:items-center">
+    <div class="container-page space-y-6 py-8">
+        <header class="card p-2"><div class="seal-frame flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
             @if ($photo_url)
-                <img src="{{ $photo_url }}" alt="Photo of {{ $name }}" width="128" height="128" class="h-32 w-32 rounded-full border border-line object-cover">
+                <img src="{{ $photo_url }}" alt="Photo of {{ $name }}" width="128" height="128" class="size-28 shrink-0 rounded-full border border-line object-cover">
             @else
-                <span aria-hidden="true" class="flex h-32 w-32 items-center justify-center rounded-full bg-brand font-serif text-4xl font-semibold text-white">
+                <span aria-hidden="true" class="flex size-28 shrink-0 items-center justify-center rounded-full bg-brand font-serif text-4xl font-semibold text-white">
                     {{ mb_strtoupper(mb_substr($profile->given_name, 0, 1).mb_substr((string) $profile->family_name, 0, 1)) }}
                 </span>
             @endif
-            <div>
+            <div class="min-w-0 flex-1 break-words">
                 <h1 class="text-3xl font-semibold sm:text-4xl">{{ $name }}</h1>
                 @if ($headline)<p class="mt-2 text-lg text-ink-muted">{{ $headline }}</p>@endif
                 <p class="mt-2 text-sm text-ink-subtle">
                     {{ implode(' · ', array_filter([$primary_role, $location ?: null, 'Member since '.$member_since])) }}
                 </p>
-                <p class="mt-3 inline-flex items-center gap-1 rounded-full border border-line bg-paper px-3 py-1 text-xs text-ink-muted" title="Each verified item shows exactly what was confirmed. Everything else is self-reported.">
+                <p class="mt-3 text-sm text-ink-muted" title="Each verified item shows exactly what was confirmed. Everything else is self-reported.">
                     {{ $verification_summary }} · other details self-reported
                 </p>
             </div>
-        </div>
-    </div>
+            @if ($viewer->isOwner)
+                <a href="{{ route('app.profile.edit') }}" class="btn-primary self-start sm:self-center">Edit profile</a>
+            @endif
+        </div></header>
 
-    <div class="container-page grid gap-8 py-10 lg:grid-cols-3">
-        <div class="space-y-8 lg:col-span-2">
+        <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div class="min-w-0 space-y-6">
             @forelse (collect($sections)->whereNotIn('key', ['roles', 'interests', 'links', 'contact']) as $section)
-                <section aria-labelledby="s-{{ $section['key'] }}">
+                <section class="card" aria-labelledby="s-{{ $section['key'] }}">
                     <h2 id="s-{{ $section['key'] }}" class="text-xl font-semibold">{{ $section['label'] }}</h2>
                     @if (isset($section['text']))
-                        <p class="mt-3 whitespace-pre-line text-ink-muted">{{ $section['text'] }}</p>
+                        <p class="mt-3 max-w-reading whitespace-pre-line text-ink-muted">{{ $section['text'] }}</p>
                     @endif
                     @if (isset($section['items']))
-                        <ul class="mt-3 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-paper">
+                        <ul class="mt-1 divide-y divide-line">
                             @foreach ($section['items'] as $item)
-                                <li class="p-4">
-                                    <p class="font-semibold">{{ $item['title'] }}</p>
-                                    @if (! empty($item['linked_org']))
-                                        <p class="text-sm text-ink-muted"><a href="{{ route('organizations.show', $item['linked_org']['slug']) }}" class="text-brand underline">{{ $item['subtitle'] }}</a></p>
-                                    @elseif ($item['subtitle'])
-                                        <p class="text-sm text-ink-muted">{{ $item['subtitle'] }}</p>
-                                    @endif
-                                    @if ($item['meta'])<p class="text-xs text-ink-subtle">{{ $item['meta'] }}</p>@endif
-                                    @if (! empty($item['body']))<p class="mt-2 text-sm text-ink-muted">{{ $item['body'] }}</p>@endif
-                                    @foreach ($item['badges'] ?? [] as $badge)
-                                        <p class="mt-2 inline-flex rounded-full border border-ok px-2 py-0.5 text-xs text-ok">{{ $badge }}</p>
-                                    @endforeach
-                                    @if (! empty($item['self_reported']))
-                                        <p class="mt-1 text-xs text-ink-subtle">Self-reported</p>
+                                <li class="flex flex-col gap-2 py-4 last:pb-0 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                                    <div class="min-w-0 break-words">
+                                        <p class="font-semibold">{{ $item['title'] }}</p>
+                                        @if (! empty($item['linked_org']))
+                                            <p class="text-sm text-ink-muted"><a href="{{ route('organizations.show', $item['linked_org']['slug']) }}" class="text-brand underline">{{ $item['subtitle'] }}</a></p>
+                                        @elseif ($item['subtitle'])
+                                            <p class="text-sm text-ink-muted">{{ $item['subtitle'] }}</p>
+                                        @endif
+                                        @if ($item['meta'])<p class="text-xs text-ink-subtle">{{ $item['meta'] }}</p>@endif
+                                        @if (! empty($item['body']))<p class="mt-2 max-w-reading text-sm text-ink-muted">{{ $item['body'] }}</p>@endif
+                                    </div>
+                                    @if (! empty($item['badges']) || ! empty($item['self_reported']))
+                                        <div class="flex flex-col items-start gap-1.5 sm:max-w-[45%] sm:shrink-0 sm:items-end">
+                                            @foreach ($item['badges'] ?? [] as $badge)
+                                                <p class="mark-ok"><x-icon name="check" class="size-3.5 shrink-0" />{{ $badge }}</p>
+                                            @endforeach
+                                            @if (! empty($item['self_reported']))<p class="mark">Self-reported</p>@endif
+                                        </div>
                                     @endif
                                 </li>
                             @endforeach
@@ -83,11 +90,21 @@
                     @endif
                 </section>
             @empty
-                <p class="text-ink-muted">This member has not added public profile details yet.</p>
+                <p class="card text-ink-muted">This member has not added public profile details yet.</p>
             @endforelse
         </div>
 
-        <aside class="space-y-6">
+        <aside class="min-w-0 space-y-6">
+            <section class="card">
+                <h2 class="eyebrow">What has been checked</h2>
+                @forelse (collect($sections)->pluck('items')->filter()->collapse()->filter(fn ($i) => ! empty($i['badges'])) as $item)
+                    <p class="mt-3 text-sm font-semibold break-words">{{ $item['title'] }}</p>
+                    @foreach ($item['badges'] as $badge)<p class="text-sm text-ink-muted">{{ $badge }}</p>@endforeach
+                @empty
+                    <p class="mt-2 text-sm text-ink-muted">No item on this page has been checked yet.</p>
+                @endforelse
+                <p class="mt-3 text-sm"><a href="{{ url('/verification-policy') }}" class="text-brand underline">How we verify</a></p>
+            </section>
             @foreach (collect($sections)->whereIn('key', ['roles', 'interests', 'links', 'contact']) as $section)
                 <section class="card" aria-labelledby="s-{{ $section['key'] }}">
                     <h2 id="s-{{ $section['key'] }}" class="eyebrow">{{ $section['label'] }}</h2>
@@ -114,6 +131,7 @@
                 </section>
             @endforeach
         </aside>
+        </div>
     </div>
     @endif
 @endsection

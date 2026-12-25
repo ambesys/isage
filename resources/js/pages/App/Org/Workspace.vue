@@ -28,17 +28,9 @@ const removeRep = (r) => confirm(r.is_me ? 'Leave this organization?' : `Remove 
 
 <template>
     <AppLayout :title="o.official_name">
-        <div class="mb-6 flex flex-wrap items-center gap-3 text-sm">
-            <span class="rounded-full border border-line bg-paper px-3 py-1">{{ o.type }}</span>
-            <span class="rounded-full border border-line bg-paper px-3 py-1">Status: {{ o.status }}</span>
-            <span class="rounded-full border border-line bg-paper px-3 py-1">Your role: {{ myRole }}</span>
-            <a v-if="o.public_url" :href="o.public_url" class="text-brand underline">View public page</a>
-            <Link :href="`/app/org/${o.ulid}/membership`" class="text-brand underline">Membership &amp; certificate</Link>
-            <Link v-if="myRole === 'owner' || myRole === 'admin'" :href="`/app/org/${o.ulid}/affiliations`" class="text-brand underline">Affiliation confirmations</Link>
-        </div>
         <p v-if="!can.update" class="mb-6 text-sm text-ink-muted">You have read-only access to this workspace.</p>
 
-        <section v-if="rorUpdate" class="card mb-6 border-brand" aria-labelledby="ror-update">
+        <section v-if="rorUpdate" class="form-card mb-6 border-brand" aria-labelledby="ror-update">
             <h2 id="ror-update" class="text-xl font-semibold">ROR update available</h2>
             <p class="mt-2 text-sm text-ink-muted">The public registry ROR has new details for this organization. Choose what to use. Anything you leave unticked stays as it is.</p>
             <ul class="mt-4 divide-y divide-line">
@@ -56,7 +48,7 @@ const removeRep = (r) => confirm(r.is_me ? 'Leave this organization?' : `Remove 
             </div>
         </section>
 
-        <form class="card space-y-5" @submit.prevent="details.put(base, opt)">
+        <form class="form-card space-y-5" @submit.prevent="details.put(base, opt)">
             <h2 class="text-xl font-semibold">Organization details</h2>
             <fieldset :disabled="!can.update" class="space-y-5">
                 <Field v-model="details.official_name" label="Official name" required :error="details.errors.official_name" />
@@ -131,5 +123,19 @@ const removeRep = (r) => confirm(r.is_me ? 'Leave this organization?' : `Remove 
             </form>
             <p class="mt-3 text-xs text-ink-subtle">The person must accept while signed in with that e-mail address. Owners can invite any role; admins can invite editors and viewers.</p>
         </section>
+        <template #aside>
+            <section class="card">
+                <h2 class="eyebrow">This organization</h2>
+                <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm"><dt class="text-ink-subtle">Type</dt><dd>{{ o.type }}</dd><dt class="text-ink-subtle">Status</dt><dd>{{ o.status }}</dd><dt class="text-ink-subtle">Your role</dt><dd>{{ myRole }}</dd></dl>
+            </section>
+            <section class="card">
+                <h2 class="eyebrow">Go to</h2>
+                <ul class="mt-2 text-sm">
+                    <li v-if="o.public_url"><a :href="o.public_url" class="block py-1 text-brand underline">View public page</a></li>
+                    <li><Link :href="`/app/org/${o.ulid}/membership`" class="block py-1 text-brand underline">Membership &amp; certificate</Link></li>
+                    <li v-if="myRole === 'owner' || myRole === 'admin'"><Link :href="`/app/org/${o.ulid}/affiliations`" class="block py-1 text-brand underline">Affiliation confirmations</Link></li>
+                </ul>
+            </section>
+        </template>
     </AppLayout>
 </template>

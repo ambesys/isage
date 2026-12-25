@@ -10,6 +10,7 @@ use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\ProfileItem;
 use Modules\Profiles\Services\ProfileCompleteness;
 use Modules\Profiles\Services\ProfileItems;
+use Modules\Profiles\Services\ProfilePresenter;
 use Modules\Profiles\Support\ProfileSections;
 use Symfony\Component\Intl\Countries;
 
@@ -40,6 +41,7 @@ class ProfileItemController
                 'help' => $definition['help'] ?? null,
                 'fields' => $definition['fields'],
                 'visibility' => $profile->visibilityFor($section)->value,
+                'verifiable' => in_array($section, ProfilePresenter::VERIFIABLE_SECTIONS, true),
             ],
             'items' => $model::query()->where('user_id', $request->user()->id)->orderBy('sort_order')->orderByDesc('id')->get()
                 ->map(fn (ProfileItem $item) => $this->items->toForm($item, $section)),

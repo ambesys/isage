@@ -1,6 +1,8 @@
 <script setup>
 import { useForm, router } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import SettingsMenu from '../../../components/SettingsMenu.vue';
+import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
 defineProps({ exports: Array, deletion: Object, coolingOffDays: Number, isStaff: Boolean });
@@ -10,8 +12,8 @@ const del = useForm({ password: '', reason: '', confirm: false });
 
 <template>
     <AppLayout title="Your data">
-        <div class="grid max-w-3xl grid-cols-1 gap-6">
-            <section class="card space-y-3">
+        <div class="grid grid-cols-1 gap-6">
+            <section class="form-card space-y-3">
                 <h2 class="text-xl font-semibold">Download your data</h2>
                 <p class="text-sm text-ink-muted">Get a ZIP file with everything we hold about you: account, profile, membership and certificates, verification requests and notifications. We will e-mail you a download link that works for 7 days.</p>
                 <button type="button" class="btn-primary" :disabled="exportForm.processing" @click="exportForm.post('/app/settings/data/export', { preserveScroll: true })">Request export</button>
@@ -21,7 +23,7 @@ const del = useForm({ password: '', reason: '', confirm: false });
                 </ul>
             </section>
 
-            <section class="card space-y-3" aria-labelledby="del-h">
+            <section class="form-card space-y-3" aria-labelledby="del-h">
                 <h2 id="del-h" class="text-xl font-semibold text-bad">Delete your account</h2>
                 <template v-if="deletion">
                     <p role="status" class="text-sm">Your account will be deleted on <strong>{{ deletion.scheduled_for }}</strong> (UTC).</p>
@@ -39,5 +41,9 @@ const del = useForm({ password: '', reason: '', confirm: false });
                 </template>
             </section>
         </div>
+        <template #aside>
+            <SettingsMenu />
+            <InfoCard title="What we keep and for how long"><p>The <a href="/privacy" class="text-brand underline">privacy policy</a> lists what we collect, who sees it and when it is deleted.</p></InfoCard>
+        </template>
     </AppLayout>
 </template>

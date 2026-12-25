@@ -36,12 +36,6 @@ const opt = { preserveScroll: true };
 
 <template>
     <AppLayout title="My profile">
-        <div class="mb-6 flex flex-wrap gap-2">
-            <a :href="profile.public_url" class="btn-secondary">View public profile</a>
-            <a href="/app/profile/preview?as=public" class="btn-secondary">Preview as a visitor</a>
-            <a href="/app/profile/preview?as=member" class="btn-secondary">Preview as a member</a>
-        </div>
-
         <div class="space-y-6">
             <section class="card" aria-labelledby="h-photo">
                 <h2 id="h-photo" class="text-xl font-semibold">Photo</h2>
@@ -56,8 +50,8 @@ const opt = { preserveScroll: true };
                 <p v-if="photo.errors.photo" class="text-sm text-bad">{{ photo.errors.photo }}</p>
             </section>
 
-            <form class="card space-y-5" @submit.prevent="basics.put('/app/profile/basics', opt)">
-                <h2 class="text-xl font-semibold">Basic information</h2>
+            <form class="form-card space-y-5" @submit.prevent="basics.put('/app/profile/basics', opt)">
+                <h2 id="h-basics" class="text-xl font-semibold">Basic information</h2>
                 <div class="grid gap-5 sm:grid-cols-2">
                     <Field v-model="basics.given_name" label="Given name(s)" required :error="basics.errors.given_name" />
                     <Field v-model="basics.family_name" label="Family name" :error="basics.errors.family_name" />
@@ -75,14 +69,14 @@ const opt = { preserveScroll: true };
                 <button class="btn-primary" :disabled="basics.processing">Save</button>
             </form>
 
-            <form class="card space-y-3" @submit.prevent="username.put('/app/profile/username', opt)">
-                <h2 class="text-xl font-semibold">Profile address</h2>
+            <form class="form-card space-y-3" @submit.prevent="username.put('/app/profile/username', opt)">
+                <h2 id="h-address" class="text-xl font-semibold">Profile address</h2>
                 <Field v-model="username.username" label="Username" :error="username.errors.username" help="Your profile address. If you change it, the old address redirects to the new one. You can change it twice a year." />
                 <button class="btn-secondary" :disabled="username.processing">Change username</button>
             </form>
 
-            <form class="card" @submit.prevent="roleForm.put('/app/profile/roles', opt)">
-                <h2 class="text-xl font-semibold">Academic roles</h2>
+            <form class="form-card" @submit.prevent="roleForm.put('/app/profile/roles', opt)">
+                <h2 id="h-roles" class="text-xl font-semibold">Academic roles</h2>
                 <p class="mt-1 text-sm text-ink-muted">Select all roles that apply, and mark your primary role.</p>
                 <p v-if="roleForm.errors.roles || roleForm.errors.primary" class="mt-2 text-sm text-bad">{{ roleForm.errors.roles || roleForm.errors.primary }}</p>
                 <div class="mt-4 grid gap-6 sm:grid-cols-2">
@@ -99,8 +93,8 @@ const opt = { preserveScroll: true };
                 <button class="btn-primary mt-5" :disabled="roleForm.processing">Save roles</button>
             </form>
 
-            <form class="card" @submit.prevent="interestForm.put('/app/profile/interests', opt)">
-                <h2 class="text-xl font-semibold">Research interests</h2>
+            <form class="form-card" @submit.prevent="interestForm.put('/app/profile/interests', opt)">
+                <h2 id="h-interests" class="text-xl font-semibold">Research interests</h2>
                 <ul class="mt-3 flex flex-wrap gap-2">
                     <li v-for="(t, i) in interestForm.interests" :key="t" class="flex items-center gap-1 rounded-full bg-paper-alt px-3 py-1 text-sm">
                         {{ t }} <button type="button" :aria-label="`Remove ${t}`" class="text-ink-subtle" @click="interestForm.interests.splice(i, 1)">×</button>
@@ -115,8 +109,8 @@ const opt = { preserveScroll: true };
                 <button class="btn-primary mt-4" :disabled="interestForm.processing">Save interests</button>
             </form>
 
-            <form class="card" @submit.prevent="visibilityForm.put('/app/profile/visibility', opt)">
-                <h2 class="text-xl font-semibold">Sections &amp; visibility</h2>
+            <form class="form-card" @submit.prevent="visibilityForm.put('/app/profile/visibility', opt)">
+                <h2 id="h-sections" class="text-xl font-semibold">Sections &amp; visibility</h2>
                 <p class="mt-1 text-sm text-ink-muted">Choose who can see each section. "Connections only" takes effect when connections launch; until then it behaves like "Only me".</p>
                 <table class="mt-4 w-full text-sm">
                     <thead><tr class="text-left text-ink-subtle"><th class="py-2">Section</th><th>Visible to</th><th></th></tr></thead>
@@ -135,5 +129,25 @@ const opt = { preserveScroll: true };
                 <button class="btn-primary mt-4" :disabled="visibilityForm.processing">Save visibility</button>
             </form>
         </div>
+        <template #aside>
+            <section class="card">
+                <h2 class="eyebrow">Your public page</h2>
+                <div class="mt-3 grid gap-2">
+                    <a :href="profile.public_url" class="btn-primary">View public profile</a>
+                    <a href="/app/profile/preview?as=public" class="btn-secondary">Preview as a visitor</a>
+                    <a href="/app/profile/preview?as=member" class="btn-secondary">Preview as a member</a>
+                </div>
+            </section>
+            <nav class="card hidden lg:block" aria-labelledby="edit-contents">
+                <h2 id="edit-contents" class="eyebrow">On this page</h2>
+                <ul class="mt-2 text-sm">
+                    <li v-for="(label, id) in { photo: 'Photo', basics: 'Basic information', address: 'Profile address', roles: 'Academic roles', interests: 'Research interests', sections: 'Sections & visibility' }" :key="id"><a :href="`#h-${id}`" class="block py-1 hover:text-brand hover:underline">{{ label }}</a></li>
+                </ul>
+            </nav>
+            <section class="card">
+                <h2 class="eyebrow">Add entries</h2>
+                <ul class="mt-2 text-sm"><li v-for="s in sections.filter((x) => x.editable)" :key="s.key"><Link :href="`/app/profile/${s.key}`" class="block py-1 text-brand underline">{{ s.label }}</Link></li></ul>
+            </section>
+        </template>
     </AppLayout>
 </template>

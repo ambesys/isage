@@ -3,21 +3,45 @@
 namespace Modules\Profiles\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Services\ProfileCompleteness;
+use Modules\Profiles\Services\ProfilePresenter;
+use Modules\Profiles\Support\ViewerContext;
 
 class DashboardController
 {
-    public function __invoke(Request $request, ProfileCompleteness $completeness): Response
+    public function __invoke(Request $request, ProfileCompleteness $completeness, ProfilePresenter $presenter): Response
     {
         $user = $request->user();
         $profile = IndividualProfile::query()->where('user_id', $user->id)->firstOrFail();
         $score = $completeness->refresh($profile);
 
+        // The owner's own view, so private sections count too.
+        $page = $presenter->present($profile, ViewerContext::for($user, $profile));
+        /** @var array<int, array<string, mixed>> $sections */
+        $sections = $page['sections'];
+        $items = collect($sections)->whereIn('key', ProfilePresenter::VERIFIABLE_SECTIONS)->pluck('items')->collapse();
+
         return Inertia::render('App/Dashboard', [
             'name' => $profile->given_name,
+            'card' => [
+                'name' => $profile->display_name,
+                'photo_url' => $page['photo_url'],
+                'headline' => $profile->headline ?? $page['primary_role'],
+                'email_confirmed' => $user->hasVerifiedEmail(),
+                'badges' => $items->pluck('badges')->collapse()->values(),
+            ],
+            'unverifiedItem' => $items->firstWhere('self_reported', true)['title'] ?? null,
+            'activity' => $user->notifications()->limit(5)->get()->map(fn (DatabaseNotification $n) => [
+                'id' => $n->id,
+                'title' => $n->data['title'] ?? '',
+                'body' => $n->data['body'] ?? '',
+                'at' => Carbon::parse($n->getAttribute('created_at'))->diffForHumans(),
+            ]),
             'score' => $score,
             'checklist' => $completeness->checklist($profile),
             'publicUrl' => $profile->publicUrl(),
