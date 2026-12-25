@@ -56,8 +56,10 @@
                     <button type="submit" class="text-sm font-medium text-ink-muted hover:text-ink">Sign out</button>
                 </form>
             @else
-                <a href="{{ route('login') }}" class="hidden text-sm font-medium text-ink-muted hover:text-ink sm:inline">Sign in</a>
-                <a href="{{ route('join') }}" class="btn-primary">Join free</a>
+                <a href="{{ route('login') }}" @class(['text-sm font-medium text-ink-muted hover:text-ink', 'hidden sm:inline' => settings('registration.open')])>Sign in</a>
+                @if (settings('registration.open'))
+                    <a href="{{ route('join') }}" class="btn-primary">Join free</a>
+                @endif
             @endauth
 
             <details class="relative lg:hidden">

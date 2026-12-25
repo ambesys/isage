@@ -9,7 +9,7 @@ Object.values(props.groups).flat().forEach((s) => (values[s.key] = s.value));
 const form = useForm({ values });
 const upload = useForm({ kind: null, file: null });
 const assetHints = { logo_light: 'PNG or WebP with a transparent background', favicon: 'Square, at least 64 × 64 px', og_default: '1200 × 630 px, shown when a page is shared' };
-const groupTitles = { brand: 'Brand identity', social: 'Social links', contact: 'Contact', email: 'E-mail sender', membership: 'Membership', verification: 'Verification', privacy: 'Privacy', seo: 'Search engines', policy: 'Policy', home: 'Homepage' };
+const groupTitles = { brand: 'Brand identity', social: 'Social links', contact: 'Contact', email: 'E-mail sender', membership: 'Membership', verification: 'Verification', privacy: 'Privacy', seo: 'Search engines', registration: 'Sign-ups', policy: 'Policy', home: 'Homepage' };
 const inputType = { int: 'number', email: 'email', url: 'url', color: 'text', bool: 'checkbox', text: 'textarea' };
 function uploadAsset(kind, e) { upload.kind = kind; upload.file = e.target.files[0]; upload.post('/admin/settings/assets', { forceFormData: true, preserveScroll: true }); }
 const removeAsset = (kind) => upload.delete(`/admin/settings/assets/${kind}`, { preserveScroll: true });

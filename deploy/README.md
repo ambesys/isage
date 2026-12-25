@@ -1,6 +1,6 @@
 # iSage server setup
 
-These files run staging at https://staging.isage.org on the shared Oracle VM. Staging is behind Cloudflare Access: only the owner can open it, with a one-time PIN sent by email. Everything of iSage's runs in containers, so nothing here changes the PHP, Redis or packages that the other site on the VM uses.
+These files run staging at https://staging.isage.org on the shared Oracle VM. Cloudflare Access is meant to be in front of it, so that only the owner can open it with a one-time PIN sent by email. It is off for now (2026-12-25); see `docs/DEPLOYMENT_SHARED_VM.md` 3.10. Everything of iSage's runs in containers, so nothing here changes the PHP, Redis or packages that the other site on the VM uses.
 
 No secrets are in this folder. `setup.sh` creates them on the server, in `/srv/isage.org/deploy/secrets` and `/var/www/isage.org/shared/.env`.
 
@@ -56,7 +56,7 @@ Tables added after the backup stay in place. If the next deploy then fails becau
 
 ## Automatic deploys
 
-**Health check:** `isage-release` checks on the server that the new version answers, and the deploy fails if it does not. GitHub then checks from outside that Cloudflare Access is in front, and fails if staging is open to everyone. No Access token is needed. The outside check cannot see past the login page, so it does not test the path from Cloudflare to the server.
+**Health check:** `isage-release` checks on the server that the new version answers, and the deploy fails if it does not. GitHub then checks from outside that Cloudflare Access is in front, and fails if staging is open to everyone. While the repository variable `STAGING_ACCESS_EXPECTED` is `false`, an open site is only a warning; errors and outages still fail. Set it to `true` when Access is back on. No Access token is needed. The outside check cannot see past the login page, so it does not test the path from Cloudflare to the server.
 
 `.github/workflows/deploy-staging.yml` runs after CI passes on `main` and deploys the newest commit only. Switched on for staging on 2026-12-25. To pause it, set the repository variable `STAGING_DEPLOY_ENABLED` to `false`.
 

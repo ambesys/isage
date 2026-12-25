@@ -19,7 +19,9 @@
             @endif
 
             <div class="mt-8 flex flex-wrap gap-3">
-                <a href="{{ url('/join') }}" class="btn-primary px-6 py-3 text-base">Join free</a>
+                @if (settings('registration.open'))
+                    <a href="{{ url('/join') }}" class="btn-primary px-6 py-3 text-base">Join free</a>
+                @endif
                 <a href="{{ url('/membership') }}" class="btn-secondary px-6 py-3 text-base">How membership works</a>
             </div>
             </div>
@@ -114,6 +116,7 @@
         </div>
     </section>
 
+    @if (settings('registration.open'))
     <section class="container-page">
         <div class="card flex flex-col items-start gap-4 bg-paper-alt sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -123,4 +126,5 @@
             <a href="{{ url('/join') }}" class="btn-primary px-6 py-3">Join free</a>
         </div>
     </section>
+    @endif
 @endsection

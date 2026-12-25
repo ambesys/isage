@@ -15,7 +15,9 @@
             @auth
                 <a href="{{ route('app.organizations.create') }}" class="btn-primary px-6 py-3">Submit an organization</a>
             @else
-                <a href="{{ route('register') }}" class="btn-primary px-6 py-3">Create your personal account</a>
+                @if (settings('registration.open'))
+                    <a href="{{ route('register') }}" class="btn-primary px-6 py-3">Create your personal account</a>
+                @endif
                 <a href="{{ route('login') }}" class="btn-secondary px-6 py-3">I already have an account</a>
             @endauth
         </div>
