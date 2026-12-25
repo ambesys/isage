@@ -111,6 +111,22 @@
     box-shadow: var(--shadow-card);
 }
 
+/* Wide tables: keep columns readable and let the wrapper scroll on phones. */
+@utility data-table {
+    width: 100%;
+    min-width: 44rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+
+    & :is(th, td) {
+        padding-inline: --spacing(3);
+    }
+
+    @variant md {
+        min-width: 100%;
+    }
+}
+
 @utility eyebrow {
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);

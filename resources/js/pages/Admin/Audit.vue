@@ -16,7 +16,7 @@ const filter = () => router.get('/admin/audit', { action: action.value || undefi
             <button class="btn-secondary">Filter</button>
         </form>
         <div class="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-paper">
-            <table class="w-full text-sm">
+            <table class="data-table">
                 <thead class="bg-paper-alt text-left text-ink-subtle"><tr><th class="p-3">When</th><th>Action</th><th>Actor</th><th>Subject</th><th>Details</th></tr></thead>
                 <tbody class="divide-y divide-line align-top">
                     <tr v-for="e in entries.data" :key="e.ulid">

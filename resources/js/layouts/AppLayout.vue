@@ -48,9 +48,9 @@ const isActive = (href) => (href === '/app' ? page.url === '/app' : page.url.sta
         <div v-else-if="auth && !auth.active" role="alert" class="border-b border-bad bg-paper">
             <p class="container-page py-3 text-sm text-bad">Your account is restricted. You can view your information but cannot make changes. Please contact support.</p>
         </div>
-        <div class="container-page grid gap-8 py-8 md:grid-cols-[13rem_1fr]">
+        <div class="container-page grid grid-cols-1 gap-8 py-8 md:grid-cols-[13rem_1fr]">
             <nav aria-label="Account" class="md:sticky md:top-6 md:self-start">
-                <ul class="flex gap-1 overflow-x-auto md:flex-col">
+                <ul class="relative flex gap-1 overflow-x-auto md:flex-col">
                     <li v-for="item in nav" :key="item.href">
                         <component :is="item.full ? 'a' : Link" :href="item.href" class="block whitespace-nowrap rounded-md px-3 py-2 text-sm"
                             :class="isActive(item.href) ? 'bg-paper font-semibold text-ink shadow-[var(--shadow-card)]' : 'text-ink-muted hover:bg-paper'"

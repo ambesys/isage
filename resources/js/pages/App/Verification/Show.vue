@@ -18,7 +18,7 @@ const tone = (s) => ({ approved: 'text-ok', rejected: 'text-bad', revoked: 'text
 
 <template>
     <AppLayout title="Verification request">
-        <div class="grid max-w-3xl gap-6">
+        <div class="grid max-w-3xl grid-cols-1 gap-6">
             <section v-for="c in claims" :key="c.ulid" class="card space-y-3">
                 <p class="eyebrow">{{ c.type_label }}</p>
                 <h2 class="text-xl font-semibold">{{ c.summary }}</h2>
@@ -39,14 +39,14 @@ const tone = (s) => ({ approved: 'text-ok', rejected: 'text-bad', revoked: 'text
                 </form>
 
                 <div v-if="c.evidence.length" class="text-sm"><h3 class="font-semibold">Evidence</h3>
-                    <ul class="mt-1 space-y-1"><li v-for="(e, i) in c.evidence" :key="i">{{ e.type.replace('_', ' ') }}<span v-if="e.name"> · {{ e.name }}</span><span v-if="e.note"> · {{ e.note }}</span> · added {{ e.added }}<span v-if="e.deleted" class="text-ink-subtle"> · file deleted</span></li></ul></div>
+                    <ul class="mt-1 space-y-1 break-words"><li v-for="(e, i) in c.evidence" :key="i">{{ e.type.replace('_', ' ') }}<span v-if="e.name"> · {{ e.name }}</span><span v-if="e.note"> · {{ e.note }}</span> · added {{ e.added }}<span v-if="e.deleted" class="text-ink-subtle"> · file deleted</span></li></ul></div>
                 <details class="text-sm"><summary class="cursor-pointer">History</summary><ul class="mt-1"><li v-for="(t, i) in c.timeline" :key="i" class="text-ink-muted">{{ t.at }} · {{ t.event }}</li></ul></details>
             </section>
 
             <section v-if="request.open" class="card space-y-3">
                 <h2 class="text-lg font-semibold">{{ request.status === 'more_info_requested' ? 'Send the requested information' : 'Add documents' }}</h2>
                 <form class="space-y-3" @submit.prevent="respond.post(`/app/verification/${request.ulid}/evidence`, { forceFormData: true, preserveScroll: true, onSuccess: () => respond.reset() })">
-                    <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-label="Documents" class="block text-sm" @change="(e) => (respond.files = Array.from(e.target.files ?? []))" />
+                    <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-label="Documents" class="block max-w-full text-sm" @change="(e) => (respond.files = Array.from(e.target.files ?? []))" />
                     <p v-if="respond.errors.files || respond.errors['files.0']" class="text-sm text-bad">{{ respond.errors.files || respond.errors['files.0'] }}</p>
                     <Field v-model="respond.note" type="textarea" label="Note (optional)" :maxlength="2000" />
                     <button class="btn-primary" :disabled="respond.processing">Send</button>

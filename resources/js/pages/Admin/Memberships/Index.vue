@@ -19,7 +19,7 @@ const search = () => router.get('/admin/memberships', { q: f.q || undefined, sta
             <button class="btn-secondary">Search</button>
         </form>
         <div class="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-paper">
-            <table class="w-full text-sm">
+            <table class="data-table">
                 <thead class="bg-paper-alt text-left text-ink-subtle"><tr><th class="p-3">Number</th><th>Holder</th><th>Category</th><th>Status</th><th>Since</th></tr></thead>
                 <tbody class="divide-y divide-line">
                     <tr v-for="m in memberships.data" :key="m.ulid">

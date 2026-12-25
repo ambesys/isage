@@ -12,7 +12,7 @@ const revoke = (c) => router.post(`/admin/certificates/${c.ulid}/revoke`, { reas
 
 <template>
     <AdminLayout :title="membership.number ?? 'Pending membership'">
-        <div class="grid gap-6 lg:grid-cols-2">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <section class="card text-sm">
                 <dl class="grid grid-cols-[9rem_1fr] gap-y-2">
                     <dt class="text-ink-subtle">Holder</dt><dd>{{ membership.holder }} ({{ membership.holder_type }}) <a v-if="membership.holder_ulid" :href="`/admin/members/${membership.holder_ulid}`" class="text-brand underline">member record</a></dd>
@@ -38,7 +38,7 @@ const revoke = (c) => router.post(`/admin/certificates/${c.ulid}/revoke`, { reas
         <section class="mt-8">
             <h2 class="text-xl font-semibold">Certificates</h2>
             <div class="mt-3 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-paper">
-                <table class="w-full text-sm">
+                <table class="data-table">
                     <thead class="bg-paper-alt text-left text-ink-subtle"><tr><th class="p-3">ID</th><th>Status</th><th>Issued</th><th>Printed name</th><th>Template v.</th><th></th></tr></thead>
                     <tbody class="divide-y divide-line">
                         <tr v-for="c in certificates" :key="c.ulid">

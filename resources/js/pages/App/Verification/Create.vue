@@ -41,7 +41,7 @@ const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.err
             <template v-if="method === 'documents'">
                 <div class="space-y-1">
                     <label for="files" class="block text-sm font-medium">Supporting documents <span class="text-bad" aria-hidden="true">*</span></label>
-                    <input id="files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="block text-sm" @change="pickFiles" />
+                    <input id="files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="block max-w-full text-sm" @change="pickFiles" />
                     <p class="text-xs text-ink-subtle">PDF, JPEG or PNG, up to 5 files of 10 MB each. Files are encrypted, seen only by verification staff, and deleted after the decision. Remove information we do not need, such as ID numbers.</p>
                     <p v-if="errors.files || errors['files.0']" class="text-sm text-bad">{{ errors.files || errors['files.0'] }}</p>
                 </div>

@@ -27,14 +27,14 @@ const isActive = (href) => (href === '/admin' ? page.url === '/admin' : page.url
     <Head :title="`${title} · Admin`" />
     <div class="min-h-screen bg-paper-alt">
         <header class="border-b border-line bg-ink text-white">
-            <div class="container-page flex h-14 items-center justify-between">
+            <div class="container-page flex h-14 items-center justify-between gap-4">
                 <div class="flex items-center gap-3"><span class="rounded bg-paper px-2 py-1"><BrandMark /></span><span class="eyebrow text-white">Administration</span></div>
-                <Link href="/app" class="text-sm underline">Back to my account</Link>
+                <Link href="/app" class="text-right text-sm underline">Back to my account</Link>
             </div>
         </header>
-        <div class="container-page grid gap-8 py-8 md:grid-cols-[13rem_1fr]">
+        <div class="container-page grid grid-cols-1 gap-8 py-8 md:grid-cols-[13rem_1fr]">
             <nav aria-label="Administration">
-                <ul class="flex gap-1 overflow-x-auto md:flex-col">
+                <ul class="relative flex gap-1 overflow-x-auto md:flex-col">
                     <li v-for="item in nav" :key="item.href">
                         <Link :href="item.href" class="block whitespace-nowrap rounded-md px-3 py-2 text-sm"
                             :class="isActive(item.href) ? 'bg-paper font-semibold shadow-[var(--shadow-card)]' : 'text-ink-muted hover:bg-paper'">{{ item.label }}</Link>

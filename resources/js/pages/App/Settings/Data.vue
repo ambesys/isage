@@ -10,7 +10,7 @@ const del = useForm({ password: '', reason: '', confirm: false });
 
 <template>
     <AppLayout title="Your data">
-        <div class="grid max-w-3xl gap-6">
+        <div class="grid max-w-3xl grid-cols-1 gap-6">
             <section class="card space-y-3">
                 <h2 class="text-xl font-semibold">Download your data</h2>
                 <p class="text-sm text-ink-muted">Get a ZIP file with everything we hold about you: account, profile, membership and certificates, verification requests and notifications. We will e-mail you a download link that works for 7 days.</p>

@@ -15,7 +15,7 @@ const open = (n) => router.post(`/app/notifications/${n.id}/read`);
         </div>
         <ul class="space-y-3">
             <li v-for="n in notifications.data" :key="n.id" class="card flex items-start justify-between gap-4" :class="n.read ? 'opacity-75' : ''">
-                <div>
+                <div class="min-w-0 break-words">
                     <p class="font-semibold"><span v-if="!n.read" class="sr-only">Unread: </span><span v-if="!n.read" aria-hidden="true" class="mr-2 inline-block h-2 w-2 rounded-full bg-brand"></span>{{ n.title }}</p>
                     <p class="mt-1 text-sm text-ink-muted">{{ n.body }}</p>
                     <p class="mt-1 text-xs text-ink-subtle">{{ n.created_at }}</p>

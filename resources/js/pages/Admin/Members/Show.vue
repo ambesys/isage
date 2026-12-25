@@ -11,7 +11,7 @@ const opt = { preserveScroll: true };
 
 <template>
     <AdminLayout :title="member.name">
-        <div class="grid gap-6 lg:grid-cols-2">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <section class="card text-sm">
                 <dl class="space-y-2">
                     <div><dt class="eyebrow">E-mail</dt><dd>{{ member.email ?? 'Hidden (requires permission)' }}</dd></div>

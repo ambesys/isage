@@ -15,7 +15,7 @@ defineProps({ pendingClaims: Number, organizations: Object });
         <section class="mt-10">
             <h2 class="text-xl font-semibold">All organizations</h2>
             <div class="mt-4 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-paper">
-                <table class="w-full text-sm">
+                <table class="data-table">
                     <thead class="bg-paper-alt text-left text-ink-subtle"><tr><th class="p-3">Name</th><th>Type</th><th>Country</th><th>Status</th><th>Verification</th></tr></thead>
                     <tbody class="divide-y divide-line">
                         <tr v-for="o in organizations.data" :key="o.ulid">

@@ -25,7 +25,7 @@ const apply = () => router.get('/admin/verification', { status: f.status, kind: 
             <Link href="/admin/verification/reason-codes" class="ml-auto self-center text-sm text-brand underline">Reason codes</Link>
         </form>
         <div class="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-paper">
-            <table class="w-full text-sm">
+            <table class="data-table">
                 <thead class="bg-paper-alt text-left text-ink-subtle"><tr><th class="p-3">Request</th><th>Kind</th><th>Member</th><th>Status</th><th>Age</th><th>Reviewer</th></tr></thead>
                 <tbody class="divide-y divide-line">
                     <tr v-for="r in requests.data" :key="r.ulid">

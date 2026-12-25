@@ -24,7 +24,7 @@ const revoke = (c) => router.post(`/admin/verification/claims/${c.ulid}/revoke`,
     <AdminLayout title="Review verification request">
         <p v-if="conflict" role="alert" class="card mb-4 text-sm text-warn">{{ conflict }}</p>
         <p v-if="errors.request" role="alert" class="mb-4 text-sm text-bad">{{ errors.request }}</p>
-        <div class="grid gap-6 xl:grid-cols-2">
+        <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <div class="space-y-6">
                 <section class="card text-sm">
                     <h2 class="text-lg font-semibold">Request</h2>
