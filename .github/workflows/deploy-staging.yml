@@ -76,14 +76,19 @@ jobs:
 
       # isage-release has already checked, on the server, that the new version answers.
       # From outside, staging must show Cloudflare Access and never the site itself.
-      - name: Check that staging is behind Cloudflare Access
+      # While STAGING_ACCESS_EXPECTED is "false", an open site is only a warning.
+      - name: Check staging from outside
         if: steps.newest.outputs.yes == 'true'
+        env:
+          ACCESS_EXPECTED: ${{ vars.STAGING_ACCESS_EXPECTED }}
         run: |
           for i in 1 2 3 4 5; do
             answer=$(curl -sS -m 15 -o /dev/null -w '%{http_code} %{redirect_url}' https://staging.isage.org/up || true)
             case "$answer" in
               "302 https://"*".cloudflareaccess.com/cdn-cgi/access/login/staging.isage.org"*) echo "Behind Cloudflare Access: ok"; exit 0 ;;
-              2*) echo "::error::Staging is open to everyone. Turn Cloudflare Access back on."; exit 1 ;;
+              "200 ")
+                if [ "$ACCESS_EXPECTED" = "false" ]; then echo "::warning::Staging answers, but it is open to everyone."; exit 0; fi
+                echo "::error::Staging is open to everyone. Turn Cloudflare Access back on."; exit 1 ;;
             esac
             sleep 5
           done

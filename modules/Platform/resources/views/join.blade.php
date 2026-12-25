@@ -4,6 +4,9 @@
     <div class="container-page py-16">
         <h1 class="text-4xl font-semibold">Join {{ brand('name') }}</h1>
         <p class="mt-3 max-w-2xl text-lg text-ink-muted">Core membership is free, now and in the future.</p>
+        @unless (settings('registration.open'))
+            <p class="card mt-6 max-w-2xl" role="status">Sign-ups are closed at the moment. If you already have an account, you can <a href="{{ route('login') }}" class="font-semibold text-brand underline">sign in</a>.</p>
+        @endunless
 
         <div class="mt-10 grid gap-6 md:grid-cols-2">
             <div class="card flex flex-col">
@@ -16,7 +19,9 @@
                     <li>• Control over who sees each section of your profile</li>
                     <li>• A permanent {{ id_label() }} and a certificate anyone can check</li>
                 </ul>
-                <a href="{{ route('register') }}" class="btn-primary mt-6 self-start px-6 py-3">Join as an individual</a>
+                @if (settings('registration.open'))
+                    <a href="{{ route('register') }}" class="btn-primary mt-6 self-start px-6 py-3">Join as an individual</a>
+                @endif
             </div>
             <div class="card flex flex-col">
                 <x-icon name="building-bank" class="mb-3 size-9 text-brand" />

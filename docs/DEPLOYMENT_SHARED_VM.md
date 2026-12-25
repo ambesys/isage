@@ -2,7 +2,7 @@
 
 Amends D11 (2026-12-24): iSage runs on the same Oracle Cloud Always Free VM as ioro.org, isolated from it. The general release, monitoring and recovery rules in `DEPLOYMENT_GUIDE.md` still apply; where they differ, this file wins.
 
-**Status (2026-12-25): staging runs at https://staging.isage.org, built as described here and closed to the public by Cloudflare Access (section 3.10).** Production (`isage.org`) is not set up. Three things differ from the first plan:
+**Status (2026-12-25): staging runs at https://staging.isage.org, built as described here. Cloudflare Access is off for now, so it is public (section 3.10).** Production (`isage.org`) is not set up. Three things differ from the first plan:
 
 - iSage's PHP, MySQL, Redis and internal web server run in **containers**, so no package or library that IORO uses is changed (section 3.2).
 - iSage has a **15 GB** space on the VM's boot disk, not its own 50 GB volume. This was chosen for staging; its own volume is required before launch (section 3.0).
@@ -608,9 +608,11 @@ The free plan allows one rate-limiting rule per zone, counting per IP over 10 se
 
 The DNS record must be **Proxied** (orange cloud) for the rule to apply. The rule is in iSage's zone, so ioro.org is not affected. The app also returns 429 after 30 lookups a minute, so wait a minute between tests.
 
-### 3.10 Staging is behind Cloudflare Access
+### 3.10 Staging behind Cloudflare Access
 
-Since 2026-12-25 only the owner can open `staging.isage.org`: Cloudflare asks for a one-time PIN sent by email, and a sign-in lasts 24 hours. This covers every path, including `/verify`, so a certificate's QR code from staging also leads to the login page for anyone else.
+> **Off since 2026-12-25, by the owner's choice, until launch preparation.** Staging is public for now. Meanwhile sign-ups are closed (Admin → Settings → Sign-ups), search engines are told not to index it, staff need two-factor sign-in, and it holds test data only. The GitHub variable `STAGING_ACCESS_EXPECTED` is `false`, so the deploy check only warns. When Access is back on, set it to `true`.
+
+With Access on, only the owner can open `staging.isage.org`: Cloudflare asks for a one-time PIN sent by email, and a sign-in lasts 24 hours. This covers every path, including `/verify`, so a certificate's QR code from staging also leads to the login page for anyone else.
 
 - **To let someone in:** Cloudflare Zero Trust → **Access** → the staging application → add their email address to the policy.
 - **Going round it:** connections straight to the VM get 403, because the main Nginx accepts only Cloudflare's addresses (section 3.8). iSage does not check Cloudflare's signed Access token itself. That is enough for test data, but not a reason to put real member data on staging.
@@ -619,7 +621,7 @@ Since 2026-12-25 only the owner can open `staging.isage.org`: Cloudflare asks fo
 
 ## 4. Each release
 
-**Automatic, for staging.** Merge a pull request into `main`. When CI passes, GitHub Actions (`.github/workflows/deploy-staging.yml`) builds the assets and uploads the release. The server checks that the new version answers, and GitHub then checks that staging still shows the Cloudflare Access login. If CI fails, staging stays as it is. Database migrations run as part of the release.
+**Automatic, for staging.** Merge a pull request into `main`. When CI passes, GitHub Actions (`.github/workflows/deploy-staging.yml`) builds the assets and uploads the release. The server checks that the new version answers, and GitHub then checks it from outside (section 3.10). If CI fails, staging stays as it is. Database migrations run as part of the release.
 
 - **To pause it:** set the repository variable `STAGING_DEPLOY_ENABLED` to `false`.
 - **The deploy key** can only submit a release: it opens no shell and forwards no ports. Its login, `isage-deploy`, cannot read either site's `.env`. Setup steps are in `deploy/README.md`.
