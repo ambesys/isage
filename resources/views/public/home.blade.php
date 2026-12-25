@@ -3,7 +3,7 @@
 @section('content')
     {{-- Hero --}}
     <section class="border-b border-line bg-paper-alt">
-        <div class="container-page grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[1.15fr_1fr]">
+        <div class="container-page grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[3fr_2fr]">
             <div>
             <p class="eyebrow">Free academic membership</p>
             <h1 class="mt-3 max-w-3xl text-4xl font-semibold sm:text-5xl">{{ brand('tagline') }}</h1>
@@ -117,8 +117,8 @@
     </section>
 
     @if (settings('registration.open'))
-    <section class="container-page">
-        <div class="card flex flex-col items-start gap-4 bg-paper-alt sm:flex-row sm:items-center sm:justify-between">
+    <section class="border-t border-line bg-paper-alt">
+        <div class="container-page flex flex-col items-start gap-4 py-10 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h2 class="text-xl font-semibold">Join {{ brand('name') }}</h2>
                 <p class="mt-1 text-sm text-ink-muted">Free core membership, now and in the future.</p>

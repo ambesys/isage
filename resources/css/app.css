@@ -28,6 +28,7 @@
     --color-ink: #1b1f24;
     --color-ink-muted: #4a5360;
     --color-ink-subtle: #616975;
+    /* paper and paper-alt are also the section tint pair (tests check text contrast on both) */
     --color-paper: #ffffff;
     --color-paper-alt: #f6f7f9;
     --color-line: #dde1e6;
@@ -38,6 +39,11 @@
     --color-bad: #a1262a;
     --color-info: #1f4e79;
 
+    /* Widths: every page uses one container; long text and forms are narrower inside it. */
+    --container-shell: 87.5rem; /* 1,400 px */
+    --container-reading: 45rem; /* 720 px */
+    --container-form: 40rem; /* 640 px */
+
     --radius-card: 0.5rem;
     --shadow-card: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
 }
@@ -46,6 +52,7 @@
     html {
         background-color: var(--color-paper);
         color: var(--color-ink);
+        scroll-padding-top: 5rem; /* the top bar is sticky */
         -webkit-font-smoothing: antialiased;
     }
 
@@ -70,7 +77,7 @@
 @utility container-page {
     margin-inline: auto;
     width: 100%;
-    max-width: var(--container-6xl);
+    max-width: var(--container-shell);
     padding-inline: --spacing(4);
 
     @variant sm {
@@ -128,6 +135,7 @@
 }
 
 @utility eyebrow {
+    font-family: var(--font-sans);
     font-size: var(--text-xs);
     line-height: var(--text-xs--line-height);
     font-weight: var(--font-weight-semibold);

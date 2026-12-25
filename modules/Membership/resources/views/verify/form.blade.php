@@ -1,11 +1,13 @@
-@extends('layouts.public', ['title' => 'Verify a membership or certificate', 'description' => 'Check a member, organization or certificate ID issued by '.brand('name').'.', 'robots' => $robots])
+@extends('layouts.public', ['title' => 'Verify a membership or certificate', 'description' => 'Check a member, organization or certificate ID issued by '.brand('name').'.', 'robots' => $robots, 'tinted' => true])
 
 @section('content')
-    <div class="container-page max-w-2xl py-12">
+    <div class="container-page py-8 sm:py-10">
+        <x-layout.columns>
+        <div class="card sm:p-10">
         <p class="eyebrow">Verification</p>
         <h1 class="mt-1 text-3xl font-semibold">Verify a membership or certificate</h1>
-        <p class="mt-3 text-ink-muted">Enter the {{ id_label() }} or certificate ID as printed. Capitals and dashes do not matter. Scanning a certificate's QR code opens the result directly.</p>
-        <form method="get" action="{{ route('verify.form') }}" class="card mt-6 space-y-4">
+        <p class="mt-3 max-w-reading text-ink-muted">Enter the {{ id_label() }} or certificate ID as printed. Capitals and dashes do not matter. Scanning a certificate's QR code opens the result directly.</p>
+        <form method="get" action="{{ route('verify.form') }}" class="mt-6 max-w-form space-y-4">
             <div class="space-y-1">
                 <label for="id" class="block text-sm font-medium">{{ id_label() }} or certificate ID</label>
                 <input id="id" name="id" required maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="id-help"
@@ -22,13 +24,19 @@
                 <li style="--step:1"><x-art.scene name="scan" class="h-24 w-auto" /><h3 class="mt-3 font-semibold">2. Type or scan it</h3><p class="mt-1 text-sm text-ink-muted">Enter it above, or scan the QR code with your phone's camera.</p></li>
                 <li style="--step:2"><x-art.scene name="result" class="h-24 w-auto" /><h3 class="mt-3 font-semibold">3. Read the result</h3><p class="mt-1 text-sm text-ink-muted">You see the current status, not the status on the day it was printed.</p></li>
             </ol>
-            <h3 class="mt-8 text-base font-semibold">What the IDs look like</h3>
-            <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+        </section>
+        </div>
+        <x-slot:aside>
+            <section class="card">
+            <h2 class="eyebrow">What the IDs look like</h2>
+            <dl class="mt-3 grid gap-3 text-sm">
                 @foreach (['Person' => \Modules\Shared\Enums\PublicIdKind::Person, 'Organization' => \Modules\Shared\Enums\PublicIdKind::Organization, 'Certificate' => \Modules\Shared\Enums\PublicIdKind::Credential] as $label => $kind)
                     <div class="rounded-md border border-line px-3 py-2"><dt class="text-ink-muted">{{ $label }}</dt><dd class="font-mono text-xs">{{ implode('-', str_split(str_repeat('X', $kind->length()), $kind->groupSize())) }}</dd></div>
                 @endforeach
             </dl>
-        </section>
-        @include('membership::verify._disclaimer')
+            </section>
+            @include('membership::verify._disclaimer')
+        </x-slot:aside>
+        </x-layout.columns>
     </div>
 @endsection

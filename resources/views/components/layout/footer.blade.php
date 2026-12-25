@@ -1,4 +1,4 @@
-<footer class="mt-24 border-t border-line bg-paper-alt">
+<footer class="border-t border-line bg-paper-alt">
     <div class="container-page grid gap-10 py-12 text-sm sm:grid-cols-2 lg:grid-cols-4">
         <div>
             <x-brand.logo size="sm" />

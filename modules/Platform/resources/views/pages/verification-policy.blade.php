@@ -1,4 +1,9 @@
 @extends('platform::pages._layout')
+@section('facts')
+<li>Verification is free and never sold</li>
+<li>One badge for each item checked</li>
+<li>Documents are deleted {{ settings('verification.evidence_retention_days') }} days after the decision</li>
+@endsection
 @section('body')
 <p>Verification is <strong>claim-specific</strong>. We never use a single "verified" badge to suggest that everything on a profile has been checked.</p>
 <div role="list" aria-label="How a check works" data-animate class="grid grid-cols-2 gap-6 py-4 sm:grid-cols-4">

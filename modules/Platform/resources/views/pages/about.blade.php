@@ -1,4 +1,9 @@
 @extends('platform::pages._layout')
+@section('facts')
+<li>Free to join</li>
+<li>Independent of any publisher or university</li>
+<li>Every journal and publisher is treated equally</li>
+@endsection
 @section('body')
 <p>{{ brand('name') }} is an international network that connects researchers, educators, academic institutions, journals and publishers in one place. It is free to join.</p>
 <picture>
@@ -21,5 +26,4 @@
 <li>We do not invent metrics, rankings, impact factors or statistics.</li>
 <li>Members control their own data and who sees it.</li>
 </ul>
-<p>Questions? <a href="{{ route('contact') }}">Contact us</a>.</p>
 @endsection

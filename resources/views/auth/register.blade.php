@@ -1,4 +1,4 @@
-@extends('layouts.auth', ['title' => 'Join as an individual', 'width' => 'max-w-3xl'])
+@extends('layouts.auth', ['title' => 'Join as an individual'])
 @section('heading', 'Join as an individual')
 @section('intro')
     Free membership. We only ask for the essentials now. You can complete your academic profile after verifying your e-mail.
@@ -82,6 +82,19 @@
         <button type="submit" class="btn-primary w-full py-3 text-base">Create my free account</button>
     </form>
 @endsection
-@section('after')
-    <p class="mt-6 text-center text-sm text-ink-muted">Already a member? <a href="{{ route('login') }}" class="font-semibold text-brand underline">Sign in</a></p>
+@section('aside')
+    <section class="card">
+        <h2 class="eyebrow">What you get</h2>
+        <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm text-ink-muted">
+            <li>An academic profile with a public address</li>
+            <li>Control over who sees each section</li>
+            <li>A permanent {{ id_label() }}</li>
+            <li>A certificate anyone can check</li>
+        </ul>
+        <p class="mt-3 text-sm text-ink-muted">Free, now and in the future.</p>
+    </section>
+    <section class="card">
+        <h2 class="text-xl font-semibold">Already a member?</h2>
+        <a href="{{ route('login') }}" class="btn-secondary mt-3">Sign in</a>
+    </section>
 @endsection

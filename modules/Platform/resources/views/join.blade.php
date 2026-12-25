@@ -1,11 +1,11 @@
 @extends('layouts.public', ['title' => 'Join free', 'description' => 'Join free as an individual researcher or educator, or register your academic organization.'])
 
 @section('content')
-    <div class="container-page py-16">
+    <div class="container-page py-12 sm:py-16">
         <h1 class="text-4xl font-semibold">Join {{ brand('name') }}</h1>
-        <p class="mt-3 max-w-2xl text-lg text-ink-muted">Core membership is free, now and in the future.</p>
+        <p class="mt-3 max-w-reading text-lg text-ink-muted">Core membership is free, now and in the future.</p>
         @unless (settings('registration.open'))
-            <p class="card mt-6 max-w-2xl" role="status">Sign-ups are closed at the moment. If you already have an account, you can <a href="{{ route('login') }}" class="font-semibold text-brand underline">sign in</a>.</p>
+            <p class="card mt-6 max-w-reading" role="status">Sign-ups are closed at the moment. If you already have an account, you can <a href="{{ route('login') }}" class="font-semibold text-brand underline">sign in</a>.</p>
         @endunless
 
         <div class="mt-10 grid gap-6 md:grid-cols-2">

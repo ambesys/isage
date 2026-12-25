@@ -1,8 +1,8 @@
 <script setup>
 import { computed } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import BrandMark from '../components/BrandMark.vue';
 import FlashMessages from '../components/FlashMessages.vue';
+import TopBar from '../components/TopBar.vue';
 
 defineProps({ title: { type: String, required: true } });
 const page = usePage();
@@ -27,14 +27,9 @@ const isActive = (href) => path.value === href || (href !== '/admin' && path.val
 <template>
     <Head :title="`${title} · Admin`" />
     <div class="min-h-screen bg-paper-alt">
-        <header class="border-b border-line bg-ink text-white">
-            <div class="container-page flex h-14 items-center justify-between gap-4">
-                <div class="flex items-center gap-3"><span class="rounded bg-paper px-2 py-1"><BrandMark /></span><span class="eyebrow text-white">Administration</span></div>
-                <Link href="/app" class="text-right text-sm underline">Back to my account</Link>
-            </div>
-        </header>
+        <TopBar admin />
         <div class="container-page grid grid-cols-1 gap-8 py-8 md:grid-cols-[13rem_1fr]">
-            <nav aria-label="Administration">
+            <nav aria-label="Administration" class="min-w-0 md:sticky md:top-24 md:self-start">
                 <ul class="relative flex gap-1 overflow-x-auto md:flex-col">
                     <li v-for="item in nav" :key="item.href">
                         <Link :href="item.href" class="block whitespace-nowrap rounded-md px-3 py-2 text-sm"

@@ -17,6 +17,17 @@ it('keeps every default colour accessible on white', function () {
     }
 });
 
+it('keeps text readable on both section tints', function () {
+    preg_match_all('/--color-([a-z-]+): (#[0-9a-f]{6});/', file_get_contents(dirname(__DIR__, 2).'/resources/css/app.css'), $m);
+    $tokens = array_combine($m[1], $m[2]);
+
+    foreach (['paper', 'paper-alt'] as $tint) {
+        foreach (['ink', 'ink-muted', 'ink-subtle', 'brand', 'accent', 'ok', 'warn', 'bad', 'info'] as $text) {
+            expect(ColorContrast::ratio($tokens[$text], $tokens[$tint]))->toBeGreaterThanOrEqual(4.5, "$text on $tint");
+        }
+    }
+});
+
 it('validates hex colours', function () {
     expect(ColorContrast::isHex('#1F4E79'))->toBeTrue()
         ->and(ColorContrast::isHex('1F4E79'))->toBeFalse()
