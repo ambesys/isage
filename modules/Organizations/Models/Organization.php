@@ -12,6 +12,7 @@ use Modules\Identity\Models\User;
 use Modules\Integrations\Models\LinkedIdentifier;
 use Modules\Organizations\Enums\OrganizationStatus;
 use Modules\Organizations\Enums\OrgRole;
+use Modules\Organizations\Ror\RorFields;
 use Modules\Platform\Models\Media;
 use Modules\Shared\Concerns\HasPublicUlid;
 use Symfony\Component\Intl\Countries;
@@ -40,6 +41,9 @@ class Organization extends Model
         'country_code', 'region', 'city', 'website_url', 'public_email', 'address', 'established_year',
         'logo_media_id', 'status', 'verification_status', 'created_via', 'created_by', 'is_demo', 'ror_values',
     ];
+
+    // For staff only (Admin → Organizations → ROR updates).
+    protected $hidden = ['ror_values'];
 
     protected function casts(): array
     {
@@ -103,6 +107,29 @@ class Organization extends Model
     public function isClaimed(): bool
     {
         return self::query()->withTrashed()->claimed()->whereKey($this->getKey())->exists();
+    }
+
+    /**
+     * Pages that say something else than ROR, after someone chose to keep it that way.
+     *
+     * @param  Builder<Organization>  $query
+     */
+    public function scopeDiffersFromRor(Builder $query): void
+    {
+        $query->whereNotNull('ror_values')
+            ->whereDoesntHave('rorProposals', fn (Builder $q) => $q->where('status', 'pending')->where('kind', 'fields'))
+            ->where(function (Builder $any): void {
+                foreach (array_keys(RorFields::LABELS) as $field) {
+                    $any->orWhere(fn (Builder $q) => $q->whereNotNull('ror_values->'.$field)
+                        ->where(fn (Builder $w) => $w->whereNull($field)->orWhereColumn($field, '!=', 'ror_values->'.$field)));
+                }
+            });
+    }
+
+    /** @return HasMany<RorUpdateProposal, $this> */
+    public function rorProposals(): HasMany
+    {
+        return $this->hasMany(RorUpdateProposal::class);
     }
 
     /** @return HasOne<LinkedIdentifier, $this> */

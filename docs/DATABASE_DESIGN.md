@@ -236,7 +236,7 @@ ror_imports                        -- one row per run
 
 ror_update_proposals               -- "ROR update available" prompts and staff review items
   id PK · ulid UQ · organization_id FK CASCADE · audience (representative|staff) · kind (fields|moved|successor|retired) · changes_hash
-  changes json · status (pending|accepted|declined|superseded) IX · decided_by ? FK→users · decided_at ? · timestamps
+  changes json · status (pending|accepted|declined|superseded) IX · decided_by ? FK→users · decided_at ? · asked_at · reminded_at ? · escalated_at ? · timestamps
 
 organization_members               -- authorised representatives (org-scoped roles)
   id PK · organization_id FK CASCADE · user_id FK CASCADE

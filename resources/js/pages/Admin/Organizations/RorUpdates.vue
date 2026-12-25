@@ -5,7 +5,7 @@ import AdminLayout from '../../../layouts/AdminLayout.vue';
 import EmptyState from '../../../components/EmptyState.vue';
 import Pagination from '../../../components/Pagination.vue';
 
-defineProps({ proposals: Object });
+defineProps({ proposals: Object, differences: Object });
 
 const titles = {
     fields: 'ROR has new details, but this page was edited by hand',
@@ -37,7 +37,7 @@ const toggle = (p, field) => {
         <p class="mb-6 text-sm"><Link href="/admin/organizations" class="text-brand underline">← Back to organizations</Link></p>
         <ul v-if="proposals.data.length" class="space-y-6">
             <li v-for="p in proposals.data" :key="p.ulid" class="card">
-                <p class="eyebrow">{{ titles[p.kind] }}</p>
+                <p class="eyebrow">{{ p.unanswered ? 'The representatives did not answer this ROR update' : titles[p.kind] }}</p>
                 <h2 class="mt-1 text-xl font-semibold">
                     <a v-if="p.public_url" :href="p.public_url" class="text-brand underline">{{ p.organization }}</a><span v-else>{{ p.organization }}</span>
                 </h2>
@@ -81,5 +81,24 @@ const toggle = (p, field) => {
         </ul>
         <EmptyState v-else text="No ROR updates to review." />
         <Pagination :links="proposals.links" />
+
+        <section v-if="differences.data.length" class="mt-12" aria-labelledby="differences">
+            <h2 id="differences" class="text-xl font-semibold">Pages that differ from ROR</h2>
+            <p class="mt-2 max-w-3xl text-sm text-ink-muted">Someone chose to keep these details. ROR's version is shown for comparison and only staff can see it.</p>
+            <div class="mt-4 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-paper">
+                <table class="data-table">
+                    <thead class="bg-paper-alt text-left text-ink-subtle"><tr><th class="p-3">Organization</th><th>Detail</th><th>On the page</th><th>In ROR</th><th>Decided</th></tr></thead>
+                    <tbody class="divide-y divide-line">
+                        <template v-for="d in differences.data" :key="d.ulid">
+                            <tr v-for="f in d.fields" :key="f.field">
+                                <td class="p-3"><a v-if="d.public_url" :href="d.public_url" class="text-brand underline">{{ d.organization }}</a><span v-else>{{ d.organization }}</span></td>
+                                <td>{{ f.label }}</td><td>{{ f.from || 'empty' }}</td><td>{{ f.to }}</td><td>{{ d.decided }}</td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+            <Pagination :links="differences.links" />
+        </section>
     </AdminLayout>
 </template>

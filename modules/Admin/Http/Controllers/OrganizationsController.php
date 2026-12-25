@@ -18,7 +18,7 @@ class OrganizationsController
             // Claims are reviewed with their evidence in the verification queue.
             'pendingClaims' => VerificationRequest::query()->where('kind', 'organization')
                 ->whereIn('status', [RequestStatus::Submitted, RequestStatus::UnderReview, RequestStatus::MoreInfoRequested])->count(),
-            'rorUpdates' => RorUpdateProposal::query()->pending()->where('audience', 'staff')->count(),
+            'rorUpdates' => RorUpdateProposal::query()->pending()->forStaff()->whereHas('organization')->count(),
             'organizations' => Organization::query()->with('type')->latest('id')->paginate(25)
                 ->through(fn (Organization $o) => [
                     'ulid' => $o->ulid,

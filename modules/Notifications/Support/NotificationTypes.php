@@ -23,7 +23,7 @@ final class NotificationTypes
         'affiliation_confirmation' => ['label' => 'Members asking your organization to confirm an affiliation', 'group' => 'Organizations', 'mail' => true, 'in_app' => true, 'required' => false],
         'organization_update' => ['label' => 'Organization claims, representative changes and ROR updates', 'group' => 'Organizations', 'mail' => true, 'in_app' => true, 'required' => false],
         'representative_invitation' => ['label' => 'Invitations to represent an organization', 'group' => 'Organizations', 'mail' => true, 'in_app' => true, 'required' => true],
-        'data_import' => ['label' => 'Results of data imports (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
+        'data_import' => ['label' => 'Data imports and organization updates (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
     ];
 
     /** @return array{label: string, group: string, mail: bool, in_app: bool, required: bool, staff?: bool} */

@@ -39,6 +39,24 @@ final class RorFields
         ], array_keys($changes), $changes);
     }
 
+    /**
+     * Where the page and ROR's last known version differ.
+     *
+     * @return array<string, array{from: string|null, to: string}>
+     */
+    public static function differences(Organization $organization): array
+    {
+        $current = self::current($organization);
+        $out = [];
+        foreach ($organization->ror_values ?? [] as $field => $value) {
+            if (isset(self::LABELS[$field]) && $value !== null && $value !== $current[$field]) {
+                $out[$field] = ['from' => $current[$field], 'to' => $value];
+            }
+        }
+
+        return $out;
+    }
+
     /** @return array<string, string|null> */
     public static function current(Organization $organization): array
     {

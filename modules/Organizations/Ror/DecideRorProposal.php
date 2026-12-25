@@ -23,9 +23,12 @@ class DecideRorProposal
     /** @param array<int, string> $accepted the fields to take over; the others are declined */
     public function fields(RorUpdateProposal $proposal, User $user, array $accepted): void
     {
-        $this->decide($proposal, 'fields', $user, function (RorUpdateProposal $p, Organization $organization) use ($accepted) {
+        $this->decide($proposal, 'fields', $user, function (RorUpdateProposal $p, Organization $organization) use ($accepted, $user) {
             $take = array_intersect_key($p->changes, array_flip($accepted), RorFields::LABELS);
             $organization->update(array_map(fn (array $c) => $c['to'], $take));
+            if ($take !== [] && $p->audience === 'representative' && $organization->roleOf($user) === null) {
+                $this->changes->notifyRepresentatives($organization, 'Details updated for '.$organization->official_name, 'A ROR update waited too long for an answer, so our staff reviewed it and updated: '.implode(', ', array_map(fn (string $f) => strtolower(RorFields::LABELS[$f]), array_keys($take))).'. You can change these details in the workspace.');
+            }
 
             return [$take !== [], ['accepted' => array_keys($take), 'declined' => array_keys(array_diff_key($p->changes, $take))]];
         });

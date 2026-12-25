@@ -110,7 +110,11 @@ class FollowRorChanges implements FollowsRor
             $proposal->update(['status' => 'superseded']);
         }
 
-        return $this->propose($organization, $claimed ? 'representative' : 'staff', 'fields', $ask) && $claimed;
+        // The waiting time runs from the oldest unanswered change, so new ones cannot put it off for ever.
+        $oldest = $open->sortBy('asked_at')->first();
+        $timing = $oldest === null ? [] : $oldest->only(['asked_at', 'reminded_at', 'escalated_at']);
+
+        return $this->propose($organization, $claimed ? 'representative' : 'staff', 'fields', $ask, $timing) && $claimed;
     }
 
     /** ROR no longer uses this record. */
@@ -158,8 +162,9 @@ class FollowRorChanges implements FollowsRor
      * Records a question once. The same question is not asked again after an answer.
      *
      * @param  array<string, mixed>  $changes
+     * @param  array<string, mixed>  $timing
      */
-    private function propose(Organization $organization, string $audience, string $kind, array $changes): bool
+    private function propose(Organization $organization, string $audience, string $kind, array $changes, array $timing = []): bool
     {
         ksort($changes);
         $hash = hash('sha256', $kind.json_encode($changes, JSON_THROW_ON_ERROR));
@@ -170,7 +175,8 @@ class FollowRorChanges implements FollowsRor
             return false;
         }
 
-        RorUpdateProposal::query()->create([
+        RorUpdateProposal::query()->create($timing + [
+            'asked_at' => now(),
             'organization_id' => $organization->id, 'audience' => $audience, 'kind' => $kind, 'changes' => $changes, 'changes_hash' => $hash,
         ]);
         $this->done[$audience === 'staff' ? 'for_review' : 'prompts_sent']++;
@@ -178,7 +184,7 @@ class FollowRorChanges implements FollowsRor
         return true;
     }
 
-    private function notifyRepresentatives(Organization $organization, string $title, string $line): void
+    public function notifyRepresentatives(Organization $organization, string $title, string $line): void
     {
         $users = User::query()->whereIn('id', OrganizationMember::query()->where('organization_id', $organization->id)->whereIn('role', ['owner', 'admin', 'editor'])->select('user_id'))->get();
         Notification::send($users, new PlatformNotice('organization_update', $title, [$line], 'Open the workspace', route('app.org.show', $organization->ulid)));

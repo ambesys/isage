@@ -48,7 +48,7 @@ class NotificationsController
     public function preferences(Request $request, NotificationPreferences $preferences): Response
     {
         return Inertia::render('App/Settings/Notifications', [
-            'preferences' => $preferences->forUser($request->user()->id, $request->user()->can('integrations.manage')),
+            'preferences' => $preferences->forUser($request->user()->id, $request->user()->can('admin.access')),
         ]);
     }
 

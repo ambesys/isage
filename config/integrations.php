@@ -18,6 +18,10 @@ return [
         // The import stops if the number of records falls by more than this share.
         'max_drop_percent' => 5,
 
+        // Unanswered updates on claimed pages: a reminder, then the staff queue.
+        'remind_after_days' => 30,
+        'escalate_after_days' => 60,
+
         'max_download_bytes' => 300 * 1024 * 1024,
     ],
 ];

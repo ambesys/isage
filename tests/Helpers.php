@@ -1,12 +1,14 @@
 <?php
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Identity\Models\User;
 use Modules\Membership\Actions\IssueMembership;
 use Modules\Membership\Models\Membership;
 use Modules\Organizations\Enums\OrgRole;
 use Modules\Organizations\Models\Organization;
+use Modules\Organizations\Models\OrganizationClaim;
 use Modules\Organizations\Models\OrganizationType;
 use Modules\Profiles\Models\IndividualProfile;
 
@@ -96,4 +98,26 @@ function issuedMember(array $user = [], array $profile = []): User
 function membershipOf(User $user): Membership
 {
     return Membership::query()->where('user_id', $user->id)->firstOrFail();
+}
+
+/** Puts a made-up record in the local copy, or changes it. */
+function rorTestRecord(string $id, array $attrs = []): void
+{
+    $row = $attrs + ['status' => 'active', 'name' => 'Test University', 'country_code' => 'GB', 'city' => 'Testford', 'types' => ['education'], 'website' => 'https://test.example', 'aliases' => [], 'successors' => [], 'relation_count' => 0];
+    DB::table('ror_records')->updateOrInsert(['ror_id' => $id], [
+        'status' => $row['status'], 'name' => $row['name'], 'names_search' => implode(' | ', [$row['name'], ...$row['aliases']]),
+        'types' => json_encode($row['types']), 'country_code' => $row['country_code'], 'city' => $row['city'], 'domains' => '[]',
+        'links' => json_encode($row['website'] ? [['type' => 'website', 'value' => $row['website']]] : []),
+        'relationships' => json_encode(array_map(fn ($s) => ['type' => 'successor', 'id' => $s, 'label' => 'x'], $row['successors'])),
+        'record_hash' => hash('sha256', json_encode($row)), 'relation_count' => $row['relation_count'],
+    ]);
+}
+
+/** Marks a page as claimed, with an owner. */
+function claimOrganization(Organization $org, User $owner): Organization
+{
+    OrganizationClaim::query()->create(['organization_id' => $org->id, 'claimant_user_id' => $owner->id, 'kind' => 'existing', 'claimant_position' => 'Registrar', 'status' => 'approved']);
+    $org->representatives()->create(['user_id' => $owner->id, 'role' => 'owner', 'granted_via' => 'claim']);
+
+    return $org->fresh();
 }
