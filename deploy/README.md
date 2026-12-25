@@ -1,6 +1,6 @@
 # iSage server setup
 
-These files run staging at https://staging.isage.org on the shared Oracle VM. Everything of iSage's runs in containers, so nothing here changes the PHP, Redis or packages that the other site on the VM uses.
+These files run staging at https://staging.isage.org on the shared Oracle VM. Staging is behind Cloudflare Access: only the owner can open it, with a one-time PIN sent by email. Everything of iSage's runs in containers, so nothing here changes the PHP, Redis or packages that the other site on the VM uses.
 
 No secrets are in this folder. `setup.sh` creates them on the server, in `/srv/isage.org/deploy/secrets` and `/var/www/isage.org/shared/.env`.
 
@@ -12,7 +12,7 @@ No secrets are in this folder. `setup.sh` creates them on the server, in `/srv/i
 | `host/isage-dc` | `/usr/local/sbin/isage-dc`: Docker Compose for iSage |
 | `host/isage-release` | `/usr/local/sbin/isage-release`: activate an uploaded release |
 | `host/isage-check` | `/usr/local/sbin/isage-check`: isolation checks, read-only |
-| `host/isage-receive` | `/usr/local/sbin/isage-receive`: entry point for automatic deploys (not installed yet) |
+| `host/isage-receive` | `/usr/local/sbin/isage-receive`: entry point for automatic deploys |
 | `host/nginx-staging.isage.org.conf` | `/etc/nginx/sites-available/staging.isage.org` |
 | `host/logrotate-isage-nginx` | `/etc/logrotate.d/isage-nginx` |
 
@@ -56,7 +56,11 @@ Tables added after the backup stay in place. If the next deploy then fails becau
 
 ## Automatic deploys
 
-`.github/workflows/deploy-staging.yml` runs after CI passes on `main`. It does nothing until it is switched on:
+**Health check:** `isage-release` checks on the server that the new version answers, and the deploy fails if it does not. GitHub then checks from outside that Cloudflare Access is in front, and fails if staging is open to everyone. No Access token is needed. The outside check cannot see past the login page, so it does not test the path from Cloudflare to the server.
+
+`.github/workflows/deploy-staging.yml` runs after CI passes on `main` and deploys the newest commit only. Switched on for staging on 2026-12-25. To pause it, set the repository variable `STAGING_DEPLOY_ENABLED` to `false`.
+
+How it was set up:
 
 1. Create a key pair used for nothing else: `ssh-keygen -t ed25519 -N '' -C isage-deploy -f isage-deploy`.
 2. On the server, install `isage-receive` and a login that can run only that:
