@@ -2,9 +2,11 @@
 
 namespace Modules\Integrations\Ror;
 
+use Illuminate\Container\Attributes\Tag;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Modules\Integrations\Contracts\FollowsRor;
 use Modules\Integrations\Enums\RorImportStatus;
 use Modules\Integrations\Models\RorImport;
 use Modules\Integrations\Support\JsonArrayReader;
@@ -19,10 +21,12 @@ class RorSync
 {
     private const BATCH = 500;
 
+    /** @param iterable<FollowsRor> $followers */
     public function __construct(
         private readonly ZenodoReleases $releases,
         private readonly RorTables $tables,
         private readonly RorReport $report,
+        #[Tag('ror-followers')] private readonly iterable $followers = [],
     ) {}
 
     /** Returns the finished run, or null when another run is still busy. */
@@ -40,6 +44,9 @@ class RorSync
 
             $import = RorImport::query()->create(['status' => RorImportStatus::Running, 'started_at' => now()]);
             $this->attempt($import, $force);
+            if (! $import->status->isProblem() && RorImport::current()) {
+                $this->follow($import);
+            }
         } finally {
             $lock->release();
         }
@@ -86,6 +93,21 @@ class RorSync
             $import->finished_at = now();
             $import->save();
         }
+    }
+
+    /** Lets other modules catch up with the live copy. A failure here does not undo the import. */
+    private function follow(RorImport $import): void
+    {
+        $counts = $import->counts ?? [];
+        try {
+            foreach ($this->followers as $follower) {
+                $counts += $follower->follow();
+            }
+        } catch (Throwable $e) {
+            report($e);
+            $import->error = 'The ROR copy is fine, but updating the linked organizations stopped with an error. Details are in the application log. The next run tries again.';
+        }
+        $import->update(['counts' => $counts === [] ? null : $counts, 'error' => $import->error]);
     }
 
     /** A release that staff rolled back is not imported again by the schedule. */

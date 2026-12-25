@@ -28,6 +28,14 @@ class OrganizationPageController
         // Pending, rejected or suspended organizations are invisible to the public (404, not 403).
         abort_unless(Gate::allows('view', $organization) && $organization->isPublic(), 404);
 
-        return view('organizations::show', ['organization' => $organization]);
+        $claimed = $organization->isClaimed();
+
+        return view('organizations::show', [
+            'organization' => $organization,
+            'claimed' => $claimed,
+            'rorId' => $organization->rorId?->value,
+            // Unclaimed pages are never indexed (D6). Null = the site-wide rule.
+            'robots' => $claimed ? null : 'noindex,follow',
+        ]);
     }
 }

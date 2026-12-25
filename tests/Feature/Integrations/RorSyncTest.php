@@ -8,12 +8,14 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Sleep;
 use Modules\Identity\Models\User;
+use Modules\Integrations\Contracts\FollowsRor;
 use Modules\Integrations\Enums\RorImportStatus;
 use Modules\Integrations\Models\RorImport;
 use Modules\Integrations\Models\RorRecord;
 use Modules\Integrations\Ror\RorSync;
 use Modules\Notifications\Notifications\PlatformNotice;
 use Modules\Notifications\Services\NotificationPreferences;
+use Modules\Organizations\Ror\OrganizationFromRor;
 
 /** @return array<int, array<string, mixed>> */
 function rorFixture(): array
@@ -210,4 +212,35 @@ it('cannot be written outside the sync', function () {
 
     $record = RorRecord::query()->first();
     expect($record->forceFill(['name' => 'Changed'])->save())->toBeFalse()->and(RorRecord::where('name', 'Changed')->exists())->toBeFalse();
+});
+
+it('updates linked organizations and says so in the summary, also when there is no new release', function () {
+    fakeRorRelease('v2.17', rorFixture());
+    app(RorSync::class)->run();
+    $org = app(OrganizationFromRor::class)->handle(rorFixture()[2]['id']);
+    $org->update(['ror_values' => ['city' => 'Old'] + $org->ror_values, 'city' => 'Old']);
+    fakeRorRelease('v2.17', rorFixture());
+
+    $import = app(RorSync::class)->run();
+
+    expect($import->status)->toBe(RorImportStatus::NoChange)
+        ->and($import->counts['organizations_updated'])->toBe(1)
+        ->and($org->fresh()->city)->toBe(rorFixture()[2]['locations'][0]['geonames_details']['name']);
+    Notification::assertSentTo($this->admin, PlatformNotice::class, fn ($n) => str_contains(implode(' ', $n->lines()), 'Linked organizations: 1 updated'));
+});
+
+it('keeps the import when updating the organizations fails, and tells staff', function () {
+    app()->bind('broken-follower', fn () => new class implements FollowsRor
+    {
+        public function follow(): array
+        {
+            throw new RuntimeException('no');
+        }
+    });
+    app()->tag(['broken-follower'], 'ror-followers');
+    fakeRorRelease('v2.17', rorFixture());
+
+    $import = app(RorSync::class)->run();
+
+    expect($import->status)->toBe(RorImportStatus::Imported)->and($import->error)->toContain('next run tries again')->and(RorRecord::count())->toBe(6);
 });

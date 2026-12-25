@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Organizations\Models\Organization;
+use Modules\Organizations\Models\RorUpdateProposal;
 use Modules\Verification\Enums\RequestStatus;
 use Modules\Verification\Models\VerificationRequest;
 
@@ -17,6 +18,7 @@ class OrganizationsController
             // Claims are reviewed with their evidence in the verification queue.
             'pendingClaims' => VerificationRequest::query()->where('kind', 'organization')
                 ->whereIn('status', [RequestStatus::Submitted, RequestStatus::UnderReview, RequestStatus::MoreInfoRequested])->count(),
+            'rorUpdates' => RorUpdateProposal::query()->pending()->where('audience', 'staff')->count(),
             'organizations' => Organization::query()->with('type')->latest('id')->paginate(25)
                 ->through(fn (Organization $o) => [
                     'ulid' => $o->ulid,

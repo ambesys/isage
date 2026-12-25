@@ -5,6 +5,7 @@ namespace Modules\Profiles\Services;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Modules\Organizations\Models\Organization;
+use Modules\Organizations\Ror\OrganizationFromRor;
 use Modules\Profiles\Models\ProfileItem;
 use Modules\Profiles\Support\ProfileSections;
 use Symfony\Component\Intl\Countries;
@@ -16,6 +17,8 @@ use Symfony\Component\Intl\Countries;
  */
 class ProfileItems
 {
+    public function __construct(private readonly OrganizationFromRor $fromRor) {}
+
     /** @return array<string, mixed> */
     public function rules(string $section): array
     {
@@ -36,6 +39,7 @@ class ProfileItems
                     $name => [$presence, 'array'],
                     $name.'.name' => [$presence, 'string', 'max:300'],
                     $name.'.ulid' => ['nullable', 'string', 'size:26'],
+                    $name.'.ror_id' => ['nullable', 'string', 'max:64'],
                 ],
                 default => throw new \LogicException("Unknown field type [{$field['type']}]"),
             };
@@ -63,9 +67,11 @@ class ProfileItems
                     $item->setAttribute($name, (bool) $value);
                     break;
                 case 'organization':
-                    $organization = ! empty($value['ulid'])
-                        ? Organization::query()->public()->where('ulid', $value['ulid'])->first()
-                        : null;
+                    $organization = match (true) {
+                        ! empty($value['ulid']) => Organization::query()->public()->where('ulid', $value['ulid'])->first(),
+                        ! empty($value['ror_id']) => $this->fromRor->handle($value['ror_id']),
+                        default => null,
+                    };
                     $item->setAttribute($field['columns']['id'], $organization?->id);
                     $item->setAttribute($field['columns']['text'], $organization ? null : (trim((string) ($value['name'] ?? '')) ?: null));
                     break;

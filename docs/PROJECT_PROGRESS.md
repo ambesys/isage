@@ -18,8 +18,8 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 
 | # | Story | Status |
 |---|---|---|
-| 1a | ROR sync into a local copy | Built, in review |
-| 1b | ROR in organizations: search, updates, prompts, successors | Next |
+| 1a | ROR sync into a local copy | Live on staging: v2.17 imported 2026-12-25, 153,858 records in 125 seconds |
+| 1b | ROR in organizations: search, updates, prompts, successors | Built, in review |
 | 2 | Test data for staging: a separate command, never in production | |
 | 3 | Linked identifiers | |
 | 4 | Claim an existing organization | |
@@ -33,6 +33,8 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 
 - **Owner's choices:** an organization page is created when a member first picks the institution. Unclaimed pages are never indexed. Test data comes from a separate staging command.
 - **Story 1a:** Integrations module, `ror:sync` on the 20th of each month, `ror:rollback`, a staff summary for every run, and data sources on `/credits`.
+- **Story 1b:** the organization picker also searches ROR. The page is made when the member saves. Unclaimed pages update by themselves; representatives accept changes in their workspace; staff review successors in Admin → Organizations → ROR updates.
+- **Left for later in 1b's area:** the live ROR API for an ID missing from our copy, because nobody can enter a ROR ID by hand until story 3 or 4. Merging two pages is still done by hand.
 - **App shell:** wireframes and the four recommendations are confirmed.
 - **Backups:** every staging deploy backs up the database first (confirmed 2026-12-25).
 

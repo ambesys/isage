@@ -1,10 +1,10 @@
 <script setup>
-import { Link, useForm } from '@inertiajs/vue3';
+import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
 import Field from '../../../components/Field.vue';
 
 const props = defineProps({
-    organization: Object, departments: Array, representatives: Array, invitations: Array, myRole: String, can: Object,
+    organization: Object, rorUpdate: Object, departments: Array, representatives: Array, invitations: Array, myRole: String, can: Object,
     types: Array, countries: Object, departmentKinds: Object, roles: Array,
 });
 const o = props.organization;
@@ -14,6 +14,8 @@ const details = useForm({
     country_code: o.country_code, region: o.region, city: o.city, website_url: o.website_url, public_email: o.public_email,
     address: o.address, established_year: o.established_year,
 });
+const ror = useForm({ accept: (props.rorUpdate?.fields ?? []).map((f) => f.field) });
+const decideRor = (accept) => ror.transform(() => ({ accept })).post(`${base}/ror-updates/${props.rorUpdate.ulid}`, { ...opt, onSuccess: () => router.visit(base) });
 const dept = useForm({ kind: 'department', name: '', description: '' });
 const rep = useForm({ email: '', role: 'editor' });
 const logo = useForm({ logo: null });
@@ -35,6 +37,24 @@ const removeRep = (r) => confirm(r.is_me ? 'Leave this organization?' : `Remove 
             <Link v-if="myRole === 'owner' || myRole === 'admin'" :href="`/app/org/${o.ulid}/affiliations`" class="text-brand underline">Affiliation confirmations</Link>
         </div>
         <p v-if="!can.update" class="mb-6 text-sm text-ink-muted">You have read-only access to this workspace.</p>
+
+        <section v-if="rorUpdate" class="card mb-6 border-brand" aria-labelledby="ror-update">
+            <h2 id="ror-update" class="text-xl font-semibold">ROR update available</h2>
+            <p class="mt-2 text-sm text-ink-muted">The public registry ROR has new details for this organization. Choose what to use. Anything you leave unticked stays as it is.</p>
+            <ul class="mt-4 divide-y divide-line">
+                <li v-for="f in rorUpdate.fields" :key="f.field" class="py-3">
+                    <label class="flex items-start gap-3 text-sm">
+                        <input v-model="ror.accept" type="checkbox" :value="f.field" class="mt-1" />
+                        <span class="min-w-0 break-words"><span class="font-semibold">{{ f.label }}</span><br />Now: {{ f.from || 'empty' }}<br />ROR: {{ f.to }}</span>
+                    </label>
+                </li>
+            </ul>
+            <p v-if="ror.errors.proposal" class="mt-2 text-sm text-bad">{{ ror.errors.proposal }}</p>
+            <div class="mt-4 flex flex-wrap gap-3">
+                <button type="button" class="btn-primary" :disabled="ror.processing || !ror.accept.length" @click="decideRor(ror.accept)">Use the ticked details</button>
+                <button type="button" class="btn-secondary" :disabled="ror.processing" @click="decideRor([])">Keep everything as it is</button>
+            </div>
+        </section>
 
         <form class="card space-y-5" @submit.prevent="details.put(base, opt)">
             <h2 class="text-xl font-semibold">Organization details</h2>

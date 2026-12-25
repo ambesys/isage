@@ -71,10 +71,10 @@ roles / permissions / model_has_roles / model_has_permissions / role_has_permiss
 linked_identifiers                 -- Phase 3 (PRD 6.5). Replaces profile_links; types and checks live in config/identifiers.php
   id PK · ulid UQ · user_id ? FK→users CASCADE · organization_id ? FK CASCADE   -- exactly one is set
   type varchar(32) · value varchar(500) (normalised) · label ? · sort_order
-  status varchar(16)               -- self_reported | verified | staff_reviewed
+  status varchar(16)               -- self_reported | imported (page made from the registry; no verified mark) | verified | staff_reviewed
   visibility · source varchar(32)  -- member | oauth | registry | staff
   verified_at ? · verified_by ? FK→users · verification_claim_id ? FK
-  exclusive_key varchar(64) ? UQ   -- "orcid:…", "ror:…", "issn:…" or "lei:…" once verified or staff-reviewed, else NULL
+  exclusive_key varchar(64) ? UQ   -- "orcid:…", "ror:…", "issn:…" or "lei:…" once imported, verified or staff-reviewed, else NULL
   timestamps
   UQ(user_id, type, value_hash) · UQ(organization_id, type, value_hash)         -- value_hash = SHA-256 of value
   -- The UNIQUE exclusive_key gives each ORCID, ROR, ISSN and LEI one owner (print and online ISSN share the key).
@@ -207,6 +207,7 @@ organizations  (SD)
   status varchar(16) IX            -- draft | unclaimed | claimed | active | suspended
   verification_status varchar(16) IX  -- unverified | pending | verified | revoked
   verified_at ? · created_via varchar(16)  -- registration | ror_import | admin
+  ror_values json ?                -- what ROR said when last applied or offered
   source/provenance columns · is_demo · timestamps · deleted_at
   FT(official_name, short_name, description)
 
@@ -234,7 +235,7 @@ ror_imports                        -- one row per run
   counts json · error ? · started_at · finished_at ?
 
 ror_update_proposals               -- "ROR update available" prompts and staff review items
-  id PK · organization_id FK CASCADE · ror_import_id FK · kind (fields|successor|retired)
+  id PK · ulid UQ · organization_id FK CASCADE · audience (representative|staff) · kind (fields|moved|successor|retired) · changes_hash
   changes json · status (pending|accepted|declined|superseded) IX · decided_by ? FK→users · decided_at ? · timestamps
 
 organization_members               -- authorised representatives (org-scoped roles)

@@ -11,7 +11,7 @@ final class RorRecordMapper
 
     /**
      * @param  array<string, mixed>  $record
-     * @return array<string, string|null>
+     * @return array<string, string|int|null>
      */
     public static function row(array $record): array
     {
@@ -46,7 +46,11 @@ final class RorRecordMapper
             'relationships' => self::json(self::only($record['relationships'] ?? [], ['type', 'id', 'label'])),
         ];
 
-        return $row + ['record_hash' => hash('sha256', self::json($row))];
+        // The count follows from the relationships, so it is not part of the hash.
+        return $row + [
+            'record_hash' => hash('sha256', self::json($row)),
+            'relation_count' => count((array) ($record['relationships'] ?? [])),
+        ];
     }
 
     /**

@@ -19,6 +19,7 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
     Route::prefix('/org/{organization}')->name('org.')->group(function () {
         Route::get('/', [WorkspaceController::class, 'show'])->name('show');
         Route::put('/', [WorkspaceController::class, 'update'])->name('update');
+        Route::post('/ror-updates/{proposal}', [WorkspaceController::class, 'decideRorUpdate'])->name('ror-updates.decide');
         Route::post('/logo', [WorkspaceController::class, 'uploadLogo'])->name('logo');
         Route::post('/departments', [WorkspaceController::class, 'storeDepartment'])->name('departments.store');
         Route::delete('/departments/{department}', [WorkspaceController::class, 'destroyDepartment'])->name('departments.destroy');

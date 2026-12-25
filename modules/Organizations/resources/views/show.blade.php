@@ -2,6 +2,7 @@
     'title' => $organization->official_name,
     'description' => \Illuminate\Support\Str::limit(trim($organization->type->name.' in '.implode(', ', array_filter([$organization->city, $organization->countryName()])).'. '.($organization->description ?? '')), 160),
     'canonical' => route('organizations.show', $organization->slug),
+    'robots' => $robots,
 ])
 
 @section('content')
@@ -15,7 +16,7 @@
                 <h1 class="mt-1 text-3xl font-semibold sm:text-4xl">{{ $organization->official_name }}</h1>
                 <p class="mt-2 text-ink-muted">{{ implode(', ', array_filter([$organization->city, $organization->region, $organization->countryName()])) }}</p>
                 <p class="mt-3 inline-flex rounded-full border border-line bg-paper px-3 py-1 text-xs text-ink-muted">
-                    {{ $organization->verification_status === 'verified' ? 'Verified organization' : 'Profile approved · verification pending' }}
+                    {{ ! $claimed ? 'Unclaimed profile · information from ROR' : ($organization->verification_status === 'verified' ? 'Verified organization' : 'Profile approved · verification pending') }}
                 </p>
             </div>
         </div>
@@ -23,6 +24,13 @@
 
     <div class="container-page grid gap-8 py-10 lg:grid-cols-3">
         <div class="space-y-8 lg:col-span-2">
+            @unless ($claimed)
+                <section aria-labelledby="unclaimed">
+                    <h2 id="unclaimed" class="text-xl font-semibold">About this page</h2>
+                    <p class="mt-3 text-ink-muted">A member named this organization on their profile. The details come from ROR, a public registry of research organizations. Nobody at the organization has confirmed them or manages this page yet.</p>
+                </section>
+            @endunless
+
             @if ($organization->description)
                 <section aria-labelledby="about">
                     <h2 id="about" class="text-xl font-semibold">About</h2>
@@ -58,6 +66,9 @@
                     @endif
                     @if ($organization->public_email)
                         <div><dt class="text-ink-subtle">Contact</dt><dd>{{ $organization->public_email }}</dd></div>
+                    @endif
+                    @if ($rorId)
+                        <div><dt class="text-ink-subtle">ROR ID</dt><dd><a href="{{ $rorId }}" rel="noopener" target="_blank" class="inline-block break-all py-1 text-brand underline">{{ $rorId }}</a></dd></div>
                     @endif
                     @if ($organization->parent)
                         <div><dt class="text-ink-subtle">Part of</dt><dd>{{ $organization->parent->official_name }}</dd></div>

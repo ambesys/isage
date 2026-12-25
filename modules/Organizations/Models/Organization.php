@@ -6,8 +6,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Identity\Models\User;
+use Modules\Integrations\Models\LinkedIdentifier;
 use Modules\Organizations\Enums\OrganizationStatus;
 use Modules\Organizations\Enums\OrgRole;
 use Modules\Platform\Models\Media;
@@ -26,6 +28,7 @@ use Symfony\Component\Intl\Countries;
  * @property string|null $website_url
  * @property OrganizationStatus $status
  * @property string $verification_status
+ * @property array<string, string|null>|null $ror_values
  * @property OrganizationType $type
  */
 class Organization extends Model
@@ -35,7 +38,7 @@ class Organization extends Model
     protected $fillable = [
         'slug', 'official_name', 'short_name', 'organization_type_id', 'parent_organization_id', 'description',
         'country_code', 'region', 'city', 'website_url', 'public_email', 'address', 'established_year',
-        'logo_media_id', 'status', 'verification_status', 'created_via', 'created_by', 'is_demo',
+        'logo_media_id', 'status', 'verification_status', 'created_via', 'created_by', 'is_demo', 'ror_values',
     ];
 
     protected function casts(): array
@@ -45,6 +48,7 @@ class Organization extends Model
             'verified_at' => 'datetime',
             'established_year' => 'integer',
             'is_demo' => 'boolean',
+            'ror_values' => 'array',
         ];
     }
 
@@ -94,6 +98,17 @@ class Organization extends Model
     {
         return $query->where(fn (Builder $w) => $w->where('created_via', '!=', 'ror_import')
             ->orWhereHas('claims', fn (Builder $c) => $c->where('status', 'approved')));
+    }
+
+    public function isClaimed(): bool
+    {
+        return self::query()->withTrashed()->claimed()->whereKey($this->getKey())->exists();
+    }
+
+    /** @return HasOne<LinkedIdentifier, $this> */
+    public function rorId(): HasOne
+    {
+        return $this->hasOne(LinkedIdentifier::class)->where('type', 'ror')->whereNotNull('exclusive_key');
     }
 
     /** @return HasMany<OrganizationInvitation, $this> */

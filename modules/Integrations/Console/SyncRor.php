@@ -29,6 +29,6 @@ class SyncRor extends Command
             $this->error($import->error);
         }
 
-        return $import->status->isProblem() ? self::FAILURE : self::SUCCESS;
+        return $import->error ? self::FAILURE : self::SUCCESS;
     }
 }

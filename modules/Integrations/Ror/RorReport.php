@@ -34,7 +34,7 @@ class RorReport
         $count = fn (string $key) => number_format($import->counts[$key] ?? 0);
 
         if ($import->status === RorImportStatus::NoChange) {
-            return ["The newest ROR release is {$import->version}, which was already handled. Nothing changed."];
+            return ["The newest ROR release is {$import->version}, which was already handled.", ...$this->organizationLines($import)];
         }
 
         if ($import->status->isProblem()) {
@@ -54,6 +54,21 @@ class RorReport
         ];
         if (($import->counts['removed'] ?? 0) > 0) {
             $lines[] = "No longer in the release: {$count('removed')}.";
+        }
+
+        return [...$lines, ...$this->organizationLines($import)];
+    }
+
+    /** @return array<int, string> */
+    private function organizationLines(RorImport $import): array
+    {
+        $counts = $import->counts ?? [];
+        $lines = [];
+        if (isset($counts['organizations_updated'])) {
+            $lines[] = "Linked organizations: {$counts['organizations_updated']} updated, {$counts['prompts_sent']} asked to accept a change, {$counts['references_moved']} moved to a successor, {$counts['for_review']} for staff to review (Admin → Organizations).";
+        }
+        if ($import->error) {
+            $lines[] = $import->error;
         }
 
         return $lines;
