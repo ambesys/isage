@@ -89,7 +89,7 @@ it('gives a long-running queue worker the current brand for every job', function
     config(['queue.default' => 'database']);
     $work = function (): string {
         dispatch(fn () => cache()->put('brand-seen-by-job', brand('name')));
-        $this->artisan('queue:work', ['connection' => 'database', '--stop-when-empty' => true, '--sleep' => 0])->assertSuccessful();
+        $this->artisan('queue:work', ['connection' => 'database', '--stop-when-empty' => true, '--sleep' => 0, '--memory' => 2048])->assertSuccessful();
 
         return cache('brand-seen-by-job');
     };
