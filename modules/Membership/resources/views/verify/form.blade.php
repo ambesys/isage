@@ -14,6 +14,21 @@
             </div>
             <button class="btn-primary" type="submit">Check</button>
         </form>
+
+        <section class="mt-12" aria-labelledby="how-to-check">
+            <h2 id="how-to-check" class="text-xl font-semibold">How to check an ID</h2>
+            <ol data-animate class="mt-5 grid gap-6 sm:grid-cols-3">
+                <li style="--step:0"><x-art.scene name="find" class="h-24 w-auto" /><h3 class="mt-3 font-semibold">1. Find the ID</h3><p class="mt-1 text-sm text-ink-muted">It is printed on the certificate. A member can also send you their {{ id_label() }}.</p></li>
+                <li style="--step:1"><x-art.scene name="scan" class="h-24 w-auto" /><h3 class="mt-3 font-semibold">2. Type or scan it</h3><p class="mt-1 text-sm text-ink-muted">Enter it above, or scan the QR code with your phone's camera.</p></li>
+                <li style="--step:2"><x-art.scene name="result" class="h-24 w-auto" /><h3 class="mt-3 font-semibold">3. Read the result</h3><p class="mt-1 text-sm text-ink-muted">You see the current status, not the status on the day it was printed.</p></li>
+            </ol>
+            <h3 class="mt-8 text-base font-semibold">What the IDs look like</h3>
+            <dl class="mt-3 grid gap-3 text-sm sm:grid-cols-3">
+                @foreach (['Person' => \Modules\Shared\Enums\PublicIdKind::Person, 'Organization' => \Modules\Shared\Enums\PublicIdKind::Organization, 'Certificate' => \Modules\Shared\Enums\PublicIdKind::Credential] as $label => $kind)
+                    <div class="rounded-md border border-line px-3 py-2"><dt class="text-ink-muted">{{ $label }}</dt><dd class="font-mono text-xs">{{ implode('-', str_split(str_repeat('X', $kind->length()), $kind->groupSize())) }}</dd></div>
+                @endforeach
+            </dl>
+        </section>
         @include('membership::verify._disclaimer')
     </div>
 @endsection

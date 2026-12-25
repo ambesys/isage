@@ -28,6 +28,13 @@ The MySQL concurrency test passes in CI. This replaces the numbering, `?c=` link
 
 Tests: SQLite 317 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed before the length change, not rerun since. MySQL 8.4 in CI: 324 passed (2026-12-25, with the link fix). Larastan, Pint and build OK.
 
+## Visual polish, part 1 (2026-12-25)
+
+- **Done:** home, `/verify`, error pages (403, 404, 419, 429, 500, 503) and a public `/credits` page. Original SVG artwork plus eight Tabler icons (MIT); see `MEDIA_CREDITS.md`. No video and no new JavaScript library.
+- **Accessibility:** `--color-ink-subtle` is slightly darker so that small grey text passes contrast on the light grey background.
+- **500 and 503 pages** use no database, settings or built assets, so they work when those are failing. They show no brand name for that reason.
+- **Next:** part 2: Membership, How we verify, About (photo to be chosen by the owner), Join, and member empty states.
+
 ## Plan re-review and approvals (2026-12-25)
 
 - **Vidwan lessons** from the platform plan are mapped to phases in PRD Part 20.

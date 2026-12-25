@@ -14,7 +14,7 @@ Minimalist, academic and accessible. No decorative gradients, no animation beyon
 | `--color-accent` | `#8A5A00` | Focus ring, highlights | **Yes**: `brand.accent_color` (DB) |
 | `--color-ink` | `#1B1F24` | Body text | no |
 | `--color-ink-muted` | `#4A5360` | Secondary text | no |
-| `--color-ink-subtle` | `#6B7380` | Captions, eyebrow labels | no |
+| `--color-ink-subtle` | `#616975` | Captions, eyebrow labels | no |
 | `--color-paper` | `#FFFFFF` | Surfaces | no |
 | `--color-paper-alt` | `#F6F7F9` | Section backgrounds | no |
 | `--color-line` | `#DDE1E6` | Borders, dividers | no |
