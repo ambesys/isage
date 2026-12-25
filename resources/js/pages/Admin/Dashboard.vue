@@ -26,7 +26,7 @@ const labels = {
             <section class="card">
                 <h2 class="text-lg font-semibold">Recent activity</h2>
                 <ul class="mt-3 space-y-1 text-sm">
-                    <li v-for="(a, i) in recentAudit" :key="i" class="flex justify-between"><span class="font-mono">{{ a.action }}</span><span class="text-ink-subtle">{{ a.at }}</span></li>
+                    <li v-for="(a, i) in recentAudit" :key="i" class="flex flex-wrap justify-between gap-x-3"><span class="min-w-0 break-all font-mono">{{ a.action }}</span><span class="text-ink-subtle">{{ a.at }}</span></li>
                 </ul>
             </section>
         </div>

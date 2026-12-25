@@ -1,4 +1,10 @@
 @extends('platform::pages._layout')
+@section('facts')
+<li>You choose who sees each profile section</li>
+<li>Not in search engines unless you opt in</li>
+<li>No advertising or tracking cookies</li>
+<li>We never show IP addresses</li>
+@endsection
 @section('body')
 <p>This policy explains what personal data {{ brand('name') }} processes and the choices you have. Contact: <a href="mailto:{{ settings('contact.public_email') }}">{{ settings('contact.public_email') }}</a>.</p>
 <h2>What we collect</h2>

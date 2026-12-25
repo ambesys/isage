@@ -10,8 +10,12 @@
         <p class="text-center text-sm"><a href="{{ route('password.request') }}" class="text-brand underline">Forgot your password?</a></p>
     </form>
 @endsection
-@section('after')
+@section('aside')
     @if (settings('registration.open'))
-    <p class="mt-6 text-center text-sm text-ink-muted">New here? <a href="{{ route('join') }}" class="font-semibold text-brand underline">Join free</a></p>
+        <section class="card">
+            <h2 class="text-xl font-semibold">New here?</h2>
+            <p class="mt-2 text-sm text-ink-muted">Membership is free. You get an academic profile, a permanent {{ id_label() }} and a certificate anyone can check.</p>
+            <a href="{{ route('join') }}" class="btn-secondary mt-4">Join free</a>
+        </section>
     @endif
 @endsection

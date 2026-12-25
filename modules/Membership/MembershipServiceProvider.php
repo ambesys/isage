@@ -6,8 +6,11 @@ use Illuminate\Auth\Events\Verified;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
+use Inertia\Inertia;
 use Modules\Identity\Events\AcademicRolesChanged;
 use Modules\Identity\Events\AccountStatusChanged;
 use Modules\Identity\Events\IndividualRegistered;
@@ -15,6 +18,7 @@ use Modules\Membership\Console\BackfillMemberships;
 use Modules\Membership\Console\RegenerateCertificates;
 use Modules\Membership\Listeners\MembershipLifecycleListener;
 use Modules\Membership\Models\CertificateVerification;
+use Modules\Membership\Models\Membership;
 use Modules\Membership\Services\MembershipPersonalData;
 use Modules\Organizations\Events\OrganizationApproved;
 use Modules\Organizations\Events\OrganizationTypeChanged;
@@ -44,6 +48,11 @@ class MembershipServiceProvider extends ModuleServiceProvider
 
     protected function bootModule(): void
     {
+        // The member's own ID, for the "Me" menu in both top bars.
+        $memberId = fn (): ?string => Auth::check() ? Membership::query()->firstWhere('user_id', Auth::id())?->displayId() : null;
+        Inertia::share('memberId', $memberId);
+        View::composer('components.layout.header', fn ($view) => $view->with('memberId', $memberId()));
+
         Event::listen(IndividualRegistered::class, [MembershipLifecycleListener::class, 'registered']);
         Event::listen(Verified::class, [MembershipLifecycleListener::class, 'verified']);
         Event::listen(OrganizationApproved::class, [MembershipLifecycleListener::class, 'organizationApproved']);

@@ -1,4 +1,9 @@
 @extends('platform::pages._layout')
+@section('facts')
+<li>One person, one account</li>
+<li>You keep ownership of what you add</li>
+<li>Decisions can be appealed</li>
+@endsection
 @section('body')
 <h2>Using the network</h2>
 <p>You must meet the minimum age shown at registration and give accurate information about yourself. One person, one account. Organization profiles may be managed only by people authorised to represent the organization.</p>

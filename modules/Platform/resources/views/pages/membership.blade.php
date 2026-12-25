@@ -1,4 +1,9 @@
 @extends('platform::pages._layout')
+@section('facts')
+<li>Free for people and organizations</li>
+<li>One account can hold several roles</li>
+<li>Your {{ id_label() }} never changes</li>
+@endsection
 @section('body')
 <p>Membership is free for eligible individuals and organizations.</p>
 <h2>Who can join</h2>

@@ -9,7 +9,7 @@
 </head>
 <body class="flex min-h-screen flex-col">
     <x-layout.header />
-    <main id="main" class="flex-1">
+    <main id="main" @class(['flex-1', 'bg-paper-alt' => $tinted ?? false])>
         @yield('content')
     </main>
     <x-layout.footer />
