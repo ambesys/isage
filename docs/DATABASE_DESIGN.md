@@ -51,8 +51,8 @@ users  (SD)
   suspended_until ? · suspension_reason ?
   locale varchar(10) · timezone varchar(64)
   date_of_birth_confirmed_adult tinyint  -- age attestation flag (we do NOT store DOB unless required)
-  last_login_at ? · last_login_ip_hash ?  -- hashed IP
-  registration_ip_hash ? · registration_risk_score ?
+  last_login_at ? · last_login_ip_hash ?  -- keyed hash; cleared after 90 days
+  registration_ip_hash ? (cleared after 90 days) · registration_risk_score ?
   remember_token ?
   is_demo · timestamps · deleted_at
 
@@ -74,14 +74,16 @@ linked_identifiers                 -- Phase 3 (PRD 6.5). Replaces profile_links;
   status varchar(16)               -- self_reported | verified | staff_reviewed
   visibility · source varchar(32)  -- member | oauth | registry | staff
   verified_at ? · verified_by ? FK→users · verification_claim_id ? FK
-  exclusive_key varchar(64) ? UQ   -- "orcid:…", "ror:…" or "issn:…" once verified or staff-reviewed, else NULL
+  exclusive_key varchar(64) ? UQ   -- "orcid:…", "ror:…", "issn:…" or "lei:…" once verified or staff-reviewed, else NULL
   timestamps
   UQ(user_id, type, value_hash) · UQ(organization_id, type, value_hash)         -- value_hash = SHA-256 of value
-  -- The UNIQUE exclusive_key gives each ORCID, ROR and ISSN one owner (print and online ISSN share the key).
+  -- The UNIQUE exclusive_key gives each ORCID, ROR, ISSN and LEI one owner (print and online ISSN share the key).
+  -- ROR values are stored as full URLs (https://ror.org/…).
 
 user_consents                      -- append-only
   id PK · user_id FK→users · consent_type varchar(48)   -- terms, privacy, marketing_email, orcid_import, indexing
-  document_version varchar(32) · granted tinyint · ip_hash · user_agent_hash · created_at
+  document_version varchar(32) · granted tinyint · ip_hash ? · user_agent_hash · created_at
+  -- ip_hash is a keyed hash, cleared after 90 days (the only update allowed). Date and policy version stay.
 
 user_preferences
   user_id PK/FK · indexing_opt_in tinyint DEFAULT 0 · messaging_policy varchar(16)  -- everyone|members|connections|none
@@ -213,6 +215,27 @@ organization_domains
   verification_method varchar(16) (dns_txt|email|admin) · verified_at ? · is_primary
   timestamps
   -- freemail domains (gmail.com…) rejected by a blocklist table: email_domain_blocklist(domain UQ)
+  -- shared/free hosting domains (github.io, wixsite.com…) rejected by a list in config
+
+organization_affiliation_domains   -- Phase 3 (PRD 5.1): accepted for work email, proves nothing about control of the page
+  id PK · organization_id FK CASCADE · domain varchar(191) IX · source varchar(16) (ror|staff)
+  approved_by ? FK→users · approved_at ? · retired_at ? · timestamps
+  UQ(organization_id, domain)
+  -- Separate from organization_domains, whose UNIQUE domain would let a ROR import block a real claim.
+  -- ROR lists some domains for more than one organization, so domain alone is not unique.
+
+ror_records                        -- Phase 3: local copy of the ROR dump, replaced monthly by an atomic swap
+  ror_id varchar(64) PK (full URL) · status IX (active|inactive|withdrawn) · name · names_search text (FT)
+  types json · country_code char(2) IX · city ? · domains json · links json · relationships json · record_hash
+  -- ror_records_staging and ror_records_previous have the same shape. No foreign keys point here, so the swap is safe.
+
+ror_imports                        -- one row per run
+  id PK · version · schema_version · checksum · status (no_change|imported|failed|blocked_schema)
+  counts json · error ? · started_at · finished_at ?
+
+ror_update_proposals               -- "ROR update available" prompts and staff review items
+  id PK · organization_id FK CASCADE · ror_import_id FK · kind (fields|successor|retired)
+  changes json · status (pending|accepted|declined|superseded) IX · decided_by ? FK→users · decided_at ? · timestamps
 
 organization_members               -- authorised representatives (org-scoped roles)
   id PK · organization_id FK CASCADE · user_id FK CASCADE
@@ -330,7 +353,7 @@ individual_profiles  (SD)
   given_name · family_name ? · display_name · name_order (western|eastern) · honorific ?
   headline varchar(220) ? · bio text ?
   photo_media_id ? FK→media
-  country_code char(2) ? IX · region ? · city ? · primary_language char(2) ?
+  country_code char(2) ? IX · city ? · primary_language char(2) ?
   current_position ? · current_affiliation_id ? FK→organization_affiliations SET NULL
   completeness_score tinyint       -- computed; drives indexability threshold
   is_indexable tinyint IX          -- computed: public + opt-in + complete + aged + no open reports + membership active
@@ -532,7 +555,7 @@ calls_for_papers         opportunity_id PK/FK (extension), event_id?, journal_id
 ## 10. Integrations, SEO & system
 
 ```
-integrations             code UQ (orcid, crossref, ror, openalex, datacite), is_enabled, mode (sandbox|production),
+integrations             code UQ (orcid, crossref, ror, openalex, datacite, gleif), is_enabled, mode (sandbox|production),
                          terms_reviewed_at?, terms_version?, approved_use_cases text, secret_refs json (env var NAMES only), timestamps
 integration_accounts     user_id, integration_id, external_id, scopes, consent_given_at, revoked_at?; UQ(integration_id, external_id)
 integration_tokens       integration_account_id, access_token_enc, refresh_token_enc?, expires_at   -- encrypted cast
@@ -542,8 +565,10 @@ api_logs                 token_id?, route, status, duration_ms, ip_hash, created
 webhook_logs             provider, event, payload_hash, status, created_at
 
 audit_logs               id, ulid, actor_user_id?, actor_type (user|system|admin), action, auditable_type, auditable_id,
-                         changes json (diff, PII-redacted), ip_hash, user_agent_hash, created_at; IX(auditable_type, auditable_id), IX(actor_user_id, created_at)
+                         changes json (diff, PII-redacted), user_agent_hash, created_at; IX(auditable_type, auditable_id), IX(actor_user_id, created_at)
                          append-only (no UPDATE/DELETE grants for the app DB user on this table in production)
+audit_log_ips            audit_log_id PK, ip_hash, created_at IX   -- Phase 3: moved out of audit_logs so hashes can be
+                         deleted after 90 days while audit_logs stays append-only
 platform_settings        key UQ, group, type, value (text), is_public, updated_by, timestamps
 brand_assets             kind UQ (logo_light, logo_dark, mark, favicon, og_default, certificate_seal), media_id, timestamps
 seo_metadata             seoable_type, seoable_id, title?, description?, canonical_override?, og_title?, og_description?,

@@ -26,6 +26,21 @@
 5. Concurrency-sensitive code (public ID allocation) is tested on MySQL with parallel processes.
 6. Tests are only reported as passing after they have actually been run, with output quoted in `PROJECT_PROGRESS.md`.
 
+## ROR sync tests (Phase 3)
+
+These use a small fixture dump committed to the repo, a faked Zenodo response and no network:
+
+- No new release: nothing is downloaded or changed.
+- Wrong checksum, broken JSON, a missing field or a sharp fall in the record count: the live copy is unchanged and staff are alerted.
+- New major schema version: not imported, staff alerted. New minor version: imported.
+- Failure during import: the last good copy still answers autocomplete.
+- Swap: readers see the old copy or the new one, never a mix (MySQL suite).
+- Successors: one, a chain, several, none, a loop, and one that already has its own page.
+- Unclaimed organizations update. Claimed ones get a prompt and change only when the representative accepts. A verified ROR ID is never moved automatically.
+- Running the same import twice changes nothing the second time.
+- Autocomplete makes no HTTP request.
+- The summary email is sent for every run, including failures.
+
 ## Coverage map (PRD Part 21 acceptance criteria → phase)
 
 | PRD acceptance area | Phase | Status |

@@ -5,8 +5,8 @@
 <ul>
 <li><strong>Account data:</strong> name, e-mail address, password (stored only as a secure hash), country, academic roles and a confirmation that you meet the minimum age. We do not store your date of birth.</li>
 <li><strong>Profile data you add:</strong> headline, biography, photo, affiliations, experience, qualifications, awards, memberships, interests, links and contact details.</li>
-<li><strong>Security data:</strong> sign-in times and a one-way hash of IP addresses, used to protect accounts and prevent abuse.</li>
-<li><strong>Consent records:</strong> which version of the terms and privacy policy you accepted, and when.</li>
+<li><strong>Security data:</strong> sign-in times and IP addresses, used only to protect accounts and prevent abuse. Our web server logs hold full IP addresses. Everywhere else we keep only a keyed one-way code made from the address, never the address itself. We do not show IP addresses to anyone or use them to find your city.</li>
+<li><strong>Consent records:</strong> which version of the terms and privacy policy you accepted, and when. The IP address is kept only as a keyed one-way code.</li>
 </ul>
 <h2>Who can see your data</h2>
 <p>You choose, for each profile section, whether it is public, visible to members, visible to connections, or private. Your account e-mail address, messages and verification documents are never public. Contact details are private by default.</p>
@@ -16,6 +16,7 @@
 <p>You can view and correct your data at any time. Data export and account deletion requests will be available in your settings. Until then, you can request them through the <a href="{{ route('contact') }}">contact form</a>.</p>
 <h2>Retention</h2>
 <p>Verification documents are deleted after review. Audit records keep only identifiers, never your name or e-mail, so they remain meaningful after an account is deleted.</p>
+<p>Web server logs are deleted after 30 days. The one-way codes made from IP addresses are deleted after 90 days, including those in audit and consent records. Backups can hold them for up to 35 days longer. The date and policy version of your consent are kept.</p>
 <h2>Cookies</h2>
 <p>We use only the cookies needed to keep you signed in and protect forms. There are no advertising or tracking cookies.</p>
 @endsection

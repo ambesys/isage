@@ -123,9 +123,9 @@ flowchart TD
 |---|---|---|---|
 | 0 Registered | — | email verified, membership active | "Registered member" |
 | 1 Identity linked | `orcid_control` | ORCID OAuth (when enabled) | "ORCID iD authenticated" |
-| 2 Affiliation confirmed | `email_domain`, `affiliation` | work email at a verified org domain (auto), **or** confirmation by that org's representative, **or** staff review of evidence | "Affiliation confirmed · {method} · {date}" |
+| 2 Affiliation confirmed | `email_domain`, `affiliation` | work email at an accepted domain (auto, see 5.3), **or** confirmation by that org's representative, **or** staff review of evidence | Work email: "Email at {domain} confirmed · {date}", never a role. Representative or staff: "Affiliation confirmed · {method} · {date}" |
 | 3 Credentials reviewed | `degree`, `appointment`, `professional_cert` | uploaded documents + staff review | "Degree reviewed by {brand} staff · {date}" |
-| Org | `org_existence`, `org_representative_authority`, `journal_issn`, `publisher_identity` | domain DNS/email, official registry/URL, authorisation letter, ISSN portal check | "Verified organization" / "Verified journal profile (ISSN confirmed)" |
+| Org | `org_existence`, `org_representative_authority`, `journal_issn`, `publisher_identity` | domain DNS/email, official registry/URL, authorisation letter, ISSN check digit plus Crossref/OpenAlex match, with the ISSN Portal as a link for staff | "Verified organization" / "Verified journal profile (ISSN confirmed)" |
 
 A profile summary may show the **highest** approved level ("Affiliation confirmed"), but the tooltip and profile always list the exact claims. Self-declared items carry a neutral "self-reported" marker. There is no single generic "verified" tick.
 
@@ -150,7 +150,8 @@ stateDiagram-v2
 
 | Path | Rule |
 |---|---|
-| Work email | Member adds `name@dept.university.edu`; domain ∈ `organization_domains` of a **verified** org and not on the freemail list. A 6-digit code is sent. Approves an `email_domain` claim tied to that affiliation. Expires after 12 months (re-confirm). |
+| Work email | Member adds `name@dept.university.edu`; the domain, or a parent of it, is accepted for the chosen institution: listed in ROR, confirmed by its representatives or approved by staff (PRD 5.1). The institution need not have joined. Free webmail, disposable, shared-hosting and alumni domains are refused. A 6-digit code is sent. Approves an `email_domain` claim tied to that affiliation. Expires after 12 months (re-confirm). |
+| Domain approval (staff, once per institution) | If ROR lists no domain, the request goes to staff with the institution's website. The Public Suffix List gives the registrable domain. Once approved, it works automatically for everyone there. |
 | Org representative confirmation | An org admin sees "Pending affiliation confirmations" and clicks confirm. Records `rep_confirmation` evidence. |
 | ORCID OAuth | Successful authenticated iD retrieval approves `orcid_control`. |
 

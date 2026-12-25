@@ -20,6 +20,7 @@ flowchart LR
       ROR[RorAdapter]
       OA[OpenAlexAdapter]
       DC[DataCiteAdapter]
+      GL[GleifAdapter]
     end
     MAP[Mappers → DTOs<br/>WorkDTO, AuthorDTO, OrgDTO]
     MERGE[MergeService<br/>dedupe + conflict records]
@@ -59,21 +60,80 @@ Every imported row stores provider, external ID, source URL, imported_at, last_s
 | Without ORCID enabled | Members can type their ORCID iD. It shows as "self-reported", is not used for auto-linking, and has no badge. |
 
 ### Crossref
-- **Uses:** DOI lookup (`/works/{doi}`), works by ORCID (as matching *hints*), journal (`/journals/{issn}`), member/publisher (`/members/{id}`).
+- **Uses:** DOI lookup (`/works/{doi}`), works by ORCID (as matching *hints*), journal lookup by ISSN (`/journals/{issn}`), member/publisher (`/members/{id}`).
 - **Access:** public REST API with `mailto` (polite pool). An optional Metadata Plus token can go in env later.
 - **Abstracts:** stored only if Crossref provides them, and displayed with attribution when the licence permits. Otherwise the record shows "Abstract available at publisher".
 - **Not built:** DOI deposit/registration. That is out of scope per PRD §N.
 
 ### ROR
-- **Uses:** organisation search/autocomplete during org registration and affiliation entry; store the `ror` identifier; import name, aliases, types, country, links and relationships (parent/child).
-- **Data:** CC0. Option to load the full ROR data dump monthly (scheduled job) into a staging table, so autocomplete is local with no live API calls.
+- **Uses:** organisation autocomplete during org registration and affiliation entry; work-email domains (PRD 5.1); store the `ror` identifier; import name, aliases, types, country, city, domains, links and relationships.
+- **Data:** CC0. The full dump is imported into a local copy and refreshed monthly.
+- **Identifier format:** always the full URL (`https://ror.org/…`).
+- **Autocomplete** reads the local copy only, never the live API.
+- **Live API:** only a fallback for one ROR ID that is missing from the local copy, in a queued job.
+- **Client ID:** ROR has paused registration (checked 2026-12-25). Send the `Client-Id` header once registration reopens and we have one. The value lives in `.env`.
+
+#### Monthly ROR sync (Phase 3)
+
+A scheduled job, one run at a time.
+
+1. **Check for a release.** Ask Zenodo for the latest version of the ROR dataset (DOI `10.5281/zenodo.6347574`, which always points to the newest). If it is the version already imported, stop.
+2. **Download** to private storage and verify it:
+   - The checksum matches the one Zenodo publishes (currently MD5).
+   - The JSON parses, and every record has an ID, a status and a name.
+   - The record count is plausible. A fall of more than 5% (a config value) stops the import.
+3. **Check the schema version** on the records. A new major version (today 2.x) is not imported, and staff are alerted. A new minor version is imported and noted in the summary.
+4. **Import** into a staging table.
+5. **Swap** staging and live in one atomic step (`RENAME TABLE` on MySQL). Keep the previous copy for rollback.
+6. **Update linked organizations** in queued batches that can safely run twice (table below).
+7. **Email staff a summary:** version, records added, changed and retired, references moved, items for review, and any error. A run that finds no new release also sends one.
+
+**If any step before the swap fails,** the live copy is untouched, staging is emptied and staff are alerted.
+
+| Case | What happens |
+|---|---|
+| Unclaimed organization | Updates automatically. Fields edited by staff are kept, and the difference is recorded as a conflict (section 2). |
+| Claimed organization | Nothing changes. The representative sees "ROR update available", compares the fields and accepts or declines each one. A declined value is not offered again until ROR changes it. |
+| Retired record (inactive or withdrawn), one successor | Follow the links until an active record is reached. Move the references, keep the old ROR ID in the history and flag the change for review. |
+| Retired record, several successors | Do not guess. Staff choose. |
+| Retired record, no successor, or a chain that loops or ends in a retired record | Keep the reference, mark it "retired in ROR" and flag it for review. |
+| Verified or staff-reviewed ROR ID on a claimed organization | Never moved automatically. The representative is prompted and staff review it. |
+| Successor already has its own organization page | Do not merge. Staff decide. |
+| Email domain removed from ROR | No new confirmations with it. Existing ones run to their normal expiry. |
+
+These cases are real. In release v2.17 (2026-12-14), 3,955 of 153,858 records are inactive or withdrawn: 2,522 have one successor, 52 have several and 1,381 have none. For 81 of the 2,522, the successor is itself retired.
+
+**Email domains in ROR:** about a third of active records list one (56% of education records). Some domains sit under another organization's domain, so match against the institution the member chose and never guess the institution from the email alone.
 
 ### OpenAlex
-- **Uses:** work discovery for "Suggested publications" (by ORCID / name + institution), topic taxonomy seed (D9), institution matching backup.
-- **Access:** check current API key requirements and limits at Phase 3 start (their access model has been changing). Key in env, aggressive caching, nightly batch only. Data is CC0.
+- **Uses:** journal lookup by ISSN; work discovery for "Suggested publications" (by ORCID / name + institution), topic taxonomy seed (D9), institution matching backup.
+- **Access:** free API key in `.env`, aggressive caching, nightly batches, and a daily spending stop inside the free allowance ($1 a day with a key when checked on 2026-12-25). Recheck the limits at Phase 3 start, because their access model has been changing. Data is CC0.
 
 ### DataCite
 - **Uses:** dataset/software DOIs (`/dois/{doi}`) when Crossref returns 404 (the DOI registration agency is detected via `doi.org/ra/{prefix}`).
+
+### Journals by ISSN
+1. Test the ISSN check digit offline. Stop if it is wrong.
+2. Look it up in Crossref, then OpenAlex.
+3. Show a link to the ISSN Portal. Its API is paid, so it is never called.
+
+A match proves that the ISSN exists. It says nothing about who owns the journal or how good it is.
+
+### GLEIF
+- **Uses:** company search during organization registration and affiliation entry; store the `lei` identifier after an offline check-digit test (ISO 7064 mod 97-10).
+- **Access:** public API, no key, CC0. Stay under 60 requests a minute and cache results.
+- **Alongside:** ROR's company records, from the local copy. Free text is always allowed.
+
+### Cloudflare country
+- **Uses:** pre-fills the country at sign-up from the `CF-IPCountry` header (PRD 4.1).
+- **Trust:** the main Nginx passes the header only for connections that come from Cloudflare (`DEPLOYMENT_SHARED_VM.md` 3.8). `XX` and `T1` count as unknown.
+- **Stored:** nothing. It never blocks a sign-up.
+
+### Backlog
+- **eduGAIN or InAcademia:** institutional login.
+- **ORCID trusted affiliations:** after ORCID membership (D8).
+- **Geoapify:** address autocomplete for organizations. Recheck the storage and attribution terms first.
+- **IPinfo Lite:** flagging data-centre and VPN sign-ups. Build only if abuse appears.
 
 ### Google Scholar
 - **Never scraped.** Members add a profile URL (`linked_identifiers.type = google_scholar`), shown as a link only.
