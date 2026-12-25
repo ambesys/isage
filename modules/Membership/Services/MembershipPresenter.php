@@ -31,7 +31,7 @@ class MembershipPresenter
 
         return [
             'ulid' => $membership->ulid,
-            'number' => $membership->membership_number,
+            'public_id' => $membership->displayId(),
             'status' => $membership->status->value,
             'public_status' => $membership->status->publicLabel(),
             'category' => $membership->type->name,
@@ -39,11 +39,12 @@ class MembershipPresenter
             'activated_at' => $membership->activated_at?->toFormattedDateString(),
             'public_name_on_verify' => $membership->public_name_on_verify,
             'certificate_name_latin' => $membership->certificate_name_latin,
-            'needs_printable_name' => $membership->membership_number !== null && CertificateName::forMembership($membership) === null,
-            'verify_url' => $membership->membership_number ? CertificateRenderer::verifyUrl($membership->membership_number) : null,
+            'needs_printable_name' => $membership->public_id !== null && CertificateName::forMembership($membership) === null,
+            'verify_url' => $membership->public_id ? CertificateRenderer::verifyUrl($membership->public_id) : null,
             'regenerations_left' => max(0, $allowed - RateLimiter::attempts(self::regenerateKey($membership))),
             'certificate' => $certificate ? [
                 'ulid' => $certificate->ulid,
+                'public_id' => $certificate->displayId(),
                 'issued_at' => $certificate->issued_at->toFormattedDateString(),
                 'name' => $certificate->name_on_certificate,
                 'ready' => $certificate->pdf_path !== null,
@@ -57,6 +58,6 @@ class MembershipPresenter
 
     public static function downloadName(MembershipCertificate $certificate): string
     {
-        return 'membership-certificate-'.preg_replace('/[^A-Za-z0-9-]/', '-', (string) $certificate->membership->membership_number).'.pdf';
+        return 'membership-certificate-'.$certificate->displayId().'.pdf';
     }
 }

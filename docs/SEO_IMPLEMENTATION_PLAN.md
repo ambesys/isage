@@ -46,7 +46,7 @@ Resolution order: per-entity override (`seo_metadata`) → entity-type builder (
 | Page | JSON-LD |
 |---|---|
 | Home | `WebSite` (+ `SearchAction`), `Organization` (the platform: brand from settings) |
-| Profile | `ProfilePage` → `mainEntity: Person` (name, jobTitle, affiliation→Organization, sameAs = **authenticated** identifiers + public links, knowsAbout = interests). No email/phone. |
+| Profile | `ProfilePage` → `mainEntity: Person` (name, jobTitle, affiliation→Organization, sameAs = linked identifiers that are public **and** verified or staff-reviewed, knowsAbout = interests). No email/phone. |
 | Organization | `CollegeOrUniversity` / `EducationalOrganization` / `ResearchOrganization` / `Organization` per type; `identifier` (ROR), `url`, `address` if public |
 | Journal | `Periodical` (issn, publisher) |
 | Publisher | `Organization` |
@@ -84,7 +84,7 @@ AI-crawler policy (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, …) is an
 ## 8. AEO content patterns
 
 - Every entity page opens with a factual, one-paragraph summary generated from **structured facts only** (template, not LLM). For example: "Dr X is an Associate Professor of Chemistry at University Y (affiliation confirmed March 2026) researching catalysis and green chemistry." Unverified items are phrased as "reports".
-- Consistent entity naming, identifiers (ORCID, ROR, ISSN, DOI) visible as text and in `sameAs`/`identifier`.
+- Consistent entity naming, identifiers (ORCID, ROR, ISSN, DOI) visible as text, and in `identifier`. `sameAs` only when public and verified or staff-reviewed (PRD 6.5).
 - Internal links: profile ↔ institution ↔ department ↔ publications ↔ co-authors ↔ topics ↔ journals.
 - Descriptive `alt` for photos/logos (auto: "Photo of {name}", "Logo of {org}").
 - No auto-generated FAQs, no LLM-written filler, no programmatic pages without real records (topic thresholds).

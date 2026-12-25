@@ -7,11 +7,14 @@ import Field from '../../../components/Field.vue';
 const props = defineProps({ membership: Object, certificates: Array, history: Array, can: Object });
 const form = useForm({ status: props.membership.allowed_next[0] ?? null, reason: '' });
 const reasons = reactive({});
+const certificate = (replace) => {
+    if (!replace || confirm('Replace the certificate? Every copy of the current one will show "replaced".')) router.post(`/admin/memberships/${props.membership.ulid}/certificate`, { replace }, { preserveScroll: true });
+};
 const revoke = (c) => router.post(`/admin/certificates/${c.ulid}/revoke`, { reason: reasons[c.ulid] || '' }, { preserveScroll: true });
 </script>
 
 <template>
-    <AdminLayout :title="membership.number ?? 'Pending membership'">
+    <AdminLayout :title="membership.public_id ?? 'Pending membership'">
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <section class="card text-sm">
                 <dl class="grid grid-cols-[9rem_1fr] gap-y-2">
@@ -30,7 +33,10 @@ const revoke = (c) => router.post(`/admin/certificates/${c.ulid}/revoke`, { reas
                     <Field v-model="form.reason" type="textarea" label="Reason (shown to the member)" required :error="form.errors.reason" />
                     <button class="btn-primary" :disabled="form.processing">Apply</button>
                 </form>
-                <button v-if="membership.status === 'active'" type="button" class="btn-secondary mt-3" @click="router.post(`/admin/memberships/${membership.ulid}/certificate`, {}, { preserveScroll: true })">Generate new certificate</button>
+                <div v-if="membership.status === 'active'" class="mt-3 flex flex-wrap gap-2">
+                    <button type="button" class="btn-secondary" @click="certificate(false)">Rebuild certificate (same ID)</button>
+                    <button type="button" class="btn-secondary" @click="certificate(true)">Replace certificate (new ID)</button>
+                </div>
             </section>
             <p v-else-if="membership.is_self" class="card text-sm text-warn">This is your own membership; another administrator must make changes.</p>
         </div>
@@ -42,7 +48,7 @@ const revoke = (c) => router.post(`/admin/certificates/${c.ulid}/revoke`, { reas
                     <thead class="bg-paper-alt text-left text-ink-subtle"><tr><th class="p-3">ID</th><th>Status</th><th>Issued</th><th>Printed name</th><th>Template v.</th><th></th></tr></thead>
                     <tbody class="divide-y divide-line">
                         <tr v-for="c in certificates" :key="c.ulid">
-                            <td class="p-3 font-mono text-xs">{{ c.ulid }}</td><td>{{ c.status }}<span v-if="c.revoke_reason" class="text-xs text-ink-subtle"> ({{ c.revoke_reason }})</span></td>
+                            <td class="p-3 whitespace-nowrap font-mono text-xs">{{ c.public_id }}</td><td>{{ c.status }}<span v-if="c.revoke_reason" class="text-xs text-ink-subtle"> ({{ c.revoke_reason }})</span></td>
                             <td>{{ c.issued_at }}</td><td>{{ c.name }}</td><td>{{ c.template_version }}</td>
                             <td class="p-2"><div v-if="c.status === 'valid' && can.revoke_certificate && !membership.is_self" class="flex gap-1">
                                 <input v-model="reasons[c.ulid]" placeholder="Reason" aria-label="Revocation reason" class="w-40 rounded border border-line px-2 py-1 text-xs" />

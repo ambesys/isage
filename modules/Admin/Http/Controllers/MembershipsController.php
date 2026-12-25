@@ -5,7 +5,6 @@ namespace Modules\Admin\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -19,11 +18,11 @@ use Modules\Membership\Jobs\GenerateCertificate;
 use Modules\Membership\Models\CertificateTemplate;
 use Modules\Membership\Models\Membership;
 use Modules\Membership\Models\MembershipCertificate;
-use Modules\Membership\Models\MembershipNumberFormat;
 use Modules\Membership\Models\MembershipStatusHistory;
 use Modules\Membership\Services\CertificateRenderer;
-use Modules\Membership\Services\NumberFormats;
 use Modules\Platform\Services\Audit;
+use Modules\Shared\Enums\PublicIdKind;
+use Modules\Shared\Support\PublicId;
 
 class MembershipsController
 {
@@ -34,14 +33,15 @@ class MembershipsController
 
         $memberships = Membership::query()->with(['type', 'user', 'organization'])
             ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
-                ->where('membership_number', 'like', '%'.strtoupper($q).'%')
+                ->where('public_id', 'like', strlen(PublicId::normalise($q)) >= 4 ? '%'.PublicId::normalise($q).'%' : '-') // short terms are names
+                ->orWhereHas('certificates', fn ($c) => $c->where('public_id', PublicId::normalise($q)))
                 ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$q}%"))
                 ->orWhereHas('organization', fn ($o) => $o->where('official_name', 'like', "%{$q}%"))))
             ->when(is_string($status) && MembershipStatus::tryFrom($status), fn ($query) => $query->where('status', $status))
             ->latest('id')->paginate(25)->withQueryString()
             ->through(fn (Membership $m) => [
                 'ulid' => $m->ulid,
-                'number' => $m->membership_number,
+                'public_id' => $m->displayId(),
                 'holder' => $m->holderName(),
                 'holder_type' => $m->holder_type->value,
                 'category' => $m->type->code,
@@ -64,7 +64,7 @@ class MembershipsController
         return Inertia::render('Admin/Memberships/Show', [
             'membership' => [
                 'ulid' => $membership->ulid,
-                'number' => $membership->membership_number,
+                'public_id' => $membership->displayId(),
                 'holder' => $membership->holderName(),
                 'holder_type' => $membership->holder_type->value,
                 'holder_ulid' => $membership->user?->ulid,
@@ -75,11 +75,11 @@ class MembershipsController
                 ))),
                 'activated_at' => $membership->activated_at?->toDateTimeString(),
                 'public_name_on_verify' => $membership->public_name_on_verify,
-                'verify_url' => $membership->membership_number ? CertificateRenderer::verifyUrl($membership->membership_number) : null,
+                'verify_url' => $membership->public_id ? CertificateRenderer::verifyUrl($membership->public_id) : null,
                 'is_self' => $membership->user_id === $actor->id,
             ],
             'certificates' => $membership->certificates->map(fn (MembershipCertificate $c) => [
-                'ulid' => $c->ulid, 'status' => $c->status->value, 'issued_at' => $c->issued_at->toDateTimeString(),
+                'ulid' => $c->ulid, 'public_id' => $c->displayId(), 'status' => $c->status->value, 'issued_at' => $c->issued_at->toDateTimeString(),
                 'name' => $c->name_on_certificate, 'template_version' => $c->template_version, 'revoke_reason' => $c->revoke_reason,
             ]),
             'history' => $membership->history->map(fn (MembershipStatusHistory $h) => [
@@ -112,9 +112,10 @@ class MembershipsController
     public function regenerate(Request $request, Membership $membership): RedirectResponse
     {
         abort_unless($membership->status === MembershipStatus::Active, 404);
-        GenerateCertificate::dispatch($membership->id, 'staff_request', $request->user()->id);
+        $replace = $request->boolean('replace');
+        GenerateCertificate::dispatch($membership->id, 'staff_request', $request->user()->id, $replace);
 
-        return back()->with('success', 'A new certificate has been queued.');
+        return back()->with('success', $replace ? 'A replacement certificate has been queued.' : 'The certificate is being rebuilt with the same ID.');
     }
 
     public function revokeCertificate(Request $request, MembershipCertificate $certificate, Audit $audit): RedirectResponse
@@ -130,40 +131,6 @@ class MembershipsController
         $audit->record('certificate.revoked', $certificate, ['membership_id' => $certificate->membership_id], $request->user()->id, 'admin');
 
         return back()->with('success', 'Certificate revoked. Scanning it now shows "revoked".');
-    }
-
-    public function formats(NumberFormats $formats): Response
-    {
-        $current = $formats->current();
-
-        return Inertia::render('Admin/Memberships/Formats', [
-            'current' => ['prefix' => $current->prefix, 'pattern' => $current->pattern, 'scope' => $current->sequence_scope,
-                'example' => NumberFormats::format($current->pattern, $current->prefix, 'RS', (int) now()->format('Y'), 123)],
-            'history' => MembershipNumberFormat::query()->latest('id')->get()->map(fn (MembershipNumberFormat $f) => [
-                'prefix' => $f->prefix, 'pattern' => $f->pattern, 'scope' => $f->sequence_scope,
-                'effective_from' => $f->effective_from->toDateString(), 'current' => $f->is_current,
-            ]),
-            'scopes' => NumberFormats::SCOPES,
-        ]);
-    }
-
-    public function updateFormat(Request $request, NumberFormats $formats, Audit $audit): RedirectResponse
-    {
-        $data = $request->validate([
-            'pattern' => ['required', 'string', 'max:64'],
-            'scope' => ['required', Rule::in(NumberFormats::SCOPES)],
-        ]);
-
-        if ($error = NumberFormats::validatePattern($data['pattern'], $data['scope'])) {
-            throw ValidationException::withMessages(['pattern' => $error]);
-        }
-
-        DB::transaction(function () use ($formats, $data, $request, $audit) {
-            $format = $formats->createVersion((string) settings('membership.prefix'), $data['pattern'], $data['scope'], $request->user()->id);
-            $audit->record('membership.format_changed', $format, ['pattern' => $data['pattern'], 'scope' => $data['scope']], $request->user()->id, 'admin');
-        });
-
-        return back()->with('success', 'New number format saved. It applies to memberships issued from now on.');
     }
 
     public function templates(): Response
@@ -200,9 +167,10 @@ class MembershipsController
     public function previewTemplate(CertificateTemplate $template, CertificateRenderer $renderer): HttpResponse
     {
         $sample = new Membership(['holder_type' => $template->holder_type, 'status' => MembershipStatus::Active, 'display_name_snapshot' => 'Sample Name']);
-        $sample->membership_number = settings('membership.prefix').'-'.($template->holder_type === HolderType::Individual ? 'RS' : 'UN').'-'.now()->format('Y').'-000000';
+        // All zeros is never a valid ID, so a preview cannot pass as a real certificate.
+        $sample->public_id = str_repeat('0', ($template->holder_type === HolderType::Individual ? PublicIdKind::Person : PublicIdKind::Organization)->length());
 
-        $pdf = $renderer->render($sample, $template, ['ulid' => str_repeat('0', 26), 'name' => 'Sample Name', 'category' => 'Sample category', 'issued_at' => now()]);
+        $pdf = $renderer->render($sample, $template, ['public_id' => str_repeat('0', PublicIdKind::Credential->length()), 'name' => 'Sample Name', 'category' => 'Sample category', 'issued_at' => now()]);
 
         return response($pdf, 200, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline; filename="certificate-preview.pdf"', 'Cache-Control' => 'no-store']);
     }

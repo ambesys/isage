@@ -11,6 +11,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Organizations\Actions\ManageRepresentatives;
 use Modules\Organizations\Enums\OrgRole;
+use Modules\Organizations\Events\OrganizationTypeChanged;
 use Modules\Organizations\Http\Requests\OrganizationRequest;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationDepartment;
@@ -71,6 +72,10 @@ class WorkspaceController
         $before = $organization->only(array_keys($request->validated()));
         $organization->update($request->validated());
         $audit->record('organization.updated', $organization, ['fields' => array_keys(array_diff_assoc(array_map('strval', $request->validated()), array_map('strval', $before)))]);
+
+        if ($organization->wasChanged('organization_type_id')) {
+            OrganizationTypeChanged::dispatch($organization->fresh());
+        }
 
         return back()->with('success', 'Organization details saved.');
     }

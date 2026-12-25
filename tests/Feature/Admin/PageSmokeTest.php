@@ -3,6 +3,7 @@
 use Illuminate\Http\UploadedFile;
 use Modules\Membership\Actions\IssueMembership;
 use Modules\Organizations\Models\OrganizationClaim;
+use Modules\Organizations\Models\OrganizationType;
 use Modules\Profiles\Models\AcademicQualification;
 use Modules\Verification\Models\VerificationRequest;
 
@@ -52,7 +53,7 @@ it('renders every admin page', function (string $url, string $component) {
     $admin = staff('super_admin');
     $member = member();
     $this->actingAs($member)->post('/app/organizations', [
-        'official_name' => 'Pending Institute', 'organization_type_id' => 1, 'country_code' => 'FR', 'claimant_position' => 'Director', 'authority_confirmed' => true,
+        'official_name' => 'Pending Institute', 'organization_type_id' => OrganizationType::query()->where('code', 'university')->value('id'), 'country_code' => 'FR', 'claimant_position' => 'Director', 'authority_confirmed' => true,
     ]);
     expect(OrganizationClaim::query()->count())->toBe(1);
     $membership = app(IssueMembership::class)->forUser($member);
@@ -71,7 +72,6 @@ it('renders every admin page', function (string $url, string $component) {
     ['/admin/memberships', 'Admin/Memberships/Index'],
     ['/admin/memberships?q=NET&status=active', 'Admin/Memberships/Index'],
     ['/admin/memberships/{membership}', 'Admin/Memberships/Show'],
-    ['/admin/membership-formats', 'Admin/Memberships/Formats'],
     ['/admin/certificate-templates', 'Admin/Memberships/Templates'],
     ['/admin/verification', 'Admin/Verification/Index'],
     ['/admin/verification?status=decided&kind=organization&assigned=none', 'Admin/Verification/Index'],

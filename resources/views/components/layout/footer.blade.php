@@ -14,16 +14,16 @@
                 </ul>
             @endif
         </div>
-        <nav aria-label="Directories">
-            <p class="eyebrow">Explore</p>
-            <ul class="mt-3 space-y-2">
-                <li><a href="{{ url('/researchers') }}" class="text-ink-muted hover:text-ink">Researchers</a></li>
-                <li><a href="{{ url('/educators') }}" class="text-ink-muted hover:text-ink">Educators</a></li>
-                <li><a href="{{ url('/institutions') }}" class="text-ink-muted hover:text-ink">Institutions</a></li>
-                <li><a href="{{ url('/journals') }}" class="text-ink-muted hover:text-ink">Journals</a></li>
-                <li><a href="{{ url('/publications') }}" class="text-ink-muted hover:text-ink">Publications</a></li>
-            </ul>
-        </nav>
+        @if ($directories = array_filter(['Researchers' => '/researchers', 'Educators' => '/educators', 'Institutions' => '/institutions', 'Journals' => '/journals', 'Publications' => '/publications'], page_exists(...)))
+            <nav aria-label="Directories">
+                <p class="eyebrow">Explore</p>
+                <ul class="mt-3 space-y-2">
+                    @foreach ($directories as $text => $href)
+                        <li><a href="{{ url($href) }}" class="text-ink-muted hover:text-ink">{{ $text }}</a></li>
+                    @endforeach
+                </ul>
+            </nav>
+        @endif
         <nav aria-label="Membership">
             <p class="eyebrow">Membership</p>
             <ul class="mt-3 space-y-2">

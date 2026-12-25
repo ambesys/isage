@@ -3,7 +3,6 @@
 use Modules\Membership\Actions\IssueMembership;
 use Modules\Membership\Enums\MembershipStatus;
 use Modules\Membership\Models\CertificateTemplate;
-use Modules\Membership\Models\MembershipNumberFormat;
 use Modules\Platform\Models\AuditLog;
 
 it('lets membership staff suspend a membership with a reason', function () {
@@ -40,20 +39,32 @@ it('revokes a single certificate', function () {
 
     expect($certificate->fresh()->status->value)->toBe('revoked')
         ->and(AuditLog::query()->where('action', 'certificate.revoked')->exists())->toBeTrue();
-    $this->get("/verify/{$membership->membership_number}?c={$certificate->ulid}")->assertSee('This certificate has been revoked.');
+    $this->get("/verify/{$certificate->public_id}")->assertSee('This certificate has been revoked.');
 });
 
-it('changes the number format with validation and keeps versions', function () {
-    $admin = staff('platform_admin');
+it('finds memberships by ID with or without dashes, and by certificate ID', function () {
+    $membership = membershipOf(issuedMember());
+    issuedMember();
+    $certificate = $membership->currentCertificate()->firstOrFail();
+    $admin = staff('membership_admin');
 
-    $this->actingAs($admin)->post('/admin/membership-formats', ['pattern' => '{PREFIX}-{CODE}-{SEQ:6}', 'scope' => 'global_year'])->assertSessionHasErrors('pattern');
-    $this->actingAs($admin)->post('/admin/membership-formats', ['pattern' => '{PREFIX}/{YYYY}/{CODE}/{SEQ:5}', 'scope' => 'type_year'])->assertSessionHasNoErrors();
+    foreach ([$membership->displayId(), strtolower($membership->public_id), $certificate->displayId()] as $q) {
+        $this->actingAs($admin)->get('/admin/memberships?q='.$q)
+            ->assertInertia(fn ($p) => $p->has('memberships.data', 1)->where('memberships.data.0.ulid', $membership->ulid));
+    }
+});
 
-    $member = issuedMember();
-    expect(membershipOf($member)->membership_number)->toBe('NET/'.now()->format('Y').'/ED/00001')
-        ->and(MembershipNumberFormat::query()->where('is_current', true)->value('sequence_scope'))->toBe('type_year');
+it('lets staff rebuild a certificate with the same ID or replace it with a new one', function () {
+    $membership = membershipOf(issuedMember());
+    $first = $membership->currentCertificate()->firstOrFail();
+    $admin = staff('membership_admin');
 
-    $this->actingAs(staff('membership_admin'))->post('/admin/membership-formats', ['pattern' => '{PREFIX}-{CODE}-{YYYY}-{SEQ:6}', 'scope' => 'global_year'])->assertForbidden();
+    $this->actingAs($admin)->post("/admin/memberships/{$membership->ulid}/certificate")->assertSessionHasNoErrors();
+    expect($membership->currentCertificate()->firstOrFail()->public_id)->toBe($first->public_id);
+
+    $this->actingAs($admin)->post("/admin/memberships/{$membership->ulid}/certificate", ['replace' => true])->assertSessionHasNoErrors();
+    expect($membership->currentCertificate()->firstOrFail()->public_id)->not->toBe($first->public_id)
+        ->and($first->fresh()->status->value)->toBe('superseded');
 });
 
 it('versions certificate templates and enforces the disclaimer and wording rules', function () {

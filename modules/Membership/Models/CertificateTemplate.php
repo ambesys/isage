@@ -22,7 +22,7 @@ class CertificateTemplate extends Model
     use HasPublicUlid;
 
     /** Placeholders allowed in body text and disclaimer. */
-    public const PLACEHOLDERS = ['{brand}', '{member_name}', '{membership_number}', '{category}', '{issue_date}', '{verify_url}'];
+    public const PLACEHOLDERS = ['{brand}', '{member_name}', '{id_label}', '{member_id}', '{category}', '{issue_date}', '{verify_url}'];
 
     protected $fillable = ['name', 'holder_type', 'membership_type_id', 'version', 'layout', 'body_text', 'disclaimer_text', 'is_active', 'created_by'];
 

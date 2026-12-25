@@ -652,7 +652,104 @@ server {
 }
 ```
 
-If isage.org is proxied through Cloudflare, use SSL mode "Full (strict)", and add Cloudflare's `set_real_ip_from` ranges with `real_ip_header CF-Connecting-IP` **inside this isage.org block of the main Nginx only**. Without them, rate limits treat all visitors as a few addresses.
+### 3.8 Behind Cloudflare: real visitor addresses
+
+Use SSL mode "Full (strict)". Without this section, every visitor appears to come from a few Cloudflare addresses, and the rate limits would block real people.
+
+The app itself trusts no forwarded-address header. The address passes through two trusted hops only: Cloudflare to the main Nginx, then the main Nginx to the internal Nginx (which accepts `X-Real-IP` from 127.0.0.1 only).
+
+**1.** In iSage's file only (`/etc/nginx/sites-available/isage.org`, and the staging file), add this above the `server` blocks. It recognises Cloudflare by the real connection address:
+
+```nginx
+geo $realip_remote_addr $isage_from_cloudflare {
+    default 0;
+    173.245.48.0/20 1;
+    103.21.244.0/22 1;
+    103.22.200.0/22 1;
+    103.31.4.0/22 1;
+    141.101.64.0/18 1;
+    108.162.192.0/18 1;
+    190.93.240.0/20 1;
+    188.114.96.0/20 1;
+    197.234.240.0/22 1;
+    198.41.128.0/17 1;
+    162.158.0.0/15 1;
+    104.16.0.0/13 1;
+    104.24.0.0/14 1;
+    172.64.0.0/13 1;
+    131.0.72.0/22 1;
+    2400:cb00::/32 1;
+    2606:4700::/32 1;
+    2803:f800::/32 1;
+    2405:b500::/32 1;
+    2405:8100::/32 1;
+    2a06:98c0::/29 1;
+    2c0f:f248::/32 1;
+}
+```
+
+If staging and production are both enabled, define `geo` in one of the two files only.
+
+**2.** Inside iSage's own HTTPS `server` block, never IORO's:
+
+```nginx
+    set_real_ip_from 173.245.48.0/20;
+    set_real_ip_from 103.21.244.0/22;
+    set_real_ip_from 103.22.200.0/22;
+    set_real_ip_from 103.31.4.0/22;
+    set_real_ip_from 141.101.64.0/18;
+    set_real_ip_from 108.162.192.0/18;
+    set_real_ip_from 190.93.240.0/20;
+    set_real_ip_from 188.114.96.0/20;
+    set_real_ip_from 197.234.240.0/22;
+    set_real_ip_from 198.41.128.0/17;
+    set_real_ip_from 162.158.0.0/15;
+    set_real_ip_from 104.16.0.0/13;
+    set_real_ip_from 104.24.0.0/14;
+    set_real_ip_from 172.64.0.0/13;
+    set_real_ip_from 131.0.72.0/22;
+    set_real_ip_from 2400:cb00::/32;
+    set_real_ip_from 2606:4700::/32;
+    set_real_ip_from 2803:f800::/32;
+    set_real_ip_from 2405:b500::/32;
+    set_real_ip_from 2405:8100::/32;
+    set_real_ip_from 2a06:98c0::/29;
+    set_real_ip_from 2c0f:f248::/32;
+    real_ip_header CF-Connecting-IP;
+
+    # Refuse visitors who go round Cloudflare, and so round its rate limit.
+    if ($isage_from_cloudflare = 0) { return 403; }
+```
+
+The header is believed only when the connection really comes from a Cloudflare range. The ranges were read from <https://www.cloudflare.com/ips/> on 2026-12-25. Check that page every few months: a missing new range shows up as 403 errors for some visitors.
+
+**3.** Check, then reload: `sudo nginx -t && sudo systemctl reload nginx`
+
+**4.** Test after the first deploy:
+
+```bash
+# Straight to the server with a forged header, from your Mac: must print 403
+curl -sk -o /dev/null -w '%{http_code}\n' --resolve isage.org:443:<VM-IP> -H 'CF-Connecting-IP: 198.51.100.7' https://isage.org/verify
+# Through Cloudflare, while watching the log on the VM: must show your own address (compare https://ifconfig.me)
+sudo tail -f /var/log/nginx/isage.access.log
+```
+
+### 3.9 Cloudflare rate-limit rule for /verify (free plan)
+
+The free plan allows one rate-limiting rule per zone, counting per IP over 10 seconds and blocking for 10 seconds. It is a first filter against bursts; the app's limits do the rest.
+
+1. Cloudflare dashboard → the **isage.org** zone → **Security** → **Security rules**.
+2. **Create rule** → **Rate limiting rules**. Name: `Verify lookups`.
+3. Choose **Edit expression** and paste:
+   `(starts_with(http.request.uri.path, "/verify")) or (http.request.uri.path eq "/api/v1/verify")`
+4. **With the same characteristics:** IP.
+5. **When rate exceeds:** 10 requests, period 10 seconds.
+6. **Then take action:** Block, duration 10 seconds.
+7. **Deploy**.
+8. Test from your Mac. The first lines should be 200 and later ones 429. Counters can lag by a few seconds:
+   `for i in $(seq 1 25); do curl -s -o /dev/null -w '%{http_code} ' https://isage.org/verify; done`
+
+The DNS record must be **Proxied** (orange cloud) for the rule to apply. The rule is in iSage's zone, so ioro.org is not affected. The app also returns 429 after 30 lookups a minute, so wait a minute between tests.
 
 ## 4. Each release
 

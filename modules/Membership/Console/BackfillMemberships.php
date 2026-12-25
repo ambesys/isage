@@ -9,26 +9,27 @@ use Modules\Organizations\Models\Organization;
 
 /**
  * Issues memberships to members verified before Phase 2 and to approved
- * organizations without one. Safe to run repeatedly.
+ * organizations without one. Unclaimed ROR imports never get an ID (D6).
+ * Safe to run repeatedly.
  */
 class BackfillMemberships extends Command
 {
     protected $signature = 'membership:backfill';
 
-    protected $description = 'Issue membership numbers to verified members and approved organizations that have none';
+    protected $description = 'Issue public IDs to verified members and approved organizations that have none';
 
     public function handle(IssueMembership $issue): int
     {
         $users = 0;
         User::query()->whereNotNull('email_verified_at')->where('status', 'active')
-            ->whereNotIn('id', fn ($q) => $q->select('user_id')->from('memberships')->whereNotNull('user_id')->whereNotNull('membership_number'))
+            ->whereNotIn('id', fn ($q) => $q->select('user_id')->from('memberships')->whereNotNull('user_id')->whereNotNull('public_id'))
             ->orderBy('id')->each(function (User $user) use ($issue, &$users) {
                 $issue->forUser($user);
                 $users++;
             });
 
         $orgs = 0;
-        Organization::query()->where('status', 'active')
+        Organization::query()->claimed()->where('status', 'active')
             ->whereNotIn('id', fn ($q) => $q->select('organization_id')->from('memberships')->whereNotNull('organization_id'))
             ->orderBy('id')->each(function (Organization $organization) use ($issue, &$orgs) {
                 $issue->forOrganization($organization);

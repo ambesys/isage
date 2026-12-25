@@ -8,21 +8,21 @@ use Modules\Membership\Jobs\GenerateCertificate;
 use Modules\Membership\Models\Membership;
 
 /**
- * Queues new certificates for every active membership, e.g. after the brand
- * name or logo changes. Previous certificates become "superseded".
+ * Rebuilds the PDF of every valid certificate, e.g. after the brand name or
+ * logo changes. IDs and issue dates stay, so existing QR codes keep working.
  */
 class RegenerateCertificates extends Command
 {
     protected $signature = 'membership:regenerate-certificates {--force : Do not ask for confirmation}';
 
-    protected $description = 'Queue new certificates for all active memberships (after a branding change)';
+    protected $description = 'Rebuild all valid certificate PDFs, keeping their IDs (after a branding change)';
 
     public function handle(): int
     {
-        $query = Membership::query()->where('status', MembershipStatus::Active)->whereNotNull('membership_number');
+        $query = Membership::query()->where('status', MembershipStatus::Active)->whereHas('currentCertificate');
         $count = $query->count();
 
-        if (! $this->option('force') && ! $this->confirm("Queue {$count} certificates?")) {
+        if (! $this->option('force') && ! $this->confirm("Rebuild {$count} certificates?")) {
             return self::FAILURE;
         }
 

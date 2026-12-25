@@ -4,16 +4,19 @@ namespace Modules\Membership\Listeners;
 
 use Illuminate\Auth\Events\Verified;
 use Modules\Identity\Enums\AccountStatus;
+use Modules\Identity\Events\AcademicRolesChanged;
 use Modules\Identity\Events\AccountStatusChanged;
 use Modules\Identity\Events\IndividualRegistered;
 use Modules\Identity\Models\User;
 use Modules\Membership\Actions\ChangeMembershipStatus;
 use Modules\Membership\Actions\IssueMembership;
+use Modules\Membership\Actions\SyncMembershipCategory;
 use Modules\Membership\Enums\HolderType;
 use Modules\Membership\Enums\MembershipStatus;
 use Modules\Membership\Models\Membership;
 use Modules\Membership\Services\MembershipTypes;
 use Modules\Organizations\Events\OrganizationApproved;
+use Modules\Organizations\Events\OrganizationTypeChanged;
 
 /**
  * Connects Identity/Organizations events to the membership lifecycle.
@@ -25,6 +28,7 @@ class MembershipLifecycleListener
         private readonly IssueMembership $issue,
         private readonly ChangeMembershipStatus $status,
         private readonly MembershipTypes $types,
+        private readonly SyncMembershipCategory $category,
     ) {}
 
     /** Runs inside the registration transaction. */
@@ -46,6 +50,16 @@ class MembershipLifecycleListener
     public function organizationApproved(OrganizationApproved $event): void
     {
         $this->issue->forOrganization($event->organization, auth()->id());
+    }
+
+    public function rolesChanged(AcademicRolesChanged $event): void
+    {
+        $this->category->handle(Membership::query()->where('user_id', $event->user->id)->first());
+    }
+
+    public function organizationTypeChanged(OrganizationTypeChanged $event): void
+    {
+        $this->category->handle(Membership::query()->where('organization_id', $event->organization->id)->first());
     }
 
     public function accountStatusChanged(AccountStatusChanged $event): void

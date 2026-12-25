@@ -11,9 +11,39 @@
 
 ---
 
+## Public IDs (2026-12-24, D3/D4 amended)
+
+The MySQL concurrency test passes in CI. This replaces the numbering, `?c=` links and number formats described under Phase 2 below.
+
+- **IDs:** `PublicId` (format, check character) in Shared; `PublicIdGenerator`, `PublicIdAllocator` and the `public_ids` register in Platform. Rules are in PRD 4.3.
+- **Lengths changed 2026-12-25 (owner):** person 3-3-3, organization 4-4, credential 4-4-4-4. Person IDs, not organization IDs, now avoid a leading 0 (ROR). `/verify` also recognises ISSNs, which look like 4-4 IDs. Strength table in PRD 4.3.
+- **IPv6 gap closed:** lookup, sign-up and sign-in limits count an IPv6 /64 as one visitor (`ClientNetwork`). Failed person and organization lookups have a site-wide cap of 1,000 an hour; certificates are exempt. Nginx and Cloudflare steps are in `DEPLOYMENT_SHARED_VM.md`, not yet tried on the server.
+- **Certificates:** Rebuild keeps the ID, issue date and category. Replace gives a new ID, and the old one shows "replaced" only. A failed rebuild leaves the old PDF in place.
+- **Category:** follows the primary role or organization type, audited as `membership.category_changed`.
+- **Fixed:** `membership:backfill` skips unclaimed ROR imports (D6), and issuing to one is refused.
+- **Removed:** the `membership.prefix` setting, the number format page, the sequence and format tables. `/api/v1/memberships/verify?number=` is now `/api/v1/verify?id=`.
+- **Migration:** existing test records get new IDs. Run `php artisan membership:regenerate-certificates` afterwards. It cannot be reversed.
+- **Found by running on MySQL:** two processes drawing the same ID could deadlock, so issuing now retries. The old concurrency worker also exited with success after an error; it now fails.
+- **Accepted:** Luhn mod 32 does not catch a swapped neighbouring 0 and Z.
+
+Tests: SQLite 317 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed before the length change, not rerun since. MySQL 8.4 in CI: 324 passed (2026-12-25, with the link fix). Larastan, Pint and build OK.
+
+## Plan re-review and approvals (2026-12-25)
+
+- **Vidwan lessons** from the platform plan are mapped to phases in PRD Part 20.
+- **Linked identifiers approved** (PRD 6.5), to be built at the start of Phase 3. One table replaces the planned `external_identities` and `organization_identifiers`, and the existing `profile_links`.
+- **Gender** is not collected.
+- **Visual polish** is next, starting with a page-by-page list for approval (PRD Part 19).
+- **Analytics:** Google Analytics is out; third-party badges load only on click.
+- **Packages:** 66 security advisories in 15 PHP packages fixed by updating within the existing ranges.
+- **Dead links:** menu links to pages that are not built yet are hidden until their route exists (PR #2).
+- **CI:** runs on every pull request, on pushes to `main` and on demand. First results (2026-12-25, PHP 8.4 and 8.5) for the public-ID code: SQLite 319 passed; MySQL 8.4 324 passed, including the concurrency tests; dependency audit clean.
+- **Merge history:** #1–#3 were merged before CI ran; main was fixed by PR #4.
+- **Old numbering race bug:** the sequential number allocator lost sign-ups under parallel load on MySQL 8.4. In CI only 62 to 77 of 120 members got a number. Fixed by the new random IDs, which retry after a deadlock.
+
 ## Decisions and additions (2026-12-24)
 
-- **Brand:** iSage, prefix ISG, isage.org. To be entered in admin; `config/platform.php` keeps its placeholders.
+- **Brand:** iSage, isage.org. To be entered in admin; `config/platform.php` keeps its placeholders.
 - **D11 amended:** same Oracle VM as ioro.org, fully isolated, at `/var/www/isage.org` on its own disk. The capacity check passed: about 10.4 GB RAM available, about 3.5 GB budgeted. Nothing is deployed. See `DEPLOYMENT_SHARED_VM.md`.
 - **Repository:** private, `github.com/ambesys/isage`.
 - **Platform plan review:** the owner approved all 17 recommendations. The resulting rules are in PRD 2.2, 2.4, 4.3, 5.1, 11.5 and Part 20. Unchanged:
@@ -33,7 +63,12 @@
 
 ### Backlog
 
-- Admin: regenerate-all certificates button (rate-limited, audited). Acceptance: rebuilt PDFs keep the same membership number, issue date and certificate ULID, so existing QR codes keep working.
+- Admin: regenerate-all certificates button (rate-limited, audited). Acceptance: rebuilt PDFs keep the same certificate ID and issue date, so existing QR codes keep working. The command `membership:regenerate-certificates` now meets this; only the button is missing.
+- Sign-in code by email, as an option for members.
+- Google and LinkedIn sign-in.
+- Co-author network graph, opened on request.
+- Brochures.
+- Admin media library for hero images and banners, with a required licence field.
 
 ---
 
@@ -298,7 +333,7 @@ New tables:
 - Countries and languages come from `symfony/intl` (ISO data) instead of reference tables.
 - Reserved slugs are in `config/platform.php` instead of a table.
 - Per-item visibility was replaced by per-section visibility (meets PRD 3.4; simpler to reason about).
-- `name_variants`, `external_identities` and `user_sessions` are deferred to Phase 3 (ORCID / author matching).
+- `name_variants`, `external_identities` (now `linked_identifiers`) and `user_sessions` are deferred to Phase 3 (ORCID / author matching).
 
 ### Routes
 - **Public:** `/`, `/about`, `/membership`, `/verification-policy`, `/privacy`, `/terms`, `/community-guidelines`, `/contact` (GET/POST), `/join`, `/join/organization`, `/profile/{username}`, `/organization/{slug}`, Fortify auth routes.

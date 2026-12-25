@@ -26,7 +26,7 @@ class MembershipPersonalData implements PersonalDataContributor
         }
 
         return [
-            'membership_number' => $membership->membership_number,
+            'public_id' => $membership->displayId(),
             'category' => $membership->type->name,
             'status' => $membership->status->value,
             'activated_at' => $membership->activated_at?->toIso8601String(),
@@ -36,7 +36,7 @@ class MembershipPersonalData implements PersonalDataContributor
                 'from' => $h->from_status, 'to' => $h->to_status, 'reason' => $h->reason_code, 'at' => $h->created_at->toIso8601String(),
             ])->all(),
             'certificates' => $membership->certificates->map(fn (MembershipCertificate $c) => [
-                'id' => $c->ulid, 'status' => $c->status->value, 'issued_at' => $c->issued_at->toIso8601String(),
+                'id' => $c->displayId(), 'status' => $c->status->value, 'issued_at' => $c->issued_at->toIso8601String(),
                 'name_on_certificate' => $c->name_on_certificate, 'category' => $c->category_on_certificate, 'sha256' => $c->pdf_sha256,
             ])->all(),
         ];
@@ -47,11 +47,11 @@ class MembershipPersonalData implements PersonalDataContributor
         $membership = Membership::query()->where('user_id', $userId)->first();
 
         return $membership?->certificates()->whereNotNull('pdf_path')->get()
-            ->mapWithKeys(fn (MembershipCertificate $c) => ["certificates/{$c->ulid}.pdf" => ['private_documents', (string) $c->pdf_path]])
+            ->mapWithKeys(fn (MembershipCertificate $c) => ["certificates/{$c->public_id}.pdf" => ['private_documents', (string) $c->pdf_path]])
             ->all() ?? [];
     }
 
-    /** Closes the membership but keeps the number reserved forever. */
+    /** Closes the membership but keeps the public ID reserved forever. */
     public function anonymise(int $userId): void
     {
         $membership = Membership::query()->where('user_id', $userId)->first();

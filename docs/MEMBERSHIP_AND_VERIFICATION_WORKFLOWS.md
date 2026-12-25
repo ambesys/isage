@@ -18,14 +18,14 @@ sequenceDiagram
   I->>M: create membership(status=pending, type = derived from primary role group)
   I-->>Q: send verification email (high queue)
   U->>I: Clicks signed verification link
-  I->>M: EmailVerified → IssueMembership (FOR UPDATE allocation)
-  M->>M: status=active, number=NET-RS-2026-000123, history row, audit row
+  I->>M: EmailVerified → IssueMembership (random ID, unique index)
+  M->>M: status=active, public ID issued, history row, audit row
   M-->>Q: GenerateCertificate job → PDF to private disk
   M-->>Q: Notifications: welcome + membership activated + certificate ready
   U->>U: Guided profile completion (progressive; nothing else mandatory)
 ```
 
-**Primary role → membership type code** (frozen at issuance, D3)
+**Primary role → membership type code** (follows the primary role, D3)
 
 | Primary role group | Code |
 |---|---|
@@ -35,7 +35,7 @@ sequenceDiagram
 | student (research/graduate/undergraduate) | ST |
 | other | AP (Academic Professional) |
 
-Codes and mappings live in `membership_types` / `academic_roles.role_group` and are editable. Changes apply only to new memberships.
+Codes and mappings live in `membership_types` / `academic_roles.role_group` and are editable. When a member changes their primary role, or an organization its type, the category follows and the change is audited (`membership.category_changed`). The ID never changes, and certificates keep the category printed at issue.
 
 ### Organization registration
 
@@ -54,7 +54,7 @@ flowchart TD
   H -- reject --> J[Reason shown, appeal possible; org stays unclaimed]
 ```
 
-Until approved, a proposed org is **not public**. An unclaimed org imported from ROR is public but `noindex`, labelled "Unclaimed profile — information from ROR", and has no membership number. **Organizations only get membership numbers after an approved claim.**
+Until approved, a proposed org is **not public**. An unclaimed org imported from ROR is public but `noindex`, labelled "Unclaimed profile — information from ROR", and has no public ID. **Organizations only get an ID after an approved claim** (`membership:backfill` skips unclaimed imports).
 
 ## 2. Membership lifecycle
 
@@ -79,37 +79,41 @@ Every transition goes through `ChangeMembershipStatus` (transaction + `membershi
 ## 3. Certificate generation
 
 1. `GenerateCertificate(membership)` job (`default` queue, 3 retries, backoff 30/120/600s).
-2. Mark any previous `valid` certificate for that membership `superseded`.
-3. Create a `membership_certificates` row with a new ULID and snapshot name, category and roles.
+2. If a `valid` certificate exists, **rebuild** it: same ID, issue date and category; current name and template; `revision` + 1.
+3. Otherwise, or on **replace**, create a `membership_certificates` row with a new public ID and snapshot name, category and roles. A replaced certificate becomes `superseded`.
 4. Render the Blade template using the active `certificate_template`, which contains:
-   - brand name and logo (from settings at render time), member/org name, membership number, category, issue date
-   - current status, verification URL `https://{APP_URL}/verify/{number}?c={certificate_ulid}`, QR (SVG) of that URL, certificate ID
+   - brand name and logo (from settings at render time), member/org name, public ID, category, issue date
+   - current status, verification URL `https://{APP_URL}/verify/{certificate ID}`, QR (SVG) of that URL, certificate ID
    - the **mandatory disclaimer** (PRD 4.5)
-5. DomPDF → `private_documents/certificates/{ulid}.pdf`, store SHA-256.
+5. DomPDF → `private_documents/certificates/{ulid}-{revision}.pdf`, store SHA-256.
 6. The member downloads through an authorised controller (stream, not a public URL). An optional public "share" link is a signed 7-day URL.
-7. Regeneration triggers: name change (rate-limited to 3 per 30 days, audited), category change by admin, template change (member is offered a regenerate), branding change.
+7. Rebuild triggers: name change, template change (the member is offered a rebuild), branding change (`membership:regenerate-certificates`). Members can rebuild or replace 3 times per 30 days in total. All are audited (`certificate.generated`, `.rebuilt`, `.replaced`).
 
 Certificate wording rule: "Member of {brand}". Never "certified", "accredited" or "qualified".
 
-## 4. Certificate verification (`/verify/{membership-number}`)
+## 4. Public verification (`/verify/{ID}`)
 
 ```mermaid
 flowchart TD
-  R[Request /verify/NUMBER ?c=CERT] --> T{Rate limit<br/>30/min/IP, 300/day}
+  R[Request /verify/ID] --> T{Rate limit<br/>30/min, 300/day per IPv4 or IPv6 /64}
   T -- exceeded --> X[429]
-  T --> L[Lookup membership by number]
-  L -- not found --> NF[200 page: 'No membership found with this number'<br/>noindex, same layout to avoid oracle differences]
-  L --> S[Compute live status from membership + certificate]
-  S --> P{Show name?}
-  P -- member allows public verification name<br/>OR c= matches a certificate of this membership --> N[Show name + category + dates]
-  P -- otherwise --> A[Show 'Name withheld by member' + category + status + dates]
-  N & A --> O[Render: status badge Valid / Inactive / Expired / Revoked / Closed,<br/>number, category, issue date, certificate status, 'verified at' timestamp, disclaimer]
-  O --> LOG[certificate_verifications row]
+  T --> C{Other case, dashes, or O I L?}
+  C -- yes, and valid --> RD[301 to uppercase without dashes]
+  C -- no --> K{Length and check character}
+  K -- ROR, ORCID or ISSN pattern --> F[200: 'This looks like a ROR ID / ORCID iD / ISSN']
+  K -- invalid --> I[200: 'This is not a valid ID']
+  K -- 9 or 12 --> H[Person or organization]
+  K -- 16 --> CR[Credential]
+  H & CR -- unknown --> NF[200: 'Nothing found with this ID']
+  H --> P[Status, current category, dates<br/>person's name only if they allow it<br/>never any credential ID]
+  CR -- valid or revoked --> N[Status, printed name and category, issue date, holder's ID]
+  CR -- replaced --> RP['Replaced' only: no name, holder or new ID]
+  F & I & NF & P & N & RP --> LOG[certificate_verifications row]
 ```
 
-- Headers: `X-Robots-Tag: noindex` by default (setting `seo.index_verify_pages`).
-- If `c` belongs to a superseded certificate, show: "This certificate has been replaced by a newer one; membership is {status}."
-- No JSON endpoint exposes names. `/api/v1/memberships/verify` returns the same privacy-filtered payload.
+- Headers: `X-Robots-Tag: noindex` by default (setting `seo.index_verify_pages`). Credential pages are never indexed.
+- Telling "not valid" from "nothing found" reveals nothing: anyone can compute the check character.
+- `GET /api/v1/verify?id=` returns the same privacy-filtered payload.
 
 ## 5. Verification workflow (claim-specific)
 

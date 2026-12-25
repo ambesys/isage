@@ -3,7 +3,8 @@ name: CI
 on:
   push:
     branches: [main]
-  pull_request:
+  pull_request:        # every PR, whatever branch it targets
+  workflow_dispatch:
 
 jobs:
   quality:

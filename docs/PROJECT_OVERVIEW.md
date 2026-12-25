@@ -8,7 +8,7 @@
 
 **Status:** APPROVED by owner on 2026-11-27 (all recommendations D1–D12 accepted). Phase 0 started.
 **Date:** 2026-11-27
-**Brand:** iSage, "The Global Society of Scholars" (decided 2026-12-24). Membership prefix ISG, domain isage.org. Every brand value is DB-driven (see `02_SYSTEM_ARCHITECTURE.md §4`) and entered in admin. Config keeps the placeholders **"Academic Network (Placeholder)"**, **"ACNET"** and **"NET"**.
+**Brand:** iSage, "The Global Society of Scholars" (decided 2026-12-24). Domain isage.org. Every brand value is DB-driven (see `02_SYSTEM_ARCHITECTURE.md §4`) and entered in admin. Config keeps the placeholders **"Academic Network (Placeholder)"** and **"ACNET"**.
 
 ## Documents in this pack
 
@@ -60,8 +60,8 @@ Each one has a recommendation. You can reply "approve all recommendations" or ov
 |---|---|---|---|
 | D1 | Public-page rendering | **Hybrid:** Blade server-rendered public pages (with small Vue islands), Inertia + Vue 3 for the member dashboard and admin. | The PRD requires server-rendered public pages. Inertia SSR would need a Node SSR process kept alive on the VPS. If it crashes, crawlers get empty shells. Blade needs no extra process, makes full-page caching trivial, and shares the same Tailwind tokens so the UI stays coherent. |
 | D2 | Admin panel | **Custom admin built with Inertia + Vue** on the same component kit | Keeps one stack and one look. Alternative: Filament (Livewire). It is faster to build, but it is a second frontend stack and harder to make feel like one application. |
-| D3 | Membership-number category code | **Freeze a "primary category" at issuance.** Format `{PREFIX}-{CODE}-{YYYY}-{NNNNNN}` with one global yearly sequence. The certificate shows *current* roles. | The PRD wants `NET-RS-…` / `NET-ED-…`, but one person holds many roles and roles change, while the number must be permanent. |
-| D4 | Verification page privacy | `/verify/{number}` shows status/category/dates to anyone. The **name only appears** if the member allows it, *or* the visitor arrived via the certificate QR (which carries the certificate ULID). Rate-limited. | Sequential numbers make `/verify` enumerable. Without this, anyone can scrape every member's name. |
+| D3 | Public IDs (amended 2026-12-24) | **Random, permanent IDs that carry no meaning.** Crockford Base32, uppercase, stored without dashes; the last character is a Luhn mod 32 check. Person 3-3-3, organization 4-4, credential 4-4-4-4. At least 2 letters and 2 digits, an offensive-word blocklist, never reused or changed. Person IDs never start with 0, because ROR IDs do and have the same length. Type and category are fields; the category follows the primary role or organization type, and changes are audited. | Sequential numbers let anyone walk through `/verify` and see how many members exist. **Accepted gap:** the check character misses one kind of typo, swapping a neighbouring 0 and Z. |
+| D4 | Verification page privacy (amended 2026-12-24) | `/verify/{ID}` covers people, organizations and credentials. A person's ID shows the name only if they allow it, and never reveals their credential IDs. A credential ID shows the name printed on it. A replaced credential shows "replaced" only. Any case or dashes get a 301 to the canonical address. Rate-limited. | Random IDs stop scraping, but IDs are printed and shared, so the privacy rule stays. |
 | D5 | Journals & publishers model | `journals` / `publishers` are **bibliographic venue records** (ISSN-keyed, importable from Crossref). A venue can be **claimed** and linked 1:1 to a verified `organization` profile. | Imported publications reference thousands of venues that will never register. The PRD lists journals as both an organization type and a table. |
 | D6 | Unclaimed venue pages | Exist for linking, but are **`noindex` and excluded from sitemaps** until claimed or until they have enough member-linked content. | Avoids "mass-generated low-value pages" (PRD 10.7). |
 | D7 | Minimum age | **16+** to register (configurable). Messaging with members under 18 is disabled. | The PRD includes undergraduate and school-level students. GDPR/COPPA exposure. |
@@ -69,7 +69,7 @@ Each one has a recommendation. You can reply "approve all recommendations" or ov
 | D9 | Subject taxonomy | Seed from **OpenAlex domains → fields → subfields → topics** (CC0). Admins can add aliases. | The PRD requires a hierarchy but doesn't name a source. Building one by hand is a project in itself. |
 | D10 | Launch scope ("initial production release") | **Phases 0–4 + Phase 5a** (follow, connect, block, report, collaboration requests, notifications). Messaging, Q&A, discussions, groups, mentorship, events and opportunities come after launch. | The PRD's own §O list of 12 launch criteria doesn't need them. They carry the highest abuse/moderation load. |
 | D11 | Repo & hosting | New git repo `~/Projects/academic-network`; separate domain, mail sender and storage bucket from IORO. **Amended 2026-12-24:** same Oracle Always Free VM as ioro.org, with its own Linux user, database, PHP 8.4 pool, `.env`/APP_KEY, Redis, TLS certificate and backups. | PRD Part 1.2 independence; one VM uses the whole free A1 allowance. |
-| D12 | Placeholder brand values | Name "Academic Network (Placeholder)", short "ACNET", prefix "NET", generic SVG monogram logo. All editable in Admin → Branding. | You asked for a dummy placeholder. |
+| D12 | Placeholder brand values | Name "Academic Network (Placeholder)", short "ACNET", generic SVG monogram logo. All editable in Admin → Branding. | You asked for a dummy placeholder. |
 
 **Not a code decision, but needed before launch:** the legal entity that owns and operates the platform (data controller for GDPR, signatory for ORCID/Crossref membership, owner of the privacy policy and terms). Independence from IORO is a legal question as well as a technical one.
 
@@ -82,8 +82,8 @@ Each one has a recommendation. You can reply "approve all recommendations" or ov
 | # | Conflict | Resolution proposed |
 |---|---|---|
 | 1 | "Vue 3 + Inertia" vs "server-side rendered public pages / avoid client-side rendering" | D1 (hybrid). |
-| 2 | Membership number encodes a category (`RS`, `ED`) vs multiple roles and permanent numbers | D3. |
-| 3 | Public `/verify/{membership-number}` + sequential numbers vs "do not expose unnecessary personal information" | D4. |
+| 2 | Membership number encodes a category (`RS`, `ED`) vs multiple roles and permanent numbers | D3: IDs carry no category. |
+| 3 | Public `/verify/{membership-number}` + sequential numbers vs "do not expose unnecessary personal information" | D3 and D4: random IDs plus the name rule. |
 | 4 | Journals/publishers are both "organization types" (2.2) and their own tables (12.6) | D5. |
 | 5 | `/profile/{username}` **and** `/researchers/{username}` (10.2) produce duplicate content | Single canonical `/profile/{username}`. `/researchers` and `/educators` are directories only. Any `/researchers/{username}` hit gets a 301 to `/profile/…`. |
 | 6 | "Featured researchers/institutions" on the homepage vs "no preferential visibility" | Featured = transparent rule-based rotation (complete public profile + at least one verified claim, random daily seed), never paid. The rule is shown in a tooltip. Admin curation only for editorial "spotlights", which are labelled. |
@@ -91,7 +91,7 @@ Each one has a recommendation. You can reply "approve all recommendations" or ov
 | 8 | "Expired" membership status vs "initial free membership must not expire" | Status exists in the enum. `memberships.expires_at` stays null. A policy flag controls it. |
 | 9 | "Never reuse membership number" vs GDPR erasure | On deletion, anonymise the membership row (name removed, status `deleted`) but keep the number and certificate ID so they're never reissued. `/verify` returns "not valid (record closed)". |
 | 10 | Immutable audit logs vs right to erasure | Audit logs store actor/subject IDs, not names or emails. Erasure removes the identity. Logs stay. |
-| 11 | "Membership number must not reveal private info" vs sequential numbers that reveal registration order/volume | Acceptable. Order isn't personal data. A global sequence (not per-category) gives slightly less signal. |
+| 11 | "Membership number must not reveal private info" vs sequential numbers that reveal registration order/volume | Resolved by random IDs (D3). |
 | 12 | Directories `/universities`, `/colleges`, `/research-organizations` vs `/institutions` | All are filtered views of one organizations index. `/universities` = `/institutions?type=university` with its own canonical, title and H1 (curated landing pages, not crawl traps). |
 
 ### C2. Missing from the PRD

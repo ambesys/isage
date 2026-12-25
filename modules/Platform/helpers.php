@@ -1,6 +1,9 @@
 <?php
 
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 use Modules\Platform\Services\Settings;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 if (! function_exists('settings')) {
     /**
@@ -21,5 +24,30 @@ if (! function_exists('brand')) {
     function brand(string $key, mixed $default = null): mixed
     {
         return app(Settings::class)->get('brand.'.$key, $default);
+    }
+}
+
+if (! function_exists('id_label')) {
+    /**
+     * Public name of a member's or organization's ID, e.g. "{short name} ID".
+     */
+    function id_label(): string
+    {
+        return brand('short_name').' ID';
+    }
+}
+
+if (! function_exists('page_exists')) {
+    /**
+     * Whether a GET route answers this path. Menus use it to hide links to
+     * pages that are planned but not built yet.
+     */
+    function page_exists(string $path): bool
+    {
+        try {
+            return ! Route::getRoutes()->match(Request::create($path))->isFallback;
+        } catch (HttpException) {
+            return false;
+        }
     }
 }

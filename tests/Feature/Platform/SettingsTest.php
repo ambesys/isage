@@ -60,8 +60,7 @@ it('rejects invalid values', function (string $key, mixed $value) {
     'css injection in colour' => ['brand.primary_color', '#000;}body{'],
     'low-contrast colour' => ['brand.primary_color', '#FFEE88'],
     'bad e-mail' => ['email.from_address', 'not-an-email'],
-    'lowercase prefix' => ['membership.prefix', 'net'],
-    'prefix too long' => ['membership.prefix', 'ABCDEFGHIJ'],
+    'removed prefix setting' => ['membership.prefix', 'ABC'],
     'age below minimum' => ['policy.min_age', 10],
 ]);
 

@@ -1,6 +1,6 @@
 @php
     // Navigation groups — docs/NAVIGATION_AND_PERMISSIONS.md §1.
-    // Items whose module is not built yet are listed in docs/PROJECT_PROGRESS.md.
+    // Links to pages that are not built yet stay hidden until their route exists.
     $groups = [
         'Explore' => [
             ['Researchers', '/researchers'],
@@ -19,6 +19,7 @@
             ['Events', '/events'],
         ],
     ];
+    $groups = array_filter(array_map(fn ($items) => array_filter($items, fn ($item) => page_exists($item[1])), $groups));
 @endphp
 <header class="border-b border-line bg-paper">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-paper focus:px-3 focus:py-2">Skip to content</a>
@@ -45,7 +46,9 @@
         </nav>
 
         <div class="flex items-center gap-2">
-            <a href="{{ url('/search') }}" class="btn-secondary hidden sm:inline-flex" aria-label="Search">Search</a>
+            @if (page_exists('/search'))
+                <a href="{{ url('/search') }}" class="btn-secondary hidden sm:inline-flex" aria-label="Search">Search</a>
+            @endif
             @auth
                 <a href="{{ route('app.dashboard') }}" class="btn-primary">My account</a>
                 <form method="POST" action="{{ route('logout') }}" class="hidden sm:block">
@@ -60,10 +63,12 @@
             <details class="relative lg:hidden">
                 <summary class="btn-secondary list-none" aria-label="Open menu">Menu</summary>
                 <div class="absolute right-0 z-30 mt-2 w-72 rounded-md border border-line bg-paper p-4 shadow-[var(--shadow-card)]">
-                    <form action="{{ url('/search') }}" method="get" role="search" class="mb-4">
-                        <label for="mobile-q" class="sr-only">Search</label>
-                        <input id="mobile-q" name="q" type="search" placeholder="Search…" class="w-full rounded-md border border-line px-3 py-2 text-sm">
-                    </form>
+                    @if (page_exists('/search'))
+                        <form action="{{ url('/search') }}" method="get" role="search" class="mb-4">
+                            <label for="mobile-q" class="sr-only">Search</label>
+                            <input id="mobile-q" name="q" type="search" placeholder="Search…" class="w-full rounded-md border border-line px-3 py-2 text-sm">
+                        </form>
+                    @endif
                     @foreach ($groups as $label => $items)
                         <p class="eyebrow mt-3">{{ $label }}</p>
                         <ul class="mt-1">

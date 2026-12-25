@@ -8,12 +8,14 @@
             <h1 class="mt-3 max-w-3xl text-4xl font-semibold sm:text-5xl">{{ brand('tagline') }}</h1>
             <p class="mt-5 max-w-2xl text-lg text-ink-muted">{{ brand('description') }}</p>
 
-            <form action="{{ url('/search') }}" method="get" role="search" class="mt-8 flex max-w-2xl gap-2">
-                <label for="home-q" class="sr-only">Search researchers, institutions, journals and publications</label>
-                <input id="home-q" name="q" type="search" placeholder="Search researchers, institutions, journals, publications"
-                       class="w-full rounded-md border border-line bg-paper px-4 py-3 text-base">
-                <button type="submit" class="btn-secondary px-5">Search</button>
-            </form>
+            @if (page_exists('/search'))
+                <form action="{{ url('/search') }}" method="get" role="search" class="mt-8 flex max-w-2xl gap-2">
+                    <label for="home-q" class="sr-only">Search researchers, institutions, journals and publications</label>
+                    <input id="home-q" name="q" type="search" placeholder="Search researchers, institutions, journals, publications"
+                           class="w-full rounded-md border border-line bg-paper px-4 py-3 text-base">
+                    <button type="submit" class="btn-secondary px-5">Search</button>
+                </form>
+            @endif
 
             <div class="mt-8 flex flex-wrap gap-3">
                 <a href="{{ url('/join') }}" class="btn-primary px-6 py-3 text-base">Join free</a>
@@ -66,7 +68,7 @@
             <h2 id="how" class="text-2xl font-semibold">How membership works</h2>
             <ol class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 <li class="card"><p class="eyebrow">Step 1</p><h3 class="mt-2 font-semibold">Register free</h3><p class="mt-2 text-sm text-ink-muted">Create an account and choose your academic roles.</p></li>
-                <li class="card"><p class="eyebrow">Step 2</p><h3 class="mt-2 font-semibold">Verify your e-mail</h3><p class="mt-2 text-sm text-ink-muted">Your permanent membership number is issued.</p></li>
+                <li class="card"><p class="eyebrow">Step 2</p><h3 class="mt-2 font-semibold">Verify your e-mail</h3><p class="mt-2 text-sm text-ink-muted">Your permanent {{ id_label() }} is issued.</p></li>
                 <li class="card"><p class="eyebrow">Step 3</p><h3 class="mt-2 font-semibold">Get your certificate</h3><p class="mt-2 text-sm text-ink-muted">A digital certificate with a QR code that anyone can check.</p></li>
                 <li class="card"><p class="eyebrow">Step 4</p><h3 class="mt-2 font-semibold">Build your profile</h3><p class="mt-2 text-sm text-ink-muted">Add affiliations and publications, and choose who sees each section.</p></li>
             </ol>

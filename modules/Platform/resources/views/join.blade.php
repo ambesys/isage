@@ -13,7 +13,7 @@
                     <li>• An academic profile with a public address</li>
                     <li>• Several academic roles on one account</li>
                     <li>• Control over who sees each section of your profile</li>
-                    <li>• A membership number and a certificate anyone can check (coming soon)</li>
+                    <li>• A permanent {{ id_label() }} and a certificate anyone can check (coming soon)</li>
                 </ul>
                 <a href="{{ route('register') }}" class="btn-primary mt-6 self-start px-6 py-3">Join as an individual</a>
             </div>

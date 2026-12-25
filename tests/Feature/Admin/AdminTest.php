@@ -53,11 +53,11 @@ it('lets only staff managers assign staff roles', function () {
 
 it('changes the brand from the admin settings and audits it', function () {
     $this->actingAs(staff('super_admin'))->put('/admin/settings', ['values' => [
-        'brand.name' => 'Example Scholarly Commons', 'brand.primary_color' => '#0B5D3B', 'membership.prefix' => 'ESC',
+        'brand.name' => 'Example Scholarly Commons', 'brand.primary_color' => '#0B5D3B', 'brand.short_name' => 'ESC',
     ]])->assertSessionHasNoErrors();
 
     $this->get('/')->assertSee('Example Scholarly Commons');
-    expect(settings('membership.prefix'))->toBe('ESC')
+    expect(id_label())->toBe('ESC ID')
         ->and(AuditLog::query()->where('action', 'settings.updated')->exists())->toBeTrue();
 });
 

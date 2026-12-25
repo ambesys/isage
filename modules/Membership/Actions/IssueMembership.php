@@ -10,20 +10,22 @@ use Modules\Membership\Jobs\GenerateCertificate;
 use Modules\Membership\Models\Membership;
 use Modules\Membership\Models\MembershipStatusHistory;
 use Modules\Membership\Services\MembershipNotifier;
-use Modules\Membership\Services\MembershipNumberAllocator;
 use Modules\Membership\Services\MembershipTypes;
 use Modules\Organizations\Models\Organization;
 use Modules\Platform\Services\Audit;
+use Modules\Platform\Services\PublicIdAllocator;
+use Modules\Shared\Enums\PublicIdKind;
+use RuntimeException;
 
 /**
- * pending → active: freezes the category, allocates the number (row lock),
+ * pending → active: sets the category, allocates the permanent public ID,
  * writes history + audit, then queues the certificate and notifications.
  * Idempotent: an already-issued membership is returned unchanged.
  */
 class IssueMembership
 {
     public function __construct(
-        private readonly MembershipNumberAllocator $allocator,
+        private readonly PublicIdAllocator $allocator,
         private readonly MembershipTypes $types,
         private readonly Audit $audit,
         private readonly MembershipNotifier $notifier,
@@ -41,6 +43,10 @@ class IssueMembership
 
     public function forOrganization(Organization $organization, ?int $actorUserId = null): Membership
     {
+        if (! Organization::query()->claimed()->whereKey($organization->id)->exists()) {
+            throw new RuntimeException('An unclaimed organization cannot receive a membership (D6).');
+        }
+
         $membership = Membership::query()->firstOrCreate(
             ['organization_id' => $organization->id],
             ['holder_type' => HolderType::Organization, 'membership_type_id' => $this->types->forOrganization($organization)->id, 'status' => MembershipStatus::Pending],
@@ -58,15 +64,13 @@ class IssueMembership
                 return null;
             }
 
-            // Category is frozen now, from the current primary role / organization type (D3).
+            // The category follows the primary role / organization type (D3); see SyncMembershipCategory.
             $type = $locked->isIndividual() ? $this->types->forUser($locked->user) : $this->types->forOrganization($locked->organization);
-            $allocation = $this->allocator->allocate($type, now());
+            $publicId = $this->allocator->allocate($locked->isIndividual() ? PublicIdKind::Person : PublicIdKind::Organization);
 
             $locked->forceFill([
                 'membership_type_id' => $type->id,
-                'membership_number' => $allocation['number'],
-                'number_format_id' => $allocation['format']->id,
-                'sequence_value' => $allocation['sequence'],
+                'public_id' => $publicId,
                 'status' => MembershipStatus::Active,
                 'activated_at' => now(),
                 'display_name_snapshot' => $locked->holderName(),
@@ -77,10 +81,10 @@ class IssueMembership
                 'reason_code' => $reasonCode, 'actor_user_id' => $actorUserId,
             ]);
 
-            $this->audit->record('membership.issued', $locked, ['number' => $allocation['number'], 'type' => $type->code], $actorUserId, $actorUserId ? 'admin' : 'system');
+            $this->audit->record('membership.issued', $locked, ['public_id' => $publicId, 'type' => $type->code], $actorUserId, $actorUserId ? 'admin' : 'system');
 
             return $locked;
-        });
+        }, attempts: 5); // two sign-ups drawing the same ID can deadlock on MySQL; retry
 
         if ($issued === null) {
             return $membership->refresh();

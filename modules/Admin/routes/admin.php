@@ -30,8 +30,6 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
     });
     Route::post('/certificates/{certificate}/revoke', [MembershipsController::class, 'revokeCertificate'])->middleware('can:memberships.revoke_certificate')->name('certificates.revoke');
     Route::middleware('can:memberships.configure')->group(function () {
-        Route::get('/membership-formats', [MembershipsController::class, 'formats'])->name('memberships.formats');
-        Route::post('/membership-formats', [MembershipsController::class, 'updateFormat'])->name('memberships.formats.update');
         Route::get('/certificate-templates', [MembershipsController::class, 'templates'])->name('certificate-templates.index');
         Route::put('/certificate-templates/{template}', [MembershipsController::class, 'updateTemplate'])->name('certificate-templates.update');
         Route::post('/certificate-templates/{template}/activate', [MembershipsController::class, 'activateTemplate'])->name('certificate-templates.activate');

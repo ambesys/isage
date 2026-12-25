@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>{{ $brandName }} membership certificate {{ $number }}</title>
+<title>{{ $brandName }} membership certificate {{ $certificateId }}</title>
 <style>
     @page { margin: 0; }
     * { box-sizing: border-box; }
@@ -38,7 +38,7 @@
     <div class="body">{!! nl2br(e($body)) !!}</div>
 </div>
 <table class="meta">
-    <tr><td class="k">Membership number</td><td><strong>{{ $number }}</strong></td></tr>
+    <tr><td class="k">{{ $idLabel }}</td><td><strong>{{ $memberId }}</strong></td></tr>
     <tr><td class="k">Category</td><td>{{ $category }}</td></tr>
     <tr><td class="k">Issued</td><td>{{ $issued }}</td></tr>
     <tr><td class="k">Status at issue</td><td>{{ $statusAtIssue }} (check the live status online)</td></tr>

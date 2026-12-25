@@ -218,7 +218,7 @@ describe('organization claims', function () {
             ->and($org->verification_status)->toBe('verified')
             ->and($org->roleOf($claimant))->toBe(OrgRole::Owner)
             ->and($org->domains()->sole()->verification_method)->toBe('email')
-            ->and(Membership::query()->where('organization_id', $org->id)->value('membership_number'))->toStartWith('NET-UN-');
+            ->and(Membership::query()->where('organization_id', $org->id)->value('public_id'))->toMatch('/^[0-9A-Z]{8}$/');
 
         Notification::assertSentTo($claimant, PlatformNotice::class, fn ($n) => $n->type() === 'organization_update' && $n->title() === 'Verification approved');
     });

@@ -43,7 +43,7 @@ describe('data export', function () {
             ->and(collect($names)->first(fn ($n) => str_starts_with($n, 'files/certificates/')))->not->toBeNull()
             ->and($zip->getFromName('account.json'))->toContain('export.person@example.org')
             ->and($zip->getFromName('profile.json'))->toContain('+31 6 1234 5678')
-            ->and($zip->getFromName('membership.json'))->toContain(membershipOf($user)->membership_number);
+            ->and($zip->getFromName('membership.json'))->toContain(membershipOf($user)->displayId());
 
         $url = exportUrl($user);
         $this->actingAs($user)->get($url)->assertOk()->assertHeader('content-type', 'application/zip');
@@ -92,11 +92,11 @@ describe('account deletion', function () {
             ->and($request->fresh()->status)->toBe('cancelled');
     });
 
-    it('anonymises everything after the cooling-off period and keeps the number reserved', function () {
+    it('anonymises everything after the cooling-off period and keeps the public ID reserved', function () {
         Notification::fake();
         $user = issuedMember(['name' => 'Leaving Person', 'email' => 'leaving@example.org', 'password' => 'Pass-word-12345!']);
         $membership = membershipOf($user);
-        $number = $membership->membership_number;
+        $publicId = $membership->public_id;
         $username = profileOf($user)->username;
         $certificate = $membership->currentCertificate()->firstOrFail();
 
@@ -115,12 +115,12 @@ describe('account deletion', function () {
             ->and($user->anonymized_at)->not->toBeNull()
             ->and(IndividualProfile::query()->where('user_id', $user->id)->exists())->toBeFalse()
             ->and($membership->fresh()->status)->toBe(MembershipStatus::Closed)
-            ->and($membership->fresh()->membership_number)->toBe($number)
+            ->and($membership->fresh()->public_id)->toBe($publicId)
             ->and($certificate->fresh()->status->value)->toBe('revoked')
             ->and(Storage::disk('private_documents')->allFiles('certificates'))->toBe([])
             ->and(AccountDeletionRequest::query()->sole()->status)->toBe('completed');
 
-        $this->get("/verify/{$number}")->assertSee('Closed')->assertDontSee('Leaving Person');
+        $this->get("/verify/{$publicId}")->assertSee('Closed')->assertDontSee('Leaving Person');
         $this->get("/profile/{$username}")->assertNotFound();
         auth()->logout();
         $this->post('/login', ['email' => 'leaving@example.org', 'password' => 'Pass-word-12345!']);

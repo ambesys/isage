@@ -53,9 +53,9 @@ flowchart LR
 ```
 app/                         # framework glue only (Providers, Http/Kernel bits, Console)
 modules/
-  Platform/                  # settings, branding, reference data (countries, languages), feature flags
-  Identity/                  # users, auth, sessions, consents, external identities, admin roles
-  Membership/                # membership types, numbers, lifecycle, certificates, /verify
+  Platform/                  # settings, branding, reference data (countries, languages), public IDs, linked identifiers, feature flags
+  Identity/                  # users, auth, sessions, consents, admin roles
+  Membership/                # membership types, lifecycle, certificates, /verify
   Profiles/                  # individual profiles, sections, visibility, academic history
   Organizations/             # orgs, types, domains, representatives, departments, claims
   Verification/              # requests, claims, evidence, reviews, events (claim-specific)
@@ -175,14 +175,13 @@ Domain events (examples):
 
 ## 4. Branding & platform identity (DB-driven)
 
-Requirement: name, logo, domain-facing text, membership prefixes, email display settings and all identity come from the database, editable in the admin, with a dummy placeholder until the name is chosen.
+Requirement: name, logo, domain-facing text, email display settings and all identity come from the database, editable in the admin, with a dummy placeholder until the name is chosen.
 
 ### 4.1 Storage
 
 - `platform_settings`: typed key/value (`key`, `group`, `type` = string|bool|int|json|asset|secret_ref, `value`, `is_public`). Groups: `brand`, `contact`, `membership`, `seo`, `email`, `features`, `policy`.
 - `brand_assets`: logo (light/dark), square mark, favicon set, certificate seal, default OG image. Stored on `public_media` with generated variants.
 - `certificate_templates`: certificate layout/text per membership class (see 03 §2).
-- `membership_number_formats`: prefix, pattern, per-category codes.
 - `email_templates` (Phase 2+): editable subject/intro text per notification; layout pulls brand values.
 
 ### 4.2 Keys seeded with placeholder values
@@ -190,7 +189,7 @@ Requirement: name, logo, domain-facing text, membership prefixes, email display 
 | Key | Placeholder | Used in |
 |---|---|---|
 | `brand.name` | `Academic Network (Placeholder)` | titles, header, footer, emails, PDF, schema.org `WebSite`/`Organization` |
-| `brand.short_name` | `ACNET` | compact header, PWA manifest |
+| `brand.short_name` | `ACNET` | compact header, PWA manifest, the "{short name} ID" label |
 | `brand.tagline` | `An independent international academic network` | homepage hero, meta defaults |
 | `brand.logo_*` | Generic SVG monogram | header, certificate, emails, OG fallback |
 | `brand.primary_color` / `accent_color` | Neutral academic blue / slate | runtime CSS variables (validated for WCAG contrast before save) |
@@ -198,7 +197,6 @@ Requirement: name, logo, domain-facing text, membership prefixes, email display 
 | `contact.integration_contact_email` | `api-contact@example.invalid` | Crossref/OpenAlex `mailto` (polite pool) |
 | `email.from_name` | `{brand.name}` | outgoing mail display name |
 | `email.from_address` | `no-reply@example.invalid` | must be authorised on the mail provider (SPF/DKIM) |
-| `membership.prefix` | `NET` | membership numbers |
 | `seo.title_template` | `%page% · %brand%` | `<title>` |
 | `policy.min_age` | `16` | registration |
 | `features.orcid_oauth` | `false` | integration flags |
@@ -214,7 +212,8 @@ Requirement: name, logo, domain-facing text, membership prefixes, email display 
 
 ```php
 brand('name');                      // helper → Platform\Branding service
-settings('membership.prefix');
+settings('policy.min_age');
+id_label();                         // "{short name} ID"
 ```
 - Cached in Redis as one array (`platform:settings:v{n}`). Saving in admin bumps the version, which invalidates the cache and dispatches `BrandingChanged`. That event triggers OG image regeneration, a sitemap `lastmod` touch, and **regeneration of certificates that are not yet downloaded**. Issued PDFs are snapshots by design, while `/verify` always shows live data.
 - Shared to Blade via a view composer and to Inertia via `HandleInertiaRequests::share()` (public keys only, `is_public = 1`).

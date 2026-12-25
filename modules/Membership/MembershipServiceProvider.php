@@ -8,6 +8,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Modules\Identity\Events\AcademicRolesChanged;
 use Modules\Identity\Events\AccountStatusChanged;
 use Modules\Identity\Events\IndividualRegistered;
 use Modules\Membership\Console\BackfillMemberships;
@@ -16,7 +17,9 @@ use Modules\Membership\Listeners\MembershipLifecycleListener;
 use Modules\Membership\Models\CertificateVerification;
 use Modules\Membership\Services\MembershipPersonalData;
 use Modules\Organizations\Events\OrganizationApproved;
+use Modules\Organizations\Events\OrganizationTypeChanged;
 use Modules\Shared\ModuleServiceProvider;
+use Modules\Shared\Support\ClientNetwork;
 
 class MembershipServiceProvider extends ModuleServiceProvider
 {
@@ -44,12 +47,15 @@ class MembershipServiceProvider extends ModuleServiceProvider
         Event::listen(IndividualRegistered::class, [MembershipLifecycleListener::class, 'registered']);
         Event::listen(Verified::class, [MembershipLifecycleListener::class, 'verified']);
         Event::listen(OrganizationApproved::class, [MembershipLifecycleListener::class, 'organizationApproved']);
+        Event::listen(AcademicRolesChanged::class, [MembershipLifecycleListener::class, 'rolesChanged']);
+        Event::listen(OrganizationTypeChanged::class, [MembershipLifecycleListener::class, 'organizationTypeChanged']);
         Event::listen(AccountStatusChanged::class, [MembershipLifecycleListener::class, 'accountStatusChanged']);
 
-        // Public verification: 30/minute and 300/day per IP (docs §4).
+        // Public verification: 30/minute and 300/day per visitor (docs §4).
+        // VerificationLookup adds a site-wide cap on failed lookups.
         RateLimiter::for('verify', fn (Request $request) => [
-            Limit::perMinute(30)->by('verify-m|'.$request->ip()),
-            Limit::perDay(300)->by('verify-d|'.$request->ip()),
+            Limit::perMinute(30)->by('verify-m|'.ClientNetwork::key($request->ip())),
+            Limit::perDay(300)->by('verify-d|'.ClientNetwork::key($request->ip())),
         ]);
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {

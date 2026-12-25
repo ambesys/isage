@@ -28,3 +28,6 @@ Thumbs.db
 
 # Local developer tooling
 .envrc
+
+# Third-party reference pages with personal data: never commit
+/docs/vidwan/

@@ -94,7 +94,7 @@ class VerificationController
                 'ulid' => $requester->ulid,
                 'account_age_days' => (int) $requester->created_at->diffInDays(now()),
                 'status' => $requester->status->value,
-                'membership' => Membership::query()->where('user_id', $requester->id)->value('membership_number'),
+                'membership' => Membership::query()->where('user_id', $requester->id)->first()?->displayId(),
                 'prior' => VerificationClaim::query()->whereHas('request', fn ($q) => $q->where('requester_user_id', $requester->id)->whereKeyNot($verification->id))
                     ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
             ],

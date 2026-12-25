@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Identity\Events\AcademicRolesChanged;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Platform\Models\AuditLog;
 use Modules\Platform\Services\Audit;
@@ -146,6 +147,7 @@ class ProfileController
 
         $roles = AcademicRole::query()->whereIn('code', $data['roles'])->get();
         $request->user()->academicRoles()->sync($roles->mapWithKeys(fn (AcademicRole $r) => [$r->id => ['is_primary' => $r->code === $data['primary']]])->all());
+        AcademicRolesChanged::dispatch($request->user()->fresh());
 
         return back()->with('success', 'Roles saved.');
     }

@@ -18,13 +18,17 @@ use Modules\Membership\Services\CertificateName;
 use Modules\Membership\Services\CertificateRenderer;
 use Modules\Membership\Services\MembershipNotifier;
 use Modules\Platform\Services\Audit;
+use Modules\Platform\Services\PublicIdAllocator;
+use Modules\Shared\Enums\PublicIdKind;
 use RuntimeException;
 
 /**
- * docs/MEMBERSHIP_AND_VERIFICATION_WORKFLOWS.md §3. Supersedes the previous
- * valid certificate, snapshots what is printed, renders the PDF to the
- * private disk and stores its SHA-256. A failure rolls back, leaving the
- * previous certificate valid.
+ * docs/MEMBERSHIP_AND_VERIFICATION_WORKFLOWS.md §3. Three cases:
+ * - no valid certificate: issues one with a new credential ID;
+ * - rebuild (default): new PDF for the valid certificate. The ID, issue date
+ *   and printed category stay, so QR codes already in use keep working;
+ * - replace: a new certificate with a new ID; the old one becomes "replaced".
+ * Each PDF gets its own file, so a failure leaves the previous one untouched.
  */
 class GenerateCertificate implements ShouldQueue
 {
@@ -35,12 +39,17 @@ class GenerateCertificate implements ShouldQueue
     /** @var array<int, int> */
     public array $backoff = [30, 120, 600];
 
-    public function __construct(public readonly int $membershipId, public readonly string $reason = 'issued', public readonly ?int $actorUserId = null) {}
+    public function __construct(
+        public readonly int $membershipId,
+        public readonly string $reason = 'issued',
+        public readonly ?int $actorUserId = null,
+        public readonly bool $replace = false,
+    ) {}
 
-    public function handle(CertificateRenderer $renderer, Audit $audit, MembershipNotifier $notifier): void
+    public function handle(CertificateRenderer $renderer, Audit $audit, MembershipNotifier $notifier, PublicIdAllocator $ids): void
     {
         $membership = Membership::query()->with(['type', 'user.academicRoles', 'organization'])->find($this->membershipId);
-        if (! $membership || $membership->status !== MembershipStatus::Active || ! $membership->membership_number) {
+        if (! $membership || $membership->status !== MembershipStatus::Active || ! $membership->public_id) {
             return;
         }
 
@@ -53,35 +62,56 @@ class GenerateCertificate implements ShouldQueue
         $template = CertificateTemplate::activeFor($membership->holder_type)
             ?? throw new RuntimeException('No active certificate template for '.$membership->holder_type->value.' memberships.');
 
-        $certificate = DB::transaction(function () use ($membership, $template, $name, $renderer, $audit) {
+        $oldPath = null;
+        $certificate = DB::transaction(function () use ($membership, $template, $name, $renderer, $audit, $ids, &$oldPath) {
             Membership::query()->whereKey($membership->id)->lockForUpdate()->first();
+            $current = $membership->certificates()->where('status', CertificateStatus::Valid)->first();
 
-            $membership->certificates()->where('status', CertificateStatus::Valid)->update(['status' => CertificateStatus::Superseded]);
-
-            $certificate = MembershipCertificate::query()->create([
-                'membership_id' => $membership->id,
-                'certificate_template_id' => $template->id,
-                'template_version' => $template->version,
-                'issued_at' => now(),
-                'status' => CertificateStatus::Valid,
-                'name_on_certificate' => $name,
-                'category_on_certificate' => $membership->type->name,
-                'roles_snapshot' => $membership->isIndividual() ? $membership->user?->academicRoles->pluck('name')->all() : null,
-            ]);
+            if ($current && ! $this->replace) {
+                $action = 'certificate.rebuilt';
+                $certificate = $current;
+                $oldPath = $current->pdf_path;
+                $certificate->forceFill([
+                    'certificate_template_id' => $template->id,
+                    'template_version' => $template->version,
+                    'revision' => $current->revision + 1,
+                    'name_on_certificate' => $name,
+                ])->save();
+            } else {
+                $action = $current ? 'certificate.replaced' : 'certificate.generated';
+                $current?->forceFill(['status' => CertificateStatus::Superseded])->save();
+                $certificate = MembershipCertificate::query()->create([
+                    'public_id' => $ids->allocate(PublicIdKind::Credential),
+                    'membership_id' => $membership->id,
+                    'certificate_template_id' => $template->id,
+                    'template_version' => $template->version,
+                    'revision' => 1,
+                    'issued_at' => now(),
+                    'status' => CertificateStatus::Valid,
+                    'name_on_certificate' => $name,
+                    'category_on_certificate' => $membership->type->name,
+                    'roles_snapshot' => $membership->isIndividual() ? $membership->user?->academicRoles->pluck('name')->all() : null,
+                ]);
+            }
 
             $pdf = $renderer->render($membership, $template, [
-                'ulid' => $certificate->ulid, 'name' => $name, 'category' => $membership->type->name, 'issued_at' => $certificate->issued_at,
+                'public_id' => $certificate->public_id, 'name' => $name,
+                'category' => $certificate->category_on_certificate, 'issued_at' => $certificate->issued_at,
             ]);
 
-            $path = 'certificates/'.$certificate->ulid.'.pdf';
+            $path = "certificates/{$certificate->ulid}-{$certificate->revision}.pdf";
             Storage::disk('private_documents')->put($path, $pdf);
 
             $certificate->forceFill(['pdf_path' => $path, 'pdf_sha256' => hash('sha256', $pdf), 'generated_at' => now()])->save();
 
-            $audit->record('certificate.generated', $certificate, ['membership_id' => $membership->id, 'reason' => $this->reason], $this->actorUserId, $this->actorUserId ? null : 'system');
+            $audit->record($action, $certificate, ['membership_id' => $membership->id, 'reason' => $this->reason], $this->actorUserId, $this->actorUserId ? null : 'system');
 
             return $certificate;
-        });
+        }, attempts: 3);
+
+        if ($oldPath && $oldPath !== $certificate->pdf_path) {
+            Storage::disk('private_documents')->delete($oldPath);
+        }
 
         $notifier->certificateReady($membership, $certificate);
     }

@@ -4,11 +4,11 @@ Last updated: 2026-12-24 (after Phase 2; planning decisions and admin additions)
 
 ## 1. What this project is
 
-An **independent international academic network**: free membership, academic profiles, membership numbers and certificates, claim-specific verification, organization/journal/publisher profiles, publications, networking, and SEO-friendly public directories.
+An **independent international academic network**: free membership, academic profiles, public IDs and certificates, claim-specific verification, organization/journal/publisher profiles, publications, networking, and SEO-friendly public directories.
 
 - Full requirements: `docs/PRODUCT_REQUIREMENTS.md` (original PRD; also at `~/Projects/ioro-workspace/tbd/requirement-plan.md`).
 - **Must stay independent from IORO Publications**: no IORO branding, data, credentials or preferential treatment. An automated test fails if "IORO" appears in application code.
-- **Brand: iSage**, "The Global Society of Scholars" (decided 2026-12-24). Prefix ISG, domain isage.org. The formal name, "International Society of Academics for Global Engagement", is for legal pages and the footer only. The owner enters these values in admin. All branding (name, short name, tagline, colours, logo, contact e-mails, e-mail sender, membership prefix) is **stored in the database** and edited in Admin → Settings & branding. Config keeps the placeholders: "Academic Network (Placeholder)", "ACNET", prefix "NET", `*@example.invalid` e-mails. Placeholder strings may appear **only** in `config/platform.php` (enforced by a test).
+- **Brand: iSage**, "The Global Society of Scholars" (decided 2026-12-24). Domain isage.org. The formal name, "International Society of Academics for Global Engagement", is for legal pages and the footer only. The owner enters these values in admin. All branding (name, short name, tagline, colours, logo, contact e-mails, e-mail sender) is **stored in the database** and edited in Admin → Settings & branding. Config keeps the placeholders: "Academic Network (Placeholder)", "ACNET", `*@example.invalid` e-mails. Placeholder strings may appear **only** in `config/platform.php` (enforced by a test).
 
 ## 2. Working rules agreed with the owner
 
@@ -24,8 +24,8 @@ An **independent international academic network**: free membership, academic pro
 |---|---|
 | D1 | Public pages are **Blade, server-rendered** (only 0.25 kB JS). Member area `/app` and admin `/admin` use **Inertia v3 + Vue 3**. **Inertia SSR is off** (no Node process in production). |
 | D2 | Custom admin built with Inertia + Vue (not Filament). |
-| D3 | Membership number `{PREFIX}-{CODE}-{YYYY}-{NNNNNN}`. Category code is frozen at issuance from the primary role; one global yearly sequence; never reused. |
-| D4 | `/verify/{number}` shows the name only if the member allows it, or if the visitor arrived via the certificate QR (`?c={certificate_ulid}`). Rate-limited. |
+| D3 | **Amended 2026-12-24.** Random, permanent public IDs (Crockford Base32 + Luhn mod 32 check): person 3-3-3, organization 4-4, credential 4-4-4-4. No prefix, category or year. Category is a field that follows the primary role. Never reused. |
+| D4 | **Amended 2026-12-24.** `/verify/{ID}` shows a person's name only if they allow it; a credential ID shows the name printed on it; a replaced credential shows "replaced" only. Rate-limited. |
 | D5 | Journals and publishers are bibliographic venue records (ISSN-keyed) that can be *claimed* and linked to an organization profile. |
 | D6 | Unclaimed venue pages are noindex and kept out of sitemaps. |
 | D7 | Minimum age 16 (configurable). No messaging with under-18s. |
@@ -80,10 +80,10 @@ modules/                     PSR-4 Modules\, registered in config/modules.php (o
   Profiles/                  individual profiles, section registry (ProfileSections), ProfileItems service,
                              ProfileVisibility engine, ViewerContext, presenter, completeness, public page, editor
   Notifications/             BrandedNotification/PlatformNotice, preferences, in-app centre, account/security/data-request listeners
-  Membership/                types, versioned number formats, row-locked allocator, lifecycle, certificates (DomPDF + QR), /verify + API
+  Membership/                types, category sync, lifecycle, certificates (DomPDF + QR), /verify + API
   Verification/              requests/claims/evidence/reviews/events, encrypted evidence, work-email + rep-confirmation paths,
                              review actions, badges (ClaimBadges binding), maintenance + purge
-  Admin/                     dashboard, members, memberships, formats, certificate templates, verification queue/review,
+  Admin/                     dashboard, members, memberships, certificate templates, verification queue/review,
                              organizations, settings & branding, audit viewer
 resources/views/             Blade: layouts, auth screens, components (form field, flash, seo head, header/footer, logo)
 resources/js/                Inertia: layouts (AppLayout, AdminLayout), components (Field, OrgPicker, Pagination…), pages/App/*, pages/Admin/*
@@ -186,8 +186,8 @@ php artisan serve                       # http://localhost:8000
 php artisan staff:grant you@example.org super_admin   # then enable 2FA, then /admin
 php artisan queue:work                  # certificates, exports and notifications are queued (QUEUE_CONNECTION=database)
 php artisan schedule:work               # verification:maintain, accounts:process-data-requests, log pruning
-php artisan membership:backfill         # issue numbers to members verified before Phase 2
-php artisan membership:regenerate-certificates   # after a brand/logo change
+php artisan membership:backfill         # issue IDs to members verified before Phase 2
+php artisan membership:regenerate-certificates   # after a brand/logo change; keeps IDs and issue dates
 vendor/bin/pest --configuration=phpunit.mysql.xml # MySQL 8.4 suite incl. tests/Concurrency (needs DB_* in env)
 ```
 
