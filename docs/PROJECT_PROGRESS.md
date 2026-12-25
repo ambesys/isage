@@ -67,12 +67,12 @@ Tests: SQLite 317 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed 
 ## Staging is live (2026-12-25)
 
 - **https://staging.isage.org** runs in containers on the VM shared with ioro.org. All 43 isolation checks pass, and IORO's files are unchanged. Details: `DEPLOYMENT_SHARED_VM.md`.
-- **Private:** behind Cloudflare Access since 2026-12-25; only the owner can open it, with a one-time PIN.
+- **Public for now:** Cloudflare Access is off by the owner's choice. Sign-ups are closed with the new `registration.open` setting, and test accounts come only from the seed command (story 2).
 - **Automatic deploys are on:** merge to `main`, CI passes, staging updates.
 - **Space:** 15 GB on the VM's boot disk, chosen by the owner for staging instead of the planned 50 GB volume.
 - **Fixed after going live:** new certificates and queued emails kept the old brand until the worker restarted (PR #8).
 - **Every deploy** backs up the database first (last 7) and keeps only the last 5 releases.
-- **Before launch:** iSage's own volume, off-server backups with a tested restore, real email with SPF, DKIM and DMARC, live Turnstile keys, the Cloudflare rule for `/verify`, and an age limit on the internal web server's log (30-day promise on the privacy page).
+- **Before launch:** Cloudflare Access on staging.isage.org, iSage's own volume, off-server backups with a tested restore, real email with SPF, DKIM and DMARC, live Turnstile keys, the Cloudflare rule for `/verify`, and an age limit on the internal web server's log (30-day promise on the privacy page).
 
 ## Affiliation and lookups approved (2026-12-25)
 

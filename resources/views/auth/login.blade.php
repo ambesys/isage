@@ -11,5 +11,7 @@
     </form>
 @endsection
 @section('after')
+    @if (settings('registration.open'))
     <p class="mt-6 text-center text-sm text-ink-muted">New here? <a href="{{ route('join') }}" class="font-semibold text-brand underline">Join free</a></p>
+    @endif
 @endsection
