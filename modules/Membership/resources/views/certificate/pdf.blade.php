@@ -1,3 +1,9 @@
+@php
+    // Long names use smaller text so nothing runs into the details below.
+    $length = mb_strlen($name);
+    $longName = $length > 60;
+    $nameSize = match (true) { $length > 110 => '11pt', $length > 60 => '15pt', $length > 34 => '19pt', default => '25pt' };
+@endphp
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,32 +15,33 @@
     body { margin: 0; font-family: "DejaVu Sans", sans-serif; color: #1a1a1a; font-size: 11pt; }
     .frame { position: absolute; top: 14mm; left: 14mm; right: 14mm; bottom: 14mm; border: 2.5pt solid {{ $primary }}; padding: 12mm 16mm; }
     .inner { position: absolute; top: 17mm; left: 17mm; right: 17mm; bottom: 17mm; border: 0.75pt solid {{ $accent }}; }
-    .header { text-align: center; }
-    .logo { max-height: 18mm; max-width: 70mm; }
-    .brand { font-size: 15pt; font-weight: bold; color: {{ $primary }}; letter-spacing: 0.5pt; margin-top: 2mm; }
-    .title { font-size: 24pt; margin: 6mm 0 1mm; color: {{ $primary }}; }
+    .content { position: absolute; top: {{ $logo ? '23mm' : '28mm' }}; left: 30mm; right: 30mm; text-align: center; }
+    .logo { max-height: 16mm; max-width: 70mm; margin-bottom: 2mm; }
+    .brand, .title, .name { font-family: "DejaVu Serif", serif; }
+    .brand { font-size: 17pt; font-weight: bold; color: {{ $primary }}; }
+    .title { font-size: 27pt; margin: {{ $logo ? '3mm' : '6mm' }} 0 0; color: {{ $primary }}; }
+    .rule { width: 42mm; margin: 4mm auto 5mm; border-top: 1.5pt solid {{ $accent }}; }
     .label { font-size: 9pt; text-transform: uppercase; letter-spacing: 1pt; color: #555; }
-    .name { font-size: 22pt; font-weight: bold; margin: 3mm 0 2mm; }
-    .body { margin: 4mm 18mm 0; text-align: center; line-height: 1.45; }
-    table.meta { position: absolute; left: 28mm; top: 122mm; border-collapse: collapse; font-size: 9.5pt; }
+    .name { font-size: {{ $nameSize }}; font-weight: bold; margin: 2mm 0 3mm; }
+    .body { margin: 0 6mm; font-size: {{ $longName ? '9pt' : '11.5pt' }}; line-height: {{ $longName ? '1.35' : '1.5' }}; }
+    table.meta { position: absolute; left: 28mm; top: 130mm; border-collapse: collapse; font-size: 9.5pt; }
     table.meta td { padding: 0.8mm 4mm 0.8mm 0; vertical-align: top; }
     table.meta td.k { color: #555; }
-    .qr { position: absolute; right: 28mm; top: 120mm; width: 36mm; text-align: center; font-size: 7pt; color: #555; }
+    .qr { position: absolute; right: 28mm; top: 127mm; width: 36mm; text-align: center; font-size: 7pt; color: #555; }
     .qr img { width: 34mm; height: 34mm; }
-    .disclaimer { position: absolute; left: 28mm; right: 28mm; top: 170mm; font-size: 7.5pt; color: #444; line-height: 1.35; border-top: 0.5pt solid #bbb; padding-top: 2mm; }
+    .disclaimer { position: absolute; left: 28mm; right: 28mm; top: 173mm; font-size: 7.5pt; color: #444; line-height: 1.35; border-top: 0.5pt solid #bbb; padding-top: 2mm; }
 </style>
 </head>
 <body>
 <div class="frame"></div>
 <div class="inner"></div>
-<div style="position:absolute; top:24mm; left:26mm; right:26mm;">
-    <div class="header">
-        @if ($logo)<img class="logo" src="{{ $logo }}" alt="">@endif
-        <div class="brand">{{ $brandName }}</div>
-        <div class="title">Certificate of Membership</div>
-        <div class="label">{{ $holderLabel }}</div>
-        <div class="name">{{ $name }}</div>
-    </div>
+<div class="content">
+    @if ($logo)<div><img class="logo" src="{{ $logo }}" alt=""></div>@endif
+    <div class="brand">{{ $brandName }}</div>
+    <div class="title">Certificate of Membership</div>
+    <div class="rule"></div>
+    <div class="label">{{ $holderLabel }}</div>
+    <div class="name">{{ $name }}</div>
     <div class="body">{!! nl2br(e($body)) !!}</div>
 </div>
 <table class="meta">
