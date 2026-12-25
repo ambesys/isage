@@ -12,7 +12,7 @@ No secrets are in this folder. `setup.sh` creates them on the server, in `/srv/i
 | `host/isage-dc` | `/usr/local/sbin/isage-dc`: Docker Compose for iSage |
 | `host/isage-release` | `/usr/local/sbin/isage-release`: activate an uploaded release |
 | `host/isage-check` | `/usr/local/sbin/isage-check`: isolation checks, read-only |
-| `host/isage-receive` | `/usr/local/sbin/isage-receive`: entry point for automatic deploys (not installed yet) |
+| `host/isage-receive` | `/usr/local/sbin/isage-receive`: entry point for automatic deploys |
 | `host/nginx-staging.isage.org.conf` | `/etc/nginx/sites-available/staging.isage.org` |
 | `host/logrotate-isage-nginx` | `/etc/logrotate.d/isage-nginx` |
 
@@ -43,7 +43,9 @@ sudo isage-release <earlier release name>
 
 ## Automatic deploys
 
-`.github/workflows/deploy-staging.yml` runs after CI passes on `main`. It does nothing until it is switched on:
+`.github/workflows/deploy-staging.yml` runs after CI passes on `main` and deploys the newest commit only. Switched on for staging on 2026-12-25. To pause it, set the repository variable `STAGING_DEPLOY_ENABLED` to `false`.
+
+How it was set up:
 
 1. Create a key pair used for nothing else: `ssh-keygen -t ed25519 -N '' -C isage-deploy -f isage-deploy`.
 2. On the server, install `isage-receive` and a login that can run only that:
