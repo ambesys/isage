@@ -15,6 +15,8 @@ use Modules\Profiles\Services\ProfileVisibility;
 use Modules\Publications\Models\Publication;
 use Modules\Search\Contracts\SearchEngine;
 use Modules\Search\Support\Audience;
+use Modules\Search\Support\ExpertChoices;
+use Modules\Search\Support\Regions;
 
 /**
  * Writes the search copy. The text is a fixed list of fields. Contact details,
@@ -83,6 +85,9 @@ class SearchDocuments
                 'role' => $roles->map(fn (AcademicRole $r) => $r->code)->values()->all(),
                 'subject' => $subjects->flatMap(fn (SubjectArea $s) => $this->withParents($s))->unique()->values()->all(),
                 'organization' => $workplaces->map(fn (Organization $o) => (string) $o->id)->values()->all(),
+                'region' => array_filter([Regions::of($profile->country_code)]),
+                // Never in the copy for visitors, so nobody can look for it without signing in.
+                'open_to' => $audience === Audience::MEMBERS ? array_values(array_filter(array_keys(ExpertChoices::LABELS), fn (string $p) => $profile->user->preferences->getAttribute($p) === true)) : [],
             ],
         ];
     }

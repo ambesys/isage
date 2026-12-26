@@ -46,6 +46,8 @@ class SettingsController
             'preferences' => [
                 'indexing_opt_in' => $preferences->indexing_opt_in,
                 'show_in_directories' => $preferences->show_in_directories,
+                'open_to_review' => $preferences->open_to_review,
+                'open_to_expert_requests' => $preferences->open_to_expert_requests,
             ],
         ]);
     }
@@ -55,6 +57,8 @@ class SettingsController
         $data = $request->validate([
             'indexing_opt_in' => ['required', 'boolean'],
             'show_in_directories' => ['required', 'boolean'],
+            'open_to_review' => ['sometimes', 'boolean'],
+            'open_to_expert_requests' => ['sometimes', 'boolean'],
         ]);
 
         $user = $request->user();

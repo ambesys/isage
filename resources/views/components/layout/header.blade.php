@@ -21,6 +21,10 @@
     ];
     $groups = array_filter(array_map(fn ($items) => array_filter($items, fn ($item) => page_exists($item[1])), $groups));
 
+    if (auth()->check() && page_exists('/experts')) {
+        $groups['Explore'][] = ['Reviewers and experts', '/experts'];
+    }
+
     // Signed-in members get the same top bar here as in the member area (TopBar.vue).
     $user = auth()->user();
     $links = $user

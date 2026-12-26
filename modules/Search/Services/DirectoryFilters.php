@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use Modules\Integrations\Models\SubjectArea;
 use Modules\Organizations\Models\Organization;
 use Modules\Search\Contracts\SearchEngine;
+use Modules\Search\Support\Regions;
 use Modules\Search\Support\SearchQuery;
 use Symfony\Component\Intl\Countries;
 
@@ -49,6 +50,12 @@ class DirectoryFilters
         }
 
         return $options;
+    }
+
+    /** @return array<string, string> code => label */
+    public function regions(string $directory, SearchQuery $base, string $audience): array
+    {
+        return $this->labelled($this->counts($directory, $base, $audience, 'region', self::LONGEST), Regions::names());
     }
 
     /** @return array<int|string, string> newest first */

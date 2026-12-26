@@ -95,7 +95,7 @@ return [
         'journal', 'journals', 'publisher', 'publishers', 'publication', 'publications', 'search', 'explore',
         'settings', 'support', 'help', 'contact', 'about', 'privacy', 'terms', 'security', 'staff', 'moderator',
         'official', 'team', 'system', 'root', 'null', 'undefined', 'me', 'you', 'www', 'mail', 'email', 'sitemap',
-        'robots', 'up', 'status', 'researchers', 'educators', 'institutions', 'events', 'opportunities',
+        'robots', 'up', 'status', 'researchers', 'educators', 'experts', 'institutions', 'events', 'opportunities',
     ],
 
     /*
