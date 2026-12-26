@@ -8,6 +8,7 @@ use Modules\Identity\Models\User;
 use Modules\Organizations\Enums\OrganizationStatus;
 use Modules\Organizations\Enums\OrgRole;
 use Modules\Organizations\Events\OrganizationApproved;
+use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationClaim;
 use Modules\Organizations\Models\OrganizationDomain;
 use Modules\Organizations\Models\OrganizationMember;
@@ -27,6 +28,9 @@ class ReviewOrganizationClaim
 
         DB::transaction(function () use ($claim, $reviewer, $note) {
             $organization = $claim->organization;
+            if ($claim->kind === 'existing') {
+                $this->guardExisting($organization);
+            }
 
             $claim->update([
                 'status' => 'approved',
@@ -73,6 +77,18 @@ class ReviewOrganizationClaim
 
             $this->audit->record('organization.claim_rejected', $claim->organization, ['claim' => $claim->ulid, 'reason' => $reason], $reviewer->id, 'admin');
         });
+    }
+
+    /** Two people can ask for one page. After the first approval, the owner invites the others. */
+    private function guardExisting(Organization $organization): void
+    {
+        $locked = Organization::query()->whereKey($organization->id)->lockForUpdate()->first();
+        if ($locked === null || ! $locked->isPublic()) {
+            throw ValidationException::withMessages(['request' => 'This page is not public, so it cannot be given to anyone.']);
+        }
+        if ($locked->hasOwner()) {
+            throw ValidationException::withMessages(['request' => 'This page already has an owner. Decline this request and suggest asking the owner for an invitation.']);
+        }
     }
 
     private function guard(OrganizationClaim $claim, User $reviewer): void

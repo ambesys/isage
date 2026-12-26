@@ -35,6 +35,7 @@ class OrganizationPageController
         return view('organizations::show', [
             'organization' => $organization,
             'claimed' => $claimed,
+            'claimable' => ! $organization->hasOwner(),
             'identifiers' => $this->identifiers($organization),
             // Unclaimed pages are never indexed (D6). Null = the site-wide rule.
             'robots' => $claimed ? null : 'noindex,follow',

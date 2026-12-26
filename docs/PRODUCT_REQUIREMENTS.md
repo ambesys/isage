@@ -1496,6 +1496,11 @@ An individual must not gain control of an organization merely by adding its name
 
 Require a formal claim and approval process.
 
+- A public page without an owner can be claimed. The page does not change until staff approve.
+- One request per page can be approved. After that, the owner invites other representatives.
+- Staff can merge two pages of one institution. The representatives of both manage the page that stays. Two institutions with separate active ROR records cannot be merged.
+- Staff never decide about, or merge, an organization they represent or asked to manage.
+
 ## 11.5 Admin configuration
 
 Added 2026-12-24.

@@ -206,7 +206,7 @@ organizations  (SD)
   logo_media_id ? FK→media
   status varchar(16) IX            -- draft | unclaimed | claimed | active | suspended
   verification_status varchar(16) IX  -- unverified | pending | verified | revoked
-  verified_at ? · created_via varchar(16)  -- registration | ror_import | admin
+  verified_at ? · created_via varchar(16)  -- registration | ror_import | admin · merged_into_id ? FK→organizations  -- set on a soft-deleted duplicate
   ror_values json ?                -- what ROR said when last applied or offered
   source/provenance columns · is_demo · timestamps · deleted_at
   FT(official_name, short_name, description)

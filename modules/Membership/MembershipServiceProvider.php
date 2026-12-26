@@ -21,6 +21,7 @@ use Modules\Membership\Models\CertificateVerification;
 use Modules\Membership\Models\Membership;
 use Modules\Membership\Services\MembershipPersonalData;
 use Modules\Organizations\Events\OrganizationApproved;
+use Modules\Organizations\Events\OrganizationsMerged;
 use Modules\Organizations\Events\OrganizationTypeChanged;
 use Modules\Shared\ModuleServiceProvider;
 use Modules\Shared\Support\ClientNetwork;
@@ -57,6 +58,7 @@ class MembershipServiceProvider extends ModuleServiceProvider
         Event::listen(Verified::class, [MembershipLifecycleListener::class, 'verified']);
         Event::listen(OrganizationApproved::class, [MembershipLifecycleListener::class, 'organizationApproved']);
         Event::listen(AcademicRolesChanged::class, [MembershipLifecycleListener::class, 'rolesChanged']);
+        Event::listen(OrganizationsMerged::class, [MembershipLifecycleListener::class, 'organizationsMerged']);
         Event::listen(OrganizationTypeChanged::class, [MembershipLifecycleListener::class, 'organizationTypeChanged']);
         Event::listen(AccountStatusChanged::class, [MembershipLifecycleListener::class, 'accountStatusChanged']);
 

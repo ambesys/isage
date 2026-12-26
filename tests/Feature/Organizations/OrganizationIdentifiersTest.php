@@ -149,7 +149,7 @@ it('never takes a ROR ID from the page made for it', function () {
     ($this->add)('ror', ROR_MIT)->assertSessionHasNoErrors();
     $claim = $this->org->identifiers()->sole();
 
-    ($this->decide)($claim, 'approve', ['move' => true])->assertSessionHasErrors(['value' => 'Another organization page already uses this ROR ID. The two pages need to be merged by hand.']);
+    ($this->decide)($claim, 'approve', ['move' => true])->assertSessionHasErrors(['value' => 'Another organization page already uses this ROR ID. If both describe the same institution, merge them.']);
     expect($page->rorId()->exists())->toBeTrue()->and($claim->fresh()->status)->toBe('disputed');
 });
 

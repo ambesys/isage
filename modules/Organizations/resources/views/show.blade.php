@@ -78,6 +78,13 @@
                     @endif
                 </dl>
             </section>
+            @if ($claimable)
+                <section class="card">
+                    <h2 class="text-lg font-semibold">Do you represent this organization?</h2>
+                    <p class="mt-2 text-sm text-ink-muted">Ask to manage this page. It is free, and our staff check every request.</p>
+                    <a href="{{ route('app.organizations.claim', ['organization' => $organization->ulid]) }}" rel="nofollow" class="btn-secondary mt-4">Claim this page</a>
+                </section>
+            @endif
             <p class="text-xs text-ink-subtle">Listing an organization does not mean endorsement, accreditation or a quality rating.</p>
         </aside>
         </div>

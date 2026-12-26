@@ -41,6 +41,10 @@ class CreateOrganizationVerification
                 ]);
                 ClaimEvents::record($claim, 'submitted', $orgClaim->claimant_user_id);
 
+                if ($type === ClaimType::OrgExistence && $orgClaim->kind === 'existing' && ($ror = $organization->rorId()->value('value'))) {
+                    $claim->evidence()->create(['evidence_type' => 'official_url', 'note' => 'This page already exists here and is linked to '.$ror.'.']);
+                }
+
                 if ($type === ClaimType::OrgRepresentativeAuthority && $this->workEmailMatchesWebsite($orgClaim->claimant_work_email, $organization->website_url)) {
                     $claim->evidence()->create([
                         'evidence_type' => 'official_url',

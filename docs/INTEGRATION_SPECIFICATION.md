@@ -102,7 +102,7 @@ An organization page is created only when a member first picks that institution.
 | Retired record, several successors | Do not guess. Staff choose. |
 | Retired record, no successor, or a chain that loops or ends in a retired record | Keep the reference, mark it "retired in ROR" and flag it for review. |
 | Verified or staff-reviewed ROR ID on a claimed organization | Never moved automatically. The representative is prompted and staff review it. |
-| Successor already has its own organization page | Do not merge. Staff decide. |
+| Successor already has its own organization page | Never merged automatically. Staff can merge the two pages in Admin → Organizations. |
 | Email domain removed from ROR | No new confirmations with it. Existing ones run to their normal expiry. |
 
 These cases are real. In release v2.17 (2026-12-14), 3,955 of 153,858 records are inactive or withdrawn: 2,522 have one successor, 52 have several and 1,381 have none. For 81 of the 2,522, the successor is itself retired.

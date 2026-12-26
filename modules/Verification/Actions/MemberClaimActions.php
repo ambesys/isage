@@ -6,6 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Models\User;
+use Modules\Organizations\Models\OrganizationClaim;
 use Modules\Platform\Services\Audit;
 use Modules\Verification\Enums\ClaimStatus;
 use Modules\Verification\Enums\RequestStatus;
@@ -92,6 +93,8 @@ class MemberClaimActions
             }
 
             $request->forceFill(['status' => RequestStatus::Withdrawn])->save();
+            // Otherwise the member could never ask for this page again.
+            OrganizationClaim::query()->where('verification_request_id', $request->id)->where('status', 'submitted')->update(['status' => 'withdrawn', 'decided_at' => now()]);
         });
     }
 }

@@ -1,6 +1,7 @@
 <script setup>
-import { useForm } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import AuthorityFields from '../../../components/AuthorityFields.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
@@ -16,6 +17,7 @@ const typeOptions = props.types.map((t) => ({ value: t.id, label: t.name }));
 <template>
     <AppLayout title="Register an organization">
         <form class="space-y-6" @submit.prevent="form.post('/app/organizations')">
+            <p class="form-card text-sm">Universities and research institutes are often here already. <Link href="/app/organizations/claim" class="text-brand underline">Look for yours first and claim its page</Link>.</p>
             <section class="form-card space-y-5">
                 <h2 class="text-xl font-semibold">Organization</h2>
                 <Field v-model="form.official_name" label="Official name" required :error="form.errors.official_name" />
@@ -34,14 +36,7 @@ const typeOptions = props.types.map((t) => ({ value: t.id, label: t.name }));
                 </div>
                 <Field v-model="form.description" type="textarea" label="Description" :maxlength="5000" :error="form.errors.description" />
             </section>
-            <section class="form-card space-y-5">
-                <h2 class="text-xl font-semibold">Your authority</h2>
-                <Field v-model="form.claimant_position" label="Your position at this organization" required :error="form.errors.claimant_position" />
-                <Field v-model="form.claimant_work_email" type="email" label="Your work e-mail at this organization" help="An address on the organization's own domain makes review faster. It is not shown publicly." :error="form.errors.claimant_work_email" />
-                <Field v-model="form.statement" type="textarea" label="Anything reviewers should know" :maxlength="2000" :error="form.errors.statement" />
-                <Field v-model="form.authority_confirmed" type="checkbox" label="I confirm I am authorised to represent this organization." :error="form.errors.authority_confirmed" />
-                <p v-if="form.errors.authority_confirmed" class="text-sm text-bad">{{ form.errors.authority_confirmed }}</p>
-            </section>
+            <AuthorityFields :form="form" />
             <button class="btn-primary" :disabled="form.processing">Submit for review</button>
         </form>
         <template #aside>

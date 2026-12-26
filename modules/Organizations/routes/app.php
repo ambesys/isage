@@ -11,6 +11,8 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
     Route::get('/lookup/organizations', OrganizationLookupController::class)->middleware('throttle:60,1')->name('lookup.organizations');
     Route::get('/organizations', [MyOrganizationsController::class, 'index'])->name('organizations.index');
     Route::get('/organizations/propose', [MyOrganizationsController::class, 'create'])->name('organizations.create');
+    Route::get('/organizations/claim', [MyOrganizationsController::class, 'claim'])->name('organizations.claim');
+    Route::post('/organizations/claim', [MyOrganizationsController::class, 'storeClaim'])->middleware('throttle:10,60')->name('organizations.claim.store');
     Route::post('/organizations', [MyOrganizationsController::class, 'store'])->middleware('throttle:10,60')->name('organizations.store');
 
     Route::get('/invitations/{token}', [InvitationsController::class, 'show'])->where('token', '[A-Za-z0-9]{48}')->name('invitations.show');

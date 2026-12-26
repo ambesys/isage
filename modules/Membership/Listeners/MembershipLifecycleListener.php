@@ -16,6 +16,7 @@ use Modules\Membership\Enums\MembershipStatus;
 use Modules\Membership\Models\Membership;
 use Modules\Membership\Services\MembershipTypes;
 use Modules\Organizations\Events\OrganizationApproved;
+use Modules\Organizations\Events\OrganizationsMerged;
 use Modules\Organizations\Events\OrganizationTypeChanged;
 
 /**
@@ -60,6 +61,24 @@ class MembershipLifecycleListener
     public function organizationTypeChanged(OrganizationTypeChanged $event): void
     {
         $this->category->handle(Membership::query()->where('organization_id', $event->organization->id)->first());
+    }
+
+    /** One institution, one membership. The public ID of a closed one is never used again. */
+    public function organizationsMerged(OrganizationsMerged $event): void
+    {
+        $extra = Membership::query()->where('organization_id', $event->duplicate->id)->first();
+        if ($extra === null) {
+            return;
+        }
+
+        if (! Membership::query()->where('organization_id', $event->kept->id)->exists()) {
+            $extra->update(['organization_id' => $event->kept->id]);
+            $this->category->handle($extra->refresh());
+            $event->moved['memberships'] = 1;
+        } elseif ($extra->status->canTransitionTo(MembershipStatus::Closed)) {
+            $this->status->handle($extra, MembershipStatus::Closed, 'organization_merged', actorUserId: $event->staffId, notify: false);
+            $event->moved['memberships_closed'] = 1;
+        }
     }
 
     public function accountStatusChanged(AccountStatusChanged $event): void

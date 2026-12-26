@@ -4,13 +4,19 @@ namespace Modules\Organizations\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Identity\Models\User;
+use Modules\Organizations\Actions\ClaimOrganization;
 use Modules\Organizations\Actions\ProposeOrganization;
+use Modules\Organizations\Http\Requests\ClaimOrganizationRequest;
 use Modules\Organizations\Http\Requests\OrganizationRequest;
+use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationClaim;
 use Modules\Organizations\Models\OrganizationMember;
 use Modules\Organizations\Models\OrganizationType;
+use Modules\Organizations\Ror\OrganizationFromRor;
 use Symfony\Component\Intl\Countries;
 
 class MyOrganizationsController
@@ -49,14 +55,50 @@ class MyOrganizationsController
 
     public function store(OrganizationRequest $request, ProposeOrganization $propose): RedirectResponse
     {
-        $user = $request->user();
-
-        $open = OrganizationClaim::query()->where('claimant_user_id', $user->id)->where('status', 'submitted')->count();
-        abort_if($open >= 3, 429, 'You already have three organization requests awaiting review.');
-
-        $propose->handle($user, $request->validated());
+        $this->limitOpenRequests($request->user());
+        $propose->handle($request->user(), $request->validated());
 
         return redirect()->route('app.organizations.index')
             ->with('success', 'Thank you. Your request has been submitted for review. The organization profile will become public once it is approved.');
+    }
+
+    /** The form to ask for a page that already exists, or that ROR knows. */
+    public function claim(Request $request): Response
+    {
+        $ulid = $request->query('organization');
+        $organization = is_string($ulid) ? Organization::query()->public()->with('type')->where('ulid', $ulid)->first() : null;
+
+        return Inertia::render('App/Organizations/Claim', [
+            'organization' => $organization ? [
+                'ulid' => $organization->ulid,
+                'name' => $organization->official_name,
+                'type' => $organization->type->name,
+                'place' => implode(', ', array_filter([$organization->city, $organization->countryName()])),
+            ] : null,
+        ]);
+    }
+
+    public function storeClaim(ClaimOrganizationRequest $request, ClaimOrganization $claim, OrganizationFromRor $fromRor): RedirectResponse
+    {
+        $this->limitOpenRequests($request->user());
+        $data = $request->validated();
+
+        $organization = ! empty($data['organization']['ulid'])
+            ? Organization::query()->public()->where('ulid', $data['organization']['ulid'])->first()
+            : $fromRor->handle((string) $data['organization']['ror_id']);
+        if ($organization === null) {
+            throw ValidationException::withMessages(['organization' => 'We could not find this organization. Please choose it from the list again.']);
+        }
+
+        $claim->handle($request->user(), $organization, $data);
+
+        return redirect()->route('app.organizations.index')
+            ->with('success', "Thank you. Our staff will review your request to manage {$organization->official_name}.");
+    }
+
+    private function limitOpenRequests(User $user): void
+    {
+        $open = OrganizationClaim::query()->where('claimant_user_id', $user->id)->where('status', 'submitted')->count();
+        abort_if($open >= 3, 429, 'You already have three organization requests awaiting review.');
     }
 }

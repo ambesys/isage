@@ -6,6 +6,7 @@ use Modules\Admin\Http\Controllers\DashboardController;
 use Modules\Admin\Http\Controllers\IdentifiersController;
 use Modules\Admin\Http\Controllers\MembersController;
 use Modules\Admin\Http\Controllers\MembershipsController;
+use Modules\Admin\Http\Controllers\MergeOrganizationsController;
 use Modules\Admin\Http\Controllers\OrganizationsController;
 use Modules\Admin\Http\Controllers\RorUpdatesController;
 use Modules\Admin\Http\Controllers\SettingsController;
@@ -39,6 +40,8 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
     });
 
     Route::get('/organizations', [OrganizationsController::class, 'index'])->middleware('can:organizations.manage')->name('organizations.index');
+    Route::get('/organizations/{organization}/merge', [MergeOrganizationsController::class, 'show'])->middleware('can:organizations.manage')->name('organizations.merge');
+    Route::post('/organizations/{organization}/merge', [MergeOrganizationsController::class, 'store'])->middleware('can:organizations.manage')->name('organizations.merge.store');
     Route::get('/organizations/ror-updates', [RorUpdatesController::class, 'index'])->middleware('can:organizations.manage')->name('ror-updates.index');
     Route::post('/organizations/ror-updates/{proposal}', [RorUpdatesController::class, 'decide'])->middleware('can:organizations.manage')->name('ror-updates.decide');
 

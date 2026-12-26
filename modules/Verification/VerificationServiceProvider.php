@@ -5,10 +5,12 @@ namespace Modules\Verification;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Modules\Organizations\Events\OrganizationClaimSubmitted;
+use Modules\Organizations\Events\OrganizationsMerged;
 use Modules\Profiles\Contracts\ClaimBadges;
 use Modules\Shared\ModuleServiceProvider;
 use Modules\Verification\Console\MaintainVerification;
 use Modules\Verification\Listeners\CreateOrganizationVerification;
+use Modules\Verification\Listeners\MoveVerificationToMergedOrganization;
 use Modules\Verification\Services\ApprovedClaimBadges;
 use Modules\Verification\Services\VerificationPersonalData;
 
@@ -28,6 +30,7 @@ class VerificationServiceProvider extends ModuleServiceProvider
     protected function bootModule(): void
     {
         Event::listen(OrganizationClaimSubmitted::class, CreateOrganizationVerification::class);
+        Event::listen(OrganizationsMerged::class, MoveVerificationToMergedOrganization::class);
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('verification:maintain')->dailyAt('03:15')->withoutOverlapping();
