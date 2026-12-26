@@ -2,11 +2,18 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Profiles\Http\Controllers\DashboardController;
+use Modules\Profiles\Http\Controllers\OrcidController;
 use Modules\Profiles\Http\Controllers\ProfileController;
 use Modules\Profiles\Http\Controllers\ProfileItemController;
 
 Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
+
+    Route::prefix('/orcid')->name('orcid.')->group(function () {
+        Route::post('/connect', [OrcidController::class, 'start'])->middleware('throttle:10,1')->name('connect');
+        Route::get('/callback', [OrcidController::class, 'callback'])->middleware('throttle:10,1')->name('callback');
+        Route::delete('/', [OrcidController::class, 'destroy'])->name('disconnect');
+    });
 
     Route::prefix('/profile')->name('profile.')->group(function () {
         Route::get('/', [ProfileController::class, 'edit'])->name('edit');

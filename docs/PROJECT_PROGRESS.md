@@ -30,7 +30,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 8 | Authorship: staff checks, one confirmed member per author, reports | Merged |
 | 9 | Subjects and suggestions | Merged |
 | 10 | More profile sections, and a form for publications without a DOI | Built, in review |
-| 11 | ORCID connection, built but off (D8) | |
+| 11 | ORCID connection, built but off (D8) | Built, in review |
 
 - **Owner's choices:** an organization page is created when a member first picks the institution. Unclaimed pages are never indexed. Test data comes from a separate staging command.
 - **Story 1a:** Integrations module, `ror:sync` on the 20th of each month, `ror:rollback`, a staff summary for every run, and data sources on `/credits`.
@@ -62,6 +62,8 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 10, no DOI:** at `/app/publications/manual` a member types the details. The record belongs to that member alone and says so. A DOI typed there is refused, so registry details are always preferred. The member can edit it until staff confirm the authorship; an edit ends an open check.
 - **Story 10, reports:** staff can hide a typed record with wrong details. The member can correct it and ask for a check.
 - **Story 10, left out:** co-authors listing the same typed record (each types their own), ISBN lookup, and joining a typed record to a DOI that appears later (remove it and add the DOI).
+- **Story 11:** members can prove an ORCID iD by signing in at ORCID. Off (`ORCID_ENABLED=false`) until ORCID membership. Only the iD is kept, never the access token. The checklist for switching it on is in `INTEGRATION_SPECIFICATION.md`. Tested with made-up answers only: a test with ORCID's sandbox needs a client ID.
+- **Story 11, authorship (open decision):** a proven iD does not confirm authorship automatically. Publishers sometimes record a wrong iD, so staff still decide.
 - **Story 8, left out:** correcting details by hand (they come from the registry), changing the author list after import, and confirmation by a co-author.
 - **App shell:** wireframes and the four recommendations are confirmed. **Part 1:** width tokens, one top bar for the public site, member area and admin, phone tab bar, two-column public pages. **Part 2:** member home (three columns), one card per section on profiles and organization pages, member forms at 640 px beside a supporting panel.
 - **Backups:** every staging deploy backs up the database first (confirmed 2026-12-25).

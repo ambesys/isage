@@ -331,7 +331,7 @@ class VerificationController
 
     /**
      * What staff need to compare. None of it proves anything alone: a member
-     * types their own ORCID iD, and names repeat.
+     * may only have typed their ORCID iD, publishers record wrong ones, and names repeat.
      *
      * @return array<string, mixed>|null
      */
@@ -348,6 +348,7 @@ class VerificationController
             'typed' => $entry->publication->isTyped(),
             'listed_as' => $entry->author->name,
             'publisher_orcid' => $entry->author->orcid,
+            'member_orcid_proven' => LinkedIdentifier::query()->where('user_id', $entry->user_id)->where('type', 'orcid')->where('status', 'verified')->exists(),
             'member_orcid' => LinkedIdentifier::query()->where('user_id', $entry->user_id)->where('type', 'orcid')->value('value'),
             'others' => PublicationClaim::query()->with('user')->where('publication_author_id', $entry->publication_author_id)->whereKeyNot($entry->id)->get()
                 ->map(fn (PublicationClaim $other) => ['name' => $other->user->name, 'ulid' => $other->user->ulid, 'confirmed' => $other->status === 'confirmed']),

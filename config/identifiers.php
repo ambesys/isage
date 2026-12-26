@@ -107,6 +107,7 @@ return [
             'group' => 4,
             'url' => 'https://orcid.org/{value}',
             'single' => true,
+            'exclusive' => true, // once proven at ORCID
         ],
         'scopus' => [
             'label' => 'Scopus Author ID',

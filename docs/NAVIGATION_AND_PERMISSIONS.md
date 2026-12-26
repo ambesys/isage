@@ -61,7 +61,7 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 /app/membership              iSage ID, status, certificate download/rebuild/replace, verification link
 /app/verification            My claims: status per claim, submit new, respond to "more info"
 /app/publications            List · Add manually (/manual) · Import by DOI · Suggestions to confirm · Claims · Corrections
-/app/identities              ORCID (when enabled), external profile links
+/app/profile/links           External profile links, and ORCID (when enabled)
 /app/network                 Connections · Requests (in/out) · Following · Followers · Blocked     (5a)
 /app/collaborations          My requests · Interests received                                       (5a)
 /app/messages                (5c)

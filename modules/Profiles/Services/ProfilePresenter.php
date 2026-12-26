@@ -96,9 +96,9 @@ class ProfilePresenter
         $model = ProfileSections::model($section);
 
         $items = $model::query()->where('user_id', $userId)->orderBy('sort_order')->orderByDesc('id')->get()
-            ->filter(fn (ProfileItem $item) => ! $item instanceof ProfileLink || $this->visibility->canViewEntry($viewer, $item->visibility))->values();
+            ->filter(fn (ProfileItem $item) => ! $item instanceof ProfileLink || (! $item->isHidden() && $this->visibility->canViewEntry($viewer, $item->visibility)))->values();
         $verifiable = in_array($section, self::VERIFIABLE_SECTIONS, true);
-        $badges = $verifiable ? $this->badges->forItems($section, $items->modelKeys()) : [];
+        $badges = $verifiable || $section === 'links' ? $this->badges->forItems($section, $items->modelKeys()) : [];
 
         return $items->map(fn ($item) => $this->items->summary($item, $section) + [
             'badges' => $badges[$item->getKey()] ?? [],

@@ -129,7 +129,7 @@ class ProfileItems
         if ($item instanceof ProfileLink) {
             // Only the member's own list says who can see each link.
             $summary['subtitle'] ??= $item->value;
-            $summary['meta'] .= ' · '.$item->visibility->label();
+            $summary['meta'] = $item->isHidden() ? 'Hidden. Another member proved that this iD is theirs.' : $summary['meta'].' · '.$item->visibility->label();
         }
 
         return $out + ['summary' => $summary];
@@ -221,7 +221,7 @@ class ProfileItems
             'links' => [
                 'title' => $v('label') ?: (IdentifierTypes::person()->labels()[$v('type')] ?? $v('type')),
                 'subtitle' => $v('type') === 'orcid' ? IdentifierTypes::person()->url('orcid', $v('value')) : null,
-                'meta' => 'Self-reported', 'url' => IdentifierTypes::person()->url($v('type'), $v('value')),
+                'meta' => $v('status') === 'verified' ? 'Authenticated' : 'Self-reported', 'url' => IdentifierTypes::person()->url($v('type'), $v('value')),
             ],
             'contact' => ['title' => $v('value'), 'subtitle' => ['email' => 'E-mail', 'phone' => 'Phone', 'office' => 'Office'][$v('type')] ?? $v('type'), 'meta' => null],
             default => ['title' => '', 'subtitle' => null, 'meta' => null],

@@ -52,7 +52,7 @@ class ProfilesPersonalData implements PersonalDataContributor
     {
         foreach (array_keys(ProfileSections::items()) as $section) {
             $model = ProfileSections::model($section);
-            $model::query()->where('user_id', $userId)->delete();
+            $model::query()->where('user_id', $userId)->get()->each->delete(); // one by one, so that what depends on an entry hears about it
         }
 
         DB::table('profile_research_interests')->where('user_id', $userId)->delete();

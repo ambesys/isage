@@ -57,7 +57,6 @@ class VerificationController
             'targets' => $targets->forUser($request->user()),
             'types' => collect(ClaimType::documentTypes())->map(fn (ClaimType $t) => ['value' => $t->value, 'label' => $t->label()])->values(),
             'chosen' => ['type' => ClaimType::tryFrom($request->string('type')->value())?->value, 'target' => $request->string('target')->value()],
-            'orcidEnabled' => false, // D8: the ORCID adapter stays off until the platform has ORCID membership
         ]);
     }
 
