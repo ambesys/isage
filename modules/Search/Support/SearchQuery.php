@@ -17,5 +17,6 @@ final class SearchQuery
         public readonly array $facets = [],
         public readonly int $page = 1,
         public readonly int $perPage = 20,
+        public readonly bool $newestFirst = false,
     ) {}
 }

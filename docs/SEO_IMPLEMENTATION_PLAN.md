@@ -25,6 +25,7 @@ Resolution order: per-entity override (`seo_metadata`) → entity-type builder (
 | Journal / publisher | claimed (owner, 2026-12-25) | `noindex` (D6) |
 | Publication | metadata_status ≠ disputed **and** ≥ 1 confirmed member author **and** public | `noindex` (pure imports with no member link stay out of the index) |
 | Topic page | ≥ N public members or publications (admin threshold) | page returns 404 until then |
+| Publications directory and topic pages, for now | never | `noindex,follow` until story 6: they include members, and works of members, who did not opt in to search engines |
 | Research group / Q&A / discussion | public, approved, not reported, ≥ 1 answer (questions) | `noindex` |
 | Event / opportunity | approved, not expired. After expiry: stays 200 with "past" label, `noindex` after 90 days | |
 | People directories | **not yet** (2026-12-26): they also list members without `indexing_opt_in`. Decide in Phase 4 story 6 | `noindex,follow` |

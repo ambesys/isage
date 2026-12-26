@@ -78,6 +78,7 @@ return [
 
         // Directories: a filter shows its number of results only from this size, so small groups are not singled out
         'search.min_filter_count' => ['type' => 'int', 'default' => 10, 'public' => false, 'label' => 'Directory filters show their count from (results)', 'min' => 1, 'max' => 1000],
+        'search.topic_min_items' => ['type' => 'int', 'default' => 10, 'public' => false, 'label' => 'A topic gets a page from (public members and publications)', 'min' => 1, 'max' => 1000],
 
         // Homepage: statistics stay hidden until real counts reach this number (never faked)
         'home.stats_threshold' => ['type' => 'int', 'default' => 100, 'public' => false, 'label' => 'Show homepage statistics once each count reaches', 'min' => 0, 'max' => 1000000],

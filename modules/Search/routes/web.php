@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use Modules\Search\Http\Controllers\OrganizationDirectoryController;
 use Modules\Search\Http\Controllers\OrganizationPeopleController;
 use Modules\Search\Http\Controllers\PeopleDirectoryController;
+use Modules\Search\Http\Controllers\PublicationDirectoryController;
+use Modules\Search\Http\Controllers\TopicController;
 
 foreach (array_keys(PeopleDirectoryController::DIRECTORIES) as $directory) {
     Route::get('/'.$directory, PeopleDirectoryController::class)->defaults('directory', $directory)->middleware('throttle:directory')->name('directory.'.$directory);
@@ -17,3 +19,7 @@ foreach (array_keys(OrganizationDirectoryController::DIRECTORIES) as $directory)
 }
 
 Route::get('/organization/{slug}/people', OrganizationPeopleController::class)->where('slug', '[a-z0-9-]+')->middleware('throttle:directory')->name('organizations.people');
+
+Route::get('/publications', PublicationDirectoryController::class)->middleware('throttle:directory')->name('directory.publications');
+Route::get('/topics', [TopicController::class, 'index'])->middleware('throttle:directory')->name('topics.index');
+Route::get('/topics/{slug}', [TopicController::class, 'show'])->where('slug', '[a-z0-9-]+')->middleware('throttle:directory')->name('topics.show');
