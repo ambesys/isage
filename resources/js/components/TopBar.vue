@@ -59,13 +59,7 @@ onBeforeUnmount(() => { document.removeEventListener('click', onClick); document
                     <Link v-for="i in main" :key="i.href" :href="i.href" class="rounded-md px-3 py-2 font-medium hover:bg-paper-alt hover:text-ink"
                         :class="isActive(i.href) ? 'bg-paper-alt text-brand' : 'text-ink-muted'" :aria-current="isActive(i.href) ? 'page' : undefined">{{ i.label }}</Link>
                 </nav>
-                <template v-if="!props.admin">
-                    <form action="/search" method="get" role="search" class="hidden lg:block">
-                        <label for="top-q" class="sr-only">Search people, organizations and publications</label>
-                        <input id="top-q" name="q" type="search" maxlength="200" placeholder="Search" class="w-40 rounded-md border border-line bg-paper-alt px-3 py-2 text-sm xl:w-64" />
-                    </form>
-                    <a href="/search" class="ml-auto flex size-9 items-center justify-center rounded-full border border-line hover:bg-paper-alt lg:hidden"><NavIcon name="search" class="size-5" /><span class="sr-only">Search</span></a>
-                </template>
+                <button v-if="!props.admin" type="button" popovertarget="site-search" class="search-toggle ml-auto flex size-9 items-center justify-center rounded-full border border-line hover:bg-paper-alt lg:ml-0"><NavIcon name="search" class="size-5" /><span class="sr-only">Search</span></button>
                 <Link href="/app/notifications" class="relative hidden size-9 items-center justify-center rounded-full border border-line hover:bg-paper-alt lg:flex">
                     <NavIcon name="bell" class="size-5" /><span class="sr-only">Notifications</span>
                     <span v-if="unread" class="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-brand px-1 text-center text-xs leading-5 text-white">{{ unread > 99 ? '99+' : unread }}<span class="sr-only"> unread</span></span>
@@ -89,6 +83,14 @@ onBeforeUnmount(() => { document.removeEventListener('click', onClick); document
                         </form>
                     </div>
                 </div>
+            </div>
+            <!-- Same bar as resources/views/components/layout/search-bar.blade.php -->
+            <div v-if="!props.admin" id="site-search" popover class="search-bar">
+                <form action="/search" method="get" role="search" aria-label="Whole site" class="container-page flex gap-2 py-4">
+                    <label for="top-q" class="sr-only">Search people, organizations and publications</label>
+                    <input id="top-q" name="q" type="search" maxlength="200" autofocus placeholder="Search people, organizations, publications" class="w-full min-w-0 rounded-md border border-line bg-paper px-4 py-2.5 text-base" />
+                    <button type="submit" class="btn-primary shrink-0">Search</button>
+                </form>
             </div>
         </header>
         <nav v-if="!props.admin" aria-label="Main" class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden">

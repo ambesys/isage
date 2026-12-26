@@ -228,3 +228,27 @@
         transform: scaleX(0);
     }
 }
+
+/* Search field that opens under the top bar (4rem and its 1px line). */
+.search-bar {
+    position: fixed;
+    inset: calc(4rem + 1px) 0 auto;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: var(--shadow-card);
+}
+:root:has(#site-search:popover-open) .search-toggle { background: var(--color-paper-alt); border-color: var(--color-brand); color: var(--color-brand); }
+@media (prefers-reduced-motion: no-preference) {
+    .search-bar:popover-open { animation: search-bar-in 150ms ease-out; }
+    @keyframes search-bar-in { from { opacity: 0; transform: translateY(-0.5rem); } }
+}
+/* Older browsers cannot open it. Search stays on the home page and /search. */
+@supports not selector(:popover-open) {
+    .search-bar, .search-toggle { display: none; }
+}
