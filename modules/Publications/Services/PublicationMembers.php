@@ -47,6 +47,6 @@ class PublicationMembers
         $public = $this->visibleTo($publication, null);
 
         return $public->contains(fn (PublicationClaim $c) => $c->status === 'confirmed')
-            && $public->every(fn (PublicationClaim $c) => $c->profile->user->preferences->indexing_opt_in);
+            && $public->every(fn (PublicationClaim $c) => $c->profile->user->preferences->indexing_opt_in && ! $c->profile->user->is_demo);
     }
 }

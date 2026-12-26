@@ -78,7 +78,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 4 | Publications and topics | In review |
 | 5 | Site-wide search | In review |
 | 6 | Search engine pages: titles, descriptions, structured data | In review |
-| 7 | Sitemaps and robots.txt | Planned |
+| 7 | Sitemaps and robots.txt | In review |
 | 8 | Reviewer and expert finder | Planned |
 | 9 | Profile extras: related profiles, sourced stats, owner-only views and completeness score | Planned |
 | 10 | SEO dashboard for staff | Planned |
@@ -103,6 +103,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 5, left out:** departments, research groups, events, opportunities, questions and discussions join the search when they are built.
 - **Story 6:** titles, descriptions and Schema.org data for the home page, profiles, organizations, publications and information pages. A profile may be listed only if the member opted in, the membership is active, the account is 7 days old and the public profile says enough. Institutions must be claimed and verified, journals and publishers claimed. What search engines get never depends on who is looking. Lists of members, publications and topics stay out of search engines (owner, 2026-12-25).
 - **Story 6, left out:** titles and descriptions that staff can change per page, and a summary sentence at the top of each page.
+- **Story 7:** `/sitemap.xml` with files for pages, profiles, organizations, journals, publishers and publications, written again every hour. They list exactly the pages that search engines may index. `/robots.txt` closes the member area, admin, search, sign-in and sorted lists. Two admin settings decide about AI crawlers. A hidden site, such as staging, has no sitemaps.
 
 ## Public IDs (2026-12-24, D3/D4 amended)
 

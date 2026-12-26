@@ -71,6 +71,8 @@ Never emitted: `Review`, `AggregateRating`, invented metrics, unverified indexin
 - Includes only `is_indexable = 1` rows' canonical URLs, with `lastmod = updated_at` of the entity's *public* content (a `public_updated_at` column avoids private edits bumping lastmod).
 - Regeneration: nightly full + incremental "dirty type" regeneration every 30 min when entity events marked it dirty. Logged in `sitemap_generations`.
 
+**As built (Phase 4 story 7):** `sitemaps:build` writes every file again each hour at :20. A run writes its own folder on the private disk and then changes one pointer (`sitemaps/current.json`, with the time and the number of addresses). There is no `sitemap_generations` table and no "dirty" tracking. The pages' own `indexable()` rules decide what is listed. Profiles have no `lastmod`, because it would also change with private edits. Topics are left out: they are `noindex`. While the site is hidden, sitemaps return 404. Files are not compressed by the application; the web server or CDN does that.
+
 ## 7. robots.txt (generated)
 
 ```
@@ -85,7 +87,7 @@ Disallow: /*?*sort=
 Allow: /
 Sitemap: https://{APP_URL}/sitemap.xml
 ```
-AI-crawler policy (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, …) is an **admin setting**, since it is a business decision. Default: allow public pages, to support AEO.
+AI-crawler policy (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, …) is an **admin setting**, since it is a business decision. Default: allow public pages, to support AEO. As built: two settings, one for training crawlers and one for assistants that look pages up; the names are in `config/crawlers.php`. While the site is hidden, `robots.txt` closes nothing, so that crawlers can read `noindex`.
 
 ## 8. AEO content patterns
 

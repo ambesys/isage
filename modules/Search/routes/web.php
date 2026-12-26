@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Search\Http\Controllers\CrawlerFilesController;
 use Modules\Search\Http\Controllers\OrganizationDirectoryController;
 use Modules\Search\Http\Controllers\OrganizationPeopleController;
 use Modules\Search\Http\Controllers\PeopleDirectoryController;
@@ -26,3 +27,7 @@ Route::get('/topics', [TopicController::class, 'index'])->middleware('throttle:d
 Route::get('/topics/{slug}', [TopicController::class, 'show'])->where('slug', '[a-z0-9-]+')->middleware('throttle:directory')->name('topics.show');
 
 Route::get('/search', SearchController::class)->middleware('throttle:directory')->name('search');
+
+Route::get('/robots.txt', [CrawlerFilesController::class, 'robots'])->name('robots');
+Route::get('/sitemap.xml', [CrawlerFilesController::class, 'sitemap'])->name('sitemaps.index');
+Route::get('/sitemaps/{name}.xml', [CrawlerFilesController::class, 'sitemap'])->where('name', '[a-z]+-[0-9]+')->name('sitemaps.show');

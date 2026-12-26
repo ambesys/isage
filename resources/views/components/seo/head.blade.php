@@ -5,8 +5,7 @@
         ? str_replace(['%page%', '%brand%'], [$title, $brandName], (string) settings('seo.title_template'))
         : $brandName.' — '.brand('tagline');
     $metaDescription = $description ?? brand('description');
-    $indexable = app()->isProduction() && settings('seo.allow_indexing');
-    $robotsValue = $robots ?? ($indexable ? 'index,follow' : 'noindex,nofollow');
+    $robotsValue = $robots ?? (site_indexable() ? 'index,follow' : 'noindex,nofollow');
 @endphp
 <title>{{ $fullTitle }}</title>
 <meta name="description" content="{{ $metaDescription }}">
