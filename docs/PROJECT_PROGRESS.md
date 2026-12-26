@@ -86,7 +86,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Decisions:** directories list active members with a public profile; members-only profiles appear only to signed-in members; the search engine setting stays separate. The expert finder is opt-in and for signed-in members only. Journals and publishers stay at `/organization/…`. Search uses MySQL, with no extra service.
 - **Story 1:** the `Search` module keeps a copy for guests and one for members, each with only what that audience may see. The same rule (`SearchVisibility`) is applied again when results are shown. Being someone's connection adds nothing in search. Never in the copy: contact details, e-mail addresses, links, the biography and iSage IDs.
 - **Story 1, keeping up:** changes reach search through the queue within seconds, and `search:rebuild` runs every night. After the first deploy, run it once or wait for the night.
-- **Story 1, bug fixed:** after the first save, later changes to who sees a profile section were silently ignored. Members who changed a section twice before this fix should check their settings; only staging was affected.
+- **Story 1, bug fixed:** after the first save, later changes to who sees a profile section were silently ignored. Nobody was affected: staging had no saved section settings when this was found (2026-12-26).
 - **Story 1, limits:** no tolerance for typing mistakes. A biography is not searched.
 
 ## Public IDs (2026-12-24, D3/D4 amended)
