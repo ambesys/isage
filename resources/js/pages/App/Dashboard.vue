@@ -5,7 +5,7 @@ import AppLayout from '../../layouts/AppLayout.vue';
 import NavIcon from '../../components/NavIcon.vue';
 
 const props = defineProps({
-    name: String, card: Object, score: Number, checklist: Array, unverifiedItem: String, activity: Array, publicUrl: String, profileVisibility: String,
+    name: String, card: Object, score: Number, checklist: Array, unverifiedItem: String, activity: Array, views: Object, publicUrl: String, profileVisibility: String,
     twoFactorEnabled: Boolean, isStaff: Boolean, accountActive: Boolean,
 });
 const page = usePage();
@@ -35,6 +35,11 @@ const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((
                         <li v-for="b in card.badges" :key="b"><span class="mark-ok"><NavIcon name="check" class="size-3.5 shrink-0" />{{ b }}</span></li>
                     </ul>
                     <Link href="/app/verification" class="mt-2 inline-block text-sm text-brand underline">All verifications</Link>
+                </div>
+                <div class="mt-4 text-left text-sm">
+                    <h3 class="eyebrow font-sans">Profile views</h3>
+                    <p class="mt-1"><strong>{{ views.total.toLocaleString('en') }}</strong> in the last {{ views.days }} days<template v-if="views.total">: {{ views.members.toLocaleString('en') }} by members, {{ views.visitors.toLocaleString('en') }} by visitors</template>.</p>
+                    <p class="mt-0.5 text-xs text-ink-subtle">Only you see this. We do not record who looked.</p>
                 </div>
                 <a :href="publicUrl" class="btn-secondary mt-4 w-full">View public profile</a>
             </section>

@@ -9,6 +9,9 @@ final class WorkFinder
 {
     public const PAGE = 100;
 
+    /** Most DOIs in one question about citations. */
+    public const BATCH = 50;
+
     public function __construct(private readonly RegistryClient $client) {}
 
     /**
@@ -35,6 +38,34 @@ final class WorkFinder
 
             return ['total' => (int) ($body['meta']['count'] ?? 0), 'works' => array_values($works)];
         }) ?? ['total' => 0, 'works' => []];
+    }
+
+    /**
+     * @param  array<int, string>  $dois
+     * @return array<string, int> by DOI; a work that OpenAlex does not have is missing
+     *
+     * @throws RegistryUnavailable
+     */
+    public function citations(array $dois): array
+    {
+        // These two characters separate values in a filter.
+        $dois = array_values(array_filter($dois, fn (string $doi) => strpbrk($doi, '|,') === false));
+        if ($dois === []) {
+            return [];
+        }
+
+        return $this->client->get('openalex', '/works', ['filter' => 'doi:'.implode('|', $dois), 'select' => 'doi,cited_by_count', 'per-page' => self::PAGE], function (array $body): array {
+            $counts = [];
+            foreach (is_array($body['results'] ?? null) ? $body['results'] : [] as $work) {
+                $doi = is_string($work['doi'] ?? null) ? Doi::normalise($work['doi']) : null;
+                if ($doi !== null && is_int($work['cited_by_count'] ?? null) && $work['cited_by_count'] >= 0) {
+                    // OpenAlex sometimes has a work twice. The larger number is the more complete record.
+                    $counts[$doi] = max($counts[$doi] ?? 0, $work['cited_by_count']);
+                }
+            }
+
+            return $counts;
+        }, fresh: true) ?? [];
     }
 
     /**

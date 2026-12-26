@@ -66,6 +66,7 @@ class ProfilePresenter
             'sections' => $sections,
             'viewer' => $viewer,
             'member_since' => $profile->user->created_at->format('F Y'),
+            'citations' => $can('publications') ? $this->publications->citations($profile->user_id) : null,
             'verification_summary' => $this->badges->summary($profile->user_id),
         ];
     }

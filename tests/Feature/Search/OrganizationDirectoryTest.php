@@ -86,6 +86,7 @@ it('offers only the plain first page to search engines', function () {
 it('lists the current people of an organization, following their settings', function () {
     $org = ($this->org)('Alpha University', 'university');
     ($this->worksAt)($olga = ($this->person)('Olga Open'), $org, 'Glaciologist');
+    $olga->preferences->update(['indexing_opt_in' => true]); // the organization page names only these to visitors
     ($this->worksAt)(($this->person)('Mona Members', ['visibility' => 'members']), $org);
     ($this->worksAt)(($this->person)('Fiona Former'), $org, 'Fellow', false);
     ($this->worksAt)($hidden = ($this->person)('Hedda Hidden'), $org);
@@ -107,6 +108,7 @@ it('shows a badge only for the workplace on the card', function () {
     $alpha = ($this->org)('Alpha University', 'university');
     $beta = ($this->org)('Beta College', 'college');
     $olga = ($this->person)('Olga Open');
+    $olga->preferences->update(['indexing_opt_in' => true]);
     $atAlpha = ($this->worksAt)($olga, $alpha, 'Glaciologist');
     ($this->worksAt)($olga, $beta, 'Volunteer');
     $this->mock(ClaimBadges::class, function ($mock) use ($atAlpha) {

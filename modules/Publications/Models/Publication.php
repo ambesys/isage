@@ -37,6 +37,8 @@ use Modules\Shared\Concerns\HasPublicUlid;
  * @property bool $is_retracted
  * @property string $role
  * @property Carbon $synced_at
+ * @property int|null $citations
+ * @property Carbon|null $citations_checked_at
  */
 class Publication extends Model
 {
@@ -58,7 +60,7 @@ class Publication extends Model
 
     protected function casts(): array
     {
-        return ['published_on' => 'date', 'is_retracted' => 'boolean', 'synced_at' => 'datetime'];
+        return ['published_on' => 'date', 'is_retracted' => 'boolean', 'synced_at' => 'datetime', 'citations_checked_at' => 'datetime'];
     }
 
     protected static function booted(): void

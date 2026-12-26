@@ -10,11 +10,12 @@ use Inertia\Response;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Services\ProfileCompleteness;
 use Modules\Profiles\Services\ProfilePresenter;
+use Modules\Profiles\Services\ProfileViews;
 use Modules\Profiles\Support\ViewerContext;
 
 class DashboardController
 {
-    public function __invoke(Request $request, ProfileCompleteness $completeness, ProfilePresenter $presenter): Response
+    public function __invoke(Request $request, ProfileCompleteness $completeness, ProfilePresenter $presenter, ProfileViews $views): Response
     {
         $user = $request->user();
         $profile = IndividualProfile::query()->where('user_id', $user->id)->firstOrFail();
@@ -42,6 +43,7 @@ class DashboardController
                 'body' => $n->data['body'] ?? '',
                 'at' => Carbon::parse($n->getAttribute('created_at'))->diffForHumans(),
             ]),
+            'views' => $views->recent($user->id),
             'score' => $score,
             'checklist' => $completeness->checklist($profile),
             'publicUrl' => $profile->publicUrl(),

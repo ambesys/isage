@@ -2,17 +2,21 @@
 
 namespace Modules\Profiles;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Modules\Identity\Events\IndividualRegistered;
 use Modules\Organizations\Events\OrganizationsMerged;
+use Modules\Profiles\Console\PurgeProfileViews;
 use Modules\Profiles\Contracts\ClaimBadges;
 use Modules\Profiles\Contracts\ConnectionChecker;
 use Modules\Profiles\Contracts\ProfilePublications;
+use Modules\Profiles\Contracts\RelatedProfiles;
 use Modules\Profiles\Listeners\CreateProfileForNewMember;
 use Modules\Profiles\Listeners\MoveProfileItemsToMergedOrganization;
 use Modules\Profiles\Services\NoClaimBadges;
 use Modules\Profiles\Services\NoConnections;
 use Modules\Profiles\Services\NoPublications;
+use Modules\Profiles\Services\NoRelatedProfiles;
 use Modules\Profiles\Services\ProfilesPersonalData;
 use Modules\Shared\ModuleServiceProvider;
 
@@ -31,6 +35,8 @@ class ProfilesServiceProvider extends ModuleServiceProvider
         $this->app->bindIf(ClaimBadges::class, NoClaimBadges::class);
         // Replaced by the Publications module.
         $this->app->bindIf(ProfilePublications::class, NoPublications::class);
+        // Replaced by the Search module.
+        $this->app->bindIf(RelatedProfiles::class, NoRelatedProfiles::class);
         $this->app->tag([ProfilesPersonalData::class], 'personal-data');
     }
 
@@ -38,5 +44,11 @@ class ProfilesServiceProvider extends ModuleServiceProvider
     {
         Event::listen(IndividualRegistered::class, CreateProfileForNewMember::class);
         Event::listen(OrganizationsMerged::class, MoveProfileItemsToMergedOrganization::class);
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('profiles:purge-views')->dailyAt('03:35');
+        });
+        if ($this->app->runningInConsole()) {
+            $this->commands([PurgeProfileViews::class]);
+        }
     }
 }

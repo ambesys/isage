@@ -16,6 +16,7 @@ use Modules\Organizations\Contracts\OrganizationPeople;
 use Modules\Organizations\Events\OrganizationsMerged;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationDepartment;
+use Modules\Profiles\Contracts\RelatedProfiles;
 use Modules\Profiles\Events\ProfileChanged;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\OrganizationAffiliation;
@@ -29,6 +30,7 @@ use Modules\Search\Jobs\RefreshOrganizationPeople;
 use Modules\Search\Jobs\RefreshSearchDocument;
 use Modules\Search\Services\DatabaseSearchEngine;
 use Modules\Search\Services\PeopleOfOrganization;
+use Modules\Search\Services\RelatedMembers;
 use Modules\Search\Support\EntityType;
 use Modules\Shared\ModuleServiceProvider;
 use Modules\Shared\Support\ClientNetwork;
@@ -44,6 +46,7 @@ class SearchServiceProvider extends ModuleServiceProvider
     {
         $this->app->bind(SearchEngine::class, DatabaseSearchEngine::class);
         $this->app->bind(OrganizationPeople::class, PeopleOfOrganization::class);
+        $this->app->bind(RelatedProfiles::class, RelatedMembers::class);
     }
 
     protected function bootModule(): void

@@ -77,7 +77,6 @@ class MembersController
                 'staff_roles' => $user->roles->pluck('name'),
                 'username' => $profile?->username,
                 'profile_url' => $profile ? route('profiles.show', $profile->username) : null,
-                'completeness' => $profile?->completeness_score,
                 'is_self' => $user->is($actor),
             ],
             'staffRoleOptions' => collect(StaffRolesSeeder::ROLES)->map(fn ($r, $key) => ['value' => $key, 'label' => $r['label']])->values(),

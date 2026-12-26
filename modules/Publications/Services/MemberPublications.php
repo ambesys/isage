@@ -3,6 +3,7 @@
 namespace Modules\Publications\Services;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Integrations\Models\SubjectArea;
 use Modules\Profiles\Contracts\ClaimBadges;
@@ -43,6 +44,16 @@ class MemberPublications implements ProfilePublications
         $subjects = SubjectArea::query()->with('parent.parent')->whereIn('id', $counts->keys())->where('is_active', true)->get()->keyBy('id');
 
         return $counts->keys()->map(fn (int $id) => $subjects->get($id)?->option())->filter()->values()->all();
+    }
+
+    public function citations(int $userId): ?array
+    {
+        $works = Publication::query()->whereNotNull('citations')->where('role', 'author')
+            ->whereHas('claims', fn ($q) => $q->where('user_id', $userId)->where('status', 'confirmed'))->get(['id', 'citations', 'citations_checked_at']);
+        $total = (int) $works->sum('citations');
+        $asOf = $works->min('citations_checked_at');
+
+        return $total === 0 || ! $asOf instanceof Carbon ? null : ['citations' => $total, 'works' => $works->count(), 'source' => 'OpenAlex', 'as_of' => $asOf];
     }
 
     public function total(int $userId): int

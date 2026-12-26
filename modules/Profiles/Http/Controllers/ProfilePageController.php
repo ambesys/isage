@@ -6,9 +6,12 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\Platform\Services\Slugs;
+use Modules\Profiles\Contracts\RelatedProfiles;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Seo\ProfileSeo;
+use Modules\Profiles\Services\ProfileCompleteness;
 use Modules\Profiles\Services\ProfilePresenter;
+use Modules\Profiles\Services\ProfileViews;
 use Modules\Profiles\Services\ProfileVisibility;
 use Modules\Profiles\Support\ViewerContext;
 
@@ -17,7 +20,7 @@ use Modules\Profiles\Support\ViewerContext;
  */
 class ProfilePageController
 {
-    public function show(Request $request, string $username, Slugs $slugs, ProfileVisibility $visibility, ProfilePresenter $presenter, ProfileSeo $seo): View|RedirectResponse
+    public function show(Request $request, string $username, Slugs $slugs, ProfileVisibility $visibility, ProfilePresenter $presenter, ProfileSeo $seo, ProfileViews $views, RelatedProfiles $related, ProfileCompleteness $completeness): View|RedirectResponse
     {
         $profile = IndividualProfile::query()->with('user.preferences')->where('username', $username)->first();
 
@@ -35,10 +38,17 @@ class ProfilePageController
         abort_unless($visibility->canViewProfile($viewer, $profile), 404);
 
         $data = $presenter->present($profile, $viewer);
+        $views->record($request, $profile, $viewer);
 
         return view('profiles::show', $data + [
             'seo' => $seo->describe($profile),
             'robots' => $seo->indexable($profile) ? null : 'noindex,follow',
+            'related' => $related->for($profile, $request->user()),
+            'mine' => $viewer->isOwner ? [
+                'score' => $completeness->refresh($profile),
+                'missing' => array_slice(array_values(array_filter($completeness->checklist($profile), fn (array $item) => ! $item['done'])), 0, 3),
+                'views' => $views->recent($profile->user_id),
+            ] : null,
         ]);
     }
 }
