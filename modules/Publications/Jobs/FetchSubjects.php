@@ -24,6 +24,10 @@ class FetchSubjects implements ShouldQueue
 
     public function handle(WorkFinder $works): void
     {
+        if ($this->publication->doi === null) {
+            return;
+        }
+
         try {
             $topics = array_slice($works->topics($this->publication->doi), 0, 3);
         } catch (RegistryUnavailable) {

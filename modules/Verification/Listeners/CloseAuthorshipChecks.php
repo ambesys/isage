@@ -9,7 +9,7 @@ use Modules\Verification\Models\VerificationClaim;
 use Modules\Verification\Services\ClaimEvents;
 use Modules\Verification\Services\EvidenceStore;
 
-/** A member removed the publication, so nothing is left to check or confirm. */
+/** The member removed the publication or changed what they typed, so the check no longer fits. */
 class CloseAuthorshipChecks
 {
     public function __construct(private readonly EvidenceStore $store) {}

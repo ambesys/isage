@@ -20,8 +20,8 @@ class PublicationsPersonalData implements PersonalDataContributor
 
     public function export(int $userId): array
     {
-        return ['publications' => PublicationClaim::query()->with(['publication', 'author'])->where('user_id', $userId)->get()->map(fn (PublicationClaim $c) => [
-            'doi' => $c->publication->doi, 'title' => $c->publication->title, 'listed_as' => $c->author->name, 'status' => $c->status, 'added_at' => $c->created_at->toIso8601String(),
+        return ['publications' => PublicationClaim::query()->with(['publication.authors', 'author'])->where('user_id', $userId)->get()->map(fn (PublicationClaim $c) => [
+            'doi' => $c->publication->doi, 'title' => $c->publication->title, 'typed_by_you' => $c->publication->isTyped() ? $c->publication->only(['type', 'container', 'publisher', 'year', 'volume', 'issue', 'pages', 'url']) + ['authors' => $c->publication->authors->pluck('name')->all()] : null, 'listed_as' => $c->author->name, 'status' => $c->status, 'added_at' => $c->created_at->toIso8601String(),
         ])->all(), 'reports' => PublicationReport::query()->with('publication')->where('reporter_user_id', $userId)->get()->map(fn (PublicationReport $r) => [
             'doi' => $r->publication->doi, 'kind' => $r->kind, 'message' => $r->message, 'status' => $r->status, 'sent_at' => $r->created_at->toIso8601String(),
         ])->all(), 'not_mine' => DB::table('publication_dismissals')->where('user_id', $userId)->pluck('doi')->all()];

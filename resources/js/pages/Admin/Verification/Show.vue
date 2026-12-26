@@ -53,9 +53,10 @@ const revoke = (c) => router.post(`/admin/verification/claims/${c.ulid}/revoke`,
                     <h2 class="text-lg font-semibold">{{ c.type }} <span class="text-xs text-ink-subtle">level {{ c.level }} · {{ c.method }}</span></h2>
                     <p class="mt-1">As entered by the member: <strong>{{ c.summary }}</strong></p>
                     <div v-if="c.authorship" class="mt-3 space-y-1 break-words rounded-md bg-paper-alt p-3">
-                        <p class="font-semibold"><a :href="c.authorship.url" target="_blank" rel="noopener noreferrer" class="text-brand underline">{{ c.authorship.title }}</a></p>
+                        <p class="font-semibold"><a v-if="c.authorship.url" :href="c.authorship.url" target="_blank" rel="noopener noreferrer" class="text-brand underline">{{ c.authorship.title }}</a><template v-else>{{ c.authorship.title }}</template></p>
+                        <p v-if="c.authorship.typed" class="text-warn">It has no DOI. The member typed these details, so check that the publication exists, too.</p>
                         <p>Listed as: {{ c.authorship.listed_as }}</p>
-                        <p>ORCID iD from the publisher: {{ c.authorship.publisher_orcid ?? 'none' }}</p>
+                        <p v-if="!c.authorship.typed">ORCID iD from the publisher: {{ c.authorship.publisher_orcid ?? 'none' }}</p>
                         <p>ORCID iD the member typed: {{ c.authorship.member_orcid ?? 'none' }}</p>
                         <p v-for="o in c.authorship.others" :key="o.ulid" class="text-bad">Also claimed by <a :href="`/admin/members/${o.ulid}`" class="underline">{{ o.name }}</a>{{ o.confirmed ? ', who is already confirmed. Revoke that verification first, if it is wrong.' : '. Approving this request hides their entry.' }}</p>
                         <p class="text-xs text-ink-muted">A matching name or a typed ORCID iD is not proof. Look for a source the member controls, such as their page at the institution.</p>

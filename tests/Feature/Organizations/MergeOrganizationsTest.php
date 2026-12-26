@@ -15,6 +15,8 @@ use Modules\Organizations\Ror\OrganizationFromRor;
 use Modules\Platform\Models\AuditLog;
 use Modules\Profiles\Models\AcademicQualification;
 use Modules\Profiles\Models\OrganizationAffiliation;
+use Modules\Profiles\Models\Project;
+use Modules\Profiles\Models\SupervisedThesis;
 use Modules\Verification\Models\VerificationClaim;
 use Modules\Verification\Models\VerificationRequest;
 
@@ -47,9 +49,11 @@ it('moves everything to the kept page and redirects the old address', function (
     $duplicate->departments()->create(['kind' => 'lab', 'name' => 'Optics', 'slug' => 'optics', 'parent_department_id' => $physics->id]);
     $affiliation = OrganizationAffiliation::query()->forceCreate(['user_id' => $person->id, 'organization_id' => $duplicate->id, 'position_title' => 'Lecturer', 'is_current' => true]);
     $degree = AcademicQualification::query()->forceCreate(['user_id' => $person->id, 'institution_id' => $duplicate->id, 'degree_level' => 'masters', 'degree_name' => 'MSc']);
+    $project = Project::query()->forceCreate(['user_id' => $person->id, 'organization_id' => $duplicate->id, 'title' => 'A project']);
+    $thesis = SupervisedThesis::query()->forceCreate(['user_id' => $person->id, 'institution_id' => $duplicate->id, 'title' => 'A thesis', 'degree_level' => 'masters', 'role' => 'supervisor']);
 
     $this->actingAs($this->staff)->get("/admin/organizations/{$duplicate->ulid}/merge?into={$keep->ulid}")
-        ->assertInertia(fn ($p) => $p->component('Admin/Organizations/Merge')->where('obstacle', null)->where('duplicate.profile_entries', 2)->where('keep.name', 'Kept University'));
+        ->assertInertia(fn ($p) => $p->component('Admin/Organizations/Merge')->where('obstacle', null)->where('duplicate.profile_entries', 4)->where('keep.name', 'Kept University'));
     ($this->merge)($duplicate, $keep)->assertSessionHasNoErrors()->assertRedirect('/admin/organizations');
 
     $keep = $keep->fresh();
@@ -60,6 +64,8 @@ it('moves everything to the kept page and redirects the old address', function (
         ->and($keep->representatives()->count())->toBe(3)
         ->and($affiliation->fresh()->organization_id)->toBe($keep->id)
         ->and($degree->fresh()->institution_id)->toBe($keep->id)
+        ->and($project->fresh()->organization_id)->toBe($keep->id)
+        ->and($thesis->fresh()->institution_id)->toBe($keep->id)
         ->and($child->fresh()->parent_organization_id)->toBe($keep->id)
         ->and($keep->domains()->value('domain'))->toBe('kept.example')
         ->and($keep->departments()->pluck('slug')->sort()->values()->all())->toBe(['optics', 'physics'])

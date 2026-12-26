@@ -12,7 +12,7 @@ beforeEach(function () {
 it('renders the profile editor', function () {
     $this->actingAs($this->user)->get('/app/profile')
         ->assertOk()
-        ->assertInertia(fn ($page) => $page->component('App/Profile/Edit')->where('profile.username', $this->profile->username)->has('sections', 13));
+        ->assertInertia(fn ($page) => $page->component('App/Profile/Edit')->where('profile.username', $this->profile->username)->has('sections', 16));
 });
 
 it('updates basic information and recomputes completeness', function () {
