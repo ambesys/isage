@@ -49,6 +49,13 @@ class Slugs
         ]);
     }
 
+    /** Old addresses of one model now lead to another (merged pages). */
+    public function reassign(Model $from, Model $to): void
+    {
+        DB::table('slug_history')->where('sluggable_type', $from->getMorphClass())->where('sluggable_id', $from->getKey())
+            ->update(['sluggable_id' => $to->getKey()]);
+    }
+
     /** ID of the model that previously used this slug, if any. */
     public function resolveOld(string $morphClass, string $slug): ?int
     {

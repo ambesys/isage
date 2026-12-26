@@ -46,7 +46,7 @@ class DecideRorProposal
                 throw ValidationException::withMessages(['successor' => 'This ROR record cannot be used.']);
             }
             if (LinkedIdentifier::holderOf('ror', $rorId) !== null) {
-                throw ValidationException::withMessages(['successor' => 'Another organization page already uses this ROR ID. The two pages need to be merged by hand.']);
+                throw ValidationException::withMessages(['successor' => 'Another organization page already uses this ROR ID. If both describe the same institution, merge them in Admin → Organizations.']);
             }
             $this->changes->move($organization, $rorId, $user->id);
 

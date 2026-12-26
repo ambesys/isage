@@ -3,6 +3,7 @@
 namespace Modules\Verification\Services;
 
 use Modules\Identity\Models\User;
+use Modules\Organizations\Models\OrganizationClaim;
 use Modules\Organizations\Models\OrganizationMember;
 use Modules\Profiles\Models\OrganizationAffiliation;
 use Modules\Verification\Models\VerificationRequest;
@@ -28,6 +29,10 @@ class ConflictOfInterest
             if ($claim->claimable_type === (new OrganizationAffiliation)->getMorphClass()) {
                 $organizationIds[] = OrganizationAffiliation::query()->whereKey($claim->claimable_id)->value('organization_id');
             }
+        }
+
+        if ($request->isOrganization() && OrganizationClaim::query()->where('claimant_user_id', $reviewer->id)->where('organization_id', $request->subject_id)->where('status', 'submitted')->exists()) {
+            return 'You asked to manage this organization yourself, so you cannot review this request.';
         }
 
         $organizationIds = array_filter($organizationIds);

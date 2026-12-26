@@ -11,7 +11,10 @@ const statusLabel = { submitted: 'Awaiting review', approved: 'Approved', reject
         <section class="card">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 class="text-xl font-semibold">Organizations I represent</h2>
-                <Link href="/app/organizations/propose" class="btn-primary">Register an organization</Link>
+                <div class="flex flex-wrap gap-3">
+                    <Link href="/app/organizations/claim" class="btn-primary">Claim a page</Link>
+                    <Link href="/app/organizations/propose" class="btn-secondary">Register a new one</Link>
+                </div>
             </div>
             <ul v-if="represented.length" class="mt-4 divide-y divide-line">
                 <li v-for="o in represented" :key="o.ulid" class="flex items-center justify-between py-3">

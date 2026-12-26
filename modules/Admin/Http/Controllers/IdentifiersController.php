@@ -19,7 +19,7 @@ class IdentifiersController
     {
         $types = IdentifierTypes::organization();
         $describe = fn (?Organization $o) => $o === null ? null : [
-            'name' => $o->official_name, 'type' => $o->type->name, 'website' => $o->website_url,
+            'ulid' => $o->ulid, 'name' => $o->official_name, 'type' => $o->type->name, 'website' => $o->website_url,
             'place' => implode(', ', array_filter([$o->city, $o->countryName()])),
             'public_url' => $o->isPublic() ? route('organizations.show', $o->slug) : null,
             'claimed' => $o->isClaimed(),

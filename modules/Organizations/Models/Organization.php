@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Modules\Identity\Models\User;
 use Modules\Integrations\Models\LinkedIdentifier;
 use Modules\Organizations\Enums\OrganizationStatus;
@@ -29,6 +30,10 @@ use Symfony\Component\Intl\Countries;
  * @property string|null $website_url
  * @property OrganizationStatus $status
  * @property string $verification_status
+ * @property string $created_via
+ * @property int|null $parent_organization_id
+ * @property int|null $merged_into_id
+ * @property Carbon|null $verified_at
  * @property array<string, string|null>|null $ror_values
  * @property OrganizationType $type
  */
@@ -165,6 +170,12 @@ class Organization extends Model
     public function isPublic(): bool
     {
         return $this->status === OrganizationStatus::Active;
+    }
+
+    /** A page without an owner can be claimed (PRD 11.4). */
+    public function hasOwner(): bool
+    {
+        return $this->representatives()->where('role', OrgRole::Owner->value)->exists();
     }
 
     public function roleOf(?User $user): ?OrgRole

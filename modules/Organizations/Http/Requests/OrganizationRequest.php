@@ -44,15 +44,25 @@ class OrganizationRequest extends FormRequest
         ];
 
         if ($this->routeIs('app.organizations.store')) {
-            $rules += [
-                'claimant_position' => ['required', 'string', 'max:150'],
-                'claimant_work_email' => ['nullable', 'email:rfc', 'max:254'],
-                'statement' => ['nullable', 'string', 'max:2000'],
-                'authority_confirmed' => ['accepted'],
-            ];
+            $rules += self::authorityRules();
         }
 
         return $rules;
+    }
+
+    /**
+     * What a person states about themselves when asking to manage a page.
+     *
+     * @return array<string, mixed>
+     */
+    public static function authorityRules(): array
+    {
+        return [
+            'claimant_position' => ['required', 'string', 'max:150'],
+            'claimant_work_email' => ['nullable', 'email:rfc', 'max:254'],
+            'statement' => ['nullable', 'string', 'max:2000'],
+            'authority_confirmed' => ['accepted'],
+        ];
     }
 
     /** @return array<string, string> */

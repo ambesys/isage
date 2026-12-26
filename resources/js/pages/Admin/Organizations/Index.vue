@@ -24,11 +24,12 @@ defineProps({ pendingClaims: Number, rorUpdates: Number, identifiers: Number, or
             <h2 class="text-xl font-semibold">All organizations</h2>
             <div class="mt-4 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-paper">
                 <table class="data-table">
-                    <thead class="bg-paper-alt text-left text-ink-subtle"><tr><th class="p-3">Name</th><th>Type</th><th>Country</th><th>Status</th><th>Verification</th></tr></thead>
+                    <thead class="bg-paper-alt text-left text-ink-subtle"><tr><th class="p-3">Name</th><th>Type</th><th>Country</th><th>Status</th><th>Verification</th><th></th></tr></thead>
                     <tbody class="divide-y divide-line">
                         <tr v-for="o in organizations.data" :key="o.ulid">
                             <td class="p-3"><a v-if="o.public_url" :href="o.public_url" class="text-brand underline">{{ o.name }}</a><span v-else>{{ o.name }}</span></td>
                             <td>{{ o.type }}</td><td>{{ o.country }}</td><td>{{ o.status }}</td><td>{{ o.verification }}</td>
+                            <td class="p-3"><Link v-if="['active', 'pending'].includes(o.status)" :href="`/admin/organizations/${o.ulid}/merge`" class="text-brand underline" :aria-label="`Merge ${o.name} into another page`">Merge…</Link></td>
                         </tr>
                     </tbody>
                 </table>

@@ -42,7 +42,7 @@ const move = (i) => confirm(`Take ${i.value} from ${i.holder.name} and give it t
                         <dd><a v-if="i.holder.public_url" :href="i.holder.public_url" class="text-brand underline">{{ i.holder.name }}</a><span v-else>{{ i.holder.name }}</span><br />{{ i.holder.type }}, {{ i.holder.place }}<br />{{ i.holder.claimed ? 'Claimed page' : 'Unclaimed page' }}</dd>
                     </div>
                 </dl>
-                <p v-if="i.holder && !i.movable" class="mt-4 text-sm text-ink-muted">These look like two pages for one institution. They need to be merged by hand, so this ROR ID cannot be moved here.</p>
+                <p v-if="i.holder && !i.movable" class="mt-4 text-sm text-ink-muted">These look like two pages for one institution. If they are, <Link :href="`/admin/organizations/${i.organization.ulid}/merge?into=${i.holder.ulid}`" class="text-brand underline">compare and merge them</Link>. A ROR ID cannot be moved on its own.</p>
 
                 <form v-if="state.declining === i.ulid" class="mt-4 max-w-form space-y-3" @submit.prevent="send(i, 'reject', { reason: reason[i.ulid] })">
                     <Field v-model="reason[i.ulid]" type="textarea" label="Reason (the representatives will see it)" required :maxlength="500" help="Do not say who else holds the identifier." />

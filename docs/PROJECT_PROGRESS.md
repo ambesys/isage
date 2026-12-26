@@ -20,10 +20,10 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 |---|---|---|
 | 1a | ROR sync into a local copy | Live on staging: v2.17 imported 2026-12-25, 153,858 records in 125 seconds |
 | 1b | ROR in organizations: search, updates, prompts, successors | Live on staging |
-| 2 | Test data for staging: a separate command, never in production | Built, in review |
+| 2 | Test data for staging: a separate command, never in production | Live on staging |
 | 3a | Linked identifiers for people: 11 types, check digits, visibility per link; replaces `profile_links` | Merged |
-| 3b | Linked identifiers for organizations: ROR, ISSN, ISNI, Wikidata, LEI, Crossref; one owner and the staff review queue | Built, in review |
-| 4 | Claim an existing organization | |
+| 3b | Linked identifiers for organizations: ROR, ISSN, ISNI, Wikidata, LEI, Crossref; one owner and the staff review queue | Live on staging |
+| 4 | Claim an existing organization, and merge duplicate pages | Built, in review |
 | 5 | Work email for institutions that have not joined | |
 | 6 | Journals and companies: lookups on demand, no bulk import | |
 | 7 | Publications by DOI: metadata only | |
@@ -37,8 +37,10 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 1b:** the organization picker also searches ROR. The page is made when the member saves. Unclaimed pages update by themselves; representatives accept changes in their workspace; staff review successors in Admin → Organizations → ROR updates.
 - **Unanswered updates on claimed pages** (owner, 2026-12-25): reminder after 30 days, staff queue after 60, never accepted automatically. Staff can see ROR's version after a decline.
 - **Story 2:** `staging:test-data` adds 8 made-up members and 3 organizations, all marked "Test" and `is_demo`, with a new password on every run. It runs only on local, testing and staging, gives nobody a staff role, and is never part of a deploy.
-- **Story 3b:** staff check ROR IDs, ISSNs and LEIs in Admin → Organizations → Review identifiers. A competing claim is hidden until they decide. A ROR ID held by another page cannot be moved: those pages need a merge, which is not built yet.
-- **Left for later in 1b's area:** the live ROR API for an ID missing from our copy, because nobody can enter a ROR ID by hand until story 3 or 4. Merging two pages is still done by hand.
+- **Story 3b:** staff check ROR IDs, ISSNs and LEIs in Admin → Organizations → Review identifiers. A competing claim is hidden until they decide. A ROR ID held by another page cannot be moved on its own: staff merge the pages (story 4).
+- **Left for later in 1b's area:** the live ROR API for an ID missing from our copy, because nobody can enter a ROR ID by hand until story 3 or 4.
+- **Story 4, claiming:** any public page without an owner can be claimed, also an institution that only ROR knows. The page stays as it is, and the member gets no control, until staff approve. Only one request per page can be approved; the owner invites the others. Withdrawing a request now also closes the organization claim, so the member can ask again.
+- **Story 4, merging** (owner, 2026-12-25): Admin → Organizations → Merge. The kept page keeps its own details; everything else moves, old addresses redirect, and the duplicate is soft-deleted. Refused when ROR has an active record for each. The second membership is closed and its public ID never reused. A registration awaiting review can be merged into an existing page and becomes a request for that page. There is no undo.
 - **App shell:** wireframes and the four recommendations are confirmed. **Part 1:** width tokens, one top bar for the public site, member area and admin, phone tab bar, two-column public pages. **Part 2:** member home (three columns), one card per section on profiles and organization pages, member forms at 640 px beside a supporting panel.
 - **Backups:** every staging deploy backs up the database first (confirmed 2026-12-25).
 

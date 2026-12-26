@@ -4,7 +4,7 @@
 // A result from ROR has no page here yet; saving the form creates one.
 import { ref, watch, useId } from 'vue';
 
-const props = defineProps({ label: String, required: Boolean, error: String });
+const props = defineProps({ label: String, required: Boolean, mustChoose: Boolean, error: String });
 const model = defineModel({ default: () => ({ ulid: null, ror_id: null, name: '' }) });
 const id = useId();
 const results = ref([]);
@@ -53,6 +53,7 @@ function closeSoon() {
         <p class="text-xs text-ink-subtle">
             <span v-if="model?.ulid" class="text-ok">Linked to the organization's profile.</span>
             <span v-else-if="model?.ror_id" class="text-ok">Found in ROR, the public registry of research organizations.</span>
+            <span v-else-if="mustChoose">Type at least two letters, then choose from the list.</span>
             <span v-else>Choose a suggestion to link the organization, or type the name if it isn't listed.</span>
         </p>
         <p v-if="error" class="text-sm text-bad">{{ error }}</p>
