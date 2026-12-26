@@ -50,7 +50,7 @@ it('lists each member in the directory of their roles', function () {
 
 it('is never offered to search engines, because it lists members who opted out of them', function () {
     foreach (['/researchers', '/educators', '/researchers?country=IN', '/researchers?page=2'] as $url) {
-        $this->get($url)->assertOk()->assertViewHas('people')->assertSee('<meta name="robots" content="noindex', false);
+        $this->get($url)->assertOk()->assertViewHas('results')->assertSee('<meta name="robots" content="noindex', false);
     }
 });
 
@@ -75,7 +75,7 @@ it('leaves out members who hide their roles or opted out', function () {
     $this->actingAs($a)->put('/app/settings/privacy', ['indexing_opt_in' => true, 'show_in_directories' => false])->assertRedirect();
     $this->actingAs($b)->put('/app/profile/visibility', ['sections' => ['roles' => 'private']])->assertRedirect();
 
-    ($this->see)('/researchers', ['Nobody is listed'], ['Anna Absent', 'Berta Backstage']);
+    ($this->see)('/researchers', ['Nothing is listed'], ['Anna Absent', 'Berta Backstage']);
 });
 
 it('filters by role, subject, institution, country and text, together', function () {

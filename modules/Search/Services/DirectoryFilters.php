@@ -29,6 +29,15 @@ class DirectoryFilters
         return $this->labelled($counts, collect($counts)->map(fn (int $n, string $code) => Countries::exists($code) ? Countries::getName($code) : $code)->all());
     }
 
+    /**
+     * @param  array<string, string>  $names  of the organization types in this directory
+     * @return array<string, string> code => label
+     */
+    public function types(string $directory, SearchQuery $base, string $audience, array $names): array
+    {
+        return $this->labelled($this->counts($directory, $base, $audience, 'kind', self::LONGEST), $names);
+    }
+
     /** @return array<string, string> slug => label; broad fields, plus the chosen subject when it is a narrow one */
     public function subjects(string $directory, SearchQuery $base, string $audience, ?string $chosen): array
     {

@@ -20,9 +20,10 @@ class PersonCards
 
     /**
      * @param  Collection<int, covariant \Illuminate\Database\Eloquent\Model>  $people
-     * @return Collection<int, array{name: string, url: string, photo: string|null, initials: string, headline: string|null, role: string|null, work: string|null, location: string, subjects: array<int, string>, confirmed: string|null}>
+     * @param  Organization|null  $at  show their work at this organization
+     * @return Collection<int, array{name: string, url: string, photo: string|null, initials: string, headline: string|null, role: string|null, work: string|null, position: string|null, location: string, subjects: array<int, string>, confirmed: string|null}>
      */
-    public function for(Collection $people, string $audience): Collection
+    public function for(Collection $people, string $audience, ?Organization $at = null): Collection
     {
         $profiles = $people->filter(fn ($p) => $p instanceof IndividualProfile)->values();
         $profiles->each(fn (IndividualProfile $p) => $p->loadMissing('photo'));
@@ -30,13 +31,16 @@ class PersonCards
         $viewer = Audience::viewer($audience);
 
         $work = OrganizationAffiliation::query()->with('organization')->whereIn('user_id', $ids)->where('is_current', true)
-            ->orderBy('sort_order')->orderByDesc('id')->get()->groupBy('user_id');
+            ->when($at !== null, fn ($q) => $q->where('organization_id', $at?->id))
+            ->orderBy('sort_order')->orderByDesc('id')->get()->unique('user_id')->keyBy('user_id');
+        // Only what was confirmed about the workplace on the card. A badge for another one would mislead.
+        $badges = $this->badges->forItems('affiliations', $work->pluck('id')->values()->all());
         $subjects = DB::table('profile_subjects')->join('subject_areas', 'subject_areas.id', '=', 'profile_subjects.subject_area_id')
             ->whereIn('user_id', $ids)->orderBy('profile_subjects.sort_order')->get(['user_id', 'name'])->groupBy('user_id');
 
-        return $profiles->map(function (IndividualProfile $p) use ($viewer, $work, $subjects): array {
+        return $profiles->map(function (IndividualProfile $p) use ($viewer, $work, $badges, $subjects): array {
             $can = fn (string $section) => $this->visibility->canViewSection($viewer, $p, $section);
-            $confirmed = $this->badges->summary($p->user_id);
+            $affiliation = $can('affiliations') ? $work->get($p->user_id) : null;
 
             return [
                 'name' => $p->display_name,
@@ -45,10 +49,11 @@ class PersonCards
                 'initials' => mb_strtoupper(mb_substr($p->given_name, 0, 1).mb_substr((string) $p->family_name, 0, 1)),
                 'headline' => $p->headline,
                 'role' => $can('roles') ? $p->user->primaryRole()?->name : null,
-                'work' => $can('affiliations') ? $this->workplace($work->get($p->user_id)?->first()) : null,
+                'work' => $this->workplace($affiliation),
+                'position' => $affiliation?->position_title,
                 'location' => implode(', ', array_filter([$p->city, $p->countryName()])),
                 'subjects' => $can('subjects') ? $subjects->get($p->user_id, collect())->take(self::SUBJECTS)->map(fn (object $s) => (string) $s->name)->values()->all() : [],
-                'confirmed' => $confirmed !== 'Registered member' ? $confirmed : null,
+                'confirmed' => $affiliation !== null ? (implode(' · ', $badges[$affiliation->id] ?? []) ?: null) : null,
             ];
         });
     }
@@ -60,6 +65,6 @@ class PersonCards
         }
         $organization = $affiliation->organization;
 
-        return ($organization instanceof Organization && $organization->isPublic() ? $organization->official_name : null) ?? $affiliation->getAttribute('organization_name_text');
+        return ($organization instanceof Organization && $organization->isPublic() ? $organization->official_name : null) ?? $affiliation->organization_name_text;
     }
 }

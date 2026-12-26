@@ -9,6 +9,7 @@ use Modules\Identity\Enums\RoleGroup;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Integrations\Models\SubjectArea;
 use Modules\Organizations\Models\Organization;
+use Modules\Search\Http\Support\DirectoryInput;
 use Modules\Search\Services\DirectoryFilters;
 use Modules\Search\Services\PersonCards;
 use Modules\Search\Services\Search;
@@ -27,21 +28,13 @@ class PeopleDirectoryController
 
     private const PER_PAGE = 24;
 
-    private const LAST_PAGE = 1000;
-
     public function __invoke(Request $request, string $directory, Search $search, PersonCards $cards, DirectoryFilters $filters): View
     {
         ['title' => $title, 'group' => $group, 'intro' => $intro] = self::DIRECTORIES[$directory];
         $audience = Audience::of($request->user());
         $roles = AcademicRole::query()->active()->where('role_group', $group->value)->orderBy('sort_order')->pluck('name', 'code')->all();
 
-        $chosen = array_filter([
-            'q' => $this->text($request, 'q'),
-            'role' => $this->text($request, 'role'),
-            'subject' => $this->text($request, 'subject'),
-            'country' => strtoupper($this->text($request, 'country')),
-            'institution' => $this->text($request, 'institution'),
-        ], fn (string $v) => $v !== '');
+        $chosen = DirectoryInput::chosen($request, ['q', 'role', 'subject', 'country', 'institution']);
         $organization = isset($chosen['institution']) ? Organization::query()->public()->where('slug', $chosen['institution'])->first() : null;
 
         // A value that does not exist finds nobody. Ignoring it would show everybody.
@@ -53,7 +46,7 @@ class PeopleDirectoryController
             facets: ['role' => $role === null ? array_map(strval(...), array_keys($roles)) : (isset($roles[$role]) ? $role : [])]
                 + (isset($chosen['subject']) ? ['subject' => $chosen['subject']] : [])
                 + (isset($chosen['institution']) ? ['organization' => (string) ($organization->id ?? 0)] : []),
-            page: max(1, min(self::LAST_PAGE, $request->integer('page', 1))),
+            page: DirectoryInput::page($request),
             perPage: self::PER_PAGE,
         ), $request->user());
         $people->withPath(route('directory.'.$directory))->appends($chosen);
@@ -64,14 +57,14 @@ class PeopleDirectoryController
         return view('search::people', [
             'title' => $title,
             'intro' => $intro,
-            'pageTitle' => $this->pageTitle($title, array_filter([
+            'pageTitle' => DirectoryInput::title($title, [
                 $role !== null ? ($roles[$role] ?? null) : null,
                 $subject !== null ? SubjectArea::query()->where('slug', $subject)->value('name') : null,
                 $organization?->official_name,
                 isset($chosen['country']) && Countries::exists($chosen['country']) ? Countries::getName($chosen['country']) : null,
-            ]), $people->currentPage()),
+            ], $people->currentPage()),
             'address' => route('directory.'.$directory),
-            'people' => $people,
+            'results' => $people,
             'cards' => $cards->for($people->getCollection(), $audience),
             'chosen' => $chosen,
             'options' => [
@@ -87,22 +80,5 @@ class PeopleDirectoryController
     public function profile(string $username): RedirectResponse
     {
         return redirect()->route('profiles.show', $username, 301);
-    }
-
-    private function text(Request $request, string $key): string
-    {
-        $value = $request->query($key);
-
-        return is_string($value) ? trim(mb_substr($value, 0, 200)) : '';
-    }
-
-    /**
-     * For example "Researchers: Computer Science, India – Page 3".
-     *
-     * @param  array<int, string>  $context
-     */
-    private function pageTitle(string $title, array $context, int $page): string
-    {
-        return $title.($context !== [] ? ': '.implode(', ', $context) : '').($page > 1 ? " – Page {$page}" : '');
     }
 }

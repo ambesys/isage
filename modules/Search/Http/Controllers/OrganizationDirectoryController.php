@@ -1,0 +1,77 @@
+<?php
+
+namespace Modules\Search\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Modules\Organizations\Models\OrganizationType;
+use Modules\Search\Http\Support\DirectoryInput;
+use Modules\Search\Services\DirectoryFilters;
+use Modules\Search\Services\OrganizationCards;
+use Modules\Search\Services\Search;
+use Modules\Search\Support\Audience;
+use Modules\Search\Support\EntityType;
+use Modules\Search\Support\SearchQuery;
+use Symfony\Component\Intl\Countries;
+
+/** Directories of organizations. Each one is a fixed choice of organization types. */
+class OrganizationDirectoryController
+{
+    /** "types" are the only ones listed, "except" are the ones left out. */
+    public const DIRECTORIES = [
+        'institutions' => ['title' => 'Institutions', 'except' => ['academic_journal', 'journal_publisher', 'publishing_house'], 'intro' => 'Universities, colleges, research organizations, societies and other organizations in academic life.'],
+        'universities' => ['title' => 'Universities', 'types' => ['university'], 'intro' => 'Universities that our members work or study at, or that joined themselves.'],
+        'colleges' => ['title' => 'Colleges', 'types' => ['college'], 'intro' => 'Colleges that our members work or study at, or that joined themselves.'],
+        'research-organizations' => ['title' => 'Research organizations', 'types' => ['research_institute', 'research_center', 'laboratory', 'research_organization', 'think_tank'], 'intro' => 'Research institutes, centers and laboratories.'],
+        'journals' => ['title' => 'Journals', 'types' => ['academic_journal'], 'intro' => 'Academic journals, listed by name. We do not rank or rate journals.'],
+        'publishers' => ['title' => 'Publishers', 'types' => ['journal_publisher', 'publishing_house'], 'intro' => 'Journal publishers and academic publishing houses. We do not rank or rate publishers.'],
+    ];
+
+    private const PER_PAGE = 24;
+
+    public function __invoke(Request $request, string $directory, Search $search, OrganizationCards $cards, DirectoryFilters $filters): View
+    {
+        $about = self::DIRECTORIES[$directory];
+        $audience = Audience::of($request->user());
+        $types = OrganizationType::query()->orderBy('sort_order')
+            ->when(isset($about['types']), fn ($q) => $q->whereIn('code', $about['types'] ?? []))->whereNotIn('code', $about['except'] ?? [])
+            ->pluck('name', 'code')->all();
+        $codes = array_map(strval(...), array_keys($types));
+
+        $chosen = DirectoryInput::chosen($request, ['q', 'type', 'country', 'status']);
+        $type = $chosen['type'] ?? null;
+        $organizations = $search->find(new SearchQuery(
+            type: EntityType::ORGANIZATION,
+            text: $chosen['q'] ?? '',
+            kinds: $type === null ? $codes : (isset($types[$type]) ? [$type] : ['none']), // a wrong value finds nothing
+            country: $chosen['country'] ?? null,
+            facets: isset($chosen['status']) ? ['status' => $chosen['status']] : [],
+            page: DirectoryInput::page($request),
+            perPage: self::PER_PAGE,
+        ), $request->user());
+        $organizations->withPath(route('directory.'.$directory))->appends($chosen);
+
+        $base = new SearchQuery(EntityType::ORGANIZATION, kinds: $codes);
+        $options = [
+            'type' => ['label' => 'Type', 'any' => 'All types', 'values' => count($types) > 1 ? $filters->types($directory, $base, $audience, $types) : []],
+            'country' => ['label' => 'Country', 'any' => 'All countries', 'values' => $filters->countries($directory, $base, $audience)],
+            'status' => ['label' => 'Status', 'any' => 'All pages', 'values' => ['verified' => 'Verified organizations']],
+        ];
+
+        return view('search::organizations', [
+            'title' => $about['title'],
+            'intro' => $about['intro'],
+            'pageTitle' => DirectoryInput::title($about['title'], [
+                $type !== null ? ($types[$type] ?? null) : null,
+                isset($chosen['country']) && Countries::exists($chosen['country']) ? Countries::getName($chosen['country']) : null,
+            ], $organizations->currentPage()),
+            'address' => route('directory.'.$directory),
+            'results' => $organizations,
+            'cards' => $cards->for($organizations->getCollection()),
+            'chosen' => $chosen,
+            'options' => array_filter($options, fn (array $o) => $o['values'] !== []),
+            // Only the plain first page, and only when it shows something (docs/SEO_IMPLEMENTATION_PLAN.md).
+            'robots' => $chosen === [] && $organizations->currentPage() === 1 && $organizations->isNotEmpty() ? null : 'noindex,follow',
+        ]);
+    }
+}

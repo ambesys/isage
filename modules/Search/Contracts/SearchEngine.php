@@ -28,7 +28,7 @@ interface SearchEngine
     /**
      * How many results each value of a filter has, largest first.
      *
-     * @param  string  $filter  "country" or one of SearchQuery::FACETS
+     * @param  string  $filter  "country", "kind" or the name of a facet
      * @param  array<int, string>|null  $only  count just these values
      * @return array<int|string, int>
      */

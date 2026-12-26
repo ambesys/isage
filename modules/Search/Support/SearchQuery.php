@@ -4,8 +4,6 @@ namespace Modules\Search\Support;
 
 final class SearchQuery
 {
-    public const FACETS = ['role', 'subject', 'organization'];
-
     /**
      * @param  array<int, string>  $kinds  organization or publication types; empty for all
      * @param  array<string, string|array<int, string>>  $facets  each one must match; in a list, one value is enough

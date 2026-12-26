@@ -193,7 +193,9 @@ it('copes with short names, other scripts and search signs', function () {
     issuedMember([], ['display_name' => 'Wu Li', 'given_name' => 'Wu', 'family_name' => 'Li']);
     issuedMember([], ['display_name' => '山田太郎', 'given_name' => '太郎', 'family_name' => '山田']);
 
-    expect(($this->find)('Li'))->toBe(['Wu Li'])
+    issuedMember([], ['display_name' => 'Zoe Byron-Li', 'given_name' => 'Zoe', 'family_name' => 'Byron-Li']);
+
+    expect(($this->find)('Li'))->toBe(['Wu Li', 'Zoe Byron-Li'])
         ->and(($this->find)('太郎'))->toBe(['山田太郎'])
         ->and(($this->find)('+Lovelace* -Ada "('))->toBe(['Ada Lovelace']);
     foreach (['%', '_', '***', '@@@', '"', '!'] as $signs) {

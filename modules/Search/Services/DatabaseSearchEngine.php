@@ -55,9 +55,12 @@ class DatabaseSearchEngine implements SearchEngine
     public function counts(SearchQuery $query, string $audience, string $filter, int $limit, ?array $only = null): array
     {
         $found = $this->filtered($query, $audience);
-        $column = 'country_code';
-        if ($filter !== 'country') {
-            $column = 'search_facets.value';
+        $column = match ($filter) {
+            'country' => 'country_code',
+            'kind' => 'kind',
+            default => 'search_facets.value',
+        };
+        if ($column === 'search_facets.value') {
             $found->join('search_facets', 'search_facets.search_document_id', '=', 'search_documents.id')->where('search_facets.facet', $filter);
         }
 
@@ -132,7 +135,7 @@ class DatabaseSearchEngine implements SearchEngine
             // Chinese, Japanese and Korean have no spaces, so a word can start anywhere.
             $start = $this->hasNoSpaces($word) ? '%' : '% ';
             $like = $start.$this->escape($word).'%';
-            $found->whereRaw("(concat(' ', title) like ? escape '!' or concat(' ', body) like ? escape '!')", [$like, $like]);
+            $found->whereRaw("(concat(' ', replace(title, '-', ' ')) like ? escape '!' or concat(' ', replace(body, '-', ' ')) like ? escape '!')", [$like, $like]);
         }
     }
 

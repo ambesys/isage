@@ -4,6 +4,7 @@ namespace Modules\Search\Services;
 
 use Illuminate\Support\Facades\DB;
 use Modules\Identity\Models\AcademicRole;
+use Modules\Integrations\Models\LinkedIdentifier;
 use Modules\Integrations\Models\SubjectArea;
 use Modules\Integrations\Ror\RorDirectory;
 use Modules\Organizations\Models\Organization;
@@ -86,18 +87,21 @@ class SearchDocuments
         ];
     }
 
-    /** @return array{title: string, body: string, kind: string, country_code: string} */
+    /** @return array{title: string, body: string, kind: string, country_code: string, facets: array<string, array<int, string>>} */
     private function organization(Organization $organization): array
     {
         // ROR knows the other names: abbreviations, former names and names in other languages.
         $rorId = $organization->rorId()->value('value');
         $names = $rorId !== null ? $this->ror->find($rorId)?->names_search : null;
 
+        $numbers = $organization->identifiers()->whereNotIn('status', LinkedIdentifier::HIDDEN)->pluck('value'); // ISSN, ROR ID and so on
+
         return [
             'title' => $organization->official_name,
-            'body' => $this->text([$organization->short_name, $names, $organization->city, $organization->countryName(), $organization->type->name, ...$organization->departments()->pluck('name')]),
+            'body' => $this->text([$organization->short_name, $names, $organization->city, $organization->countryName(), $organization->type->name, ...$organization->departments()->pluck('name'), ...$numbers]),
             'kind' => $organization->type->code,
             'country_code' => $organization->country_code,
+            'facets' => ['status' => $organization->verification_status === 'verified' && $organization->isClaimed() ? ['verified'] : []],
         ];
     }
 
