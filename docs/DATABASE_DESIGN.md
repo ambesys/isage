@@ -219,11 +219,15 @@ organization_domains
   -- shared/free hosting domains (github.io, wixsite.com…) rejected by a list in config
 
 organization_affiliation_domains   -- Phase 3 (PRD 5.1): accepted for work email, proves nothing about control of the page
-  id PK · organization_id FK CASCADE · domain varchar(191) IX · source varchar(16) (ror|staff)
-  approved_by ? FK→users · approved_at ? · retired_at ? · timestamps
+  id PK · ulid UQ · organization_id FK CASCADE · domain varchar(191) IX · status varchar(16) (pending|approved|declined)
+  decided_by ? FK→users · decided_at ? · timestamps
   UQ(organization_id, domain)
   -- Separate from organization_domains, whose UNIQUE domain would let a ROR import block a real claim.
+  -- Domains in ROR are read from ror_records, so one removed there stops working at once. They are not copied here.
   -- ROR lists some domains for more than one organization, so domain alone is not unique.
+
+affiliation_domain_requests        -- members waiting for the staff answer; emptied once they have it
+  affiliation_domain_id FK CASCADE · user_id FK CASCADE · PK(both)
 
 ror_records                        -- Phase 3: local copy of the ROR dump, replaced monthly by an atomic swap
   ror_id varchar(64) PK (full URL) · status IX (active|inactive|withdrawn) · name · names_search text (FT)

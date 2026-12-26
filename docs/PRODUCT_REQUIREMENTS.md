@@ -663,6 +663,7 @@ Possible evidence:
 - **No domain in ROR:** staff approve the domain of the institution's website once. It then works for everyone there.
 - **Staff approval** uses the Public Suffix List to find the registrable domain. If the institution sits under a larger one's domain, staff approve only its own host name.
 - **Never accepted:** public suffixes, shared or free hosting domains (blogspot.com, wixsite.com, sites.google.com, github.io and similar), free webmail and disposable email domains. The shared-hosting blocklist lives in config. It applies to every source, including ROR and representatives.
+- **Suffixes owned by one institution:** some universities put their own domain on the Public Suffix List (`rub.de`). An address directly at that domain counts, one at a subdomain does not.
 - **Subdomains** count (`name@dept.example.edu`). Alumni subdomains do not.
 - **Expiry:** the member confirms again every 12 months.
 

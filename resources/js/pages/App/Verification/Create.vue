@@ -18,6 +18,13 @@ const submit = () => {
     else if (method.value === 'organization') confirm.transform(() => ({ target: docs.target })).post('/app/verification/organization-confirmation');
     else docs.post('/app/verification', { forceFormData: true });
 };
+const emailHelp = computed(() => {
+    const org = selected.value?.organization;
+    if (!org) return 'Choose the institution from the list on your profile first.';
+    return org.domains.length
+        ? `Fastest. Use an address at ${org.domains.join(', ')}.`
+        : 'If your address matches the institution’s website, our staff check the domain once. Then you get your code.';
+});
 const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.errors }));
 </script>
 
@@ -30,8 +37,8 @@ const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.err
 
             <fieldset v-if="docs.claim_type === 'affiliation' && selected" class="space-y-2">
                 <legend class="text-sm font-medium">How should we confirm it?</legend>
-                <label class="flex items-start gap-2 text-sm"><input v-model="method" type="radio" value="work_email" :disabled="!selected.organization?.verified" />
-                    <span>With a code sent to my work e-mail <span class="block text-xs text-ink-subtle">{{ selected.organization?.verified ? 'Fastest. Your address must be on the organization’s verified domain.' : 'Only available when the item is linked to a verified organization.' }}</span></span></label>
+                <label class="flex items-start gap-2 text-sm"><input v-model="method" type="radio" value="work_email" :disabled="!selected.organization" />
+                    <span>With a code sent to my work e-mail <span class="block text-xs text-ink-subtle">{{ emailHelp }}</span></span></label>
                 <label class="flex items-start gap-2 text-sm"><input v-model="method" type="radio" value="organization" :disabled="!selected.organization?.has_representatives" />
                     <span>Ask {{ selected.organization?.name ?? 'the organization' }} to confirm <span class="block text-xs text-ink-subtle">{{ selected.organization?.has_representatives ? 'Its representatives see only what you listed, never your documents.' : 'The organization has no representatives on the platform yet.' }}</span></span></label>
                 <label class="flex items-start gap-2 text-sm"><input v-model="method" type="radio" value="documents" /> <span>Upload documents for staff review</span></label>

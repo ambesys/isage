@@ -7,8 +7,9 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Models\User;
 use Modules\Notifications\Notifications\PlatformNotice;
+use Modules\Organizations\Domains\AffiliationDomains;
+use Modules\Organizations\Domains\EmailDomainRules;
 use Modules\Organizations\Models\Organization;
-use Modules\Organizations\Models\OrganizationDomain;
 use Modules\Platform\Services\Audit;
 use Modules\Profiles\Models\OrganizationAffiliation;
 use Modules\Verification\Enums\ClaimStatus;
@@ -24,8 +25,8 @@ use Modules\Verification\Services\ClaimTargets;
 use Modules\Verification\Services\VerificationNotifier;
 
 /**
- * Auto path (docs §5.3): a 6-digit code sent to a work address on a verified
- * domain of a verified organization approves an `email_domain` claim for that
+ * Auto path (docs §5.3): a 6-digit code sent to a work address on a domain that
+ * is accepted for the institution (AffiliationDomains) approves an `email_domain` claim for that
  * affiliation. For organization claims the confirmed address is recorded as
  * evidence for staff, never as an automatic approval.
  * The full address is never stored; only its domain.
@@ -37,25 +38,31 @@ class WorkEmailVerification
     public const MAX_ATTEMPTS = 5;
 
     public function __construct(
+        private readonly AffiliationDomains $domains,
+        private readonly EmailDomainRules $rules,
         private readonly ClaimTargets $targets,
         private readonly ClaimEffects $effects,
         private readonly VerificationNotifier $notifier,
         private readonly Audit $audit,
     ) {}
 
-    public function startForAffiliation(User $user, string $affiliationUlid, string $email): VerificationClaim
+    /** Null when staff must check the institution's domain first. */
+    public function startForAffiliation(User $user, string $affiliationUlid, string $email): ?VerificationClaim
     {
         /** @var OrganizationAffiliation $affiliation */
         $affiliation = $this->targets->resolve(ClaimType::EmailDomain, $affiliationUlid, $user);
         $organization = Organization::query()->find($affiliation->getAttribute('organization_id'));
 
-        if (! $organization || $organization->verification_status !== 'verified') {
-            throw ValidationException::withMessages(['target' => 'Work e-mail confirmation is only available for affiliations linked to a verified organization.']);
+        if (! $organization || ! $organization->isPublic()) {
+            throw ValidationException::withMessages(['target' => 'Choose the institution from the list on your profile first. A name typed by hand cannot be confirmed by e-mail.']);
         }
 
         $domain = $this->domainOf($email);
-        if (! $this->organizationOwnsDomain($organization, $domain)) {
-            throw ValidationException::withMessages(['email' => 'This address is not on a domain registered to '.$organization->official_name.'. Use your work address or ask the organization to confirm your affiliation.']);
+        if (! $this->domains->accepts($organization, $domain)) {
+            if ($this->domains->ask($organization, $user, $domain)) {
+                return null;
+            }
+            throw ValidationException::withMessages(['email' => 'We cannot match this address to '.$organization->official_name.'. Use your work address there, or upload a document instead.']);
         }
 
         $claim = DB::transaction(function () use ($user, $affiliation) {
@@ -184,14 +191,11 @@ class WorkEmailVerification
         if (BlockedDomain::query()->whereIn('domain', $candidates)->exists()) {
             throw ValidationException::withMessages(['email' => 'Personal or disposable e-mail providers cannot confirm an affiliation.']);
         }
+        if ($reason = $this->rules->refusal($domain)) {
+            throw ValidationException::withMessages(['email' => $reason]);
+        }
 
         return $domain;
-    }
-
-    private function organizationOwnsDomain(Organization $organization, string $domain): bool
-    {
-        return OrganizationDomain::query()->where('organization_id', $organization->id)->whereNotNull('verified_at')->get()
-            ->contains(fn (OrganizationDomain $d) => $domain === $d->domain || str_ends_with($domain, '.'.$d->domain));
     }
 
     private function websiteDomain(Organization $organization): ?string

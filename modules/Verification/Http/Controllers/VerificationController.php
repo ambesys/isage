@@ -77,6 +77,9 @@ class VerificationController
     {
         $data = $request->validate(['target' => ['required', 'string', 'size:26'], 'email' => ['required', 'string', 'max:254']]);
         $claim = $workEmail->startForAffiliation($request->user(), $data['target'], $data['email']);
+        if ($claim === null) {
+            return redirect()->route('app.verification.index')->with('success', 'You are the first to use this e-mail domain here, so our staff will check it once. We will tell you when you can get your code.');
+        }
 
         return redirect()->route('app.verification.show', $claim->request)->with('success', 'We sent a 6-digit code to that address. Enter it below within 30 minutes.');
     }

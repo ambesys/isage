@@ -2,6 +2,7 @@
 
 namespace Modules\Organizations\Services;
 
+use Illuminate\Support\Facades\DB;
 use Modules\Identity\Models\User;
 use Modules\Organizations\Models\OrganizationClaim;
 use Modules\Organizations\Models\OrganizationInvitation;
@@ -25,6 +26,7 @@ class OrganizationsPersonalData implements PersonalDataContributor
                     'organization' => $c->organization->official_name, 'position' => $c->claimant_position, 'work_email' => $c->claimant_work_email,
                     'statement' => $c->statement, 'status' => $c->status,
                 ])->all(),
+            'email_domain_requests' => DB::table('affiliation_domain_requests')->join('organization_affiliation_domains as d', 'd.id', '=', 'affiliation_domain_id')->where('user_id', $userId)->pluck('d.domain')->all(),
             'invitations_sent' => OrganizationInvitation::query()->where('invited_by', $userId)->count(),
         ];
     }
@@ -37,6 +39,7 @@ class OrganizationsPersonalData implements PersonalDataContributor
     public function anonymise(int $userId): void
     {
         OrganizationMember::query()->where('user_id', $userId)->delete();
+        DB::table('affiliation_domain_requests')->where('user_id', $userId)->delete();
         OrganizationClaim::query()->where('claimant_user_id', $userId)->update(['claimant_work_email' => null, 'statement' => null]);
 
         $email = User::query()->whereKey($userId)->value('email');

@@ -71,7 +71,7 @@ describe('work e-mail', function () {
             ->assertSee('Email at chem.example-uni.edu confirmed · '.now()->format('M Y'))->assertDontSee('Affiliation confirmed · work');
     });
 
-    it('refuses freemail, foreign domains and unverified organizations', function () {
+    it('refuses freemail, foreign domains and an institution typed by hand', function () {
         Notification::fake();
         $org = verifiedOrg();
         $user = member();
@@ -81,9 +81,8 @@ describe('work e-mail', function () {
         $this->actingAs($user)->post('/app/verification/work-email', ['target' => $affiliation->ulid, 'email' => 'ada@example-uni.edu.evil.com'])->assertSessionHasErrors('email');
         $this->actingAs($user)->post('/app/verification/work-email', ['target' => $affiliation->ulid, 'email' => 'ada@notexample-uni.edu'])->assertSessionHasErrors('email');
 
-        $unverified = organization(['website_url' => 'https://other.edu']);
-        $other = linkedAffiliation($user, $unverified);
-        $this->actingAs($user)->post('/app/verification/work-email', ['target' => $other->ulid, 'email' => 'ada@other.edu'])->assertSessionHasErrors('target');
+        $typed = tap((new OrganizationAffiliation)->forceFill(['user_id' => $user->id, 'organization_name_text' => 'Other', 'position_title' => 'Lecturer', 'is_current' => true]))->save();
+        $this->actingAs($user)->post('/app/verification/work-email', ['target' => $typed->ulid, 'email' => 'ada@other.edu'])->assertSessionHasErrors('target');
 
         Notification::assertNothingSentTo(new AnonymousNotifiable);
     });

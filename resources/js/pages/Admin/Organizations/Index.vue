@@ -3,7 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
 import Pagination from '../../../components/Pagination.vue';
 
-defineProps({ pendingClaims: Number, rorUpdates: Number, identifiers: Number, organizations: Object });
+defineProps({ pendingClaims: Number, rorUpdates: Number, identifiers: Number, emailDomains: Number, organizations: Object });
 </script>
 
 <template>
@@ -19,6 +19,10 @@ defineProps({ pendingClaims: Number, rorUpdates: Number, identifiers: Number, or
         <p v-if="identifiers" class="card mt-4 text-sm">
             {{ identifiers }} identifier(s) added by representatives need a check.
             <Link href="/admin/organizations/identifiers" class="text-brand underline">Review identifiers</Link>.
+        </p>
+        <p v-if="emailDomains" class="card mt-4 text-sm">
+            {{ emailDomains }} e-mail domain(s) need a check before members can confirm a work e-mail.
+            <Link href="/admin/organizations/email-domains" class="text-brand underline">Review e-mail domains</Link>.
         </p>
         <section class="mt-10">
             <h2 class="text-xl font-semibold">All organizations</h2>
