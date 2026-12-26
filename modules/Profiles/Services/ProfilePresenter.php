@@ -4,6 +4,7 @@ namespace Modules\Profiles\Services;
 
 use Illuminate\Support\Facades\DB;
 use Modules\Profiles\Contracts\ClaimBadges;
+use Modules\Profiles\Contracts\ProfilePublications;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\ProfileItem;
 use Modules\Profiles\Models\ProfileLink;
@@ -20,6 +21,7 @@ class ProfilePresenter
         private readonly ProfileVisibility $visibility,
         private readonly ProfileItems $items,
         private readonly ClaimBadges $badges,
+        private readonly ProfilePublications $publications,
     ) {}
 
     /** Sections whose items can carry claim-specific verification badges. */
@@ -41,6 +43,7 @@ class ProfilePresenter
                 $key === 'about' => $profile->bio ? ['text' => $profile->bio] : null,
                 $key === 'roles' => ($roles = $profile->user->academicRoles->pluck('name')->all()) ? ['list' => $roles] : null,
                 $key === 'interests' => ($interests = $this->interests($profile->user_id)) ? ['tags' => $interests] : null,
+                $key === 'publications' => $this->publicationList($profile->user_id),
                 ProfileSections::isItemSection($key) => ($rows = $this->itemSummaries($profile->user_id, $key, $viewer)) ? ['items' => $rows] : null,
                 default => null,
             };
@@ -64,6 +67,15 @@ class ProfilePresenter
             'member_since' => $profile->user->created_at->format('F Y'),
             'verification_summary' => $this->badges->summary($profile->user_id),
         ];
+    }
+
+    /** @return array{items: array<int, array<string, mixed>>, note: string|null}|null */
+    private function publicationList(int $userId): ?array
+    {
+        $items = $this->publications->forProfile($userId);
+        $more = $this->publications->total($userId) - count($items);
+
+        return $items === [] ? null : ['items' => $items, 'note' => $more > 0 ? "The newest are shown. This member lists {$more} more." : null];
     }
 
     /** @return array<int, string> */

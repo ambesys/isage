@@ -28,6 +28,7 @@ return [
     // Looked up one at a time, when a person asks. per_minute is for the whole
     // site and stays below the provider's own limit.
     'crossref' => ['enabled' => (bool) env('CROSSREF_ENABLED', true), 'url' => 'https://api.crossref.org', 'per_minute' => 60],
+    'datacite' => ['enabled' => (bool) env('DATACITE_ENABLED', true), 'url' => 'https://api.datacite.org', 'per_minute' => 60],
     'openalex' => ['enabled' => (bool) env('OPENALEX_ENABLED', true), 'url' => 'https://api.openalex.org', 'per_minute' => 60, 'key' => env('OPENALEX_API_KEY')],
     'gleif' => ['enabled' => (bool) env('GLEIF_ENABLED', true), 'url' => 'https://api.gleif.org/api/v1', 'per_minute' => 50],
 ];

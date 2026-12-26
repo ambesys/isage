@@ -26,6 +26,7 @@ final class ProfileSections
         'about' => 'About',
         'roles' => 'Academic roles',
         'affiliations' => 'Current affiliations',
+        'publications' => 'Publications',
         'experience' => 'Experience',
         'qualifications' => 'Academic qualifications',
         'certifications' => 'Professional certifications',
@@ -39,6 +40,16 @@ final class ProfileSections
     public static function defaultVisibility(string $section): Visibility
     {
         return $section === 'contact' ? Visibility::Private : Visibility::Public;
+    }
+
+    /** Where the member edits a section, or null when it is edited on the profile page itself. */
+    public static function editUrl(string $section): ?string
+    {
+        return match (true) {
+            $section === 'publications' => '/app/publications',
+            self::isItemSection($section) => '/app/profile/'.$section,
+            default => null,
+        };
     }
 
     public static function exists(string $section): bool

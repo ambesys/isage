@@ -429,6 +429,13 @@ erDiagram
 ```
 
 ```
+-- Built in story 7 (2026-12-26), smaller than the plan below:
+--   publications         no soft delete; container and publisher as text; short_id in the address; licence only if Creative Commons;
+--                        is_retracted; source and synced_at instead of publication_sources
+--   publication_authors  position, name, orcid. No profile_id: the link is in publication_claims
+--   publication_claims   publication_id, publication_author_id, user_id, status (self_reported); UQ(publication_id, user_id)
+-- The other tables are added when a story needs them.
+
 publications  (SD)
   id PK · ulid UQ · slug varchar(191)   -- URL = /publication/{ulid-short}-{slug} (titles aren't unique)
   title varchar(1000) · subtitle ? · abstract mediumtext ? · abstract_license ? (only shown if licence permits)

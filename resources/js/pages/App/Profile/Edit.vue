@@ -122,7 +122,7 @@ const opt = { preserveScroll: true };
                                     <option v-for="o in visibilityOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
                                 </select>
                             </td>
-                            <td class="text-right"><Link v-if="s.editable" :href="`/app/profile/${s.key}`" class="text-brand underline">Edit entries</Link></td>
+                            <td class="text-right"><Link v-if="s.edit_url" :href="s.edit_url" class="text-brand underline">Edit entries</Link></td>
                         </tr>
                     </tbody>
                 </table>
@@ -146,7 +146,7 @@ const opt = { preserveScroll: true };
             </nav>
             <section class="card">
                 <h2 class="eyebrow">Add entries</h2>
-                <ul class="mt-2 text-sm"><li v-for="s in sections.filter((x) => x.editable)" :key="s.key"><Link :href="`/app/profile/${s.key}`" class="block py-1 text-brand underline">{{ s.label }}</Link></li></ul>
+                <ul class="mt-2 text-sm"><li v-for="s in sections.filter((x) => x.edit_url)" :key="s.key"><Link :href="s.edit_url" class="block py-1 text-brand underline">{{ s.label }}</Link></li></ul>
             </section>
         </template>
     </AppLayout>

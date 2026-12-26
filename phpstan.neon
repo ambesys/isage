@@ -13,3 +13,4 @@ parameters:
         - modules/Identity/Database/Migrations
         - modules/Organizations/Database/Migrations
         - modules/Profiles/Database/Migrations
+        - modules/Publications/Database/Migrations
