@@ -6,6 +6,7 @@ const items = [
     { label: 'Privacy', href: '/app/settings/privacy' },
     { label: 'Security', href: '/app/settings/security', full: true }, // may redirect to password confirmation (Blade)
     { label: 'Notification settings', href: '/app/settings/notifications' },
+    { label: 'Following', href: '/app/network/following' },
     { label: 'Blocked members', href: '/app/network/blocked' },
     { label: 'Your data', href: '/app/settings/data' },
 ];

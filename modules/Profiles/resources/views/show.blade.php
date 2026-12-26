@@ -57,6 +57,8 @@
             </div>
             @if ($viewer->isOwner)
                 <a href="{{ route('app.profile.edit') }}" class="btn-primary self-start sm:self-center">Edit profile</a>
+            @elseif (isset($follow))
+                <x-follow-button :follow="$follow" class="shrink-0 self-start sm:self-center" />
             @endif
         </div></header>
 

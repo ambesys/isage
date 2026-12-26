@@ -11,6 +11,8 @@ class Blocks implements BlockChecker
     /** @var array<int, array<int, int>> for this request, because one page can ask about many members */
     private array $known = [];
 
+    public function __construct(private readonly Follows $follows) {}
+
     public function hiddenFrom(int $userId): array
     {
         return $this->known[$userId] ??= DB::table('blocks')->where('blocker_id', $userId)->pluck('blocked_id')
@@ -29,6 +31,7 @@ class Blocks implements BlockChecker
             throw new \InvalidArgumentException('Members cannot block themselves.');
         }
         DB::table('blocks')->insertOrIgnore(['blocker_id' => $blockerId, 'blocked_id' => $blockedId, 'created_at' => now()]);
+        $this->follows->separate($blockerId, $blockedId);
         $this->known = [];
     }
 

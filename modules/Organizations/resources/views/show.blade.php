@@ -23,6 +23,7 @@
                     {{ ! $claimed ? 'Unclaimed profile · information from ROR' : ($organization->verification_status === 'verified' ? 'Verified organization' : 'Profile approved · verification pending') }}
                 </p>
             </div>
+            @isset($follow)<x-follow-button :follow="$follow" class="shrink-0 self-start sm:ml-auto sm:self-center" />@endisset
         </div></header>
 
         <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
