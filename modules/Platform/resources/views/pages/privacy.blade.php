@@ -16,8 +16,10 @@
 </ul>
 <h2>Who can see your data</h2>
 <p>You choose, for each profile section, whether it is public, visible to members, visible to connections, or private. Your account e-mail address, messages and verification documents are never public. Contact details are private by default.</p>
-<h2>Looking up journals and companies</h2>
-<p>When you look up a journal or a company in a form, our server sends the number or name you typed to Crossref, OpenAlex or GLEIF. It does not send your name, account or IP address.</p>
+<h2>Authors of publications</h2>
+<p>When a member adds a publication, we store its public details from Crossref or DataCite. They include the names of all authors, and their ORCID iD if the publisher gave one. We do not make a profile for anyone from this. If you are an author and want something corrected, use the <a href="{{ route('contact') }}">contact form</a>.</p>
+<h2>Looking up journals, companies and publications</h2>
+<p>When you look up a journal, a company or a publication, our server sends the number or name you typed to Crossref, DataCite, OpenAlex or GLEIF. It does not send your name, account or IP address.</p>
 <h2>Search engines</h2>
 <p>Your profile is excluded from search engines unless you opt in under Settings → Privacy.</p>
 <h2>Your rights</h2>

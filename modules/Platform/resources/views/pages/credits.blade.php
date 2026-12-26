@@ -6,13 +6,13 @@
 <h3>In use</h3>
 <ul>
 <li><a href="https://ror.org" rel="noopener">Research Organization Registry (ROR)</a>: names, places and identifiers of institutions. Its data is dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">CC0 1.0</a>. We keep our own copy and check for a new release every month.</li>
-<li><a href="https://www.crossref.org" rel="noopener">Crossref</a>: names of journals, found by ISSN. Crossref treats most of its metadata as facts in the public domain (<a href="https://www.crossref.org/documentation/retrieve-metadata/" rel="noopener">its terms</a>).</li>
+<li><a href="https://www.crossref.org" rel="noopener">Crossref</a>: details of publications, found by DOI, and names of journals, found by ISSN. We do not copy abstracts. Crossref treats most of its metadata as facts in the public domain (<a href="https://www.crossref.org/documentation/retrieve-metadata/" rel="noopener">its terms</a>).</li>
+<li><a href="https://datacite.org" rel="noopener">DataCite</a>: details of datasets, software and other works that Crossref does not have, under <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">CC0 1.0</a>.</li>
 <li><a href="https://openalex.org" rel="noopener">OpenAlex</a>: names of journals that Crossref does not have, under <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">CC0 1.0</a>.</li>
 <li><a href="https://www.gleif.org" rel="noopener">GLEIF</a>: legal names and identifiers of companies, under <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">CC0 1.0</a> (<a href="https://www.gleif.org/en/meta/lei-data-terms-of-use" rel="noopener">its terms</a>).</li>
 </ul>
 <h3>Planned</h3>
 <ul>
-<li><a href="https://www.crossref.org" rel="noopener">Crossref</a>: publication details. Abstracts can be under copyright, so we show one only if its licence allows it.</li>
 <li><a href="https://openalex.org" rel="noopener">OpenAlex</a>: publications and research topics, under <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">CC0 1.0</a>.</li>
 </ul>
 <h2>Icons</h2>

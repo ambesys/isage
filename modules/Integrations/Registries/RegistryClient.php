@@ -17,11 +17,12 @@ final class RegistryClient
 {
     /**
      * @param  array<string, scalar>  $query
+     * @param  (callable(array<string, mixed>): array<string, mixed>)|null  $reduce  keeps only what is needed, because some records are very large
      * @return array<string, mixed>|null null when the registry has no such record
      *
      * @throws RegistryUnavailable
      */
-    public function get(string $provider, string $path, array $query = []): ?array
+    public function get(string $provider, string $path, array $query = [], ?callable $reduce = null): ?array
     {
         $config = config("integrations.{$provider}");
         if (! ($config['enabled'] ?? false)) {
@@ -55,6 +56,15 @@ final class RegistryClient
             throw new RegistryUnavailable($provider);
         }
 
+        if ($body !== null && $reduce !== null) {
+            try {
+                $body = $reduce($body);
+            } catch (Throwable $e) {
+                Log::warning('Registry answer not understood', ['provider' => $provider, 'error' => $e::class]);
+                throw new RegistryUnavailable($provider);
+            }
+        }
+
         Cache::put($cacheKey, ['body' => $body], $body === null ? now()->addHours(6) : now()->addDays(7));
 
         return $body;
@@ -66,7 +76,10 @@ final class RegistryClient
         if (! is_string($value)) {
             return null;
         }
-        $text = trim((string) preg_replace('/\s+/u', ' ', strip_tags(html_entity_decode($value, ENT_QUOTES | ENT_HTML5))));
+        // Titles carry markup such as <i> and <jats:sub>. Only known tags go, so "p < 0.05" survives.
+        $text = html_entity_decode($value, ENT_QUOTES | ENT_HTML5);
+        $text = (string) preg_replace('~</?(?:(?:jats|mml|xhtml):[a-z]+|i|b|u|p|br|em|strong|italic|bold|sub|sup|sc|scp|span|tt)(?:\s[^<>]*)?/?>~i', '', $text);
+        $text = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode($text, ENT_QUOTES | ENT_HTML5)));
 
         return $text === '' ? null : mb_substr($text, 0, $max);
     }

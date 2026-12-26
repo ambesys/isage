@@ -25,8 +25,8 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 3b | Linked identifiers for organizations: ROR, ISSN, ISNI, Wikidata, LEI, Crossref; one owner and the staff review queue | Live on staging |
 | 4 | Claim an existing organization, and merge duplicate pages | Merged |
 | 5 | Work email for institutions that have not joined | Merged |
-| 6 | Journals and companies: lookups on demand, no bulk import | Built, in review |
-| 7 | Publications by DOI: metadata only | |
+| 6 | Journals and companies: lookups on demand, no bulk import | Merged |
+| 7 | Publications by DOI: metadata only | Built, in review |
 | 8 | Authorship | |
 | 9 | Subjects and suggestions | |
 | 10 | More profile sections | |
@@ -46,6 +46,9 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 6:** when a member registers a journal, "Look up this ISSN" asks Crossref, then OpenAlex. For a company, a search asks GLEIF by legal name or LEI. Nothing is filled in until the member chooses a result, and the form works without any registry. Staff see the numbers with the registration and can ask the registry from Review identifiers. Answers are cached for 7 days ("not found" for 6 hours), and each registry has a site-wide limit and an off switch in `.env`.
 - **Story 6, company type:** `company` is the 19th organization type, with membership code `CP`. New companies picked from ROR get it. It arrives by migration, because deploys do not run seeders.
 - **Story 6, left out:** GLEIF search when a member adds an affiliation. The ROR list and free text cover it, and picking from GLEIF would need a rule for when a company gets a page. GLEIF's sole traders (about 138,000) are never shown, because those records are about a person.
+- **Story 7:** members add publications by DOI at `/app/publications` (new `Publications` module). Details come from Crossref, then DataCite, and are fetched again on the server when saving. The member chooses which author they are; similar names are only marked. Everything shows as "Self-reported". Retracted works say so. Only Creative Commons licences are named.
+- **Story 7, public page:** `/publication/{short id}-{title}` exists only for people who may see the publication on at least one profile, and is never indexed until authorship can be confirmed. A record that no member lists is deleted.
+- **Story 7, left out:** abstracts; publications without a DOI; editing the details; refreshing them on a schedule (they refresh when another member adds the same DOI). Confirming, disputing and correcting authorship is story 8.
 - **App shell:** wireframes and the four recommendations are confirmed. **Part 1:** width tokens, one top bar for the public site, member area and admin, phone tab bar, two-column public pages. **Part 2:** member home (three columns), one card per section on profiles and organization pages, member forms at 640 px beside a supporting panel.
 - **Backups:** every staging deploy backs up the database first (confirmed 2026-12-25).
 

@@ -8,6 +8,7 @@ use Modules\Notifications\NotificationsServiceProvider;
 use Modules\Organizations\OrganizationsServiceProvider;
 use Modules\Platform\PlatformServiceProvider;
 use Modules\Profiles\ProfilesServiceProvider;
+use Modules\Publications\PublicationsServiceProvider;
 use Modules\Verification\VerificationServiceProvider;
 
 /*
@@ -29,6 +30,7 @@ return [
         IntegrationsServiceProvider::class,
         OrganizationsServiceProvider::class,
         ProfilesServiceProvider::class,
+        PublicationsServiceProvider::class,
         MembershipServiceProvider::class,
         VerificationServiceProvider::class,
         AdminServiceProvider::class,

@@ -23,6 +23,7 @@ $allowed = [
     'Profiles' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations'],
     'Membership' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations'],
     'Verification' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations', 'Profiles'],
+    'Publications' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations', 'Profiles'],
     'Admin' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations', 'Profiles', 'Membership', 'Verification'],
 ];
 

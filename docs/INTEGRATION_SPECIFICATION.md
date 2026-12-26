@@ -62,6 +62,7 @@ Every imported row stores provider, external ID, source URL, imported_at, last_s
 ### Crossref
 - **Uses:** DOI lookup (`/works/{doi}`), works by ORCID (as matching *hints*), journal lookup by ISSN (`/journals/{issn}`), member/publisher (`/members/{id}`).
 - **Access:** public REST API with `mailto` (polite pool). An optional Metadata Plus token can go in env later.
+- **Built (story 7):** `PublicationRegistry` asks Crossref, then DataCite if Crossref does not know the DOI. It runs in the request with a 6-second limit per registry, not in a queued job as section 2 describes. Only the fields that are used are cached, for 7 days.
 - **Abstracts:** not imported by default. An abstract is stored and shown, with attribution, only if its licence clearly allows it. Otherwise the record links to the publisher. Crossref's CC0 statement does not cover abstracts.
 - **Not built:** DOI deposit/registration. That is out of scope per PRD §N.
 

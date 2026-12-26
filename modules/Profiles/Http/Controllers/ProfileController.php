@@ -63,7 +63,7 @@ class ProfileController
                 'key' => $key,
                 'label' => $label,
                 'visibility' => $profile->visibilityFor($key)->value,
-                'editable' => ProfileSections::isItemSection($key),
+                'edit_url' => ProfileSections::editUrl($key),
             ])->values(),
             'visibilityOptions' => Visibility::options(),
             'countries' => Countries::getNames(),

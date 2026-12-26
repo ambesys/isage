@@ -7,10 +7,12 @@ use Modules\Identity\Events\IndividualRegistered;
 use Modules\Organizations\Events\OrganizationsMerged;
 use Modules\Profiles\Contracts\ClaimBadges;
 use Modules\Profiles\Contracts\ConnectionChecker;
+use Modules\Profiles\Contracts\ProfilePublications;
 use Modules\Profiles\Listeners\CreateProfileForNewMember;
 use Modules\Profiles\Listeners\MoveProfileItemsToMergedOrganization;
 use Modules\Profiles\Services\NoClaimBadges;
 use Modules\Profiles\Services\NoConnections;
+use Modules\Profiles\Services\NoPublications;
 use Modules\Profiles\Services\ProfilesPersonalData;
 use Modules\Shared\ModuleServiceProvider;
 
@@ -27,6 +29,8 @@ class ProfilesServiceProvider extends ModuleServiceProvider
         $this->app->bindIf(ConnectionChecker::class, NoConnections::class);
         // Replaced by the Verification module.
         $this->app->bindIf(ClaimBadges::class, NoClaimBadges::class);
+        // Replaced by the Publications module.
+        $this->app->bindIf(ProfilePublications::class, NoPublications::class);
         $this->app->tag([ProfilesPersonalData::class], 'personal-data');
     }
 
