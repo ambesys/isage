@@ -377,6 +377,10 @@ profile_section_visibility
 profile_contacts
   id PK · profile_id FK · type (email|phone|website|office) · value_encrypted · visibility · is_verified
 
+-- Built in story 10: profile_projects (title, role, organization, funder, dates, url, description),
+--   profile_patents (title, status applied|granted|ended, number, office, year, url),
+--   profile_supervised_theses (title, degree_level, role supervisor|co_supervisor, institution, year, is_current; never the student's name)
+
 academic_qualifications  (SD)
   id PK · ulid · user_id FK · degree_level (doctorate|masters|bachelors|diploma|other) · degree_name · field_of_study ?
   institution_id ? FK→organizations · institution_name_text ? · country_code ? · start_year ? · end_year ? · thesis_title ?
@@ -437,6 +441,7 @@ erDiagram
 -- Built in story 7 (2026-12-26), smaller than the plan below:
 --   publications         no soft delete; container and publisher as text; short_id in the address; licence only if Creative Commons;
 --                        is_retracted; source and synced_at instead of publication_sources
+--                        doi is null and source is 'member' when a member typed the details (story 10); only then url is used
 --   publication_authors  position, name, orcid. No profile_id: the link is in publication_claims
 --   publication_claims   publication_id, publication_author_id, user_id, status (self_reported|confirmed|disputed|rejected; the last two are hidden),
 --                        confirmed_author_id ? UQ (one confirmed member per author), note ?; UQ(publication_id, user_id)

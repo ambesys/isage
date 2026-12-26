@@ -6,12 +6,15 @@ use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Profiles\Models\AcademicQualification;
 use Modules\Profiles\Models\Award;
 use Modules\Profiles\Models\OrganizationAffiliation;
+use Modules\Profiles\Models\Patent;
 use Modules\Profiles\Models\ProfessionalCertification;
 use Modules\Profiles\Models\ProfessionalExperience;
 use Modules\Profiles\Models\ProfessionalMembership;
 use Modules\Profiles\Models\ProfileContact;
 use Modules\Profiles\Models\ProfileItem;
 use Modules\Profiles\Models\ProfileLink;
+use Modules\Profiles\Models\Project;
+use Modules\Profiles\Models\SupervisedThesis;
 use Modules\Shared\Enums\Visibility;
 
 /**
@@ -27,6 +30,9 @@ final class ProfileSections
         'roles' => 'Academic roles',
         'affiliations' => 'Current affiliations',
         'publications' => 'Publications',
+        'projects' => 'Research projects',
+        'patents' => 'Patents',
+        'theses' => 'Theses guided',
         'experience' => 'Experience',
         'qualifications' => 'Academic qualifications',
         'certifications' => 'Professional certifications',
@@ -128,6 +134,52 @@ final class ProfileSections
                     ['name' => 'start_year', 'type' => 'year', 'label' => 'Start year'],
                     ['name' => 'end_year', 'type' => 'year', 'label' => 'Completion year'],
                     ['name' => 'thesis_title', 'type' => 'text', 'label' => 'Thesis / dissertation title', 'max' => 500],
+                ],
+            ],
+            'projects' => [
+                'model' => Project::class,
+                'label' => 'Research project',
+                'help' => 'Add only what is public. Do not add confidential details of a project.',
+                'fields' => [
+                    ['name' => 'title', 'type' => 'text', 'label' => 'Title', 'required' => true, 'max' => 500],
+                    ['name' => 'role', 'type' => 'text', 'label' => 'Your role (e.g. Principal investigator)', 'max' => 150],
+                    ['name' => 'organization', 'type' => 'organization', 'label' => 'Institution', 'columns' => ['id' => 'organization_id', 'text' => 'organization_name_text']],
+                    ['name' => 'funder', 'type' => 'text', 'label' => 'Funded by', 'max' => 300],
+                    ['name' => 'start_date', 'label' => 'From'] + $months,
+                    ['name' => 'end_date', 'label' => 'Until'] + $months,
+                    ['name' => 'is_current', 'type' => 'checkbox', 'label' => 'Ongoing'],
+                    ['name' => 'url', 'type' => 'url', 'label' => 'Project page', 'max' => 500],
+                    ['name' => 'description', 'type' => 'textarea', 'label' => 'Description', 'max' => 2000],
+                ],
+            ],
+            'patents' => [
+                'model' => Patent::class,
+                'label' => 'Patent',
+                'help' => 'Add a patent only after it was published. A public description of an unpublished invention can stop you from getting a patent.',
+                'fields' => [
+                    ['name' => 'title', 'type' => 'text', 'label' => 'Title', 'required' => true, 'max' => 500],
+                    ['name' => 'status', 'type' => 'select', 'label' => 'Status', 'required' => true, 'options' => [
+                        'applied' => 'Applied for', 'granted' => 'Granted', 'ended' => 'No longer in force',
+                    ]],
+                    ['name' => 'number', 'type' => 'text', 'label' => 'Patent or application number', 'max' => 60],
+                    ['name' => 'office', 'type' => 'text', 'label' => 'Patent office (e.g. EPO, USPTO)', 'max' => 150],
+                    ['name' => 'year', 'type' => 'year', 'label' => 'Year'],
+                    ['name' => 'url', 'type' => 'url', 'label' => 'Page of the patent', 'max' => 500],
+                ],
+            ],
+            'theses' => [
+                'model' => SupervisedThesis::class,
+                'label' => 'Thesis guided',
+                'help' => "Please do not write the student's name. They have not agreed to be named on your profile.",
+                'fields' => [
+                    ['name' => 'title', 'type' => 'text', 'label' => 'Title of the thesis', 'required' => true, 'max' => 500],
+                    ['name' => 'degree_level', 'type' => 'select', 'label' => 'Level', 'required' => true, 'options' => [
+                        'doctorate' => 'Doctorate', 'masters' => "Master's", 'bachelors' => "Bachelor's", 'other' => 'Other',
+                    ]],
+                    ['name' => 'role', 'type' => 'select', 'label' => 'Your role', 'required' => true, 'options' => ['supervisor' => 'Supervisor', 'co_supervisor' => 'Co-supervisor']],
+                    ['name' => 'institution', 'type' => 'organization', 'label' => 'Institution', 'columns' => ['id' => 'institution_id', 'text' => 'institution_name_text']],
+                    ['name' => 'year', 'type' => 'year', 'label' => 'Year completed'],
+                    ['name' => 'is_current', 'type' => 'checkbox', 'label' => 'In progress'],
                 ],
             ],
             'certifications' => [

@@ -187,6 +187,34 @@ class ProfileItems
                     'body' => $v('thesis_title') ? 'Thesis: '.$v('thesis_title') : null,
                 ];
             })(),
+            'projects' => (function () use ($v, $period, $org) {
+                $o = $org('organization_id', 'organization_name_text');
+
+                return [
+                    'title' => $v('title'),
+                    'subtitle' => implode(', ', array_filter([$v('role'), ($o ? $o->official_name : null) ?? $v('organization_name_text')])) ?: null,
+                    'meta' => implode(' · ', array_filter([$v('funder') ? 'Funded by '.$v('funder') : null, $period($v('start_date'), $v('end_date'), (bool) $v('is_current'))])) ?: null,
+                    'linked_org' => $o && $o->isPublic() ? ['name' => $o->official_name, 'slug' => $o->slug] : null,
+                    'url' => $v('url'),
+                    'body' => $v('description'),
+                ];
+            })(),
+            'patents' => [
+                'title' => $v('title'),
+                'subtitle' => implode(' ', array_filter([$v('office'), $v('number')])) ?: null,
+                'meta' => implode(' · ', array_filter([$this->option($section, 'status', $v('status')), $v('year')])),
+                'url' => $v('url'),
+            ],
+            'theses' => (function () use ($v, $org, $section) {
+                $o = $org('institution_id', 'institution_name_text');
+
+                return [
+                    'title' => $v('title'),
+                    'subtitle' => ($o ? $o->official_name : null) ?? $v('institution_name_text'),
+                    'meta' => implode(' · ', array_filter([$this->option($section, 'degree_level', $v('degree_level')), $this->option($section, 'role', $v('role')), $v('is_current') ? 'In progress' : $v('year')])),
+                    'linked_org' => $o && $o->isPublic() ? ['name' => $o->official_name, 'slug' => $o->slug] : null,
+                ];
+            })(),
             'certifications' => ['title' => $v('name'), 'subtitle' => $v('issuer'), 'meta' => $v('issued_on')?->format('M Y'), 'url' => $v('credential_url')],
             'awards' => ['title' => $v('title'), 'subtitle' => $v('awarding_body'), 'meta' => $v('year') ? (string) $v('year') : null, 'body' => $v('description')],
             'memberships' => ['title' => $v('body_name'), 'subtitle' => $v('membership_role'), 'meta' => $v('since_year') ? 'Since '.$v('since_year') : null],
@@ -198,6 +226,11 @@ class ProfileItems
             'contact' => ['title' => $v('value'), 'subtitle' => ['email' => 'E-mail', 'phone' => 'Phone', 'office' => 'Office'][$v('type')] ?? $v('type'), 'meta' => null],
             default => ['title' => '', 'subtitle' => null, 'meta' => null],
         };
+    }
+
+    private function option(string $section, string $field, ?string $value): ?string
+    {
+        return array_column(ProfileSections::items()[$section]['fields'], 'options', 'name')[$field][$value] ?? null;
     }
 
     /**

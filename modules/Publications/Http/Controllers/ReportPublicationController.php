@@ -24,7 +24,7 @@ class ReportPublicationController
         $visible = $this->visible($request, $publication);
 
         return Inertia::render('App/Publications/Report', [
-            'publication' => ['id' => $publication->short_id, 'title' => $publication->title, 'url' => $publication->publicUrl(), 'source' => $publication->source],
+            'publication' => ['id' => $publication->short_id, 'title' => $publication->title, 'url' => $publication->publicUrl(), 'source' => $publication->isTyped() ? null : $publication->source],
             'kinds' => collect(PublicationReport::KINDS)->map(fn (string $label, string $value) => ['value' => $value, 'label' => $label])->values(),
             'members' => $visible->where('user_id', '!=', $request->user()->id)->map(fn (PublicationClaim $c) => ['value' => $c->ulid, 'label' => $c->profile->display_name.' (listed as '.$c->author->name.')'])->values(),
         ]);

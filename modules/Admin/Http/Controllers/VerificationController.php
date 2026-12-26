@@ -344,7 +344,8 @@ class VerificationController
 
         return [
             'title' => $entry->publication->title,
-            'url' => $entry->publication->doiUrl(),
+            'url' => $entry->publication->link(),
+            'typed' => $entry->publication->isTyped(),
             'listed_as' => $entry->author->name,
             'publisher_orcid' => $entry->author->orcid,
             'member_orcid' => LinkedIdentifier::query()->where('user_id', $entry->user_id)->where('type', 'orcid')->value('value'),

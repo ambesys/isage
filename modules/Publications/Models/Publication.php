@@ -12,13 +12,15 @@ use Modules\Integrations\Support\Doi;
 use Modules\Shared\Concerns\HasPublicUlid;
 
 /**
- * One scholarly work, identified by its DOI. Details come from a registry.
+ * One scholarly work. With a DOI, the details come from a registry. Without
+ * one, a member typed them, and the record belongs to that member alone.
  *
  * @property int $id
  * @property string $ulid
  * @property string $short_id
  * @property string $slug
- * @property string $doi
+ * @property string|null $doi
+ * @property string|null $url
  * @property string $source
  * @property string $type
  * @property string $title
@@ -46,8 +48,11 @@ class Publication extends Model
         'dataset' => 'Dataset', 'software' => 'Software', 'other' => 'Other publication',
     ];
 
+    /** The source of records that a member typed. */
+    public const TYPED = 'member';
+
     protected $fillable = [
-        'slug', 'doi', 'source', 'type', 'title', 'container', 'publisher', 'year', 'published_on', 'volume', 'issue', 'pages',
+        'slug', 'doi', 'url', 'source', 'type', 'title', 'container', 'publisher', 'year', 'published_on', 'volume', 'issue', 'pages',
         'language', 'license', 'license_url', 'is_retracted', 'role', 'synced_at',
     ];
 
@@ -84,9 +89,25 @@ class Publication extends Model
         return self::TYPES[$this->type] ?? self::TYPES['other'];
     }
 
-    public function doiUrl(): string
+    public function isTyped(): bool
     {
-        return Doi::url($this->doi);
+        return $this->doi === null;
+    }
+
+    public function doiUrl(): ?string
+    {
+        return $this->doi === null ? null : Doi::url($this->doi);
+    }
+
+    /** Where to read it. A typed record may have no address. */
+    public function link(): ?string
+    {
+        return $this->doiUrl() ?? $this->url;
+    }
+
+    public static function slugFor(string $title): string
+    {
+        return Str::slug(Str::words($title, 12, '')) ?: 'publication';
     }
 
     public function publicUrl(): string

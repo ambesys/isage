@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Event;
 use Modules\Organizations\Events\OrganizationClaimSubmitted;
 use Modules\Organizations\Events\OrganizationsMerged;
 use Modules\Profiles\Contracts\ClaimBadges;
+use Modules\Publications\Events\PublicationRewritten;
 use Modules\Publications\Models\PublicationClaim;
 use Modules\Shared\ModuleServiceProvider;
 use Modules\Verification\Console\MaintainVerification;
@@ -35,6 +36,7 @@ class VerificationServiceProvider extends ModuleServiceProvider
         Event::listen(OrganizationsMerged::class, MoveVerificationToMergedOrganization::class);
 
         PublicationClaim::deleting(fn (PublicationClaim $claim) => app(CloseAuthorshipChecks::class)->handle($claim));
+        Event::listen(PublicationRewritten::class, fn (PublicationRewritten $event) => app(CloseAuthorshipChecks::class)->handle($event->claim));
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('verification:maintain')->dailyAt('03:15')->withoutOverlapping();

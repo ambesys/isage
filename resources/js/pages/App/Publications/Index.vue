@@ -83,6 +83,7 @@ const remove = (p) => confirm(`Remove "${p.title}" from your profile?`) && route
                     <button class="btn-secondary" :disabled="state === 'loading' || !doi.trim()">{{ state === 'loading' ? 'Looking…' : 'Find publication' }}</button>
                 </form>
                 <p v-if="messages[state]" class="text-sm" :class="{ 'text-bad': state === 'invalid' }" role="status">{{ messages[state] }}</p>
+                <p v-if="!found" class="text-sm">No DOI? <Link href="/app/publications/manual" class="text-brand underline">Type the details yourself</Link></p>
 
                 <form v-if="found" class="space-y-4 border-t border-line pt-5" @submit.prevent="save">
                     <div class="break-words">
@@ -142,7 +143,10 @@ const remove = (p) => confirm(`Remove "${p.title}" from your profile?`) && route
                         <p v-if="p.status === 'rejected'" class="mt-1 text-sm text-warn">Hidden by our staff. {{ p.note }}</p>
                         <p v-if="p.status !== 'confirmed'" class="mt-1 text-sm"><Link :href="`/app/verification/new?type=authorship&target=${p.ulid}`" class="text-brand underline">Ask us to check that you are the author<span class="sr-only"> of {{ p.title }}</span></Link></p>
                     </div>
-                    <button v-if="p.status !== 'rejected'" type="button" class="shrink-0 text-sm text-bad underline" @click="remove(p)">Remove<span class="sr-only"> {{ p.title }}</span></button>
+                    <div class="flex shrink-0 gap-3 text-sm">
+                        <Link v-if="p.typed && p.status !== 'confirmed'" :href="`/app/publications/${p.ulid}/edit`" class="text-brand underline">Edit<span class="sr-only"> {{ p.title }}</span></Link>
+                        <button v-if="p.status !== 'rejected'" type="button" class="text-bad underline" @click="remove(p)">Remove<span class="sr-only"> {{ p.title }}</span></button>
+                    </div>
                 </li>
             </ul>
             <EmptyState v-else text="No publications on your profile yet." />
@@ -152,7 +156,7 @@ const remove = (p) => confirm(`Remove "${p.title}" from your profile?`) && route
             <InfoCard title="How this works"><p>We take the details from Crossref or DataCite, so you do not have to type them. You choose which author you are.</p><p>We do not copy the abstract or the full text. Your publication page links to the publisher.</p></InfoCard>
             <InfoCard title="Self-reported or confirmed?"><p>Everything you add is self-reported. If you ask, our staff check that you are the author. Only one member can be confirmed for each author.</p></InfoCard>
             <InfoCard title="Who sees this"><p><strong class="text-ink">{{ visibility }}</strong> · <a href="/app/profile#h-sections" class="text-brand underline">Change</a></p></InfoCard>
-            <InfoCard title="No DOI?"><p>For now you can only add publications that have a DOI.</p></InfoCard>
+            <InfoCard title="No DOI?"><p>Many theses, reports and older books have none. <Link href="/app/publications/manual" class="text-brand underline">Type the details yourself</Link>.</p></InfoCard>
         </template>
     </AppLayout>
 </template>

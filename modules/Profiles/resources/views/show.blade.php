@@ -67,7 +67,7 @@
                             @foreach ($section['items'] as $item)
                                 <li class="flex flex-col gap-2 py-4 last:pb-0 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
                                     <div class="min-w-0 break-words">
-                                        <p class="font-semibold">@if (! empty($item['page_url']))<a href="{{ $item['page_url'] }}" class="hover:underline">{{ $item['title'] }}</a>@else{{ $item['title'] }}@endif</p>
+                                        <p class="font-semibold">@if (! empty($item['page_url']))<a href="{{ $item['page_url'] }}" class="hover:underline">{{ $item['title'] }}</a>@elseif (! empty($item['url']))<a href="{{ $item['url'] }}" rel="nofollow ugc noopener" class="hover:underline">{{ $item['title'] }}</a>@else{{ $item['title'] }}@endif</p>
                                         @if (! empty($item['warning']))<p class="text-sm font-semibold text-bad">{{ $item['warning'] }}</p>@endif
                                         @if (! empty($item['linked_org']))
                                             <p class="text-sm text-ink-muted"><a href="{{ route('organizations.show', $item['linked_org']['slug']) }}" class="text-brand underline">{{ $item['subtitle'] }}</a></p>

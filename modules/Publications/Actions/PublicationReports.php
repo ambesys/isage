@@ -51,6 +51,9 @@ class PublicationReports
             $this->guard($report, $staff);
             Publication::query()->lockForUpdate()->findOrFail($report->publication_id);
             $claim = PublicationClaim::query()->with('user')->find($report->publication_claim_id);
+            if ($claim === null && $report->publication->isTyped()) {
+                $claim = PublicationClaim::query()->with('user')->where('publication_id', $report->publication_id)->sole(); // whoever typed the wrong details
+            }
             if ($claim === null) {
                 throw ValidationException::withMessages(['report' => 'This report is not about a member.']);
             }
@@ -62,7 +65,7 @@ class PublicationReports
             $this->decide($report, $staff, 'resolved', 'We hid the entry.');
             $claim->user->notify(new PlatformNotice('verification_update', 'A publication on your profile was hidden', [
                 'Our staff hid "'.$report->publication->title.'" on your profile. Reason: '.$note,
-                'If this is your work, ask us to check it.',
+                $report->publication->isTyped() ? 'Correct the details if they are wrong. Then ask us to check it.' : 'If this is your work, ask us to check it.',
             ], 'Open publications', route('app.publications.index')));
         });
     }

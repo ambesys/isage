@@ -4,7 +4,6 @@ namespace Modules\Publications\Actions;
 
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Models\User;
 use Modules\Integrations\Registries\PublicationRegistry;
@@ -72,6 +71,9 @@ class ManagePublications
     /** Reads the details from the registry again. The author list stays, because claims point into it. */
     public function refresh(Publication $publication): void
     {
+        if ($publication->doi === null) {
+            $this->fail('A member typed these details, so no registry can update them.');
+        }
         try {
             $record = $this->registry->find($publication->doi, fresh: true) ?? $this->fail('The registry no longer has this DOI.');
         } catch (RegistryUnavailable) {
@@ -87,7 +89,7 @@ class ManagePublications
      */
     private function details(array $record): array
     {
-        return collect($record)->except(['authors', 'role'])->all() + ['slug' => Str::slug(Str::words($record['title'], 12, '')) ?: 'publication', 'synced_at' => now()];
+        return collect($record)->except(['authors', 'role'])->all() + ['slug' => Publication::slugFor($record['title']), 'synced_at' => now()];
     }
 
     /** @param array<string, mixed> $record */

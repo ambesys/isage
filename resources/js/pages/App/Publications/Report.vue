@@ -22,7 +22,7 @@ const send = () => form.post(`/app/publications/${props.publication.id}/report`)
         </form>
         <template #aside>
             <InfoCard title="What happens next"><p>Our staff read your report and tell you the result. We do not tell the other member who sent it.</p></InfoCard>
-            <InfoCard title="Wrong details"><p>The details come from {{ publication.source }}. If they are wrong there, the publisher has to correct them.</p></InfoCard>
+            <InfoCard title="Wrong details"><p v-if="publication.source">The details come from {{ publication.source }}. If they are wrong there, the publisher has to correct them.</p><p v-else>A member typed these details, because the publication has no DOI. Our staff can hide it until they are right.</p></InfoCard>
         </template>
     </AppLayout>
 </template>

@@ -28,8 +28,8 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 6 | Journals and companies: lookups on demand, no bulk import | Merged |
 | 7 | Publications by DOI: metadata only | Merged |
 | 8 | Authorship: staff checks, one confirmed member per author, reports | Merged |
-| 9 | Subjects and suggestions | Built, in review |
-| 10 | More profile sections, and a form for publications without a DOI | |
+| 9 | Subjects and suggestions | Merged |
+| 10 | More profile sections, and a form for publications without a DOI | Built, in review |
 | 11 | ORCID connection, built but off (D8) | |
 
 - **Owner's choices:** an organization page is created when a member first picks the institution. Unclaimed pages are never indexed. Test data comes from a separate staging command.
@@ -58,6 +58,10 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 9, suggestions:** only works with the ORCID iD on the member's profile, only when the member asks, and only as a suggestion. Similar names are never suggested. "Not mine" is remembered.
 - **Story 9, limits:** OpenAlex is free up to about 1,000 searches a day without a key. We stop at 900 (`OPENALEX_PER_DAY`). **Before launch:** get a free key (`OPENALEX_API_KEY`) and raise the limit to 9,000.
 - **Story 9, left out:** subjects for organizations and journals, aliases, suggestions by name and institution, and topic pages (Phase 4).
+- **Story 10, sections:** research projects, patents and theses guided, each with its own visibility. They use the generic section editor. The thesis form has no field for the student and asks members not to name them. Merging two organizations moves projects and theses too.
+- **Story 10, no DOI:** at `/app/publications/manual` a member types the details. The record belongs to that member alone and says so. A DOI typed there is refused, so registry details are always preferred. The member can edit it until staff confirm the authorship; an edit ends an open check.
+- **Story 10, reports:** staff can hide a typed record with wrong details. The member can correct it and ask for a check.
+- **Story 10, left out:** co-authors listing the same typed record (each types their own), ISBN lookup, and joining a typed record to a DOI that appears later (remove it and add the DOI).
 - **Story 8, left out:** correcting details by hand (they come from the registry), changing the author list after import, and confirmation by a co-author.
 - **App shell:** wireframes and the four recommendations are confirmed. **Part 1:** width tokens, one top bar for the public site, member area and admin, phone tab bar, two-column public pages. **Part 2:** member home (three columns), one card per section on profiles and organization pages, member forms at 640 px beside a supporting panel.
 - **Backups:** every staging deploy backs up the database first (confirmed 2026-12-25).

@@ -70,7 +70,8 @@ class MemberPublications implements ProfilePublications
         return [
             'title' => $publication->title,
             'subtitle' => $publication->citationPlace(),
-            'meta' => implode(' · ', array_filter([$publication->year, $publication->typeLabel(), ($publication->role === 'editor' ? 'Editor: ' : 'Listed as ').$claim->author->name, $publication->license ? 'Open licence: '.$publication->license : null])),
+            'meta' => implode(' · ', array_filter([$publication->year, $publication->typeLabel(), ($publication->role === 'editor' ? 'Editor: ' : 'Listed as ').$claim->author->name, $publication->license ? 'Open licence: '.$publication->license : null, $publication->isTyped() ? 'Details typed by the member' : null])),
+            'typed' => $publication->isTyped(),
             'page_url' => $publication->publicUrl(),
             'warning' => $publication->is_retracted ? 'Retracted' : null,
             'badges' => $badges,

@@ -13,6 +13,8 @@ use Modules\Organizations\Models\Organization;
 use Modules\Profiles\Models\AcademicQualification;
 use Modules\Profiles\Models\OrganizationAffiliation;
 use Modules\Profiles\Models\ProfessionalExperience;
+use Modules\Profiles\Models\Project;
+use Modules\Profiles\Models\SupervisedThesis;
 
 /** Staff compare two pages of one institution, then merge them. */
 class MergeOrganizationsController
@@ -58,7 +60,9 @@ class MergeOrganizationsController
             'open_requests' => $o->claims()->where('status', 'submitted')->count(),
             'profile_entries' => OrganizationAffiliation::query()->where('organization_id', $o->id)->count()
                 + ProfessionalExperience::query()->where('organization_id', $o->id)->count()
-                + AcademicQualification::query()->where('institution_id', $o->id)->count(),
+                + AcademicQualification::query()->where('institution_id', $o->id)->count()
+                + Project::query()->where('organization_id', $o->id)->count()
+                + SupervisedThesis::query()->where('institution_id', $o->id)->count(),
         ];
     }
 }
