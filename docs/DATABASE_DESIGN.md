@@ -514,7 +514,7 @@ journal_publisher_links             -- history of journal ownership: journal_id,
 ## 7. Networking (Phase 5)
 
 ```
-follows                  follower_user_id FK, followee_type (user|organization|journal), followee_id, created_at; PK(follower, type, id)
+follows                  follower_id FK, user_id FK? or organization_id FK? (journals are organizations), created_at; UQ(follower,user), UQ(follower,organization)   (built)
 connection_requests      ulid, requester_id, recipient_id, message?, status (pending|accepted|declined|withdrawn|expired), timestamps; UQ(requester,recipient,status=pending) via app + IX
 connections              user_low_id, user_high_id (ordered pair), connected_at, source_request_id; PK(user_low_id,user_high_id)
 blocks                   blocker_id, blocked_id, created_at; PK(blocker_id, blocked_id)   (built)

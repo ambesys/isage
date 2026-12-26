@@ -120,8 +120,8 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 |---|---|---|
 | 1 | Blocking | Merged |
 | 2 | Reports and moderation: report button, staff queue, one appeal | In review |
-| 3 | Following members, institutions and journals | Next |
-| 4 | Connections; the "connections only" setting starts working | Planned |
+| 3 | Following members, institutions and journals | In review |
+| 4 | Connections; the "connections only" setting starts working | Next |
 | 5 | My network: requests, connections, following, blocked, notification choices | Planned |
 | 6 | Collaboration requests | Planned |
 | 7 | Replying to a collaboration request | Planned |
@@ -133,6 +133,8 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 2, fairness:** the member is told what was decided and why at `/app/decisions`, and can appeal each decision once, also while suspended. Nobody decides about themselves, about a member they reported or about an appeal against their own decision, unless no colleague could do it. The reported member never learns who reported them, and staff do not see that a case about themselves exists. A suspension from Admin → Members is now explained to the member and can be appealed too.
 - **Story 2, retention:** closed cases are deleted after two years, unless the profile is still hidden or the account still suspended (`moderation:purge`).
 - **Story 2, limits:** visitors without an account use the contact form. Only member profiles can be reported here; publications have their own reports, and organization pages use the contact form.
+- **Story 3:** a Follow button on profiles and on organization and journal pages, and `/app/network/following` with the lists. A member is told once in the app, not by e-mail, and sees who follows them. Organizations do not. No public counts. A block removes follows both ways. Followers move along when two organizations are merged.
+- **Story 3, limits:** following does not show news yet, such as new publications of the people someone follows.
 
 ## CI minutes (owner, 2026-12-26)
 

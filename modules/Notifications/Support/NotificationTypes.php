@@ -26,6 +26,7 @@ final class NotificationTypes
         'moderation_decision' => ['label' => 'Decisions by our staff about your profile or account', 'group' => 'Account', 'mail' => true, 'in_app' => true, 'required' => true],
         'report_result' => ['label' => 'Results of reports you sent', 'group' => 'Account', 'mail' => true, 'in_app' => true, 'required' => false],
         'moderation_queue' => ['label' => 'Members who were reported (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
+        'new_follower' => ['label' => 'Someone follows you', 'group' => 'Network', 'mail' => false, 'in_app' => true, 'required' => false],
         'data_import' => ['label' => 'Data imports and organization updates (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
     ];
 
