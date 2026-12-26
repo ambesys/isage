@@ -16,8 +16,8 @@ it('opens the connections and links to it from the main menu', function () {
 it('shows only the network choices, and saving them keeps the others', function () {
     $user = member();
     $this->actingAs($user)->put('/app/settings/notifications', ['preferences' => ['welcome' => ['mail' => false, 'in_app' => false]]])->assertSessionHasNoErrors();
-    $this->get('/app/network/notifications')->assertInertia(fn (AssertableInertia $p) => $p->component('App/Network/Notifications')->has('preferences', 3)
-        ->where('preferences', fn ($rows) => collect($rows)->pluck('type')->sort()->values()->all() === ['connection_accepted', 'connection_request', 'new_follower']));
+    $this->get('/app/network/notifications')->assertInertia(fn (AssertableInertia $p) => $p->component('App/Network/Notifications')->has('preferences', 4)
+        ->where('preferences', fn ($rows) => collect($rows)->pluck('type')->sort()->values()->all() === ['collaboration_check', 'connection_accepted', 'connection_request', 'new_follower']));
 
     $this->put('/app/settings/notifications', ['preferences' => ['connection_request' => ['mail' => false, 'in_app' => true]]])->assertSessionHasNoErrors();
     $this->get('/app/network/notifications')->assertInertia(fn (AssertableInertia $p) => $p->where('preferences', fn ($rows) => collect($rows)->firstWhere('type', 'connection_request')['mail'] === false));

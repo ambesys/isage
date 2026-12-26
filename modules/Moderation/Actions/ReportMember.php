@@ -18,9 +18,10 @@ class ReportMember
 {
     public function __construct(private readonly ProfileVisibility $visibility) {}
 
-    public function handle(User $reporter, IndividualProfile $profile, ViewerContext $viewer, string $reason, string $details): void
+    /** @param array{title: string, text: string}|null $post when the report is about something the member wrote */
+    public function handle(User $reporter, IndividualProfile $profile, ViewerContext $viewer, string $reason, string $details, ?array $post = null): void
     {
-        $new = DB::transaction(function () use ($reporter, $profile, $viewer, $reason, $details): ?ModerationCase {
+        $new = DB::transaction(function () use ($reporter, $profile, $viewer, $reason, $details, $post): ?ModerationCase {
             User::query()->lockForUpdate()->findOrFail($profile->user_id); // two reports at once must share one case
             $case = ModerationCase::query()->where('user_id', $profile->user_id)->where('status', 'open')->first();
             if ($case?->reports()->where('reporter_id', $reporter->id)->exists()) {
@@ -31,7 +32,7 @@ class ReportMember
             $case ??= new ModerationCase(['user_id' => $profile->user_id]);
             $case->is_urgent = $case->is_urgent || in_array($reason, Reasons::URGENT, true);
             $case->save();
-            $case->reports()->create(['reporter_id' => $reporter->id, 'reason' => $reason, 'details' => $details, 'snapshot' => $this->snapshot($viewer, $profile)]);
+            $case->reports()->create(['reporter_id' => $reporter->id, 'reason' => $reason, 'details' => $details, 'snapshot' => $this->snapshot($viewer, $profile) + ($post === null ? [] : ['post' => ['title' => $post['title'], 'text' => $post['text']]])]);
 
             return $opened ? $case : null;
         });

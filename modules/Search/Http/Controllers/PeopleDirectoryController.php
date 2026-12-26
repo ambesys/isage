@@ -9,7 +9,7 @@ use Modules\Identity\Enums\RoleGroup;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Integrations\Models\SubjectArea;
 use Modules\Organizations\Models\Organization;
-use Modules\Search\Http\Support\DirectoryInput;
+use Modules\Platform\Http\Support\DirectoryInput;
 use Modules\Search\Services\DirectoryFilters;
 use Modules\Search\Services\PersonCards;
 use Modules\Search\Services\Search;
