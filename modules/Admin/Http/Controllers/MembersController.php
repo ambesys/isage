@@ -8,10 +8,10 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
-use Modules\Identity\Actions\ChangeAccountStatus;
 use Modules\Identity\Database\Seeders\StaffRolesSeeder;
 use Modules\Identity\Enums\AccountStatus;
 use Modules\Identity\Models\User;
+use Modules\Moderation\Actions\DecideCases;
 use Modules\Platform\Models\AuditLog;
 use Modules\Platform\Services\Audit;
 use Modules\Profiles\Models\IndividualProfile;
@@ -92,7 +92,7 @@ class MembersController
         ]);
     }
 
-    public function updateStatus(Request $request, User $user, ChangeAccountStatus $changer): RedirectResponse
+    public function updateStatus(Request $request, User $user, DecideCases $cases): RedirectResponse
     {
         Gate::authorize('members.suspend');
         $data = $request->validate([
@@ -100,7 +100,11 @@ class MembersController
             'reason' => ['required', 'string', 'min:5', 'max:1000'],
         ]);
 
-        $changer->handle($user, AccountStatus::from($data['status']), $data['reason'], $request->user());
+        match (AccountStatus::from($data['status'])) {
+            $user->status => null,
+            AccountStatus::Suspended => $cases->suspend($user, $request->user(), $data['reason']),
+            default => $cases->restore($user, $request->user(), $data['reason']),
+        };
 
         return back()->with('success', $data['status'] === 'suspended' ? 'Account suspended.' : 'Account restored.');
     }

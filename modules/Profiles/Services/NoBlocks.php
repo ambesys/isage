@@ -11,4 +11,9 @@ class NoBlocks implements BlockChecker
     {
         return [];
     }
+
+    public function has(int $blockerId, int $blockedId): bool
+    {
+        return false;
+    }
 }

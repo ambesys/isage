@@ -8,13 +8,13 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Suspended accounts are read-only (docs/NAVIGATION_AND_PERMISSIONS.md §7):
- * they can sign in, read their own data and sign out, but cannot create or
+ * they can sign in, read and download their own data, appeal and sign out, but cannot create or
  * change anything.
  */
 class EnsureAccountActive
 {
     /** Routes a suspended member may still POST to. */
-    private const ALLOWED_WHILE_SUSPENDED = ['logout'];
+    private const ALLOWED_WHILE_SUSPENDED = ['logout', 'app.settings.data.export', 'app.decisions.appeal'];
 
     public function handle(Request $request, Closure $next): Response
     {

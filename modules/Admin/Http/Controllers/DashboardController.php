@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Identity\Models\User;
+use Modules\Moderation\Models\ModerationCase;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationClaim;
 use Modules\Platform\Models\AuditLog;
@@ -36,6 +37,7 @@ class DashboardController
                 'organizations_active' => Organization::query()->claimed()->where('status', 'active')->count(),
                 'claims_pending' => OrganizationClaim::query()->where('status', 'submitted')->count(),
                 'publication_reports' => PublicationReport::query()->where('status', 'open')->count(),
+                'moderation_open' => ModerationCase::query()->where('status', 'open')->orWhereHas('appeal', fn ($q) => $q->where('status', 'open'))->count(),
                 'support_open' => SupportTicket::query()->where('status', 'open')->count(),
             ],
             'byRoleGroup' => $byGroup,

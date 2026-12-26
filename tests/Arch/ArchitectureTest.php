@@ -10,7 +10,7 @@ arch('php preset: no debugging helpers or legacy functions')->preset()->php();
 
 arch('security preset')->preset()->security()->ignoring('Modules\Platform\Services\ColorContrast');
 
-$modules = ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations', 'Profiles', 'Networking', 'Membership', 'Verification', 'Search', 'Admin'];
+$modules = ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations', 'Profiles', 'Moderation', 'Networking', 'Membership', 'Verification', 'Search', 'Admin'];
 
 // module => modules it may use (besides itself)
 $allowed = [
@@ -24,9 +24,10 @@ $allowed = [
     'Membership' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations'],
     'Verification' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations', 'Profiles', 'Publications'],
     'Publications' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations', 'Profiles'],
+    'Moderation' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Profiles'],
     'Networking' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations', 'Profiles'],
     'Search' => ['Shared', 'Platform', 'Identity', 'Integrations', 'Organizations', 'Profiles', 'Publications', 'Membership'],
-    'Admin' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations', 'Profiles', 'Publications', 'Networking', 'Membership', 'Verification', 'Search'],
+    'Admin' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations', 'Profiles', 'Publications', 'Moderation', 'Networking', 'Membership', 'Verification', 'Search'],
 ];
 
 foreach ($allowed as $module => $deps) {

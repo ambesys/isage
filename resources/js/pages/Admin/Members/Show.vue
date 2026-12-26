@@ -26,7 +26,7 @@ const opt = { preserveScroll: true };
             <div class="space-y-6">
                 <form v-if="can.suspend" class="card space-y-3" @submit.prevent="status.put(`/admin/members/${member.ulid}/status`, opt)">
                     <h2 class="text-lg font-semibold">{{ member.status === 'suspended' ? 'Restore account' : 'Suspend account' }}</h2>
-                    <Field v-model="status.reason" type="textarea" label="Reason (recorded in the audit log)" required :error="status.errors.reason || status.errors.status" />
+                    <Field v-model="status.reason" type="textarea" label="Reason (sent to the member and kept in the audit log)" required :maxlength="1000" :error="status.errors.reason || status.errors.status || status.errors.case" />
                     <button class="btn-primary" :class="member.status !== 'suspended' && 'bg-bad'" :disabled="status.processing">{{ member.status === 'suspended' ? 'Restore' : 'Suspend' }}</button>
                 </form>
                 <form v-if="can.manageStaff" class="card" @submit.prevent="staff.put(`/admin/members/${member.ulid}/staff-roles`, opt)">

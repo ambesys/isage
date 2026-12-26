@@ -18,7 +18,7 @@ const brandName = computed(() => page.props.platform.settings.brand.name);
             <p class="container-page py-3 text-sm text-warn">Your account is scheduled for deletion. You can still cancel this on the <a href="/app/settings/data" class="underline">Your data</a> page.</p>
         </div>
         <div v-else-if="auth && !auth.active" role="alert" class="border-b border-bad bg-paper">
-            <p class="container-page py-3 text-sm text-bad">Your account is restricted. You can view your information but cannot make changes. Please contact support.</p>
+            <p class="container-page py-3 text-sm text-bad">Your account is restricted. You can view your information but cannot make changes. <a href="/app/decisions" class="underline">See why, and how to appeal</a>.</p>
         </div>
         <main id="main" class="container-page py-8 pb-28 lg:pb-12">
             <h1 class="mb-6 text-3xl font-semibold">{{ title }}</h1>
