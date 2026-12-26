@@ -5,6 +5,7 @@ namespace Modules\Verification\Services;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Modules\Identity\Models\User;
+use Modules\Organizations\Domains\AffiliationDomains;
 use Modules\Organizations\Models\Organization;
 use Modules\Profiles\Models\OrganizationAffiliation;
 use Modules\Profiles\Models\ProfileItem;
@@ -16,7 +17,7 @@ use Modules\Verification\Enums\ClaimType;
  */
 class ClaimTargets
 {
-    public function __construct(private readonly ProfileItems $items) {}
+    public function __construct(private readonly ProfileItems $items, private readonly AffiliationDomains $domains) {}
 
     /** @return array<string, array<int, array<string, mixed>>> claim type => items */
     public function forUser(User $user): array
@@ -67,7 +68,7 @@ class ClaimTargets
             'label' => $this->summary($type, $item),
             'organization' => $org && $org->isPublic() ? [
                 'name' => $org->official_name,
-                'verified' => $org->verification_status === 'verified',
+                'domains' => $type === ClaimType::Affiliation ? array_slice($this->domains->accepted($org), 0, 5) : [],
                 'has_representatives' => $org->representatives()->whereIn('role', ['owner', 'admin'])->where('user_id', '!=', $item->user_id)->exists(),
             ] : null,
         ];

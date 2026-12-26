@@ -24,7 +24,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 3a | Linked identifiers for people: 11 types, check digits, visibility per link; replaces `profile_links` | Merged |
 | 3b | Linked identifiers for organizations: ROR, ISSN, ISNI, Wikidata, LEI, Crossref; one owner and the staff review queue | Live on staging |
 | 4 | Claim an existing organization, and merge duplicate pages | Built, in review |
-| 5 | Work email for institutions that have not joined | |
+| 5 | Work email for institutions that have not joined | Built, in review |
 | 6 | Journals and companies: lookups on demand, no bulk import | |
 | 7 | Publications by DOI: metadata only | |
 | 8 | Authorship | |
@@ -41,6 +41,8 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Left for later in 1b's area:** the live ROR API for an ID missing from our copy, because nobody can enter a ROR ID by hand until story 3 or 4.
 - **Story 4, claiming:** any public page without an owner can be claimed, also an institution that only ROR knows. The page stays as it is, and the member gets no control, until staff approve. Only one request per page can be approved; the owner invites the others. Withdrawing a request now also closes the organization claim, so the member can ask again.
 - **Story 4, merging** (owner, 2026-12-25): Admin → Organizations → Merge. The kept page keeps its own details; everything else moves, old addresses redirect, and the duplicate is soft-deleted. Refused when ROR has an active record for each. The second membership is closed and its public ID never reused. A registration awaiting review can be merged into an existing page and becomes a request for that page. There is no undo.
+- **Story 5:** a work email works for any institution chosen from the list. Accepted domains come from ROR, from verified representatives, or from staff. If none matches but the address fits the institution's website, staff check that domain once in Admin → Organizations → E-mail domains, and the members who asked are told. Nobody gains control of a page this way.
+- **Public Suffix List:** an unchanged copy (MPL 2.0, version 2026-12-23) is in `modules/Organizations/resources/data`. Replace the file from publicsuffix.org about once a year. Checked against ROR v2.17: of 49,609 domains, 7 are registry suffixes (such as `gov.uk`) and are refused.
 - **App shell:** wireframes and the four recommendations are confirmed. **Part 1:** width tokens, one top bar for the public site, member area and admin, phone tab bar, two-column public pages. **Part 2:** member home (three columns), one card per section on profiles and organization pages, member forms at 640 px beside a supporting panel.
 - **Backups:** every staging deploy backs up the database first (confirmed 2026-12-25).
 
@@ -89,7 +91,6 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 - **People** store country and city only. The region field goes.
 - **IP addresses:** 30 days in web server logs, 90 days as keyed hashes in the app.
 - **Built (2026-12-25):** badge wording (PR #11), region field removed and country pre-fill (PR #12), IP hashes deleted after 90 days (PR #10).
-- **Still to build (Phase 3):** work email for institutions that have not joined. `WorkEmailVerification` still requires a verified organization.
 - **App shell wireframes** are in `docs/design/wireframes/`. Confirmed by the owner on 2026-12-25.
 
 ## Plan re-review and approvals (2026-12-25)

@@ -13,6 +13,7 @@ use Modules\Notifications\Notifications\PlatformNotice;
 use Modules\Organizations\Enums\OrganizationStatus;
 use Modules\Organizations\Enums\OrgRole;
 use Modules\Organizations\Events\OrganizationsMerged;
+use Modules\Organizations\Models\AffiliationDomain;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationDepartment;
 use Modules\Organizations\Models\OrganizationMember;
@@ -72,6 +73,7 @@ class MergeOrganizations
                 'departments' => $this->moveDepartments($kept, $duplicate),
             ];
             $this->moveDomains($kept, $duplicate);
+            $this->moveAffiliationDomains($kept, $duplicate);
             $duplicate->invitations()->update(['organization_id' => $kept->id]);
             $duplicate->rorProposals()->where('status', 'pending')->update(['status' => 'superseded']);
             Organization::withTrashed()->where('parent_organization_id', $duplicate->id)->whereKeyNot($kept->id)->update(['parent_organization_id' => $kept->id]);
@@ -215,6 +217,18 @@ class MergeOrganizations
         }
 
         return $departments->count();
+    }
+
+    private function moveAffiliationDomains(Organization $kept, Organization $duplicate): void
+    {
+        foreach (AffiliationDomain::query()->where('organization_id', $duplicate->id)->get() as $domain) {
+            $own = AffiliationDomain::query()->where('organization_id', $kept->id)->where('domain', $domain->domain)->first();
+            if ($own === null) {
+                $domain->update(['organization_id' => $kept->id]);
+            } elseif ($own->status === 'pending') {
+                $own->requesters()->syncWithoutDetaching($domain->requesters()->pluck('users.id')->all());
+            }
+        }
     }
 
     private function moveDomains(Organization $kept, Organization $duplicate): void

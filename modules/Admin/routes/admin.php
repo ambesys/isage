@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Admin\Http\Controllers\AuditController;
 use Modules\Admin\Http\Controllers\DashboardController;
+use Modules\Admin\Http\Controllers\EmailDomainsController;
 use Modules\Admin\Http\Controllers\IdentifiersController;
 use Modules\Admin\Http\Controllers\MembersController;
 use Modules\Admin\Http\Controllers\MembershipsController;
@@ -42,6 +43,12 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
     Route::get('/organizations', [OrganizationsController::class, 'index'])->middleware('can:organizations.manage')->name('organizations.index');
     Route::get('/organizations/{organization}/merge', [MergeOrganizationsController::class, 'show'])->middleware('can:organizations.manage')->name('organizations.merge');
     Route::post('/organizations/{organization}/merge', [MergeOrganizationsController::class, 'store'])->middleware('can:organizations.manage')->name('organizations.merge.store');
+    Route::middleware('can:organizations.manage')->prefix('/organizations/email-domains')->name('email-domains.')->group(function () {
+        Route::get('/', [EmailDomainsController::class, 'index'])->name('index');
+        Route::post('/{domain}/approve', [EmailDomainsController::class, 'approve'])->name('approve');
+        Route::post('/{domain}/decline', [EmailDomainsController::class, 'decline'])->name('decline');
+        Route::post('/{domain}/withdraw', [EmailDomainsController::class, 'withdraw'])->name('withdraw');
+    });
     Route::get('/organizations/ror-updates', [RorUpdatesController::class, 'index'])->middleware('can:organizations.manage')->name('ror-updates.index');
     Route::post('/organizations/ror-updates/{proposal}', [RorUpdatesController::class, 'decide'])->middleware('can:organizations.manage')->name('ror-updates.decide');
 
