@@ -25,7 +25,7 @@ sudo isage-check                                  # after any server change
 sudo isage-dc exec -T -e HOME=/tmp app php /var/www/isage.org/current/artisan about
 ```
 
-**Test accounts** (made-up members and organizations, staging only). Prints a new password each time; it is not stored anywhere else. Before staging sends real email, stop mail to `@example.test`, because every message would bounce:
+**Test accounts** (made-up members and organizations, staging only). Prints a new password each time; it is not stored anywhere else. Mail to their `@example.test` addresses is never sent:
 
 ```bash
 sudo isage-dc exec -T -e HOME=/tmp app php /var/www/isage.org/current/artisan staging:test-data
