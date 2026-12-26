@@ -14,3 +14,4 @@ parameters:
         - modules/Organizations/Database/Migrations
         - modules/Profiles/Database/Migrations
         - modules/Publications/Database/Migrations
+        - modules/Search/Database/Migrations

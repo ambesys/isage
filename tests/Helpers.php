@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Modules\Identity\Models\AcademicRole;
@@ -129,4 +130,14 @@ function fakePdf(string $body = 'Appointment letter', string $name = 'letter.pdf
     file_put_contents($path, $pdf);
 
     return new UploadedFile($path, $name, 'application/pdf', null, true);
+}
+
+/** MySQL's full-text index only sees committed rows. The next test then starts from a fresh database. */
+function commitForSearch(): void
+{
+    if (DB::getDriverName() === 'mysql') {
+        DB::commit();
+        DB::beginTransaction();
+        RefreshDatabaseState::$migrated = false;
+    }
 }

@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
@@ -18,16 +17,6 @@ use Modules\Platform\Models\AuditLog;
 const ROR_A = 'https://ror.org/0testaa01';
 const ROR_B = 'https://ror.org/0testaa02';
 const ROR_C = 'https://ror.org/0testaa03';
-
-/** MySQL's full-text index only sees committed rows. The next test then starts from a fresh database. */
-function commitForSearch(): void
-{
-    if (DB::getDriverName() === 'mysql') {
-        DB::commit();
-        DB::beginTransaction();
-        RefreshDatabaseState::$migrated = false;
-    }
-}
 
 function pick(string $id = ROR_A): Organization
 {

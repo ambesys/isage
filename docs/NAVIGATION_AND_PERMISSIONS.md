@@ -16,8 +16,8 @@ Directories (index, filterable, paginated)          Detail pages (canonical)
 /educators                                           /profile/{username}
 /institutions                                        /organization/{slug}
   /universities  /colleges  /research-organizations  (curated filtered landing pages, own canonical)
-/journals                                            /journal/{slug}
-/publishers                                          /publisher/{slug}
+/journals                                            /organization/{slug}
+/publishers                                          /organization/{slug}
 /publications                                        /publication/{shortid}-{slug}
 /topics                                              /topics/{subject-slug}   (only when the topic has enough real members/content)
 /research-groups            (Phase 5b)               /research-groups/{slug}

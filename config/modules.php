@@ -9,6 +9,7 @@ use Modules\Organizations\OrganizationsServiceProvider;
 use Modules\Platform\PlatformServiceProvider;
 use Modules\Profiles\ProfilesServiceProvider;
 use Modules\Publications\PublicationsServiceProvider;
+use Modules\Search\SearchServiceProvider;
 use Modules\Verification\VerificationServiceProvider;
 
 /*
@@ -32,6 +33,7 @@ return [
         ProfilesServiceProvider::class,
         PublicationsServiceProvider::class,
         MembershipServiceProvider::class,
+        SearchServiceProvider::class,
         VerificationServiceProvider::class,
         AdminServiceProvider::class,
     ],

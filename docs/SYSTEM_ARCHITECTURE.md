@@ -61,7 +61,7 @@ modules/
   Verification/              # requests, claims, evidence, reviews, events (claim-specific)
   Publications/              # publications, authors, venues (journals/publishers), claims, corrections
   Integrations/              # provider adapters, tokens, sync jobs, logs
-  Search/                    # Scout config, search projections, global search
+  Search/                    # the search copy, its visibility rule and the engine interface
   Networking/                # follows, connections, blocks, collaboration requests, mentorship, messaging
   Community/                 # research groups, Q&A, discussions, votes, reports
   Events/                    # events, organizers, registrations
@@ -85,7 +85,7 @@ Each module contains `Models/`, `Actions/`, `Http/{Controllers,Requests,Resource
 - **Actions** (`IssueMembership`, `ApproveClaim`) are the single home for each business operation. Controllers, API and console all call the same action.
 - **Policies** for every model a user can touch. **Form Requests** for validation.
 - **Events** only where another module reacts (e.g. `MembershipActivated` → Notifications, Seo).
-- **No repository layer.** Eloquent + query scopes are enough. The Search module is the only place with an engine abstraction (Scout).
+- **No repository layer.** Eloquent + query scopes are enough. The Search module is the only place with an engine abstraction (`SearchEngine`).
 
 ## 3. Module dependency diagram
 
@@ -270,7 +270,7 @@ Verified against public sources on 2026-11-27. Re-verify exact minor versions on
 | Frontend (public) | **Blade** + small Vue islands (search autocomplete, follow button) | SSR without a Node runtime. |
 | CSS | **Tailwind CSS v4** (CSS-first `@theme` tokens) | One token file shared by Blade and Vue. |
 | Build | **Vite** (current major) + `laravel-vite-plugin` | |
-| Search | **Laravel Scout**: `database` engine first → **Meilisearch** later | Scout is the abstraction the PRD asks for (9.3). |
+| Search | MySQL full-text behind our own `SearchEngine` interface; **Meilisearch** possible later | Decided 2026-12-26. Scout indexes one text per record, but we need one per audience (guests, members), so nothing hidden can be found. |
 | PDF | **barryvdh/laravel-dompdf** (verify maintenance at install) | Pure PHP, no Chromium. Fits a modest VPS. Alternative: `spatie/laravel-pdf` with a Chromium driver if design needs exceed DomPDF. |
 | QR codes | **chillerlan/php-qrcode** or `endroid/qr-code` (SVG output) | Embedded as SVG in the PDF. |
 | Images | **intervention/image** v3 (GD driver) | Resize, strip EXIF, WebP. |

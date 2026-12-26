@@ -19,6 +19,7 @@ use Modules\Platform\Services\Audit;
 use Modules\Platform\Services\ImageUploader;
 use Modules\Platform\Services\Slugs;
 use Modules\Profiles\Contracts\ProfilePublications;
+use Modules\Profiles\Events\ProfileChanged;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\ProfileSectionVisibility;
 use Modules\Profiles\Models\ResearchInterest;
@@ -166,6 +167,7 @@ class ProfileController
             'subjects.*' => ['string', 'max:191'],
         ], ['subjects.max' => 'Choose up to '.ProfileSubjects::MAX.' subjects.']);
         ProfileSubjects::save($request->user()->id, $data['subjects']);
+        ProfileChanged::dispatch($request->user()->id);
 
         return back()->with('success', 'Subjects saved.');
     }
@@ -197,6 +199,7 @@ class ProfileController
         });
 
         $this->completeness->refresh($this->profile($request));
+        ProfileChanged::dispatch($user->id);
 
         return back()->with('success', 'Research interests saved.');
     }
@@ -213,6 +216,7 @@ class ProfileController
             abort_unless(ProfileSections::exists($section), 422);
             ProfileSectionVisibility::set($profile->id, $section, Visibility::from($visibility));
         }
+        ProfileChanged::dispatch($profile->user_id);
 
         return back()->with('success', 'Visibility settings saved.');
     }

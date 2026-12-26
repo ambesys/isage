@@ -36,10 +36,10 @@ class PublicationsPersonalData implements PersonalDataContributor
     {
         $publications = PublicationClaim::query()->where('user_id', $userId)->pluck('publication_id');
         $confirmed = PublicationClaim::query()->where('user_id', $userId)->whereNotNull('confirmed_author_id')->pluck('confirmed_author_id');
-        PublicationClaim::query()->where('user_id', $userId)->delete();
+        PublicationClaim::query()->where('user_id', $userId)->get()->each->delete(); // one by one, so search hears of it
         PublicationReport::query()->where('reporter_user_id', $userId)->delete();
         DB::table('publication_dismissals')->where('user_id', $userId)->delete();
         $confirmed->each(fn (int $authorId) => $this->authorship->release($authorId));
-        Publication::query()->whereIn('id', $publications)->whereDoesntHave('claims')->delete();
+        Publication::query()->whereIn('id', $publications)->whereDoesntHave('claims')->get()->each->delete();
     }
 }
