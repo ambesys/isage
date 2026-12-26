@@ -55,6 +55,22 @@
                     </ul>
                 </section>
             @endif
+
+            @if ($people)
+                <section class="card" aria-labelledby="people">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2">
+                        <h2 id="people" class="text-xl font-semibold">People</h2>
+                        <a href="{{ $people['url'] }}" rel="nofollow" class="text-sm text-brand underline">{{ $people['total'] > count($people['people']) ? 'See all '.number_format($people['total']) : 'Search these people' }}</a>
+                    </div>
+                    <p class="mt-1 text-sm text-ink-muted">Members who say that they work or study here now.</p>
+                    <ul class="mt-4 grid gap-4 sm:grid-cols-2">
+                        @foreach ($people['people'] as $person)
+                            <li class="min-w-0 break-words text-sm"><a href="{{ $person['url'] }}" class="font-semibold text-brand underline">{{ $person['name'] }}</a>@if ($person['position'])<br>{{ $person['position'] }}@endif
+                                @if ($person['confirmed'])<br><span class="text-xs font-semibold text-ok">{{ $person['confirmed'] }}</span>@else<br><span class="text-xs text-ink-subtle">Self-reported</span>@endif</li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
         </div>
 
         <aside class="min-w-0 space-y-6">

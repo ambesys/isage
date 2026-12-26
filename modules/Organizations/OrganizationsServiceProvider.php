@@ -5,9 +5,11 @@ namespace Modules\Organizations;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
 use Modules\Organizations\Console\FollowUpRorUpdates;
+use Modules\Organizations\Contracts\OrganizationPeople;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Policies\OrganizationPolicy;
 use Modules\Organizations\Ror\FollowRorChanges;
+use Modules\Organizations\Services\NoOrganizationPeople;
 use Modules\Organizations\Services\OrganizationsPersonalData;
 use Modules\Shared\ModuleServiceProvider;
 
@@ -20,6 +22,8 @@ class OrganizationsServiceProvider extends ModuleServiceProvider
 
     public function register(): void
     {
+        // Replaced by the Search module.
+        $this->app->bindIf(OrganizationPeople::class, NoOrganizationPeople::class);
         $this->app->tag([OrganizationsPersonalData::class], 'personal-data');
         $this->app->tag([FollowRorChanges::class], 'ror-followers');
     }

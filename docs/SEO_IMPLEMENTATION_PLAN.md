@@ -27,7 +27,8 @@ Resolution order: per-entity override (`seo_metadata`) → entity-type builder (
 | Topic page | ≥ N public members or publications (admin threshold) | page returns 404 until then |
 | Research group / Q&A / discussion | public, approved, not reported, ≥ 1 answer (questions) | `noindex` |
 | Event / opportunity | approved, not expired. After expiry: stays 200 with "past" label, `noindex` after 90 days | |
-| Directory listing | page 1 of unfiltered + curated filtered landing pages (`/universities`, `/researchers?country=in` only if whitelisted) | arbitrary filter combinations: `noindex,follow`, canonical to base |
+| People directories | **not yet** (2026-12-26): they also list members without `indexing_opt_in`. Decide in Phase 4 story 6 | `noindex,follow` |
+| Other directory listings | page 1 of unfiltered + curated filtered landing pages (`/universities`, `/researchers?country=in` only if whitelisted) | arbitrary filter combinations: `noindex,follow`, canonical to base |
 | Search results, auth, `/app`, `/admin`, `/verify/*` | never (verify configurable) | `noindex` + `X-Robots-Tag` |
 | Staging | never | Cloudflare Access login + `noindex` header |
 

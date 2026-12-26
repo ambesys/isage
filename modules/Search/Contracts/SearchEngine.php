@@ -24,4 +24,13 @@ interface SearchEngine
 
     /** @return array{ids: array<int, int>, total: int} best match first */
     public function search(SearchQuery $query, string $audience): array;
+
+    /**
+     * How many results each value of a filter has, largest first.
+     *
+     * @param  string  $filter  "country", "kind" or the name of a facet
+     * @param  array<int, string>|null  $only  count just these values
+     * @return array<int|string, int>
+     */
+    public function counts(SearchQuery $query, string $audience, string $filter, int $limit, ?array $only = null): array;
 }

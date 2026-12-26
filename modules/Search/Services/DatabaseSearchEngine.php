@@ -52,7 +52,25 @@ class DatabaseSearchEngine implements SearchEngine
         return SearchDocument::query()->where('entity_type', $type)->where('indexed_at', '<', $since)->delete();
     }
 
-    public function search(SearchQuery $query, string $audience): array
+    public function counts(SearchQuery $query, string $audience, string $filter, int $limit, ?array $only = null): array
+    {
+        $found = $this->filtered($query, $audience);
+        $column = match ($filter) {
+            'country' => 'country_code',
+            'kind' => 'kind',
+            default => 'search_facets.value',
+        };
+        if ($column === 'search_facets.value') {
+            $found->join('search_facets', 'search_facets.search_document_id', '=', 'search_documents.id')->where('search_facets.facet', $filter);
+        }
+
+        return $found->whereNotNull($column)->when($only !== null, fn (Builder $q) => $q->whereIn($column, $only ?? []))
+            ->groupBy($column)->selectRaw("{$column} as filter_value, count(*) as results")->orderByDesc('results')->orderBy('filter_value')->limit($limit)
+            ->toBase()->pluck('results', 'filter_value')->map(fn ($n) => (int) $n)->all();
+    }
+
+    /** @return Builder<SearchDocument> everything but the text */
+    private function filtered(SearchQuery $query, string $audience): Builder
     {
         $found = SearchDocument::query()->where('entity_type', $query->type)->where('audience', $audience)
             ->when($query->kinds !== [], fn (Builder $q) => $q->whereIn('kind', $query->kinds))
@@ -61,8 +79,15 @@ class DatabaseSearchEngine implements SearchEngine
 
         foreach ($query->facets as $facet => $value) {
             $found->whereExists(fn ($q) => $q->from('search_facets')->whereColumn('search_facets.search_document_id', 'search_documents.id')
-                ->where('facet', $facet)->where('value', $value));
+                ->where('facet', $facet)->whereIn('value', (array) $value));
         }
+
+        return $found;
+    }
+
+    public function search(SearchQuery $query, string $audience): array
+    {
+        $found = $this->filtered($query, $audience);
 
         $text = trim(mb_substr($query->text, 0, 200));
         if ($text !== '') {
@@ -110,7 +135,7 @@ class DatabaseSearchEngine implements SearchEngine
             // Chinese, Japanese and Korean have no spaces, so a word can start anywhere.
             $start = $this->hasNoSpaces($word) ? '%' : '% ';
             $like = $start.$this->escape($word).'%';
-            $found->whereRaw("(concat(' ', title) like ? escape '!' or concat(' ', body) like ? escape '!')", [$like, $like]);
+            $found->whereRaw("(concat(' ', replace(title, '-', ' ')) like ? escape '!' or concat(' ', replace(body, '-', ' ')) like ? escape '!')", [$like, $like]);
         }
     }
 

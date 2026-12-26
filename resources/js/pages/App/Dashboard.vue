@@ -65,6 +65,7 @@ const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((
                 <ul class="mt-1 divide-y divide-line text-sm">
                     <li v-if="unverifiedItem" class="py-3"><Link href="/app/verification/new" class="font-semibold text-brand underline">Verify an item</Link><p class="mt-0.5 break-words text-ink-muted">"{{ unverifiedItem }}" is still marked as self-reported.</p></li>
                     <li v-if="!twoFactorEnabled" class="py-3"><a href="/app/settings/security" class="font-semibold text-brand underline">Turn on two-factor sign-in</a><p class="mt-0.5 text-ink-muted">Protects your account if someone learns your password.</p></li>
+                    <li class="py-3"><a href="/researchers" class="font-semibold text-brand underline">Find other members</a><p class="mt-0.5 text-ink-muted">Browse <a href="/researchers" class="underline">researchers</a> and <a href="/educators" class="underline">educators</a> by subject, institution or country.</p></li>
                     <li class="py-3"><a href="/app/profile/preview?as=public" class="font-semibold text-brand underline">Preview your profile</a><p class="mt-0.5 text-ink-muted">See it as a visitor does. Visibility: {{ profileVisibility }}.</p></li>
                 </ul>
             </section>

@@ -73,8 +73,8 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | # | Story | Status |
 |---|---|---|
 | 1 | Search foundation: one rule for who can be found | In review |
-| 2 | People directories: `/researchers`, `/educators` | Planned |
-| 3 | Institution directories, and each institution's list of people | Planned |
+| 2 | People directories: `/researchers`, `/educators` | In review |
+| 3 | Institution directories, and each institution's list of people | In review |
 | 4 | Publications and topics | Planned |
 | 5 | Site-wide search | Planned |
 | 6 | Search engine pages: titles, descriptions, structured data | Planned |
@@ -88,6 +88,13 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 1, keeping up:** changes reach search through the queue within seconds, and `search:rebuild` runs every night. After the first deploy, run it once or wait for the night.
 - **Story 1, bug fixed:** after the first save, later changes to who sees a profile section were silently ignored. Nobody was affected: staging had no saved section settings when this was found (2026-12-26).
 - **Story 1, limits:** no tolerance for typing mistakes. A biography is not searched.
+- **Story 2:** filters for role, subject, institution and country, plus a text search. 24 people per page, sorted by name, or by the best match when searching. Each card follows that member's section settings. A member with roles in both groups is in both lists. Students and editorial roles have no directory of their own yet; site-wide search (story 5) will find them.
+- **Story 2, search engines:** directory pages are `noindex`, because they also list members who did not opt in to search engines. Story 6 must decide what search engines may see.
+- **Story 2, limits:** a filter shows its number of results only from 10 (`search.min_filter_count`, an admin setting); these numbers are up to 10 minutes old. The institution filter offers the 100 largest. 60 directory pages a minute per visitor.
+- **Story 3:** `/institutions` (everything except journals and publishers), `/universities`, `/colleges`, `/research-organizations`, `/journals` and `/publishers`, with filters for type, country and verified organizations. An ISSN or ROR ID finds its page. Unclaimed pages are listed and say so. `/organization/{slug}/people` lists members who name the organization as a current affiliation, and the organization page shows six of them.
+- **Story 3, badges:** next to a person, only what was confirmed about the workplace shown there, never a badge for another one.
+- **Story 3, search engines:** only the plain first page of an organization directory may be indexed, and only when it is not empty. Lists of people are never indexed.
+- **Story 3, left out:** departments as results of their own (their names find the organization), journal details such as publication model and open access (not collected yet), and a separate `/companies` page (companies are a type under `/institutions`).
 
 ## Public IDs (2026-12-24, D3/D4 amended)
 

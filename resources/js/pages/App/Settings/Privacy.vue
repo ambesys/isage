@@ -15,7 +15,7 @@ const form = useForm({ ...props.preferences });
             <Field v-model="form.indexing_opt_in" type="checkbox" label="Allow search engines to index my public profile" />
             <p class="-mt-3 text-sm text-ink-muted">Off by default. Only sections you have made public can ever be indexed. Your choice is recorded.</p>
             <Field v-model="form.show_in_directories" type="checkbox" label="Show me in member directories" />
-            <p class="-mt-3 text-sm text-ink-muted">Directories and search launch in a later release.</p>
+            <p class="-mt-3 text-sm text-ink-muted">On by default. Lists you in <a href="/researchers" class="text-brand underline">Researchers</a> or <a href="/educators" class="text-brand underline">Educators</a>, depending on your roles. Your profile and section settings still decide who sees what.</p>
             <button class="btn-primary" :disabled="form.processing">Save</button>
         </form>
         <template #aside>
