@@ -45,7 +45,7 @@ it('sends an ID to the verification page and never answers it', function () {
 
 it('offers the box on every page and the directories without a text', function () {
     $this->get('/search')->assertOk()->assertSee('Or browse')->assertSee('/journals', false)->assertDontSee('id="top-q"', false);
-    $this->get('/')->assertSee('id="home-q"', false)->assertDontSee('id="top-q"', false);
-    $this->get('/about')->assertSee('id="top-q"', false);
+    $this->get('/')->assertSee('id="home-q"', false)->assertSee('popovertarget="site-search"', false)->assertSee('id="top-q"', false);
+    $this->get('/about')->assertSee('popovertarget="site-search"', false)->assertSee('id="top-q"', false);
     $this->get('/search?q[]=a')->assertOk()->assertSee('Or browse');
 });
