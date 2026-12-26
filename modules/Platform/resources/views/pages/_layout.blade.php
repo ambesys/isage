@@ -1,4 +1,4 @@
-@extends('layouts.public', ['title' => $page['title'], 'description' => $page['description'], 'tinted' => true])
+@extends('layouts.public', ['title' => $page['title'], 'description' => $page['description'], 'tinted' => true, 'jsonLd' => [\Modules\Shared\Support\JsonLd::breadcrumbs(['Home' => url('/'), $page['title'] => url()->current()])]])
 
 @php
     // "On this page" is built from the page's own headings, so the two cannot differ.

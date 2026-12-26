@@ -1,6 +1,8 @@
 @extends('layouts.public', [
-    'title' => \Illuminate\Support\Str::limit($publication->title, 100),
-    'description' => \Illuminate\Support\Str::limit($publication->typeLabel().'. '.$publication->citationPlace(), 160),
+    'title' => $seo['title'],
+    'description' => $seo['description'],
+    'seoType' => 'article',
+    'jsonLd' => $seo['jsonLd'],
     'canonical' => $publication->publicUrl(),
     'robots' => $robots,
     'tinted' => true,
@@ -9,6 +11,7 @@
 @section('content')
     <div class="container-page grid items-start gap-6 py-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <article class="card min-w-0 break-words">
+            <div class="mb-4"><x-layout.breadcrumbs :trail="$seo['trail']" /></div>
             <p class="eyebrow">{{ implode(' · ', array_filter([$publication->typeLabel(), $publication->year])) }}</p>
             <h1 class="mt-2 text-2xl font-semibold sm:text-3xl">{{ $publication->title }}</h1>
             @if ($publication->is_retracted)

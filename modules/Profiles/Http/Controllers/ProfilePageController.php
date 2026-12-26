@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\Platform\Services\Slugs;
 use Modules\Profiles\Models\IndividualProfile;
+use Modules\Profiles\Seo\ProfileSeo;
 use Modules\Profiles\Services\ProfilePresenter;
 use Modules\Profiles\Services\ProfileVisibility;
 use Modules\Profiles\Support\ViewerContext;
@@ -16,7 +17,7 @@ use Modules\Profiles\Support\ViewerContext;
  */
 class ProfilePageController
 {
-    public function show(Request $request, string $username, Slugs $slugs, ProfileVisibility $visibility, ProfilePresenter $presenter): View|RedirectResponse
+    public function show(Request $request, string $username, Slugs $slugs, ProfileVisibility $visibility, ProfilePresenter $presenter, ProfileSeo $seo): View|RedirectResponse
     {
         $profile = IndividualProfile::query()->with('user.preferences')->where('username', $username)->first();
 
@@ -34,10 +35,10 @@ class ProfilePageController
         abort_unless($visibility->canViewProfile($viewer, $profile), 404);
 
         $data = $presenter->present($profile, $viewer);
-        $indexable = $profile->visibility->value === 'public' && $profile->user->preferences->indexing_opt_in;
 
         return view('profiles::show', $data + [
-            'robots' => $indexable ? null : 'noindex,follow',
+            'seo' => $seo->describe($profile),
+            'robots' => $seo->indexable($profile) ? null : 'noindex,follow',
         ]);
     }
 }

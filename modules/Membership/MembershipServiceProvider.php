@@ -19,10 +19,12 @@ use Modules\Membership\Console\RegenerateCertificates;
 use Modules\Membership\Listeners\MembershipLifecycleListener;
 use Modules\Membership\Models\CertificateVerification;
 use Modules\Membership\Models\Membership;
+use Modules\Membership\Services\CurrentMemberships;
 use Modules\Membership\Services\MembershipPersonalData;
 use Modules\Organizations\Events\OrganizationApproved;
 use Modules\Organizations\Events\OrganizationsMerged;
 use Modules\Organizations\Events\OrganizationTypeChanged;
+use Modules\Shared\Contracts\ActiveMemberships;
 use Modules\Shared\ModuleServiceProvider;
 use Modules\Shared\Support\ClientNetwork;
 
@@ -35,6 +37,7 @@ class MembershipServiceProvider extends ModuleServiceProvider
 
     public function register(): void
     {
+        $this->app->bind(ActiveMemberships::class, CurrentMemberships::class);
         $this->app->tag([MembershipPersonalData::class], 'personal-data');
     }
 

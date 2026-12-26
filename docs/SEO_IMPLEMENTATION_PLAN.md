@@ -25,15 +25,17 @@ Resolution order: per-entity override (`seo_metadata`) → entity-type builder (
 | Journal / publisher | claimed (owner, 2026-12-25) | `noindex` (D6) |
 | Publication | metadata_status ≠ disputed **and** ≥ 1 confirmed member author **and** public | `noindex` (pure imports with no member link stay out of the index) |
 | Topic page | ≥ N public members or publications (admin threshold) | page returns 404 until then |
-| Publications directory and topic pages, for now | never | `noindex,follow` until story 6: they include members, and works of members, who did not opt in to search engines |
+| Publications directory and topic pages | never (owner, 2026-12-25): they include members, and works of members, who did not opt in to search engines | `noindex,follow` |
 | Research group / Q&A / discussion | public, approved, not reported, ≥ 1 answer (questions) | `noindex` |
 | Event / opportunity | approved, not expired. After expiry: stays 200 with "past" label, `noindex` after 90 days | |
-| People directories | **not yet** (2026-12-26): they also list members without `indexing_opt_in`. Decide in Phase 4 story 6 | `noindex,follow` |
+| People directories | never (owner, 2026-12-25): they also list members without `indexing_opt_in` | `noindex,follow` |
 | Other directory listings | page 1 of unfiltered + curated filtered landing pages (`/universities`, `/researchers?country=in` only if whitelisted) | arbitrary filter combinations: `noindex,follow`, canonical to base |
 | Search results, auth, `/app`, `/admin`, `/verify/*` | never (verify configurable) | `noindex` + `X-Robots-Tag` |
 | Staging | never | Cloudflare Access login + `noindex` header |
 
 `is_indexable` is **materialised** on each entity, recomputed by listeners on relevant events plus a nightly sweep. Sitemaps, the robots meta tag and search all read this single flag.
+
+**As built (Phase 4 story 6):** each module decides for its own pages: `ProfileSeo`, `OrganizationSeo` and `PublicationSeo` (`indexable()` and `describe()`). The rules are worked out when they are needed, not stored in an `is_indexable` column, so they cannot be out of date. Test data is never indexable. There is no separate Seo module and no per-page override yet. "No open moderation case" has nothing to check until Phase 5. A profile's completeness counts only what visitors can see.
 
 ## 4. URL rules
 
@@ -57,6 +59,8 @@ Resolution order: per-entity override (`seo_metadata`) → entity-type builder (
 | Q&A | `QAPage` → `Question` with `acceptedAnswer` / `suggestedAnswer` (only real content) |
 | Discussion | `DiscussionForumPosting` |
 | All | `BreadcrumbList` |
+
+Built without a library, in `Modules\Shared\Support\JsonLd`. Nothing is emitted on `noindex` pages. Profiles have no `BreadcrumbList`, because the directory above them is not indexed.
 
 Never emitted: `Review`, `AggregateRating`, invented metrics, unverified indexing claims. A CI test validates JSON-LD against Schema.org shapes for each type using fixtures. The SEO dashboard runs a periodic sample validation.
 
