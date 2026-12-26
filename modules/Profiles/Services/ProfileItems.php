@@ -5,7 +5,7 @@ namespace Modules\Profiles\Services;
 use BackedEnum;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
-use Modules\Integrations\Support\PersonIdentifiers;
+use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Ror\OrganizationFromRor;
 use Modules\Profiles\Models\ProfileItem;
@@ -82,7 +82,7 @@ class ProfileItems
                     $item->setAttribute($name, (bool) $value);
                     break;
                 case 'identifier':
-                    $item->setAttribute($name, PersonIdentifiers::normalise((string) $data['type'], (string) $value));
+                    $item->setAttribute($name, IdentifierTypes::person()->normalise((string) $data['type'], (string) $value));
                     break;
                 case 'organization':
                     $organization = match (true) {
@@ -191,9 +191,9 @@ class ProfileItems
             'awards' => ['title' => $v('title'), 'subtitle' => $v('awarding_body'), 'meta' => $v('year') ? (string) $v('year') : null, 'body' => $v('description')],
             'memberships' => ['title' => $v('body_name'), 'subtitle' => $v('membership_role'), 'meta' => $v('since_year') ? 'Since '.$v('since_year') : null],
             'links' => [
-                'title' => $v('label') ?: (PersonIdentifiers::labels()[$v('type')] ?? $v('type')),
-                'subtitle' => $v('type') === 'orcid' ? PersonIdentifiers::url('orcid', $v('value')) : null,
-                'meta' => 'Self-reported', 'url' => PersonIdentifiers::url($v('type'), $v('value')),
+                'title' => $v('label') ?: (IdentifierTypes::person()->labels()[$v('type')] ?? $v('type')),
+                'subtitle' => $v('type') === 'orcid' ? IdentifierTypes::person()->url('orcid', $v('value')) : null,
+                'meta' => 'Self-reported', 'url' => IdentifierTypes::person()->url($v('type'), $v('value')),
             ],
             'contact' => ['title' => $v('value'), 'subtitle' => ['email' => 'E-mail', 'phone' => 'Phone', 'office' => 'Office'][$v('type')] ?? $v('type'), 'meta' => null],
             default => ['title' => '', 'subtitle' => null, 'meta' => null],

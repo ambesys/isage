@@ -3,7 +3,7 @@ import { Link } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
 import Pagination from '../../../components/Pagination.vue';
 
-defineProps({ pendingClaims: Number, rorUpdates: Number, organizations: Object });
+defineProps({ pendingClaims: Number, rorUpdates: Number, identifiers: Number, organizations: Object });
 </script>
 
 <template>
@@ -15,6 +15,10 @@ defineProps({ pendingClaims: Number, rorUpdates: Number, organizations: Object }
         <p v-if="rorUpdates" class="card mt-4 text-sm">
             {{ rorUpdates }} change(s) in ROR need a decision.
             <Link href="/admin/organizations/ror-updates" class="text-brand underline">Review ROR updates</Link>.
+        </p>
+        <p v-if="identifiers" class="card mt-4 text-sm">
+            {{ identifiers }} identifier(s) added by representatives need a check.
+            <Link href="/admin/organizations/identifiers" class="text-brand underline">Review identifiers</Link>.
         </p>
         <section class="mt-10">
             <h2 class="text-xl font-semibold">All organizations</h2>

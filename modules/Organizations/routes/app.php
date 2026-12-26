@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Organizations\Http\Controllers\IdentifiersController;
 use Modules\Organizations\Http\Controllers\InvitationsController;
 use Modules\Organizations\Http\Controllers\MyOrganizationsController;
 use Modules\Organizations\Http\Controllers\OrganizationLookupController;
@@ -20,6 +21,8 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
         Route::get('/', [WorkspaceController::class, 'show'])->name('show');
         Route::put('/', [WorkspaceController::class, 'update'])->name('update');
         Route::post('/ror-updates/{proposal}', [WorkspaceController::class, 'decideRorUpdate'])->name('ror-updates.decide');
+        Route::post('/identifiers', [IdentifiersController::class, 'store'])->middleware('throttle:20,60')->name('identifiers.store');
+        Route::delete('/identifiers/{identifier}', [IdentifiersController::class, 'destroy'])->name('identifiers.destroy');
         Route::post('/logo', [WorkspaceController::class, 'uploadLogo'])->name('logo');
         Route::post('/departments', [WorkspaceController::class, 'storeDepartment'])->name('departments.store');
         Route::delete('/departments/{department}', [WorkspaceController::class, 'destroyDepartment'])->name('departments.destroy');

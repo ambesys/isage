@@ -71,9 +71,9 @@ roles / permissions / model_has_roles / model_has_permissions / role_has_permiss
 linked_identifiers                 -- Phase 3 (PRD 6.5). Replaces profile_links; types and checks live in config/identifiers.php
   id PK · ulid UQ · user_id ? FK→users CASCADE · organization_id ? FK CASCADE   -- exactly one is set
   type varchar(32) · value varchar(500) (normalised) · label ? · sort_order
-  status varchar(16)               -- self_reported | imported (page made from the registry; no verified mark) | verified | staff_reviewed
+  status varchar(16)               -- self_reported | imported (page made from the registry; no verified mark) | verified | staff_reviewed | disputed (another holder; hidden) | rejected (hidden)
   visibility · source varchar(32)  -- member | oauth | registry | staff
-  verified_at ? · verified_by ? FK→users · verification_claim_id ? FK
+  verified_at ? · verified_by ? FK→users · review_note ? (why staff declined it)
   exclusive_key varchar(64) ? UQ   -- "orcid:…", "ror:…", "issn:…" or "lei:…" once imported, verified or staff-reviewed, else NULL
   timestamps
   UQ(user_id, type, value_hash) · UQ(organization_id, type, value_hash)         -- value_hash = SHA-256 of value

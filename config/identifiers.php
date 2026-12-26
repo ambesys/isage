@@ -9,19 +9,92 @@
 |
 |   pattern  accepts what people paste (the bare ID or the page address);
 |            the named group "v" is what is stored
+|   group    puts a dash after every so many characters
+|   prefix   goes in front of the stored value
 |   url      turns the stored value into a link
 |   case     "upper" or "lower" when the ID ignores case
 |   check    check-digit method
-|   single   a person can have only one
-|   exclusive  belongs to one person or organization at a time
+|   single   only one per person or organization
+|   exclusive  belongs to one holder at a time, after a staff check
+|   key      types with the same key share one set of numbers
+|   only     kinds of organization that can have it
 |
 | Links only: nothing is ever fetched or scraped from these sites.
 */
 
 return [
-    // The other organization types arrive with the organization half of story 3.
     'organization' => [
-        'ror' => ['label' => 'ROR ID', 'exclusive' => true],
+        'ror' => [
+            'label' => 'ROR ID',
+            'example' => 'https://ror.org/042nb2s44',
+            'pattern' => '~^(?:https?://(?:www\.)?ror\.org/)?(?<v>0[a-hj-km-np-tv-z0-9]{6}\d{2})/?$~i',
+            'case' => 'lower',
+            'check' => 'ror',
+            'prefix' => 'https://ror.org/',
+            'url' => '{value}',
+            'single' => true,
+            'exclusive' => true,
+        ],
+        'issn_print' => [
+            'label' => 'ISSN (print)',
+            'example' => '2049-3630',
+            'pattern' => '~^(?:https?://portal\.issn\.org/resource/issn/|issn:?\s*)?(?<v>\d{4}-?\d{3}[\dX])/?$~i',
+            'case' => 'upper',
+            'check' => 'issn',
+            'group' => 4,
+            'url' => 'https://portal.issn.org/resource/ISSN/{value}',
+            'single' => true,
+            'exclusive' => true,
+            'key' => 'issn',
+            'only' => ['academic_journal'],
+        ],
+        'issn_online' => [
+            'label' => 'ISSN (online)',
+            'example' => '2049-3630',
+            'pattern' => '~^(?:https?://portal\.issn\.org/resource/issn/|e?issn:?\s*)?(?<v>\d{4}-?\d{3}[\dX])/?$~i',
+            'case' => 'upper',
+            'check' => 'issn',
+            'group' => 4,
+            'url' => 'https://portal.issn.org/resource/ISSN/{value}',
+            'single' => true,
+            'exclusive' => true,
+            'key' => 'issn',
+            'only' => ['academic_journal'],
+        ],
+        'isni' => [
+            'label' => 'ISNI',
+            'example' => '0000 0001 2103 2683',
+            'pattern' => '~^(?:https?://(?:www\.)?isni\.org/(?:isni/)?)?(?<v>\d{4} ?\d{4} ?\d{4} ?\d{3}[\dX])/?$~i',
+            'case' => 'upper',
+            'check' => 'isni',
+            'url' => 'https://isni.org/isni/{value}',
+            'single' => true,
+        ],
+        'wikidata' => [
+            'label' => 'Wikidata',
+            'example' => 'Q49108',
+            'pattern' => '~^(?:https?://(?:www\.)?wikidata\.org/(?:wiki|entity)/)?(?<v>Q[1-9]\d{0,11})/?$~i',
+            'case' => 'upper',
+            'url' => 'https://www.wikidata.org/wiki/{value}',
+            'single' => true,
+        ],
+        'lei' => [
+            'label' => 'LEI (Legal Entity Identifier)',
+            'example' => 'HWUPKR0MPOU8FGXBT394',
+            'pattern' => '~^(?<v>[A-Z0-9]{18}\d{2})$~i',
+            'case' => 'upper',
+            'check' => 'lei',
+            'url' => 'https://search.gleif.org/#/record/{value}',
+            'single' => true,
+            'exclusive' => true,
+        ],
+        'crossref_member' => [
+            'label' => 'Crossref member ID',
+            'example' => '98, or the address of the Crossref participation report',
+            'pattern' => '~^(?:https?://(?:www\.)?crossref\.org/members/prep/)?(?<v>[1-9]\d{0,6})/?$~i',
+            'url' => 'https://www.crossref.org/members/prep/{value}',
+            'single' => true,
+        ],
     ],
 
     'person' => [
@@ -31,6 +104,7 @@ return [
             'pattern' => '~^(?:https?://(?:www\.)?orcid\.org/)?(?<v>\d{4}-?\d{4}-?\d{4}-?\d{3}[\dX])/?$~i',
             'case' => 'upper',
             'check' => 'orcid',
+            'group' => 4,
             'url' => 'https://orcid.org/{value}',
             'single' => true,
         ],

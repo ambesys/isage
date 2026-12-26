@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
-use Modules\Integrations\Support\PersonIdentifiers;
+use Modules\Integrations\Support\IdentifierTypes;
 
 /**
  * profile_links is replaced by linked_identifiers (PRD 6.5). Every link is
@@ -23,8 +23,8 @@ return new class extends Migration
         foreach (DB::table('profile_links')->orderBy('id')->get() as $link) {
             $type = $link->type;
             $label = $link->label;
-            $value = PersonIdentifiers::normalise($type, $link->url);
-            $second = $value !== null && PersonIdentifiers::isSingle($type)
+            $value = IdentifierTypes::person()->normalise($type, $link->url);
+            $second = $value !== null && IdentifierTypes::person()->isSingle($type)
                 && DB::table('linked_identifiers')->where('user_id', $link->user_id)->where('type', $type)->where('value', '!=', $value)->exists();
 
             if ($value === null || $second) {
@@ -61,7 +61,7 @@ return new class extends Migration
         foreach (DB::table('linked_identifiers')->whereNotNull('user_id')->orderBy('id')->get() as $link) {
             DB::table('profile_links')->insert([
                 'ulid' => $link->ulid, 'user_id' => $link->user_id, 'type' => $link->type,
-                'url' => Str::limit(PersonIdentifiers::url($link->type, $link->value) ?? $link->value, 500, ''),
+                'url' => Str::limit(IdentifierTypes::person()->url($link->type, $link->value) ?? $link->value, 500, ''),
                 'label' => $link->label, 'sort_order' => $link->sort_order, 'created_at' => $link->created_at, 'updated_at' => $link->updated_at,
             ]);
         }

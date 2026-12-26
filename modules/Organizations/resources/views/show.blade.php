@@ -70,9 +70,9 @@
                     @if ($organization->public_email)
                         <div><dt class="text-ink-subtle">Contact</dt><dd>{{ $organization->public_email }}</dd></div>
                     @endif
-                    @if ($rorId)
-                        <div><dt class="text-ink-subtle">ROR ID</dt><dd><a href="{{ $rorId }}" rel="noopener" target="_blank" class="inline-block break-all py-1 text-brand underline">{{ $rorId }}</a></dd></div>
-                    @endif
+                    @foreach ($identifiers as $identifier)
+                        <div><dt class="text-ink-subtle">{{ $identifier['label'] }}</dt><dd><a href="{{ $identifier['url'] }}" rel="{{ $identifier['note'] === 'Self-reported' ? 'nofollow ugc noopener' : 'noopener' }}" target="_blank" class="inline-block break-all py-1 text-brand underline">{{ $identifier['value'] }}</a>@if ($identifier['note']) <span class="text-xs text-ink-subtle">({{ $identifier['note'] }})</span>@endif</dd></div>
+                    @endforeach
                     @if ($organization->parent)
                         <div><dt class="text-ink-subtle">Part of</dt><dd>{{ $organization->parent->official_name }}</dd></div>
                     @endif

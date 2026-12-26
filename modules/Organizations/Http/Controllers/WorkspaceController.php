@@ -9,6 +9,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Integrations\Models\LinkedIdentifier;
+use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Organizations\Actions\ManageRepresentatives;
 use Modules\Organizations\Enums\OrgRole;
 use Modules\Organizations\Events\OrganizationTypeChanged;
@@ -45,6 +47,7 @@ class WorkspaceController
                 'public_url' => $organization->isPublic() ? route('organizations.show', $organization->slug) : null,
             ],
             'rorUpdate' => Gate::allows('update', $organization) ? $this->rorUpdate($organization) : null,
+            'identifiers' => $this->identifiers($organization),
             'departments' => $organization->departments->map(fn (OrganizationDepartment $d) => $d->only(['ulid', 'kind', 'name', 'description'])),
             'representatives' => $organization->representatives->map(fn (OrganizationMember $m) => [
                 'id' => $m->id,
@@ -103,6 +106,33 @@ class WorkspaceController
         return $proposal === null ? null : [
             'ulid' => $proposal->ulid,
             'fields' => RorFields::describe($proposal->changes),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function identifiers(Organization $organization): array
+    {
+        $all = IdentifierTypes::organization();
+        $allowed = IdentifierTypes::organization($organization->type->code);
+        $list = $organization->identifiers()->get();
+
+        return [
+            'items' => $list->map(fn (LinkedIdentifier $i) => [
+                'ulid' => $i->ulid,
+                'label' => $all->labels()[$i->type] ?? $i->type,
+                'value' => $i->value,
+                // A competing claim looks like any other that waits for staff.
+                'state' => match (true) {
+                    $i->status === 'staff_reviewed' || $i->status === 'verified' => 'Checked by our staff',
+                    $i->status === 'imported' => 'From ROR',
+                    $i->status === 'rejected' => 'Not accepted: '.$i->review_note,
+                    in_array($i->type, $all->exclusive(), true) => 'Waiting for a staff check',
+                    default => 'Self-reported',
+                },
+                'removable' => ! ($i->type === 'ror' && $i->exclusive_key !== null),
+            ]),
+            'types' => (object) array_diff_key($allowed->labels(), $list->pluck('type', 'type')->all()),
+            'examples' => $allowed->examples(),
         ];
     }
 

@@ -138,6 +138,12 @@ class Organization extends Model
         return $this->hasOne(LinkedIdentifier::class)->where('type', 'ror')->whereNotNull('exclusive_key');
     }
 
+    /** @return HasMany<LinkedIdentifier, $this> */
+    public function identifiers(): HasMany
+    {
+        return $this->hasMany(LinkedIdentifier::class)->orderBy('id');
+    }
+
     /** @return HasMany<OrganizationInvitation, $this> */
     public function invitations(): HasMany
     {

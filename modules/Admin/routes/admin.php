@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Admin\Http\Controllers\AuditController;
 use Modules\Admin\Http\Controllers\DashboardController;
+use Modules\Admin\Http\Controllers\IdentifiersController;
 use Modules\Admin\Http\Controllers\MembersController;
 use Modules\Admin\Http\Controllers\MembershipsController;
 use Modules\Admin\Http\Controllers\OrganizationsController;
@@ -40,6 +41,12 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
     Route::get('/organizations', [OrganizationsController::class, 'index'])->middleware('can:organizations.manage')->name('organizations.index');
     Route::get('/organizations/ror-updates', [RorUpdatesController::class, 'index'])->middleware('can:organizations.manage')->name('ror-updates.index');
     Route::post('/organizations/ror-updates/{proposal}', [RorUpdatesController::class, 'decide'])->middleware('can:organizations.manage')->name('ror-updates.decide');
+
+    Route::middleware('can:organizations.manage')->prefix('/organizations/identifiers')->name('identifiers.')->group(function () {
+        Route::get('/', [IdentifiersController::class, 'index'])->name('index');
+        Route::post('/{identifier}/approve', [IdentifiersController::class, 'approve'])->name('approve');
+        Route::post('/{identifier}/reject', [IdentifiersController::class, 'reject'])->name('reject');
+    });
 
     // Verification queue (organization claims are reviewed here too).
     Route::middleware('can:verification.view_queue')->prefix('/verification')->name('verification.')->group(function () {

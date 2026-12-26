@@ -3,7 +3,7 @@
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Modules\Integrations\Support\PersonIdentifiers;
+use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Profiles\Models\ProfileLink;
 use Modules\Profiles\Services\ProfilesPersonalData;
 
@@ -14,7 +14,7 @@ beforeEach(function () {
 });
 
 it('stores one form of what people paste', function (string $type, string $input, ?string $stored) {
-    expect(PersonIdentifiers::normalise($type, $input))->toBe($stored);
+    expect(IdentifierTypes::person()->normalise($type, $input))->toBe($stored);
 })->with([
     ['orcid', ' https://orcid.org/0000-0002-1825-0097 ', '0000-0002-1825-0097'],
     ['orcid', '000000021694233x', '0000-0002-1694-233X'],
@@ -41,11 +41,11 @@ it('gives every type a safe link and accepts that link back', function () {
     foreach (['orcid' => '0000-0002-1825-0097', 'scopus' => '7004212771', 'researcherid' => 'A-1234-2010', 'google_scholar' => 'AbC_12-xYz90',
         'researchgate' => 'Maya', 'academia' => 'uni.academia.edu/Maya', 'vidwan' => '12345', 'linkedin' => 'maya', 'github' => 'maya', 'x' => 'maya',
         'website' => 'https://maya.example'] as $type => $value) {
-        $url = PersonIdentifiers::url($type, $value);
-        expect($url)->toStartWith('https://')->and(PersonIdentifiers::normalise($type, $url))->toBe($value);
+        $url = IdentifierTypes::person()->url($type, $value);
+        expect($url)->toStartWith('https://')->and(IdentifierTypes::person()->normalise($type, $url))->toBe($value);
         $covered[] = $type;
     }
-    expect($covered)->toEqualCanonicalizing(array_keys(PersonIdentifiers::labels()));
+    expect($covered)->toEqualCanonicalizing(array_keys(IdentifierTypes::person()->labels()));
 });
 
 it('shows a link as self-reported, never as verified', function () {
