@@ -213,6 +213,7 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 - **Admin, done:** footer text and social links. Favicon and share image uploads already existed.
 - **Admin, before launch:** editable pages, email templates, feature switches, announcements banner, directory visibility switches, formal-name setting, secrets status (PRD 11.5).
 - **Admin, later:** badge catalogue (Phase 6); levels and nominations, awards and spotlights, partners and sponsors (Phase 7).
+- **Launch blocker added 2026-12-26:** the About and Membership pages show named leadership, criteria for every level that exists, "free, no fees", and a source for every claim.
 - **Launch blockers:** decide the legal entity; publish a conflict-of-interest policy that discloses the owner's link to IORO; SPF, DKIM and DMARC for @isage.org before any mail is sent.
 - **Launch hardening:** Set iSage branding in admin before the first real certificate is issued.
 - **Scope:** Peer Review Recognition added to Phase 6. Senior Members, Fellows, awards, chapters, courses, Open Badges and an optional supporter tier added to Phases 6–7.
@@ -221,6 +222,9 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 ### Backlog
 
 - Admin: regenerate-all certificates button (rate-limited, audited). Acceptance: rebuilt PDFs keep the same certificate ID and issue date, so existing QR codes keep working. The command `membership:regenerate-certificates` now meets this; only the button is missing.
+- Independent scholars as a main audience: help page "How independent scholars can verify" (PRD, "Backlog: independent scholars").
+- Phase 7: small research and conference grants and named prizes, partner benefits, guides and online talks (PRD, Phase 6–7 additions). No journal of our own.
+- Models to study before designing the levels: IEEE (member, senior member and fellow, with published requirements), Sigma Xi (nomination and chapters), Advance HE (teaching recognition).
 - Sign-in code by email, as an option for members.
 - Institutional login through eduGAIN or InAcademia.
 - ORCID trusted affiliations, after ORCID membership (D8).
