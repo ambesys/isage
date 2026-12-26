@@ -30,6 +30,8 @@ final class NotificationTypes
         'connection_request' => ['label' => 'Someone would like to connect', 'group' => 'Network', 'mail' => true, 'in_app' => true, 'required' => false],
         'connection_accepted' => ['label' => 'Someone accepted your request', 'group' => 'Network', 'mail' => false, 'in_app' => true, 'required' => false],
         'collaboration_check' => ['label' => 'Checks of your collaboration requests', 'group' => 'Network', 'mail' => true, 'in_app' => true, 'required' => false],
+        'collaboration_reply' => ['label' => 'Replies to your collaboration requests', 'group' => 'Network', 'mail' => true, 'in_app' => true, 'required' => false],
+        'collaboration_answer' => ['label' => 'Answers to replies you sent', 'group' => 'Network', 'mail' => true, 'in_app' => true, 'required' => false],
         'collaboration_queue' => ['label' => 'Collaboration requests to check (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
         'data_import' => ['label' => 'Data imports and organization updates (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
     ];

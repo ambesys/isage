@@ -11,6 +11,7 @@ use Modules\Identity\Events\IndividualRegistered;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Identity\Models\User;
 use Modules\Integrations\Models\SubjectArea;
+use Modules\Networking\Models\CollaborationReply;
 use Modules\Networking\Models\CollaborationRequest;
 use Modules\Networking\Services\Collaborations;
 use Modules\Organizations\Actions\ProposeOrganization;
@@ -154,6 +155,11 @@ class SeedTestData extends Command
         }
 
         $this->collaboration($users['omar'], 'research', 'Test: partners for a survey of example methods', 'members', accepted: true);
+        $post = CollaborationRequest::query()->where('user_id', $users['omar']->id)->orderBy('id')->first();
+        if ($post !== null && $post->replies()->doesntExist()) {
+            (new CollaborationReply(['message' => 'This is a test reply. I know the example methods and would like to join.']))
+                ->forceFill(['collaboration_request_id' => $post->id, 'user_id' => $users['lena']->id, 'status' => 'sent', 'adult_confirmed_at' => now()])->save();
+        }
         $this->collaboration($users['maya'], 'co_author', 'Test: co-author for a review of salt marsh studies', 'public', accepted: false);
 
         foreach ($users as $user) {

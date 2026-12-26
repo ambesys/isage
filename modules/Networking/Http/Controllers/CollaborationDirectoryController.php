@@ -6,6 +6,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Modules\Integrations\Models\SubjectArea;
+use Modules\Networking\Models\CollaborationReply;
 use Modules\Networking\Models\CollaborationRequest;
 use Modules\Networking\Services\Collaborations;
 use Modules\Platform\Http\Support\DirectoryInput;
@@ -56,7 +57,11 @@ class CollaborationDirectoryController
     {
         $post = $this->collaborations->visibleTo($request->user())->with(['profile', 'subjects.parent.parent.parent'])->where('ulid', $ulid)->firstOrFail();
 
-        return view('networking::collaboration', ['post' => $post, 'mine' => $request->user()?->id === $post->user_id]);
+        return view('networking::collaboration', [
+            'post' => $post,
+            'mine' => $request->user()?->id === $post->user_id,
+            'replied' => $request->user() !== null && CollaborationReply::query()->where('collaboration_request_id', $post->id)->where('user_id', $request->user()->id)->exists(),
+        ]);
     }
 
     /** @return array<string, string> */

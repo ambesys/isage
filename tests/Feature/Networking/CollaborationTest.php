@@ -170,7 +170,7 @@ it('keeps a copy of a reported post', function () {
     $this->post($path, $report + ['post' => 'nonsense'])->assertNotFound();
     $this->post($path, $report + ['post' => $post->ulid])->assertSessionHasNoErrors();
     $post->delete();
-    expect(ContentReport::query()->sole()->snapshot['post'])->toEqual(['title' => $post->title, 'text' => trim($post->description)."\n\nRemote sensing"]);
+    expect(ContentReport::query()->sole()->snapshot['post'])->toEqual(['kind' => 'collaboration request', 'title' => $post->title, 'text' => trim($post->description)."\n\nRemote sensing"]);
 });
 
 it('is checked by staff only, and never by the author', function () {

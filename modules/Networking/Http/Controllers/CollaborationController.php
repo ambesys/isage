@@ -8,7 +8,9 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Integrations\Models\SubjectArea;
+use Modules\Networking\Models\CollaborationReply;
 use Modules\Networking\Models\CollaborationRequest;
+use Modules\Networking\Services\CollaborationReplies;
 use Modules\Networking\Services\Collaborations;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Shared\Enums\Visibility;
@@ -17,13 +19,14 @@ use Symfony\Component\Intl\Countries;
 /** The member's own collaboration requests. */
 class CollaborationController
 {
-    public function __construct(private readonly Collaborations $collaborations) {}
+    public function __construct(private readonly Collaborations $collaborations, private readonly CollaborationReplies $replies) {}
 
     public function index(Request $request): Response
     {
         return Inertia::render('App/Collaborations/Index', [
             'hidden' => $this->hidden($request),
-            'posts' => CollaborationRequest::query()->where('user_id', $request->user()->id)->orderByDesc('id')->paginate(20)
+            'posts' => CollaborationRequest::query()->withCount(['replies', 'replies as unanswered_count' => fn ($q) => $q->where('status', 'sent')])
+                ->where('user_id', $request->user()->id)->orderByDesc('id')->paginate(20)->withQueryString()
                 ->through(fn (CollaborationRequest $p) => [
                     'id' => $p->ulid,
                     'title' => $p->title,
@@ -32,7 +35,23 @@ class CollaborationController
                     'note' => $p->status === 'returned' ? $p->staff_note : null,
                     'until' => $p->isRunning() ? $p->expires_at?->toFormattedDateString() : null,
                     'url' => $p->isRunning() ? $p->url() : null,
+                    'replies' => (int) $p->getAttribute('replies_count'),
+                    'unanswered' => (int) $p->getAttribute('unanswered_count'),
                 ]),
+            'sent' => CollaborationReply::query()->with('post')->where('user_id', $request->user()->id)->orderByDesc('id')->paginate(20, pageName: 'sent')->withQueryString()
+                ->through(function (CollaborationReply $r) use ($request): array {
+                    $author = $this->replies->seenBy($request->user(), $r->post->user_id);
+
+                    return [
+                        'id' => $r->ulid,
+                        'title' => $r->post->title,
+                        'author' => $author?->display_name,
+                        'url' => $author?->publicUrl(),
+                        'message' => $r->message,
+                        'status' => $r->status,
+                        'email' => $r->status === 'accepted' ? $author?->user->email : null,
+                    ];
+                }),
         ]);
     }
 

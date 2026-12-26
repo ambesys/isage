@@ -124,7 +124,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 4 | Connections; the "connections only" setting starts working | Merged |
 | 5 | My network: requests, connections, following, blocked, notification choices | In review |
 | 6 | Collaboration requests | In review |
-| 7 | Replying to a collaboration request | Next |
+| 7 | Replying to a collaboration request | In review |
 
 - **Decisions:** connection requests carry a reason from a list, never free text (members can be 16 or 17). Posting or answering a collaboration request needs a confirmation of being 18 or over. Follower and connection counts are shown only to the member. Staff check a member's first collaboration post. Groups, questions and messages come after launch (D10).
 - **Story 1:** a block works both ways for signed-in members: no profile, no search results or member lists, no name on publication pages as a member, no related members. New ways of showing members must go through `ViewerContext::for`, `Search::find` or `BlockChecker`. The blocked member is not told, and staff do not see blocks.
@@ -142,7 +142,9 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 5:** "Network" in the main menu opens one area with four tabs: connections and requests, following, blocked members, and the network part of the notification settings. These pages are no longer listed under Settings.
 - **Story 6:** members post what they are looking for at `/app/network/collaborations`; others search and filter at `/collaborations`. The author confirms being 18 or over with every new post. A post shows only while its author's profile may be seen, so blocks, private and hidden profiles and suspensions apply to it. Both pages are kept out of search engines.
 - **Story 6, staff check:** `/admin/collaborations`. Staff accept a member's first post; later ones appear straight away. Staff can return a post with a reason, also one that is online. The author can change it and send it again, and is checked again until staff accept one. Staff with `moderation.act` are not checked. A post can be reported; the report keeps a copy of it.
-- **Story 6, limits:** a post ends at its deadline or after 180 days, and a member can have five at once. Replying comes with story 7; until then the page points to the author's profile. Required expertise is plain text, not tags. The site search does not include these posts.
+- **Story 6, limits:** a post ends at its deadline or after 180 days, and a member can have five at once. Required expertise is plain text, not tags. The site search does not include these posts.
+- **Story 7:** a member replies once to a request with a message, and confirms being 18 or over. The author accepts or declines at `/app/network/collaborations/{ulid}/replies`. After a yes, both see each other's account e-mail address in iSage; both are told this before. The address is never in a notification. The one who replied is told about a no, without a reason.
+- **Story 7, safety:** only someone whose profile the author can see may reply. The address disappears when either profile is no longer visible to the other. A block deletes the replies between the two. The author can report a reply; the report keeps a copy. While staff have returned a request, its author cannot accept replies.
 - **Rate limits:** each route now counts on its own (`ThrottlePerRoute`). Before, all unnamed limits of a member shared one count, so following ten pages could stop them from reporting someone.
 
 ## CI minutes (owner, 2026-12-26)

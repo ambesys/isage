@@ -523,7 +523,7 @@ collaboration_requests   ulid, user_id, type, title, description, expertise?, mo
                          published_at?, expires_at?                                               (built; deleted a year after the end)
 collaboration_request_subjects  (collaboration_request_id, subject_area_id, sort_order)           (built)
 collaboration_trusted_authors   user_id PK, since: posts appear without a check                   (built)
-collaboration_interests  ulid, collaboration_request_id, user_id, message, status (sent|accepted|declined), timestamps; UQ(request,user)
+collaboration_replies    ulid, collaboration_request_id, user_id, message, status (sent|accepted|declined|withdrawn), adult_confirmed_at, answered_at?, timestamps; UQ(request,user)   (built)
 mentorship_profiles      user_id UQ, is_available, capacity, expertise via pivot, languages via pivot, bio
 mentorship_requests      ulid, mentee_id, mentor_id, topic, message, status, timestamps
 mentorship_sessions      ulid, mentorship_request_id, scheduled_at, duration_min, meeting_url_enc, status, notes_enc (participants only)

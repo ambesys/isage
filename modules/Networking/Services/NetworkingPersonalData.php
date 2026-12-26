@@ -3,6 +3,7 @@
 namespace Modules\Networking\Services;
 
 use Illuminate\Support\Facades\DB;
+use Modules\Networking\Models\CollaborationReply;
 use Modules\Networking\Models\CollaborationRequest;
 use Modules\Shared\Contracts\PersonalDataContributor;
 
@@ -31,6 +32,10 @@ class NetworkingPersonalData implements PersonalDataContributor
                     'type' => CollaborationRequest::TYPES[$p->type], 'subjects' => $p->subjects->pluck('name')->all(), 'status' => $p->state(), 'visibility' => $p->visibility->value,
                     'deadline' => $p->deadline?->toDateString(), 'created_at' => $p->created_at->toIso8601String(), 'said_18_or_over_at' => $p->adult_confirmed_at->toIso8601String(),
                 ] + $p->only(['title', 'description', 'expertise', 'mode', 'country_code', 'staff_note']))->all(),
+            'collaboration_replies_sent' => CollaborationReply::query()->with('post')->where('user_id', $userId)->orderBy('id')->get()
+                ->map(fn (CollaborationReply $r) => ['request' => $r->post->title, 'message' => $r->message, 'status' => $r->status, 'sent_at' => $r->created_at->toIso8601String(), 'said_18_or_over_at' => $r->adult_confirmed_at->toIso8601String()])->all(),
+            'collaboration_replies_received' => CollaborationReply::query()->with(['post', 'profile'])->where('status', '!=', 'withdrawn')->whereHas('post', fn ($q) => $q->where('user_id', $userId))->orderBy('id')->get()
+                ->map(fn (CollaborationReply $r) => ['request' => $r->post->title, 'name' => $r->profile?->display_name, 'message' => $r->message, 'status' => $r->status, 'sent_at' => $r->created_at->toIso8601String()])->all(),
             'connections' => DB::table('connections')->join('individual_profiles', fn ($j) => $j->on('individual_profiles.user_id', '=', 'connections.user_low_id')->orOn('individual_profiles.user_id', '=', 'connections.user_high_id'))
                 ->where(fn ($q) => $q->where('user_low_id', $userId)->orWhere('user_high_id', $userId))->where('individual_profiles.user_id', '!=', $userId)->orderBy('connected_at')
                 ->get(['individual_profiles.display_name as name', 'connected_at as since'])->map(fn ($c) => (array) $c)->all(),
@@ -59,6 +64,7 @@ class NetworkingPersonalData implements PersonalDataContributor
 
     public function anonymise(int $userId): void
     {
+        CollaborationReply::query()->where('user_id', $userId)->delete();
         CollaborationRequest::query()->where('user_id', $userId)->delete();
         DB::table('collaboration_trusted_authors')->where('user_id', $userId)->delete();
         DB::table('connections')->where('user_low_id', $userId)->orWhere('user_high_id', $userId)->delete();

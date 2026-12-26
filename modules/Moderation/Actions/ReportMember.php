@@ -18,7 +18,7 @@ class ReportMember
 {
     public function __construct(private readonly ProfileVisibility $visibility) {}
 
-    /** @param array{title: string, text: string}|null $post when the report is about something the member wrote */
+    /** @param array{kind: string, title: string, text: string}|null $post when the report is about something the member wrote */
     public function handle(User $reporter, IndividualProfile $profile, ViewerContext $viewer, string $reason, string $details, ?array $post = null): void
     {
         $new = DB::transaction(function () use ($reporter, $profile, $viewer, $reason, $details, $post): ?ModerationCase {
@@ -32,7 +32,7 @@ class ReportMember
             $case ??= new ModerationCase(['user_id' => $profile->user_id]);
             $case->is_urgent = $case->is_urgent || in_array($reason, Reasons::URGENT, true);
             $case->save();
-            $case->reports()->create(['reporter_id' => $reporter->id, 'reason' => $reason, 'details' => $details, 'snapshot' => $this->snapshot($viewer, $profile) + ($post === null ? [] : ['post' => ['title' => $post['title'], 'text' => $post['text']]])]);
+            $case->reports()->create(['reporter_id' => $reporter->id, 'reason' => $reason, 'details' => $details, 'snapshot' => $this->snapshot($viewer, $profile) + ($post === null ? [] : ['post' => ['kind' => $post['kind'], 'title' => $post['title'], 'text' => $post['text']]])]);
 
             return $opened ? $case : null;
         });

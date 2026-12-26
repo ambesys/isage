@@ -70,7 +70,8 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 /app/network/notifications   Network part of the notification settings (built)
 /app/network/connect/{username}  Ask to connect, with a reason (built)
 /app/network/block/{username}  Confirm a block (built)
-/app/network/collaborations  My collaboration requests: post, edit, close, open again (built)
+/app/network/collaborations  My collaboration requests: post, edit, close, open again; replies sent (built)
+/app/network/collaborations/{ulid}/reply · /replies   Reply to a request · Read and answer replies (built)
 /app/messages                (5c)
 /app/groups  /app/questions  /app/events  /app/opportunities  /app/mentorship                       (later phases)
 /app/notifications

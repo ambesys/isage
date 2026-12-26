@@ -9,7 +9,7 @@ const tabs = [
     { label: 'Blocked', href: '/app/network/blocked' },
     { label: 'Notifications', href: '/app/network/notifications' },
 ];
-const current = (href) => page.url.split(/[?#]/)[0] === href;
+const current = (href) => `${page.url.split(/[?#]/)[0]}/`.startsWith(`${href}/`);
 </script>
 
 <template>

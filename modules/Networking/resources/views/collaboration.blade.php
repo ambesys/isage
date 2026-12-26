@@ -19,9 +19,14 @@
                 <p class="mt-3"><a href="{{ $post->profile->publicUrl() }}" class="text-base font-semibold text-brand underline">{{ $post->profile->display_name }}</a></p>
                 @if ($post->profile->headline)<p class="text-ink-muted">{{ $post->profile->headline }}</p>@endif
                 @if ($mine)
-                    <a href="{{ route('app.network.collaborations.edit', $post->ulid) }}" class="btn-secondary mt-4">Edit your request</a>
+                    <div class="mt-4 flex flex-wrap gap-3">
+                        <a href="{{ route('app.network.collaborations.replies', $post->ulid) }}" class="btn-primary">See replies</a>
+                        <a href="{{ route('app.network.collaborations.edit', $post->ulid) }}" class="btn-secondary">Edit your request</a>
+                    </div>
+                @elseif ($replied)
+                    <p class="mt-3 text-ink-muted">You replied to this request. <a href="{{ route('app.network.collaborations') }}" class="text-brand underline">See your replies</a></p>
                 @else
-                    <p class="mt-3 text-ink-muted">Interested? Look for contact details or links on their profile.</p>
+                    <a href="{{ route('app.network.collaborations.reply', $post->ulid) }}" rel="nofollow" class="btn-primary mt-4">{{ auth()->check() ? 'Reply to this request' : 'Sign in to reply' }}</a>
                 @endif
             </section>
             <section class="card text-sm">
