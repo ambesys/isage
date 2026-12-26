@@ -1,8 +1,9 @@
 name: CI
 
 # Pull requests: PHP 8.4 (production) with MySQL.
-# main: PHP 8.4 and 8.5, with SQLite and MySQL.
-# Every night: dependency audit, and PHP 8.5 if main has code that has not passed yet.
+# main: PHP 8.4, with SQLite and MySQL.
+# Every night: dependency audit, and PHP 8.5 if the code changed since it last passed there.
+# Started by hand: both PHP versions.
 # Only documents changed: the same checks report a result within a minute, without tests.
 on:
   push:
@@ -28,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ${{ fromJSON(github.event_name == 'pull_request' && '["8.4"]' || github.event_name == 'schedule' && '["8.5"]' || '["8.4", "8.5"]') }}
+        php: ${{ fromJSON(github.event_name == 'schedule' && '["8.5"]' || github.event_name == 'workflow_dispatch' && '["8.4", "8.5"]' || '["8.4"]') }}
     name: PHP ${{ matrix.php }}
     env:
       COMPOSER_NO_INTERACTION: '1'
