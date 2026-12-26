@@ -23,6 +23,7 @@
 <p>When you look up a journal, a company or a publication, our server sends the number or name you typed to Crossref, DataCite, OpenAlex or GLEIF. It does not send your name, account or IP address. If you ask us to find your publications, we send the ORCID iD on your profile to OpenAlex.</p>
 <h2>Search engines</h2>
 <p>Your profile is excluded from search engines unless you opt in under Settings → Privacy. If you do, they see only what visitors see. A page about a publication may be listed only if one of its authors is confirmed and every member shown on it opted in.</p>
+<p>@if (settings('seo.allow_ai_training'))Companies that train AI models may collect the pages that search engines may list.@else We ask companies that train AI models not to collect any page. This relies on them respecting our request.@endif</p>
 <h2>Your rights</h2>
 <p>You can view and correct your data at any time. Data export and account deletion requests will be available in your settings. Until then, you can request them through the <a href="{{ route('contact') }}">contact form</a>.</p>
 <h2>Retention</h2>

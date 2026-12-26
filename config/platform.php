@@ -70,7 +70,7 @@ return [
         'seo.index_verify_pages' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Allow search engines to index membership verification pages'],
         'seo.allow_indexing' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Allow search engines to index the site (keep off until launch)'],
         'seo.allow_ai_answers' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Allow AI assistants to look up public pages when they answer questions'],
-        'seo.allow_ai_training' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Allow AI companies to collect public pages for training'],
+        'seo.allow_ai_training' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Allow AI companies to collect public pages for training'],
 
         // Sign-ups. Existing members can always sign in.
         'registration.open' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Allow new people to create an account'],

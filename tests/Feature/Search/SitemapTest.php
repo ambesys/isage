@@ -111,13 +111,16 @@ it('closes private areas in robots.txt but not pages that say noindex', function
     expect($this->get('/robots.txt')->getContent())->not->toContain('Sitemap:');
     ($this->listed)();
     $this->get('/robots.txt')->assertSee("Disallow: /app/\n", false)->assertSee("Disallow: /search\n", false)->assertSee('Sitemap: '.url('/sitemap.xml'), false)
-        ->assertDontSee('/researchers')->assertDontSee('GPTBot');
+        ->assertDontSee('/researchers');
 });
 
 it('closes the site to AI crawlers by group', function () {
     ($this->open)();
-    settings()->set(['seo.allow_ai_training' => false]);
     $this->get('/robots.txt')->assertSee('User-agent: GPTBot')->assertSee("User-agent: Amazonbot\nDisallow: /\n", false)->assertDontSee('PerplexityBot');
+    $this->get('/privacy')->assertSee('We ask companies that train AI models not to collect');
     settings()->set(['seo.allow_ai_answers' => false]);
     $this->get('/robots.txt')->assertSee('User-agent: PerplexityBot');
+    settings()->set(['seo.allow_ai_training' => true]);
+    $this->get('/robots.txt')->assertDontSee('GPTBot');
+    $this->get('/privacy')->assertSee('may collect the pages that search engines may list');
 });

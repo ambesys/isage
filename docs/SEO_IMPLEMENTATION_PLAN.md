@@ -87,7 +87,7 @@ Disallow: /*?*sort=
 Allow: /
 Sitemap: https://{APP_URL}/sitemap.xml
 ```
-AI-crawler policy (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, …) is an **admin setting**, since it is a business decision. Default: allow public pages, to support AEO. As built: two settings, one for training crawlers and one for assistants that look pages up; the names are in `config/crawlers.php`. While the site is hidden, `robots.txt` closes nothing, so that crawlers can read `noindex`.
+AI-crawler policy (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, …) is an **admin setting**, since it is a business decision. Two settings: assistants that look pages up are allowed, to support AEO; crawlers that collect pages for training are not (owner, 2026-12-25), because members agree to search engines, not to training; the names are in `config/crawlers.php`. While the site is hidden, `robots.txt` closes nothing, so that crawlers can read `noindex`.
 
 ## 8. AEO content patterns
 
