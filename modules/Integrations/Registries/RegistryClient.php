@@ -39,6 +39,11 @@ final class RegistryClient
         if (RateLimiter::tooManyAttempts($limit, $config['per_minute'])) {
             throw new RegistryUnavailable($provider);
         }
+        // Some providers charge above a free daily amount, so we stop before it.
+        if (isset($config['per_day']) && ! RateLimiter::attempt($limit.':day', $config['per_day'], fn () => true, 86400)) {
+            Log::warning('Registry daily limit reached', ['provider' => $provider]);
+            throw new RegistryUnavailable($provider);
+        }
         RateLimiter::hit($limit);
 
         try {

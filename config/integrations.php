@@ -29,6 +29,7 @@ return [
     // site and stays below the provider's own limit.
     'crossref' => ['enabled' => (bool) env('CROSSREF_ENABLED', true), 'url' => 'https://api.crossref.org', 'per_minute' => 60],
     'datacite' => ['enabled' => (bool) env('DATACITE_ENABLED', true), 'url' => 'https://api.datacite.org', 'per_minute' => 60],
-    'openalex' => ['enabled' => (bool) env('OPENALEX_ENABLED', true), 'url' => 'https://api.openalex.org', 'per_minute' => 60, 'key' => env('OPENALEX_API_KEY')],
+    // Free per day: about 1,000 searches without a key and 10,000 with a free one (checked 2026-12-25).
+    'openalex' => ['enabled' => (bool) env('OPENALEX_ENABLED', true), 'url' => 'https://api.openalex.org', 'per_minute' => 60, 'per_day' => (int) env('OPENALEX_PER_DAY', 900), 'key' => env('OPENALEX_API_KEY')],
     'gleif' => ['enabled' => (bool) env('GLEIF_ENABLED', true), 'url' => 'https://api.gleif.org/api/v1', 'per_minute' => 50],
 ];

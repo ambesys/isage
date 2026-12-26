@@ -17,10 +17,11 @@ use Modules\Publications\Actions\ManagePublications;
 use Modules\Publications\Models\Publication;
 use Modules\Publications\Models\PublicationClaim;
 use Modules\Publications\Services\MemberPublications;
+use Modules\Publications\Services\PublicationSuggestions;
 
 class MyPublicationsController
 {
-    public function index(Request $request, MemberPublications $publications): Response
+    public function index(Request $request, MemberPublications $publications, PublicationSuggestions $suggestions): Response
     {
         $user = $request->user();
 
@@ -29,6 +30,7 @@ class MyPublicationsController
 
         return Inertia::render('App/Publications/Index', [
             'publications' => $page->through(fn (PublicationClaim $claim) => ['ulid' => $claim->ulid, 'status' => $claim->status, 'note' => $claim->note] + $publications->summary($claim, $badges[$claim->id] ?? [])),
+            'orcid' => $suggestions->orcid($user),
             'visibility' => IndividualProfile::query()->where('user_id', $user->id)->firstOrFail()->visibilityFor('publications')->label(),
         ]);
     }

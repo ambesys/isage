@@ -32,6 +32,7 @@ final class ProfileSections
         'certifications' => 'Professional certifications',
         'awards' => 'Awards & achievements',
         'memberships' => 'Professional memberships',
+        'subjects' => 'Subjects',
         'interests' => 'Research interests',
         'links' => 'Identifiers & external profiles',
         'contact' => 'Contact',

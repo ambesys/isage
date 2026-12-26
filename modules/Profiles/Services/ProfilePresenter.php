@@ -43,6 +43,7 @@ class ProfilePresenter
                 $key === 'about' => $profile->bio ? ['text' => $profile->bio] : null,
                 $key === 'roles' => ($roles = $profile->user->academicRoles->pluck('name')->all()) ? ['list' => $roles] : null,
                 $key === 'interests' => ($interests = $this->interests($profile->user_id)) ? ['tags' => $interests] : null,
+                $key === 'subjects' => ($subjects = ProfileSubjects::for($profile->user_id)->pluck('name')->all()) ? ['tags' => $subjects] : null,
                 $key === 'publications' => $this->publicationList($profile->user_id),
                 ProfileSections::isItemSection($key) => ($rows = $this->itemSummaries($profile->user_id, $key, $viewer)) ? ['items' => $rows] : null,
                 default => null,

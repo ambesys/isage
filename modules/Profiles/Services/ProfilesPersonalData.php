@@ -34,6 +34,7 @@ class ProfilesPersonalData implements PersonalDataContributor
             'profile' => collect($profile->toArray())->except(['id', 'user_id', 'photo_media_id', 'section_visibility'])->all(),
             'section_visibility' => $profile->sectionVisibility->pluck('visibility', 'section')->all(),
             'sections' => $sections,
+            'subjects' => ProfileSubjects::for($userId)->pluck('name')->all(),
             'research_interests' => DB::table('profile_research_interests')
                 ->join('research_interests', 'research_interests.id', '=', 'profile_research_interests.research_interest_id')
                 ->where('user_id', $userId)->pluck('research_interests.name')->all(),
@@ -55,6 +56,7 @@ class ProfilesPersonalData implements PersonalDataContributor
         }
 
         DB::table('profile_research_interests')->where('user_id', $userId)->delete();
+        DB::table('profile_subjects')->where('user_id', $userId)->delete();
 
         $profile = IndividualProfile::query()->where('user_id', $userId)->first();
         if ($profile) {

@@ -32,6 +32,13 @@
                 </dl>
                 <p class="mt-4 text-xs text-ink-subtle">Details from {{ $publication->source }}, {{ $publication->synced_at->toFormattedDateString() }}. <a href="{{ route('app.publications.report', $publication->short_id) }}" rel="nofollow" class="underline">Report a problem</a></p>
             </section>
+            @if ($subjects->isNotEmpty())
+                <section class="card text-sm">
+                    <h2 class="eyebrow">Subjects</h2>
+                    <ul class="mt-3 space-y-2">@foreach ($subjects as $subject)<li>{{ $subject['name'] }}<br><span class="text-xs text-ink-subtle">{{ $subject['path'] }}</span></li>@endforeach</ul>
+                    <p class="mt-3 text-xs text-ink-subtle">Worked out by <a href="https://openalex.org" rel="noopener" class="underline">OpenAlex</a>, not by the authors.</p>
+                </section>
+            @endif
             <section class="card text-sm">
                 <h2 class="eyebrow">Members who list it</h2>
                 <ul class="mt-3 space-y-3">

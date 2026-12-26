@@ -3,9 +3,11 @@
 namespace Modules\Publications\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Modules\Integrations\Models\SubjectArea;
 use Modules\Integrations\Support\Doi;
 use Modules\Shared\Concerns\HasPublicUlid;
 
@@ -69,6 +71,12 @@ class Publication extends Model
     public function claims(): HasMany
     {
         return $this->hasMany(PublicationClaim::class);
+    }
+
+    /** @return BelongsToMany<SubjectArea, $this> */
+    public function subjects(): BelongsToMany
+    {
+        return $this->belongsToMany(SubjectArea::class, 'publication_subjects')->orderByPivot('sort_order');
     }
 
     public function typeLabel(): string

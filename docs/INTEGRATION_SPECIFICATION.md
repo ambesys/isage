@@ -112,7 +112,7 @@ These cases are real. In release v2.17 (2026-12-14), 3,955 of 153,858 records ar
 
 ### OpenAlex
 - **Uses:** journal lookup by ISSN; work discovery for "Suggested publications" (by ORCID / name + institution), topic taxonomy seed (D9), institution matching backup.
-- **Access:** free API key in `.env`, aggressive caching, nightly batches, and a daily spending stop inside the free allowance ($1 a day with a key when checked on 2026-12-25). Recheck the limits at Phase 3 start, because their access model has been changing. Data is CC0.
+- **Access:** free API key in `.env`, aggressive caching, nightly batches, and a daily spending stop inside the free allowance ($1 a day with a key when checked on 2026-12-25). Rechecked at story 9: about 1,000 list requests a day without a key and 10,000 with a free key; looking up one work by DOI is free. `OPENALEX_PER_DAY` stops us at 900 by default. Data is CC0.
 
 ### DataCite
 - **Uses:** dataset/software DOIs (`/dois/{doi}`) when Crossref returns 404 (the DOI registration agency is detected via `doi.org/ra/{prefix}`).

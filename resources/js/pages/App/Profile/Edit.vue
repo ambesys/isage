@@ -3,9 +3,10 @@ import { ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
 import Field from '../../../components/Field.vue';
+import SubjectPicker from '../../../components/SubjectPicker.vue';
 
 const props = defineProps({
-    profile: Object, roles: Object, interests: Array, sections: Array, visibilityOptions: Array,
+    profile: Object, roles: Object, interests: Array, subjects: Array, suggestedSubjects: Array, sections: Array, visibilityOptions: Array,
     countries: Object, languages: Object, checklist: Array, score: Number,
 });
 
@@ -16,6 +17,8 @@ const basics = useForm({
 });
 const username = useForm({ username: props.profile.username });
 const roleForm = useForm({ roles: [...props.roles.selected], primary: props.roles.primary });
+const subjectForm = useForm({ subjects: [...props.subjects] });
+const saveSubjects = () => subjectForm.transform((d) => ({ subjects: d.subjects.map((s) => s.slug) })).put('/app/profile/subjects', opt);
 const interestForm = useForm({ interests: [...props.interests] });
 const newInterest = ref('');
 const visibilityForm = useForm({ sections: Object.fromEntries(props.sections.map((s) => [s.key, s.visibility])) });
@@ -93,8 +96,17 @@ const opt = { preserveScroll: true };
                 <button class="btn-primary mt-5" :disabled="roleForm.processing">Save roles</button>
             </form>
 
+            <form class="form-card space-y-4" @submit.prevent="saveSubjects">
+                <h2 id="h-subjects" class="text-xl font-semibold">Subjects</h2>
+                <p class="text-sm text-ink-muted">Choose up to 5 from the list. The first one is your main subject.</p>
+                <SubjectPicker v-model="subjectForm.subjects" :suggestions="suggestedSubjects" />
+                <p v-if="Object.keys(subjectForm.errors).length" class="text-sm text-bad" role="alert">{{ Object.values(subjectForm.errors)[0] }}</p>
+                <button class="btn-primary" :disabled="subjectForm.processing">Save subjects</button>
+            </form>
+
             <form class="form-card" @submit.prevent="interestForm.put('/app/profile/interests', opt)">
                 <h2 id="h-interests" class="text-xl font-semibold">Research interests</h2>
+                <p class="mt-2 text-sm text-ink-muted">Your own words, for anything more specific than a subject.</p>
                 <ul class="mt-3 flex flex-wrap gap-2">
                     <li v-for="(t, i) in interestForm.interests" :key="t" class="flex items-center gap-1 rounded-full bg-paper-alt px-3 py-1 text-sm">
                         {{ t }} <button type="button" :aria-label="`Remove ${t}`" class="text-ink-subtle" @click="interestForm.interests.splice(i, 1)">×</button>
@@ -141,7 +153,7 @@ const opt = { preserveScroll: true };
             <nav class="card hidden lg:block" aria-labelledby="edit-contents">
                 <h2 id="edit-contents" class="eyebrow">On this page</h2>
                 <ul class="mt-2 text-sm">
-                    <li v-for="(label, id) in { photo: 'Photo', basics: 'Basic information', address: 'Profile address', roles: 'Academic roles', interests: 'Research interests', sections: 'Sections & visibility' }" :key="id"><a :href="`#h-${id}`" class="block py-1 hover:text-brand hover:underline">{{ label }}</a></li>
+                    <li v-for="(label, id) in { photo: 'Photo', basics: 'Basic information', address: 'Profile address', roles: 'Academic roles', subjects: 'Subjects', interests: 'Research interests', sections: 'Sections & visibility' }" :key="id"><a :href="`#h-${id}`" class="block py-1 hover:text-brand hover:underline">{{ label }}</a></li>
                 </ul>
             </nav>
             <section class="card">

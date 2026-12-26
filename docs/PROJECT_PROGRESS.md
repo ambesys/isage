@@ -26,9 +26,9 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 4 | Claim an existing organization, and merge duplicate pages | Merged |
 | 5 | Work email for institutions that have not joined | Merged |
 | 6 | Journals and companies: lookups on demand, no bulk import | Merged |
-| 7 | Publications by DOI: metadata only | Built, in review |
-| 8 | Authorship: staff checks, one confirmed member per author, reports | Built, in review |
-| 9 | Subjects and suggestions | |
+| 7 | Publications by DOI: metadata only | Merged |
+| 8 | Authorship: staff checks, one confirmed member per author, reports | Merged |
+| 9 | Subjects and suggestions | Built, in review |
 | 10 | More profile sections, and a form for publications without a DOI | |
 | 11 | ORCID connection, built but off (D8) | |
 
@@ -53,6 +53,11 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 8, disputes:** the database allows one confirmed member per author. Others who chose the same author are hidden and told why; they come back if the confirmation ends. A revoked entry stays hidden until staff confirm it.
 - **Story 8, reports:** signed-in members can report wrong details or a wrong member. Staff decide under Admin → Publications. Nobody decides about a publication they list themselves.
 - **Story 8, search engines:** a publication page may be indexed only with a confirmed author, and only if every member shown to guests allows indexing.
+- **Story 9, subjects:** the OpenAlex subject tree (4 domains, 26 fields, 252 subfields, 4,516 topics; CC0; downloaded 2026-12-25) is a file in `modules/Integrations/resources/data`. The migration loads it. For a newer file, replace it and run `subjects:load`. Members choose up to 5; the first is the main one.
+- **Story 9, publications:** a queued job asks OpenAlex for up to 3 topics per publication. The page says that OpenAlex worked them out. Members are offered the subjects their publications are mostly about.
+- **Story 9, suggestions:** only works with the ORCID iD on the member's profile, only when the member asks, and only as a suggestion. Similar names are never suggested. "Not mine" is remembered.
+- **Story 9, limits:** OpenAlex is free up to about 1,000 searches a day without a key. We stop at 900 (`OPENALEX_PER_DAY`). **Before launch:** get a free key (`OPENALEX_API_KEY`) and raise the limit to 9,000.
+- **Story 9, left out:** subjects for organizations and journals, aliases, suggestions by name and institution, and topic pages (Phase 4).
 - **Story 8, left out:** correcting details by hand (they come from the registry), changing the author list after import, and confirmation by a co-author.
 - **App shell:** wireframes and the four recommendations are confirmed. **Part 1:** width tokens, one top bar for the public site, member area and admin, phone tab bar, two-column public pages. **Part 2:** member home (three columns), one card per section on profiles and organization pages, member forms at 640 px beside a supporting panel.
 - **Backups:** every staging deploy backs up the database first (confirmed 2026-12-25).

@@ -2,6 +2,7 @@
 
 namespace Modules\Publications\Services;
 
+use Illuminate\Support\Facades\DB;
 use Modules\Publications\Actions\Authorship;
 use Modules\Publications\Models\Publication;
 use Modules\Publications\Models\PublicationClaim;
@@ -23,7 +24,7 @@ class PublicationsPersonalData implements PersonalDataContributor
             'doi' => $c->publication->doi, 'title' => $c->publication->title, 'listed_as' => $c->author->name, 'status' => $c->status, 'added_at' => $c->created_at->toIso8601String(),
         ])->all(), 'reports' => PublicationReport::query()->with('publication')->where('reporter_user_id', $userId)->get()->map(fn (PublicationReport $r) => [
             'doi' => $r->publication->doi, 'kind' => $r->kind, 'message' => $r->message, 'status' => $r->status, 'sent_at' => $r->created_at->toIso8601String(),
-        ])->all()];
+        ])->all(), 'not_mine' => DB::table('publication_dismissals')->where('user_id', $userId)->pluck('doi')->all()];
     }
 
     public function files(int $userId): array
@@ -37,6 +38,7 @@ class PublicationsPersonalData implements PersonalDataContributor
         $confirmed = PublicationClaim::query()->where('user_id', $userId)->whereNotNull('confirmed_author_id')->pluck('confirmed_author_id');
         PublicationClaim::query()->where('user_id', $userId)->delete();
         PublicationReport::query()->where('reporter_user_id', $userId)->delete();
+        DB::table('publication_dismissals')->where('user_id', $userId)->delete();
         $confirmed->each(fn (int $authorId) => $this->authorship->release($authorId));
         Publication::query()->whereIn('id', $publications)->whereDoesntHave('claims')->delete();
     }
