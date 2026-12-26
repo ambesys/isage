@@ -130,13 +130,13 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 1:** a block works both ways for signed-in members: no profile, no search results or member lists, no name on publication pages as a member, no related members. New ways of showing members must go through `ViewerContext::for`, `Search::find` or `BlockChecker`. The blocked member is not told, and staff do not see blocks.
 - **Story 1, limits:** a blocked member can sign out and see what the profile shows to everyone; the block screen says so. Published author names stay on publication pages, without a link to the member. Numbers next to directory filters can still include a blocked member. Colleagues in the same organization workspace still see each other there.
 
-## CI minutes (owner, 2026-12-25)
+## CI minutes (owner, 2026-12-26)
 
-- **Pull requests:** PHP 8.4 with MySQL only. A new commit stops the run for the previous one.
-- **`main`:** PHP 8.4, the version on the server, with SQLite and MySQL. A problem that affects only SQLite shows up after merging, and stops the deploy.
-- **Every night:** dependency audit, and PHP 8.5 with both databases if the code changed since it last passed there. A problem that affects only PHP 8.5 shows up the next morning and does not stop a deploy.
-- **Only documents changed** (`docs/`, `*.md`): the same check reports a result without running tests. On `main` this compares with the last commit that passed, so a document change cannot hide a failure (`.github/scripts/needs-tests.sh`).
-- **Required check for `main`:** "PHP 8.4". Not "PHP 8.5", which runs only at night or when CI is started by hand.
+- **No tests on GitHub.** They took 13 to 21 minutes per run, and they already run locally before each push.
+- **Before every pull request, locally:** the full suite on SQLite and on MySQL, including `tests/Concurrency`, plus Larastan, Pint and the build. The pull request states the result.
+- **On GitHub, for pull requests and `main`:** the build, code style, static analysis and dependency audit on PHP 8.4, in about a minute. This is the required check "PHP 8.4", and staging deploys only after it passes on `main`.
+- **What this gives up:** nothing stops a merge or a deploy when a test fails or was not run. The local MySQL is newer than the server's 8.4, and the local PHP is 8.5.
+- **Full tests on GitHub, by hand:** Actions → CI → Run workflow (PHP 8.4 and 8.5, SQLite and MySQL 8.4). Run it before launch, and before larger database changes.
 
 ## Public IDs (2026-12-24, D3/D4 amended)
 

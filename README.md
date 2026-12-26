@@ -12,7 +12,7 @@ Laravel 13 · PHP 8.4+ (8.5 local) · MySQL 8.4 LTS · Redis · Blade (public, s
 
 ## Local setup (macOS / Homebrew)
 
-Requires PHP ≥ 8.4 (the Mac default is PHP 8.5 via `php@8.5`). Production targets PHP 8.4, and CI tests 8.4 on every change and 8.5 every night.
+Requires PHP ≥ 8.4 (the Mac default is PHP 8.5 via `php@8.5`). Production targets PHP 8.4, and CI checks code style, types and the build on 8.4. The tests run locally before each push.
 
 ```bash
 composer install
