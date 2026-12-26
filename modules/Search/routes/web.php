@@ -5,6 +5,7 @@ use Modules\Search\Http\Controllers\OrganizationDirectoryController;
 use Modules\Search\Http\Controllers\OrganizationPeopleController;
 use Modules\Search\Http\Controllers\PeopleDirectoryController;
 use Modules\Search\Http\Controllers\PublicationDirectoryController;
+use Modules\Search\Http\Controllers\SearchController;
 use Modules\Search\Http\Controllers\TopicController;
 
 foreach (array_keys(PeopleDirectoryController::DIRECTORIES) as $directory) {
@@ -23,3 +24,5 @@ Route::get('/organization/{slug}/people', OrganizationPeopleController::class)->
 Route::get('/publications', PublicationDirectoryController::class)->middleware('throttle:directory')->name('directory.publications');
 Route::get('/topics', [TopicController::class, 'index'])->middleware('throttle:directory')->name('topics.index');
 Route::get('/topics/{slug}', [TopicController::class, 'show'])->where('slug', '[a-z0-9-]+')->middleware('throttle:directory')->name('topics.show');
+
+Route::get('/search', SearchController::class)->middleware('throttle:directory')->name('search');
