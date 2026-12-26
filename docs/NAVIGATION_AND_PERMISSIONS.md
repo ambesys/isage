@@ -64,6 +64,8 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 /app/publications            List · Add manually (/manual) · Import by DOI · Suggestions to confirm · Claims · Corrections
 /app/profile/links           External profile links, and ORCID (when enabled)
 /app/network                 Connections · Requests (in/out) · Following · Followers · Blocked     (5a)
+/app/network/blocked         Blocked members, unblock (built; also under Settings)
+/app/network/block/{username}  Confirm a block (built)
 /app/collaborations          My requests · Interests received                                       (5a)
 /app/messages                (5c)
 /app/groups  /app/questions  /app/events  /app/opportunities  /app/mentorship                       (later phases)

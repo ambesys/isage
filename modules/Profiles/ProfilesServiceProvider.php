@@ -7,12 +7,14 @@ use Illuminate\Support\Facades\Event;
 use Modules\Identity\Events\IndividualRegistered;
 use Modules\Organizations\Events\OrganizationsMerged;
 use Modules\Profiles\Console\PurgeProfileViews;
+use Modules\Profiles\Contracts\BlockChecker;
 use Modules\Profiles\Contracts\ClaimBadges;
 use Modules\Profiles\Contracts\ConnectionChecker;
 use Modules\Profiles\Contracts\ProfilePublications;
 use Modules\Profiles\Contracts\RelatedProfiles;
 use Modules\Profiles\Listeners\CreateProfileForNewMember;
 use Modules\Profiles\Listeners\MoveProfileItemsToMergedOrganization;
+use Modules\Profiles\Services\NoBlocks;
 use Modules\Profiles\Services\NoClaimBadges;
 use Modules\Profiles\Services\NoConnections;
 use Modules\Profiles\Services\NoPublications;
@@ -29,7 +31,9 @@ class ProfilesServiceProvider extends ModuleServiceProvider
 
     public function register(): void
     {
-        // Replaced by the Networking module in Phase 5a.
+        // Replaced by the Networking module.
+        $this->app->bindIf(BlockChecker::class, NoBlocks::class);
+        // Replaced by the Networking module in Phase 5a, story 4.
         $this->app->bindIf(ConnectionChecker::class, NoConnections::class);
         // Replaced by the Verification module.
         $this->app->bindIf(ClaimBadges::class, NoClaimBadges::class);

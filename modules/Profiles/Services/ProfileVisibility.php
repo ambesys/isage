@@ -19,7 +19,7 @@ class ProfileVisibility
         }
 
         $user = $profile->user;
-        if ($user->trashed() || ! $user->isActive() || ! $user->hasVerifiedEmail() || $profile->trashed()) {
+        if ($viewer->isBlocked || $user->trashed() || ! $user->isActive() || ! $user->hasVerifiedEmail() || $profile->trashed()) {
             return false;
         }
 
@@ -42,7 +42,7 @@ class ProfileVisibility
     /** For an entry with its own setting. The section's setting applies as well, so the stricter one wins. */
     public function canViewEntry(ViewerContext $viewer, Visibility $level): bool
     {
-        return $viewer->isOwner || $this->allows($level, $viewer);
+        return $viewer->isOwner || (! $viewer->isBlocked && $this->allows($level, $viewer));
     }
 
     private function allows(Visibility $level, ViewerContext $viewer): bool

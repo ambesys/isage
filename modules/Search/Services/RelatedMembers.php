@@ -4,6 +4,7 @@ namespace Modules\Search\Services;
 
 use Illuminate\Support\Collection;
 use Modules\Identity\Models\User;
+use Modules\Profiles\Contracts\BlockChecker;
 use Modules\Profiles\Contracts\RelatedProfiles;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\OrganizationAffiliation;
@@ -31,18 +32,21 @@ class RelatedMembers implements RelatedProfiles
         private readonly SearchVisibility $visibility,
         private readonly ProfileVisibility $profiles,
         private readonly PersonCards $cards,
+        private readonly BlockChecker $blocks,
     ) {}
 
     public function for(IndividualProfile $profile, ?User $viewer): array
     {
         $audience = Audience::of($viewer);
         $can = fn (IndividualProfile $p, string $section) => $this->profiles->canViewSection(Audience::viewer($audience), $p, $section);
+        // Nor does a profile show someone its owner blocked, or the reverse.
+        $hidden = [...$this->blocks->hiddenFrom($profile->user_id), ...($viewer ? $this->blocks->hiddenFrom($viewer->id) : [])];
         /** @var Collection<int, IndividualProfile> $people by user ID */
         $people = new Collection;
         $reasons = [];
-        $add = function (iterable $found, string $reason) use ($profile, $audience, &$people, &$reasons): void {
+        $add = function (iterable $found, string $reason) use ($profile, $audience, $hidden, &$people, &$reasons): void {
             $new = (new Collection($found))->filter(fn ($p) => $p instanceof IndividualProfile
-                && $p->user_id !== $profile->user_id && ! $people->has($p->user_id) && ! $p->user->is_demo === ! $profile->user->is_demo
+                && $p->user_id !== $profile->user_id && ! in_array($p->user_id, $hidden, true) && ! $people->has($p->user_id) && ! $p->user->is_demo === ! $profile->user->is_demo
                 // Search engines read what visitors see, so visitors see only members who allow search engines.
                 && ($audience === Audience::MEMBERS || $p->user->preferences->indexing_opt_in))
                 ->sortBy(fn (IndividualProfile $p) => crc32($profile->id.'|'.$p->id));

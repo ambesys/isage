@@ -3,6 +3,7 @@
 namespace Modules\Profiles\Support;
 
 use Modules\Identity\Models\User;
+use Modules\Profiles\Contracts\BlockChecker;
 use Modules\Profiles\Contracts\ConnectionChecker;
 use Modules\Profiles\Models\IndividualProfile;
 
@@ -17,6 +18,7 @@ final class ViewerContext
         public readonly bool $isMember,
         public readonly bool $isConnection,
         public readonly ?string $previewAs = null,
+        public readonly bool $isBlocked = false,
     ) {}
 
     public static function for(?User $viewer, IndividualProfile $profile): self
@@ -29,7 +31,9 @@ final class ViewerContext
         $isMember = $viewer->hasVerifiedEmail() && $viewer->isActive();
         $isConnection = ! $isOwner && $isMember && app(ConnectionChecker::class)->connected($viewer->id, $profile->user_id);
 
-        return new self($isOwner, $isMember, $isConnection);
+        $isBlocked = ! $isOwner && in_array($profile->user_id, app(BlockChecker::class)->hiddenFrom($viewer->id), true);
+
+        return new self($isOwner, $isMember, $isConnection, isBlocked: $isBlocked);
     }
 
     public static function preview(string $as): self

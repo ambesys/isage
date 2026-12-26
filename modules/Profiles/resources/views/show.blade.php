@@ -171,6 +171,9 @@
                     </ul>
                 </section>
             @endif
+            @if ($viewer->isMember && ! $viewer->isOwner && ! $viewer->previewAs)
+                <p class="px-2 text-sm"><a href="{{ route('app.network.block', $profile->username) }}" class="text-ink-muted underline">Block this member</a></p>
+            @endif
         </aside>
         </div>
     </div>
