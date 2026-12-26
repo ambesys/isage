@@ -10,6 +10,7 @@ use Modules\Platform\Console\PurgeMissingPages;
 use Modules\Platform\Events\SettingsUpdated;
 use Modules\Platform\Http\Middleware\HandleInertiaRequests;
 use Modules\Platform\Listeners\ApplyBrandedSender;
+use Modules\Platform\Listeners\SkipTestAddresses;
 use Modules\Platform\Services\Audit;
 use Modules\Platform\Services\Settings;
 use Modules\Shared\ModuleServiceProvider;
@@ -32,6 +33,7 @@ class PlatformServiceProvider extends ModuleServiceProvider
     {
         $this->app['router']->aliasMiddleware('inertia', HandleInertiaRequests::class);
 
+        Event::listen(MessageSending::class, SkipTestAddresses::class);
         Event::listen(MessageSending::class, ApplyBrandedSender::class);
 
         Event::listen(SettingsUpdated::class, function (SettingsUpdated $event): void {

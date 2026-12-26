@@ -359,9 +359,13 @@ sudo isage-dc kill -s USR2 app && sudo isage-dc --profile released restart worke
 | `APP_ENV` / `APP_URL` | `staging` / `https://staging.isage.org` | `production` / `https://isage.org` |
 | `APP_DEBUG` | `false` | `false` |
 | `LOG_LEVEL` | `debug` | `warning` |
-| `MAIL_MAILER` | `log`: no real email is sent | A provider, only after SPF, DKIM and DMARC pass |
+| `MAIL_MAILER` | `log`: no real email is sent. `smtp` after SPF, DKIM and DMARC pass | `smtp`, only after SPF, DKIM and DMARC pass |
+| `MAIL_HOST` / `MAIL_PORT` | `smtp.zeptomail.com` / `587` | The same |
+| `MAIL_USERNAME` / `MAIL_PASSWORD` | `emailapikey` / the agent's Send Mail token | A Mail Agent and token of its own |
 | Turnstile keys | Cloudflare's public test keys, which let everyone through | Real keys |
 | `APP_KEY`, passwords | Its own | Its own, never copied from staging |
+
+**Email (ZeptoMail, chosen 2026-12-26).** The sender address is set in Admin → Settings & branding and must be on the domain verified there. In Cloudflare: ZeptoMail's DKIM record, its bounce record (CNAME, DNS only) and a DMARC record at `_dmarc`. Cloudflare's MX and SPF records stay, because Email Routing needs them. Messages to reserved test addresses (`.test`, `.example`, `.invalid`, `.localhost`) are never sent.
 
 Store the production `APP_KEY` in a password manager as well: verification evidence is encrypted with it and **cannot be recovered without it**.
 
