@@ -10,6 +10,7 @@ use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\OrganizationAffiliation;
 use Modules\Profiles\Services\ProfileVisibility;
 use Modules\Search\Support\Audience;
+use Modules\Search\Support\ExpertChoices;
 
 /** What a directory shows of each person. Every part follows that person's section settings. */
 class PersonCards
@@ -21,7 +22,7 @@ class PersonCards
     /**
      * @param  Collection<int, covariant \Illuminate\Database\Eloquent\Model>  $people
      * @param  Organization|null  $at  show their work at this organization
-     * @return Collection<int, array{name: string, url: string, photo: string|null, initials: string, headline: string|null, role: string|null, work: string|null, position: string|null, location: string, subjects: array<int, string>, confirmed: string|null}>
+     * @return Collection<int, array{name: string, url: string, photo: string|null, initials: string, headline: string|null, role: string|null, work: string|null, position: string|null, location: string, subjects: array<int, string>, open_to: array<int, string>, confirmed: string|null}>
      */
     public function for(Collection $people, string $audience, ?Organization $at = null): Collection
     {
@@ -38,7 +39,7 @@ class PersonCards
         $subjects = DB::table('profile_subjects')->join('subject_areas', 'subject_areas.id', '=', 'profile_subjects.subject_area_id')
             ->whereIn('user_id', $ids)->orderBy('profile_subjects.sort_order')->get(['user_id', 'name'])->groupBy('user_id');
 
-        return $profiles->map(function (IndividualProfile $p) use ($viewer, $work, $badges, $subjects): array {
+        return $profiles->map(function (IndividualProfile $p) use ($viewer, $audience, $work, $badges, $subjects): array {
             $can = fn (string $section) => $this->visibility->canViewSection($viewer, $p, $section);
             $affiliation = $can('affiliations') ? $work->get($p->user_id) : null;
 
@@ -53,9 +54,20 @@ class PersonCards
                 'position' => $affiliation?->position_title,
                 'location' => implode(', ', array_filter([$p->city, $p->countryName()])),
                 'subjects' => $can('subjects') ? $subjects->get($p->user_id, collect())->take(self::SUBJECTS)->map(fn (object $s) => (string) $s->name)->values()->all() : [],
+                'open_to' => $this->openTo($p, $audience),
                 'confirmed' => $affiliation !== null ? (implode(' · ', $badges[$affiliation->id] ?? []) ?: null) : null,
             ];
         });
+    }
+
+    /** @return array<int, string> what the member is open to; only signed-in members may see it */
+    private function openTo(IndividualProfile $profile, string $audience): array
+    {
+        if ($audience !== Audience::MEMBERS) {
+            return [];
+        }
+
+        return array_values(array_filter(ExpertChoices::LABELS, fn (string $key) => $profile->user->preferences->getAttribute($key) === true, ARRAY_FILTER_USE_KEY));
     }
 
     private function workplace(?OrganizationAffiliation $affiliation): ?string

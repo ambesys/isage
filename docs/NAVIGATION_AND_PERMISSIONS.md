@@ -9,6 +9,7 @@ Canonical detail URLs are singular entity routes. Directories are plural. Everyt
 /about  /membership  /verification-policy  /contact
 /privacy  /terms  /cookies  /community-guidelines  /accessibility
 /explore                            Hub: all directories + topics
+/experts                           Reviewer and expert finder (signed-in members only)
 /search?q=&type=                    Global search (noindex; canonical to /search)
 
 Directories (index, filterable, paginated)          Detail pages (canonical)

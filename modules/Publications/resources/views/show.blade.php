@@ -32,6 +32,7 @@
                     @if ($publication->publisher)<div><dt class="text-ink-subtle">Publisher</dt><dd>{{ $publication->publisher }}</dd></div>@endif
                     @if ($publication->published_on)<div><dt class="text-ink-subtle">Published</dt><dd>{{ $publication->published_on->toFormattedDateString() }}</dd></div>@endif
                     @if ($publication->license)<div><dt class="text-ink-subtle">Open licence</dt><dd><a href="{{ $publication->license_url }}" rel="noopener" class="text-brand underline">{{ $publication->license }}</a></dd></div>@endif
+                    @if ($publication->citations)<div><dt class="text-ink-subtle">Cited by</dt><dd>{{ number_format($publication->citations) }} {{ Str::plural('work', $publication->citations) }}<br><span class="text-xs text-ink-subtle">Counted by <a href="https://openalex.org" rel="noopener" class="underline">OpenAlex</a>, {{ $publication->citations_checked_at?->toFormattedDateString() }}</span></dd></div>@endif
                 </dl>
                 <p class="mt-4 text-xs text-ink-subtle">@if ($publication->isTyped())Typed by the member who lists it, {{ $publication->synced_at->toFormattedDateString() }}. It has no DOI, so no registry confirms these details.@else Details from {{ $publication->source }}, {{ $publication->synced_at->toFormattedDateString() }}.@endif <a href="{{ route('app.publications.report', $publication->short_id) }}" rel="nofollow" class="underline">Report a problem</a></p>
             </section>

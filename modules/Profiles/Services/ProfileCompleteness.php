@@ -10,7 +10,7 @@ use Modules\Profiles\Models\ProfessionalExperience;
 
 /**
  * Profile completeness (0–100) and the checklist shown on the dashboard.
- * Used later (Phase 4) as one input to indexability — never as a quality signal.
+ * Only the member sees them. Staff do not, and nothing else uses the score.
  */
 class ProfileCompleteness
 {

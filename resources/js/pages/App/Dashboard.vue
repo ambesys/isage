@@ -5,7 +5,7 @@ import AppLayout from '../../layouts/AppLayout.vue';
 import NavIcon from '../../components/NavIcon.vue';
 
 const props = defineProps({
-    name: String, card: Object, score: Number, checklist: Array, unverifiedItem: String, activity: Array, publicUrl: String, profileVisibility: String,
+    name: String, card: Object, score: Number, checklist: Array, unverifiedItem: String, activity: Array, views: Object, publicUrl: String, profileVisibility: String,
     twoFactorEnabled: Boolean, isStaff: Boolean, accountActive: Boolean,
 });
 const page = usePage();
@@ -35,6 +35,11 @@ const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((
                         <li v-for="b in card.badges" :key="b"><span class="mark-ok"><NavIcon name="check" class="size-3.5 shrink-0" />{{ b }}</span></li>
                     </ul>
                     <Link href="/app/verification" class="mt-2 inline-block text-sm text-brand underline">All verifications</Link>
+                </div>
+                <div class="mt-4 text-left text-sm">
+                    <h3 class="eyebrow font-sans">Profile views</h3>
+                    <p class="mt-1"><strong>{{ views.total.toLocaleString('en') }}</strong> in the last {{ views.days }} days<template v-if="views.total">: {{ views.members.toLocaleString('en') }} by members, {{ views.visitors.toLocaleString('en') }} by visitors</template>.</p>
+                    <p class="mt-0.5 text-xs text-ink-subtle">Only you see this. We do not record who looked.</p>
                 </div>
                 <a :href="publicUrl" class="btn-secondary mt-4 w-full">View public profile</a>
             </section>
@@ -66,6 +71,7 @@ const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((
                     <li v-if="unverifiedItem" class="py-3"><Link href="/app/verification/new" class="font-semibold text-brand underline">Verify an item</Link><p class="mt-0.5 break-words text-ink-muted">"{{ unverifiedItem }}" is still marked as self-reported.</p></li>
                     <li v-if="!twoFactorEnabled" class="py-3"><a href="/app/settings/security" class="font-semibold text-brand underline">Turn on two-factor sign-in</a><p class="mt-0.5 text-ink-muted">Protects your account if someone learns your password.</p></li>
                     <li class="py-3"><a href="/researchers" class="font-semibold text-brand underline">Find other members</a><p class="mt-0.5 text-ink-muted">Browse <a href="/researchers" class="underline">researchers</a> and <a href="/educators" class="underline">educators</a> by subject, institution or country.</p></li>
+                    <li class="py-3"><a href="/experts" class="font-semibold text-brand underline">Find a reviewer or expert</a><p class="mt-0.5 text-ink-muted">Members who are open to requests. You can <Link href="/app/settings/privacy" class="underline">list yourself</Link> too.</p></li>
                     <li class="py-3"><a href="/app/profile/preview?as=public" class="font-semibold text-brand underline">Preview your profile</a><p class="mt-0.5 text-ink-muted">See it as a visitor does. Visibility: {{ profileVisibility }}.</p></li>
                 </ul>
             </section>

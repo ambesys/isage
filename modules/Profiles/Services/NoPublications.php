@@ -16,6 +16,11 @@ class NoPublications implements ProfilePublications
         return [];
     }
 
+    public function citations(int $userId): ?array
+    {
+        return null;
+    }
+
     public function total(int $userId): int
     {
         return 0;

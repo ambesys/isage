@@ -48,12 +48,14 @@ class SeedTestData extends Command
         'maya' => [
             'given' => 'Maya', 'family' => 'Okoro', 'role' => 'postdoctoral_researcher', 'country' => 'NL', 'city' => 'Leiden',
             'headline' => 'Researcher in coastal ecology', 'interests' => ['Coastal ecology', 'Salt marshes'],
-            'shows' => 'Full public profile, affiliation confirmed, degree waiting for staff review',
+            'open_to_review' => true,
+            'shows' => 'Listed as a reviewer; full public profile, affiliation confirmed, degree waiting for staff review',
         ],
         'omar' => [
             'given' => 'Omar', 'family' => 'Lindqvist', 'role' => 'professor', 'country' => 'NL', 'city' => 'Leiden',
             'headline' => 'Professor of example studies', 'interests' => ['Research methods'],
-            'shows' => 'Owner of Test University of Examples',
+            'open_to_review' => true, 'open_to_expert_requests' => true,
+            'shows' => 'Listed as a reviewer and expert; owner of Test University of Examples',
         ],
         'ines' => [
             'given' => 'Ines', 'family' => 'Halvorsen', 'role' => 'research_scientist', 'country' => 'PT', 'city' => 'Porto',
@@ -196,7 +198,7 @@ class SeedTestData extends Command
             'status' => 'active', 'adult_attested_at' => now(), 'is_demo' => true,
         ]);
         $user->academicRoles()->attach(AcademicRole::query()->where('code', $data['role'])->firstOrFail()->id, ['is_primary' => true]);
-        $user->preferences()->create([]);
+        $user->preferences()->create(['open_to_review' => $data['open_to_review'] ?? false, 'open_to_expert_requests' => $data['open_to_expert_requests'] ?? false]);
 
         // Creates the profile and the pending membership, as for a real sign-up.
         IndividualRegistered::dispatch($user, $data['given'], $family, $data['country']);

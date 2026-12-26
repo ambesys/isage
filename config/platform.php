@@ -69,6 +69,8 @@ return [
         'seo.title_template' => ['type' => 'string', 'default' => '%page% · %brand%', 'public' => false, 'label' => 'Title template (%page%, %brand%)'],
         'seo.index_verify_pages' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Allow search engines to index membership verification pages'],
         'seo.allow_indexing' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Allow search engines to index the site (keep off until launch)'],
+        'seo.allow_ai_answers' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Allow AI assistants to look up public pages when they answer questions'],
+        'seo.allow_ai_training' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Allow AI companies to collect public pages for training'],
 
         // Sign-ups. Existing members can always sign in.
         'registration.open' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Allow new people to create an account'],
@@ -93,7 +95,7 @@ return [
         'journal', 'journals', 'publisher', 'publishers', 'publication', 'publications', 'search', 'explore',
         'settings', 'support', 'help', 'contact', 'about', 'privacy', 'terms', 'security', 'staff', 'moderator',
         'official', 'team', 'system', 'root', 'null', 'undefined', 'me', 'you', 'www', 'mail', 'email', 'sitemap',
-        'robots', 'up', 'status', 'researchers', 'educators', 'institutions', 'events', 'opportunities',
+        'robots', 'up', 'status', 'researchers', 'educators', 'experts', 'institutions', 'events', 'opportunities',
     ],
 
     /*

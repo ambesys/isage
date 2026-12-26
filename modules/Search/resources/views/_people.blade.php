@@ -13,6 +13,7 @@
                 @if ($card['confirmed'])<p class="text-xs font-semibold text-ok">{{ $card['confirmed'] }}</p>@endif
                 @if ($card['location'])<p class="text-ink-subtle">{{ $card['location'] }}</p>@endif
                 @if ($card['subjects'])<p class="mt-2 text-xs text-ink-muted"><span class="sr-only">Subjects: </span>{{ implode(' · ', $card['subjects']) }}</p>@endif
+                @if (isset($showOpenTo) && $card['open_to'])<p class="mt-2 text-xs font-semibold text-brand">Open to: {{ Str::lower(implode(', ', $card['open_to'])) }}</p>@endif
             </div>
         </li>
     @endforeach

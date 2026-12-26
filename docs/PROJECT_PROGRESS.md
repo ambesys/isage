@@ -78,9 +78,9 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 4 | Publications and topics | In review |
 | 5 | Site-wide search | In review |
 | 6 | Search engine pages: titles, descriptions, structured data | In review |
-| 7 | Sitemaps and robots.txt | Planned |
-| 8 | Reviewer and expert finder | Planned |
-| 9 | Profile extras: related profiles, sourced stats, owner-only views and completeness score | Planned |
+| 7 | Sitemaps and robots.txt | In review |
+| 8 | Reviewer and expert finder | In review |
+| 9 | Profile extras: related profiles, sourced stats, owner-only views and completeness score | In review |
 | 10 | SEO dashboard for staff | Planned |
 
 - **Decisions:** directories list active members with a public profile; members-only profiles appear only to signed-in members; the search engine setting stays separate. The expert finder is opt-in and for signed-in members only. Journals and publishers stay at `/organization/…`. Search uses MySQL, with no extra service.
@@ -103,6 +103,13 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 5, left out:** departments, research groups, events, opportunities, questions and discussions join the search when they are built.
 - **Story 6:** titles, descriptions and Schema.org data for the home page, profiles, organizations, publications and information pages. A profile may be listed only if the member opted in, the membership is active, the account is 7 days old and the public profile says enough. Institutions must be claimed and verified, journals and publishers claimed. What search engines get never depends on who is looking. Lists of members, publications and topics stay out of search engines (owner, 2026-12-25).
 - **Story 6, left out:** titles and descriptions that staff can change per page, and a summary sentence at the top of each page.
+- **Story 7:** `/sitemap.xml` with files for pages, profiles, organizations, journals, publishers and publications, written again every hour. They list exactly the pages that search engines may index. `/robots.txt` closes the member area, admin, search, sign-in and sorted lists. Two admin settings decide about AI crawlers: assistants may look pages up, collecting for training is off (owner, 2026-12-25). A hidden site, such as staging, has no sitemaps.
+- **Story 8:** `/experts` lists members who chose to be found as a peer reviewer or as an expert (two settings, both off by default). Only signed-in members can open it. Filters: open to, subject, institution and world region (worked out from the country, `config/regions.php`). The choice is self-reported, and the page says so. It works only while the member is shown in the directories.
+- **Story 8, left out:** asking someone through the site. That needs messages (Phase 5). Review counts wait for confirmation by journals (Phase 6).
+- **Story 9:** a profile shows up to four related members with the reason: confirmed co-author, same subject or same organization. Reasons use only what the viewer can see on both profiles. Visitors see only members who allow search engines, because search engines read the same page.
+- **Story 9, citations:** counted by OpenAlex, checked monthly (`publications:citations`, daily), and shown with source and date. A profile adds up only publications where staff confirmed the authorship. Citations never affect the order of anything.
+- **Story 9, only for the member:** profile views (totals per day, kept for a year, never who looked) and the completeness score. Staff no longer see the score.
+- **Story 9, left out:** other numbers such as an h-index, and a filter or sorting by citations.
 
 ## Public IDs (2026-12-24, D3/D4 amended)
 

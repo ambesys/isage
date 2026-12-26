@@ -20,7 +20,7 @@ const opt = { preserveScroll: true };
                     <div><dt class="eyebrow">Joined / last sign-in</dt><dd>{{ member.joined }} / {{ member.last_login ?? '—' }}</dd></div>
                     <div><dt class="eyebrow">Two-factor</dt><dd>{{ member.two_factor ? 'On' : 'Off' }}</dd></div>
                     <div><dt class="eyebrow">Academic roles</dt><dd>{{ member.academic_roles.join(', ') || '—' }}</dd></div>
-                    <div><dt class="eyebrow">Profile</dt><dd><a v-if="member.profile_url" :href="member.profile_url" class="text-brand underline">@{{ member.username }}</a> · {{ member.completeness }}% complete</dd></div>
+                    <div><dt class="eyebrow">Profile</dt><dd><a v-if="member.profile_url" :href="member.profile_url" class="text-brand underline">@{{ member.username }}</a><template v-else>—</template></dd></div>
                 </dl>
             </section>
             <div class="space-y-6">

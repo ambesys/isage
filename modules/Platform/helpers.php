@@ -50,6 +50,14 @@ if (! function_exists('id_label')) {
     }
 }
 
+if (! function_exists('site_indexable')) {
+    /** Whether search engines may list anything at all. Each page then has its own rule. */
+    function site_indexable(): bool
+    {
+        return app()->isProduction() && settings('seo.allow_indexing');
+    }
+}
+
 if (! function_exists('page_exists')) {
     /**
      * Whether a GET route answers this path. Menus use it to hide links to

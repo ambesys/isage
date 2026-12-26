@@ -100,6 +100,14 @@
         </div>
 
         <aside class="min-w-0 space-y-6">
+            @if (! empty($mine))
+                <section class="card text-sm">
+                    <h2 class="eyebrow">Only you see this</h2>
+                    <p class="mt-3"><strong>{{ number_format($mine['views']['total']) }}</strong> profile {{ Str::plural('view', $mine['views']['total']) }} in the last {{ $mine['views']['days'] }} days</p>
+                    <p class="mt-1">Profile {{ $mine['score'] }}% complete</p>
+                    @if ($mine['missing'])<ul class="mt-3 space-y-1.5">@foreach ($mine['missing'] as $item)<li><a href="{{ $item['href'] }}" class="text-brand underline">{{ $item['label'] }}</a></li>@endforeach</ul>@endif
+                </section>
+            @endif
             <section class="card">
                 <h2 class="eyebrow">What has been checked</h2>
                 @forelse (collect($sections)->pluck('items')->filter()->collapse()->filter(fn ($i) => ! empty($i['badges'])) as $item)
@@ -110,6 +118,13 @@
                 @endforelse
                 <p class="mt-3 text-sm"><a href="{{ url('/verification-policy') }}" class="text-brand underline">How we verify</a></p>
             </section>
+            @if ($citations)
+                <section class="card text-sm">
+                    <h2 class="eyebrow">Citations</h2>
+                    <p class="mt-3"><strong class="text-lg">{{ number_format($citations['citations']) }}</strong> for {{ $citations['works'] }} {{ Str::plural('publication', $citations['works']) }} with confirmed authorship</p>
+                    <p class="mt-2 text-xs text-ink-subtle">Counted by <a href="https://openalex.org" rel="noopener" class="underline">{{ $citations['source'] }}</a>, {{ $citations['as_of']->toFormattedDateString() }}. Habits differ between fields, so this does not measure quality.</p>
+                </section>
+            @endif
             @foreach (collect($sections)->whereIn('key', ['roles', 'subjects', 'interests', 'links', 'contact']) as $section)
                 <section class="card" aria-labelledby="s-{{ $section['key'] }}">
                     <h2 id="s-{{ $section['key'] }}" class="eyebrow">{{ $section['label'] }}</h2>
@@ -135,6 +150,27 @@
                     @endif
                 </section>
             @endforeach
+            @if (! empty($related))
+                <section class="card" aria-labelledby="related">
+                    <h2 id="related" class="eyebrow">Related members</h2>
+                    <ul class="mt-1 divide-y divide-line text-sm">
+                        @foreach ($related as $person)
+                            <li class="flex gap-3 py-3 last:pb-0">
+                                @if ($person['photo'])
+                                    <img src="{{ $person['photo'] }}" alt="" width="40" height="40" loading="lazy" class="size-10 shrink-0 rounded-full border border-line object-cover">
+                                @else
+                                    <span aria-hidden="true" class="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand font-serif text-sm font-semibold text-white">{{ $person['initials'] }}</span>
+                                @endif
+                                <div class="min-w-0 break-words">
+                                    <a href="{{ $person['url'] }}" class="font-semibold text-brand underline">{{ $person['name'] }}</a>
+                                    @if ($person['headline'])<p class="line-clamp-2 text-ink-muted">{{ $person['headline'] }}</p>@endif
+                                    <p class="text-xs text-ink-subtle">{{ $person['reason'] }}</p>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
         </aside>
         </div>
     </div>

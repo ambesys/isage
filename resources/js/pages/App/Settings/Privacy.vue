@@ -16,6 +16,14 @@ const form = useForm({ ...props.preferences });
             <p class="-mt-3 text-sm text-ink-muted">Off by default. Only sections you have made public can ever be indexed. Your choice is recorded. Search engines may list your profile once your account is 7 days old and the profile publicly shows a headline, role, country, a subject or interest, and a workplace or a bio of at least 200 characters. Member and publication lists always stay out of search engines.</p>
             <Field v-model="form.show_in_directories" type="checkbox" label="Show me in member directories" />
             <p class="-mt-3 text-sm text-ink-muted">On by default. Lists you in <a href="/researchers" class="text-brand underline">Researchers</a> or <a href="/educators" class="text-brand underline">Educators</a>, depending on your roles. Your profile and section settings still decide who sees what.</p>
+            <fieldset class="space-y-3 border-t border-line pt-5">
+                <legend class="sr-only">Reviewer and expert finder</legend>
+                <p class="font-semibold">Let other members find me as</p>
+                <Field v-model="form.open_to_review" type="checkbox" label="A peer reviewer" />
+                <Field v-model="form.open_to_expert_requests" type="checkbox" label="An expert, for example for talks, advice or the media" />
+                <p class="text-sm text-ink-muted">Off by default. Lists you in <a href="/experts" class="text-brand underline">Find a reviewer or expert</a>, which only signed-in members can open. It works only while you are shown in member directories. Add a subject to your profile so that others can find you by field.</p>
+                <p v-if="!form.show_in_directories && (form.open_to_review || form.open_to_expert_requests)" class="text-sm text-warn" role="status">Turn on "Show me in member directories" as well, or nobody will find you.</p>
+            </fieldset>
             <button class="btn-primary" :disabled="form.processing">Save</button>
         </form>
         <template #aside>

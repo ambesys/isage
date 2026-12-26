@@ -29,13 +29,21 @@ class OrganizationDirectoryController
 
     private const PER_PAGE = 24;
 
+    /** @return array<string, string> the organization types that a directory lists: code => name */
+    public static function types(string $directory): array
+    {
+        $about = self::DIRECTORIES[$directory];
+
+        return OrganizationType::query()->orderBy('sort_order')
+            ->when(isset($about['types']), fn ($q) => $q->whereIn('code', $about['types'] ?? []))->whereNotIn('code', $about['except'] ?? [])
+            ->pluck('name', 'code')->all();
+    }
+
     public function __invoke(Request $request, string $directory, Search $search, OrganizationCards $cards, DirectoryFilters $filters): View
     {
         $about = self::DIRECTORIES[$directory];
         $audience = Audience::of($request->user());
-        $types = OrganizationType::query()->orderBy('sort_order')
-            ->when(isset($about['types']), fn ($q) => $q->whereIn('code', $about['types'] ?? []))->whereNotIn('code', $about['except'] ?? [])
-            ->pluck('name', 'code')->all();
+        $types = self::types($directory);
         $codes = array_map(strval(...), array_keys($types));
 
         $chosen = DirectoryInput::chosen($request, ['q', 'type', 'country', 'status']);

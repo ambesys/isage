@@ -1,0 +1,23 @@
+@extends('layouts.public', ['title' => 'Find a reviewer or expert', 'canonical' => $address, 'robots' => 'noindex,nofollow', 'tinted' => true])
+
+@section('content')
+    <div class="container-page space-y-6 py-8">
+        <header class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <h1 class="text-3xl font-semibold sm:text-4xl">Find a reviewer or expert</h1>
+                <p class="mt-2 max-w-reading text-ink-muted">Members who said that they are open to peer review or expert requests. Only signed-in members see this page.</p>
+            </div>
+            <a href="{{ url('/app/settings/privacy') }}" class="btn-secondary">{{ array_filter(auth()->user()->preferences->only(['open_to_review', 'open_to_expert_requests'])) ? 'Change my listing' : 'List me here' }}</a>
+        </header>
+
+        @include('search::_filters', ['title' => 'Reviewers and experts', 'noun' => 'member', 'textLabel' => 'Name, topic or keyword', 'nobody' => 'Nobody matches this search', 'empty' => 'Members appear here when they choose it under Settings → Privacy.'])
+
+        @if ($cards->isNotEmpty())
+            @include('search::_people', ['showOpenTo' => true])
+        @endif
+
+        @include('search::_pages')
+
+        <p class="mx-auto max-w-reading text-center text-sm text-ink-subtle">Being listed is the member's own choice. We have not checked their experience as a reviewer. Check for conflicts of interest yourself, and use the contact details or links that they share on their profile.</p>
+    </div>
+@endsection
