@@ -58,6 +58,7 @@ class DatabaseSearchEngine implements SearchEngine
         $column = match ($filter) {
             'country' => 'country_code',
             'kind' => 'kind',
+            'year' => 'year',
             default => 'search_facets.value',
         };
         if ($column === 'search_facets.value') {
@@ -99,7 +100,9 @@ class DatabaseSearchEngine implements SearchEngine
         }
 
         $total = $found->count();
-        if ($text !== '') {
+        if ($query->newestFirst) {
+            $found->orderByDesc('year');
+        } elseif ($text !== '') {
             $this->rank($found, $text, $words);
         }
 

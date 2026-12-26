@@ -81,10 +81,9 @@ it('links only to pages that exist', function () {
 });
 
 it('shows a menu link as soon as its page is built', function () {
-    $this->get('/')->assertDontSee('/publications', false)->assertDontSee('role="search"', false);
+    $this->get('/')->assertDontSee('/events', false);
 
-    Route::get('/publications', fn () => 'ok');
-    Route::get('/search', fn () => 'ok');
+    Route::get('/events', fn () => 'ok');
 
-    $this->get('/')->assertSee('/publications', false)->assertSee('role="search"', false)->assertDontSee('/events', false);
+    $this->get('/')->assertSee('/events', false)->assertDontSee('/opportunities', false);
 });

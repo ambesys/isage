@@ -75,8 +75,8 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 1 | Search foundation: one rule for who can be found | In review |
 | 2 | People directories: `/researchers`, `/educators` | In review |
 | 3 | Institution directories, and each institution's list of people | In review |
-| 4 | Publications and topics | Planned |
-| 5 | Site-wide search | Planned |
+| 4 | Publications and topics | In review |
+| 5 | Site-wide search | In review |
 | 6 | Search engine pages: titles, descriptions, structured data | Planned |
 | 7 | Sitemaps and robots.txt | Planned |
 | 8 | Reviewer and expert finder | Planned |
@@ -95,6 +95,12 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 3, badges:** next to a person, only what was confirmed about the workplace shown there, never a badge for another one.
 - **Story 3, search engines:** only the plain first page of an organization directory may be indexed, and only when it is not empty. Lists of people are never indexed.
 - **Story 3, left out:** departments as results of their own (their names find the organization), journal details such as publication model and open access (not collected yet), and a separate `/companies` page (companies are a type under `/institutions`).
+- **Story 4:** `/publications` lists works that members show on their profiles, with filters for type, subject, year, open licence and DOI. Newest first; with a text, the best match first. The list does not say which members list a work.
+- **Story 4, topics:** `/topics` and `/topics/{subject}`. A page exists once 10 public members and publications together belong to the subject (`search.topic_min_items`, an admin setting). Members-only profiles do not count towards it. Topics are linked from `/publications`; the menu follows when there are some.
+- **Story 4, search engines:** publications and topics stay `noindex`, like the member directories, until story 6.
+- **Story 4, left out:** citation filters and sorting (we collect no citation counts), and filters by journal and publisher (the text search finds both).
+- **Story 5:** `/search` covers people, organizations (with journals and publishers) and publications, with the same privacy rules as the directories. It also finds students and editors, who have no directory. The box is in the top bar, in the phone menu and on the home page. An iSage ID typed there gets a link to `/verify`; it is never looked up in search, so the limits on ID lookups still hold. Search texts are not stored by the application. The page is `noindex`.
+- **Story 5, left out:** departments, research groups, events, opportunities, questions and discussions join the search when they are built.
 
 ## Public IDs (2026-12-24, D3/D4 amended)
 

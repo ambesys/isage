@@ -51,6 +51,16 @@ class DirectoryFilters
         return $options;
     }
 
+    /** @return array<int|string, string> newest first */
+    public function years(string $directory, SearchQuery $base, string $audience): array
+    {
+        $counts = $this->counts($directory, $base, $audience, 'year', 300);
+        $options = $this->labelled($counts, collect($counts)->map(fn (int $n, int|string $year) => (string) $year)->all());
+        krsort($options);
+
+        return $options;
+    }
+
     /** @return array<string, string> slug => label; the largest ones, plus the chosen one */
     public function organizations(string $directory, SearchQuery $base, string $audience, ?Organization $chosen): array
     {

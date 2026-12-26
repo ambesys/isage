@@ -55,7 +55,13 @@
 
         <div class="flex items-center gap-2 sm:gap-4">
             @if (page_exists('/search'))
-                <a href="{{ url('/search') }}" class="btn-secondary hidden sm:inline-flex" aria-label="Search">Search</a>
+                {{-- The home and search pages have a larger box of their own. --}}
+                @unless (request()->is('/', 'search'))
+                    <form action="{{ url('/search') }}" method="get" role="search" aria-label="Whole site" class="hidden lg:block">
+                        <label for="top-q" class="sr-only">Search people, organizations and publications</label>
+                        <input id="top-q" name="q" type="search" maxlength="200" placeholder="Search" class="w-40 rounded-md border border-line bg-paper-alt px-3 py-2 text-sm xl:w-64">
+                    </form>
+                @endunless
             @endif
             @auth
                 <a href="{{ url('/app/notifications') }}" class="relative hidden size-9 items-center justify-center rounded-full border border-line hover:bg-paper-alt lg:flex">
@@ -93,9 +99,9 @@
                 <summary class="btn-secondary list-none" aria-label="Open menu">Menu</summary>
                 <div class="absolute right-0 z-30 mt-2 w-72 rounded-md border border-line bg-paper p-4 shadow-[var(--shadow-card)]">
                     @if (page_exists('/search'))
-                        <form action="{{ url('/search') }}" method="get" role="search" class="mb-4">
-                            <label for="mobile-q" class="sr-only">Search</label>
-                            <input id="mobile-q" name="q" type="search" placeholder="Search…" class="w-full rounded-md border border-line px-3 py-2 text-sm">
+                        <form action="{{ url('/search') }}" method="get" role="search" aria-label="Whole site, menu" class="mb-4">
+                            <label for="mobile-q" class="sr-only">Search people, organizations and publications</label>
+                            <input id="mobile-q" name="q" type="search" maxlength="200" placeholder="Search…" class="w-full rounded-md border border-line px-3 py-2 text-sm">
                         </form>
                     @endif
                     @foreach ($groups as $label => $items)

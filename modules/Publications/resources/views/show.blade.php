@@ -35,7 +35,7 @@
             @if ($subjects->isNotEmpty())
                 <section class="card text-sm">
                     <h2 class="eyebrow">Subjects</h2>
-                    <ul class="mt-3 space-y-2">@foreach ($subjects as $subject)<li>{{ $subject['name'] }}<br><span class="text-xs text-ink-subtle">{{ $subject['path'] }}</span></li>@endforeach</ul>
+                    <ul class="mt-3 space-y-2">@foreach ($subjects as $subject)<li><a href="{{ url('/publications?subject='.$subject['slug']) }}" rel="nofollow" class="text-brand underline">{{ $subject['name'] }}</a><br><span class="text-xs text-ink-subtle">{{ $subject['path'] }}</span></li>@endforeach</ul>
                     <p class="mt-3 text-xs text-ink-subtle">Worked out by <a href="https://openalex.org" rel="noopener" class="underline">OpenAlex</a>, not by the authors.</p>
                 </section>
             @endif

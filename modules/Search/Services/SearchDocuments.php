@@ -119,7 +119,7 @@ class SearchDocuments
             ]),
             'kind' => $publication->type,
             'year' => $publication->year,
-            'facets' => ['subject' => $subjects->flatMap(fn (SubjectArea $s) => $this->withParents($s))->unique()->values()->all()],
+            'facets' => ['has' => array_keys(array_filter(['open_licence' => $publication->license !== null, 'doi' => $publication->doi !== null])), 'subject' => $subjects->flatMap(fn (SubjectArea $s) => $this->withParents($s))->unique()->values()->all()],
         ];
     }
 

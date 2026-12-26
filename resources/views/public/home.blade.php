@@ -12,7 +12,7 @@
             @if (page_exists('/search'))
                 <form action="{{ url('/search') }}" method="get" role="search" class="mt-8 flex max-w-2xl gap-2">
                     <label for="home-q" class="sr-only">Search researchers, institutions, journals and publications</label>
-                    <input id="home-q" name="q" type="search" placeholder="Search researchers, institutions, journals, publications"
+                    <input id="home-q" name="q" type="search" maxlength="200" placeholder="Search researchers, institutions, journals, publications"
                            class="w-full rounded-md border border-line bg-paper px-4 py-3 text-base">
                     <button type="submit" class="btn-secondary px-5">Search</button>
                 </form>
