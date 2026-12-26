@@ -68,6 +68,27 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **App shell:** wireframes and the four recommendations are confirmed. **Part 1:** width tokens, one top bar for the public site, member area and admin, phone tab bar, two-column public pages. **Part 2:** member home (three columns), one card per section on profiles and organization pages, member forms at 640 px beside a supporting panel.
 - **Backups:** every staging deploy backs up the database first (confirmed 2026-12-25).
 
+## Phase 4 stories (approved 2026-12-26)
+
+| # | Story | Status |
+|---|---|---|
+| 1 | Search foundation: one rule for who can be found | In review |
+| 2 | People directories: `/researchers`, `/educators` | Planned |
+| 3 | Institution directories, and each institution's list of people | Planned |
+| 4 | Publications and topics | Planned |
+| 5 | Site-wide search | Planned |
+| 6 | Search engine pages: titles, descriptions, structured data | Planned |
+| 7 | Sitemaps and robots.txt | Planned |
+| 8 | Reviewer and expert finder | Planned |
+| 9 | Profile extras: related profiles, sourced stats, owner-only views and completeness score | Planned |
+| 10 | SEO dashboard for staff | Planned |
+
+- **Decisions:** directories list active members with a public profile; members-only profiles appear only to signed-in members; the search engine setting stays separate. The expert finder is opt-in and for signed-in members only. Journals and publishers stay at `/organization/…`. Search uses MySQL, with no extra service.
+- **Story 1:** the `Search` module keeps a copy for guests and one for members, each with only what that audience may see. The same rule (`SearchVisibility`) is applied again when results are shown. Being someone's connection adds nothing in search. Never in the copy: contact details, e-mail addresses, links, the biography and iSage IDs.
+- **Story 1, keeping up:** changes reach search through the queue within seconds, and `search:rebuild` runs every night. After the first deploy, run it once or wait for the night.
+- **Story 1, bug fixed:** after the first save, later changes to who sees a profile section were silently ignored. Nobody was affected: staging had no saved section settings when this was found (2026-12-26).
+- **Story 1, limits:** no tolerance for typing mistakes. A biography is not searched.
+
 ## Public IDs (2026-12-24, D3/D4 amended)
 
 The MySQL concurrency test passes in CI. This replaces the numbering, `?c=` links and number formats described under Phase 2 below.

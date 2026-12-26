@@ -610,6 +610,10 @@ email_domain_blocklist   domain UQ, kind (freemail|disposable)
 reserved_slugs           slug UQ, reason
 countries / languages    ISO reference tables (code PK, name)
 analytics_daily          date, metric, dimension?, value; UQ(date, metric, dimension)   -- Reporting rollups
+search_documents         entity_type (person|organization|publication), entity_id, audience (public|members), kind?, country_code?, year?,
+                         title, body, indexed_at; UQ(entity_type, entity_id, audience); FULLTEXT(title, body)
+                         -- a copy for searching: one row per audience, with only what that audience may see. Rebuilt nightly (search:rebuild)
+search_facets            search_document_id, facet (role|subject|organization), value; PK(all three)
 search_queries           query_hash, query_text (truncated, no PII), result_count, scope, created_at  (pruned 90 days)
 ```
 

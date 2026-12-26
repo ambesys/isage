@@ -2,6 +2,8 @@
 
 use Modules\Profiles\Models\OrganizationAffiliation;
 use Modules\Profiles\Models\ProfileContact;
+use Modules\Profiles\Models\ProfileSectionVisibility;
+use Modules\Shared\Enums\Visibility;
 
 beforeEach(function () {
     $this->owner = member(['email' => 'owner-private@example.org'], ['headline' => 'Professor of Chemistry', 'bio' => 'Bio text visible to the public.']);
@@ -19,7 +21,7 @@ beforeEach(function () {
 
 function setSection($profile, string $section, string $visibility): void
 {
-    $profile->sectionVisibility()->updateOrCreate(['section' => $section], ['visibility' => $visibility]);
+    ProfileSectionVisibility::set($profile->id, $section, Visibility::from($visibility));
 }
 
 it('shows a public profile to visitors, server-rendered', function () {

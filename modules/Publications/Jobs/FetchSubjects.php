@@ -41,6 +41,7 @@ class FetchSubjects implements ShouldQueue
         if ($topics !== []) {
             $ids = SubjectArea::query()->whereIn('source_record_id', $topics)->pluck('id', 'source_record_id');
             $this->publication->subjects()->sync(collect($topics)->filter(fn (string $t) => $ids->has($t))->mapWithKeys(fn (string $t, int $i) => [$ids[$t] => ['sort_order' => $i]])->all());
+            $this->publication->touch(); // tells search, which does not see changes to the list itself
         }
     }
 }
