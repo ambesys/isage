@@ -1,30 +1,67 @@
 <script setup>
+import { computed, ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
 import AuthorityFields from '../../../components/AuthorityFields.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
+import RegistryLookup from '../../../components/RegistryLookup.vue';
 
 const props = defineProps({ types: Array, countries: Object });
 const form = useForm({
     official_name: '', short_name: '', organization_type_id: null, description: '', country_code: null, region: '', city: '',
     website_url: '', public_email: '', address: '', established_year: null,
+    identifiers: { issn_print: '', issn_online: '', lei: '' },
     claimant_position: '', claimant_work_email: '', statement: '', authority_confirmed: false,
 });
 const typeOptions = props.types.map((t) => ({ value: t.id, label: t.name }));
+const kind = computed(() => ({ academic_journal: 'journal', company: 'company' })[props.types.find((t) => t.id === form.organization_type_id)?.code]);
+const companySearch = ref('');
+
+function use(result) {
+    form.official_name = result.name;
+    form.website_url ||= result.website ?? '';
+    if (result.lei) form.identifiers.lei = result.lei;
+    if (result.city) form.city = result.city;
+    if (props.countries[result.country_code]) form.country_code = result.country_code;
+    if (result.issn_print || result.issn_online) {
+        form.identifiers.issn_print = result.issn_print ?? '';
+        form.identifiers.issn_online = result.issn_online ?? '';
+    }
+}
+
+// Only the numbers that fit the chosen type are sent.
+const submit = () => form.transform((data) => ({
+    ...data,
+    identifiers: { journal: { issn_print: data.identifiers.issn_print, issn_online: data.identifiers.issn_online }, company: { lei: data.identifiers.lei } }[kind.value] ?? null,
+})).post('/app/organizations');
 </script>
 
 <template>
     <AppLayout title="Register an organization">
-        <form class="space-y-6" @submit.prevent="form.post('/app/organizations')">
+        <form class="space-y-6" @submit.prevent="submit">
             <p class="form-card text-sm">Universities and research institutes are often here already. <Link href="/app/organizations/claim" class="text-brand underline">Look for yours first and claim its page</Link>.</p>
             <section class="form-card space-y-5">
                 <h2 class="text-xl font-semibold">Organization</h2>
-                <Field v-model="form.official_name" label="Official name" required :error="form.errors.official_name" />
+                <Field v-model="form.organization_type_id" type="select" label="Type" required :options="typeOptions" :error="form.errors.organization_type_id" />
+                <RegistryLookup v-if="kind === 'journal'" key="journal" url="/app/lookup/journals" :term="form.identifiers.issn_print || form.identifiers.issn_online"
+                    button="Look up this ISSN" invalid="Enter a complete ISSN first, such as 2049-3630, and check it for typing mistakes." @use="use">
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <Field v-model="form.identifiers.issn_print" label="ISSN (print)" placeholder="1234-567X" :error="form.errors['identifiers.issn_print']" />
+                        <Field v-model="form.identifiers.issn_online" label="ISSN (online)" placeholder="1234-567X" :error="form.errors['identifiers.issn_online']" />
+                    </div>
+                    <template #note>We look in Crossref and OpenAlex. A match shows that the ISSN exists. It does not show who owns the journal or how good it is.</template>
+                </RegistryLookup>
+                <RegistryLookup v-else-if="kind === 'company'" key="company" url="/app/lookup/companies" :term="companySearch"
+                    button="Search companies" invalid="Enter at least three letters of the legal name, or a complete LEI." @use="use">
+                    <Field v-model="companySearch" label="Search by legal name or LEI" />
+                    <template #note>We look in GLEIF, the public register of legal entities. Many companies are not in it. If yours is missing, fill in the form yourself.</template>
+                </RegistryLookup>
                 <div class="grid gap-5 sm:grid-cols-2">
+                    <Field v-model="form.official_name" label="Official name" required :error="form.errors.official_name" />
                     <Field v-model="form.short_name" label="Short name or acronym" :error="form.errors.short_name" />
-                    <Field v-model="form.organization_type_id" type="select" label="Type" required :options="typeOptions" :error="form.errors.organization_type_id" />
                 </div>
+                <Field v-if="kind === 'company'" v-model="form.identifiers.lei" label="LEI (Legal Entity Identifier)" help="Optional. 20 letters and digits." :error="form.errors['identifiers.lei']" />
                 <div class="grid gap-5 sm:grid-cols-3">
                     <Field v-model="form.country_code" type="select" label="Country" required :options="countries" :error="form.errors.country_code" />
                     <Field v-model="form.region" label="Region / state" :error="form.errors.region" />

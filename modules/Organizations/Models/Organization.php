@@ -172,6 +172,16 @@ class Organization extends Model
         return $this->status === OrganizationStatus::Active;
     }
 
+    /**
+     * Not a registration that is waiting or was turned down.
+     *
+     * @param  Builder<Organization>  $query
+     */
+    public function scopeReviewed(Builder $query): void
+    {
+        $query->whereNotIn('status', [OrganizationStatus::Pending, OrganizationStatus::Rejected]);
+    }
+
     /** A page without an owner can be claimed (PRD 11.4). */
     public function hasOwner(): bool
     {

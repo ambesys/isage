@@ -11,6 +11,7 @@ use Modules\Integrations\Models\LinkedIdentifier;
 use Modules\Integrations\Ror\RorDirectory;
 use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Notifications\Notifications\PlatformNotice;
+use Modules\Organizations\Enums\OrganizationStatus;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Ror\FollowRorChanges;
 use Modules\Platform\Services\Audit;
@@ -53,7 +54,8 @@ class ManageIdentifiers
         ]);
         $this->audit->record('organization.identifier_added', $organization, ['type' => $type, 'value' => $value], $user->id);
 
-        if ($key !== null) {
+        // On a registration, staff see it with the request. They check it once the page exists.
+        if ($key !== null && $organization->status !== OrganizationStatus::Pending) {
             $staff = User::permission('organizations.manage')->get()->merge(User::role('super_admin')->get())->unique('id');
             Notification::send($staff, new PlatformNotice('data_import', 'An identifier needs a staff check', ["{$organization->official_name} added: {$label}."], 'Review identifiers', route('admin.identifiers.index')));
         }
@@ -149,7 +151,8 @@ class ManageIdentifiers
     {
         $locked = LinkedIdentifier::query()->forReview()->whereKey($identifier->id)->lockForUpdate()->first()
             ?? $this->fail('This identifier was already handled.');
-        $organization = Organization::query()->findOrFail($locked->organization_id);
+        $organization = Organization::query()->reviewed()->find($locked->organization_id)
+            ?? $this->fail('Decide on the registration of this organization first.');
         $this->assertNoInterest($organization, $staff);
 
         return [$locked, $organization];

@@ -17,7 +17,7 @@ use Modules\Platform\Services\Slugs;
  */
 class ProposeOrganization
 {
-    public function __construct(private readonly Slugs $slugs, private readonly Audit $audit) {}
+    public function __construct(private readonly Slugs $slugs, private readonly Audit $audit, private readonly ManageIdentifiers $identifiers) {}
 
     /**
      * @param  array<string, mixed>  $data  validated OrganizationRequest data + claim fields
@@ -46,6 +46,10 @@ class ProposeOrganization
                 'statement' => $data['statement'] ?? null,
                 'status' => 'submitted',
             ]);
+
+            foreach (array_filter($data['identifiers'] ?? []) as $type => $value) {
+                $this->identifiers->add($organization, $proposer, $type, $value);
+            }
 
             $this->audit->record('organization.proposed', $organization, ['claim' => $claim->ulid], $proposer->id);
 

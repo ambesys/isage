@@ -123,9 +123,12 @@ These cases are real. In release v2.17 (2026-12-14), 3,955 of 153,858 records ar
 
 A match proves that the ISSN exists. It says nothing about who owns the journal or how good it is.
 
+**Built (story 6)** in `Modules\Integrations\Registries`. A lookup runs only when a person presses the button, with a 6-second limit per registry. If one registry does not answer and the other does not know the ISSN, the member sees "did not answer", never "not found".
+
 ### GLEIF
-- **Uses:** company search during organization registration and affiliation entry; store the `lei` identifier after an offline check-digit test (ISO 7064 mod 97-10).
+- **Uses:** company search during organization registration (built, story 6). Not during affiliation entry yet. Store the `lei` identifier after an offline check-digit test (ISO 7064 mod 97-10).
 - **Access:** public API, no key, CC0. Stay under 60 requests a minute and cache results.
+- **Sole traders** (category `SOLE_PROPRIETOR`) are never shown: those records are about a person.
 - **Alongside:** ROR's company records, from the local copy. Free text is always allowed.
 
 ### Cloudflare country

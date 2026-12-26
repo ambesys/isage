@@ -30,6 +30,7 @@ class OrganizationTypesSeeder extends Seeder
         'conference_organization' => ['Conference Organization', 'Organization', 'OR', []],
         'consortium' => ['Academic Consortium', 'Organization', 'OR', []],
         'think_tank' => ['Think Tank', 'ResearchOrganization', 'OR', ['research_areas']],
+        'company' => ['Company', 'Corporation', 'CP', ['research_areas']],
         'other' => ['Other Academic Organization', 'Organization', 'OR', []],
     ];
 

@@ -20,6 +20,16 @@ function send(i, action, data) {
         onFinish: () => (state.busy = null),
     });
 }
+const records = reactive({});
+async function look(i) {
+    records[i.ulid] = { status: 'loading' };
+    try {
+        const res = await fetch(`/admin/organizations/identifiers/${i.ulid}/registry`, { headers: { Accept: 'application/json' } });
+        records[i.ulid] = res.ok ? await res.json() : { status: 'unavailable' };
+    } catch {
+        records[i.ulid] = { status: 'unavailable' };
+    }
+}
 const move = (i) => confirm(`Take ${i.value} from ${i.holder.name} and give it to ${i.organization.name}?`) && send(i, 'approve', { move: true });
 </script>
 
@@ -32,6 +42,11 @@ const move = (i) => confirm(`Take ${i.value} from ${i.holder.name} and give it t
                 <p class="eyebrow">{{ i.type }} · added {{ i.since }}</p>
                 <h2 class="mt-1 break-words text-xl font-semibold"><a :href="i.url" rel="noopener" target="_blank" class="text-brand underline">{{ i.value }}</a></h2>
                 <p v-if="i.registry" class="mt-1 text-sm">In ROR: {{ i.registry }}</p>
+                <div v-if="i.lookup" class="mt-1 text-sm" aria-live="polite">
+                    <button v-if="!records[i.ulid]" type="button" class="text-brand underline" @click="look(i)">See what the registry says</button>
+                    <p v-else-if="records[i.ulid].status === 'found'" class="break-words">In {{ records[i.ulid].source }}: <strong>{{ records[i.ulid].name }}</strong>{{ records[i.ulid].detail ? `, ${records[i.ulid].detail}` : '' }}</p>
+                    <p v-else>{{ { loading: 'Looking it up…', not_found: 'The registry has no record of this number.' }[records[i.ulid].status] ?? 'The registry did not answer. Open the link above instead.' }}</p>
+                </div>
                 <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
                     <div class="min-w-0 break-words">
                         <dt class="font-semibold">Added by</dt>

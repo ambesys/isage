@@ -88,6 +88,7 @@ class OrganizationFromRor
         return match (true) {
             in_array('education', $record->types, true) => 'educational_organization',
             in_array('facility', $record->types, true) => 'research_organization',
+            in_array('company', $record->types, true) => 'company',
             default => 'other',
         };
     }

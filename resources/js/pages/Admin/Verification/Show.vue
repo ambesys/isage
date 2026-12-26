@@ -39,6 +39,8 @@ const revoke = (c) => router.post(`/admin/verification/claims/${c.ulid}/revoke`,
                         <p class="font-semibold">{{ request.organization.official_name }}</p>
                         <p>{{ request.organization.city }} {{ request.organization.country_code }}</p>
                         <a v-if="request.organization.website_url" :href="request.organization.website_url" target="_blank" rel="noopener noreferrer" class="text-brand underline">{{ request.organization.website_url }}</a>
+                        <p v-for="n in request.numbers" :key="n.value">{{ n.label }}: <a :href="n.url" target="_blank" rel="noopener noreferrer" class="text-brand underline">{{ n.value }}</a></p>
+                        <p v-if="request.numbers.length" class="mt-1 text-xs text-ink-muted">Entered by the member. After you approve the organization, check these under Organizations → Review identifiers.</p>
                     </div>
                 </section>
                 <section class="card text-sm">

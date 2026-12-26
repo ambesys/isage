@@ -48,7 +48,7 @@ class MyOrganizationsController
     public function create(): Response
     {
         return Inertia::render('App/Organizations/Propose', [
-            'types' => OrganizationType::query()->orderBy('sort_order')->get(['id', 'name']),
+            'types' => OrganizationType::query()->orderBy('sort_order')->get(['id', 'name', 'code']),
             'countries' => Countries::getNames(),
         ]);
     }
