@@ -515,8 +515,8 @@ journal_publisher_links             -- history of journal ownership: journal_id,
 
 ```
 follows                  follower_id FK, user_id FK? or organization_id FK? (journals are organizations), created_at; UQ(follower,user), UQ(follower,organization)   (built)
-connection_requests      ulid, requester_id, recipient_id, message?, status (pending|accepted|declined|withdrawn|expired), timestamps; UQ(requester,recipient,status=pending) via app + IX
-connections              user_low_id, user_high_id (ordered pair), connected_at, source_request_id; PK(user_low_id,user_high_id)
+connection_requests      ulid, requester_id, recipient_id, reason (from a list, no free text), status (pending|declined|withdrawn|ended), asked_at, answered_at?; UQ(requester,recipient); deleted 90 days after asked_at   (built)
+connections              user_low_id, user_high_id (ordered pair), connected_at; PK(user_low_id,user_high_id)   (built)
 blocks                   blocker_id, blocked_id, created_at; PK(blocker_id, blocked_id)   (built)
 collaboration_requests   ulid, slug, author_user_id, title, description, collaboration_type, subject_area_id?, required_expertise,
                          location_pref?, mode (remote|in_person|hybrid), deadline?, visibility, status (open|closed|expired|removed), SD

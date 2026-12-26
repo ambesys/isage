@@ -48,6 +48,7 @@ class SettingsController
                 'show_in_directories' => $preferences->show_in_directories,
                 'open_to_review' => $preferences->open_to_review,
                 'open_to_expert_requests' => $preferences->open_to_expert_requests,
+                'accepts_connection_requests' => $preferences->accepts_connection_requests,
             ],
         ]);
     }
@@ -59,6 +60,7 @@ class SettingsController
             'show_in_directories' => ['required', 'boolean'],
             'open_to_review' => ['sometimes', 'boolean'],
             'open_to_expert_requests' => ['sometimes', 'boolean'],
+            'accepts_connection_requests' => ['sometimes', 'boolean'],
         ]);
 
         $user = $request->user();

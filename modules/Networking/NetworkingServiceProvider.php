@@ -2,17 +2,21 @@
 
 namespace Modules\Networking;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\View\View as ViewInstance;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Modules\Identity\Models\User;
+use Modules\Networking\Console\PurgeConnectionRequests;
 use Modules\Networking\Listeners\MoveFollowsToMergedOrganization;
 use Modules\Networking\Services\Blocks;
+use Modules\Networking\Services\Connections;
 use Modules\Networking\Services\Follows;
 use Modules\Networking\Services\NetworkingPersonalData;
 use Modules\Organizations\Events\OrganizationsMerged;
 use Modules\Profiles\Contracts\BlockChecker;
+use Modules\Profiles\Contracts\ConnectionChecker;
 use Modules\Shared\ModuleServiceProvider;
 
 class NetworkingServiceProvider extends ModuleServiceProvider
@@ -26,11 +30,19 @@ class NetworkingServiceProvider extends ModuleServiceProvider
     {
         $this->app->scoped(Blocks::class);
         $this->app->bind(BlockChecker::class, Blocks::class);
+        $this->app->scoped(Connections::class);
+        $this->app->bind(ConnectionChecker::class, Connections::class);
         $this->app->tag([NetworkingPersonalData::class], 'personal-data');
     }
 
     protected function bootModule(): void
     {
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('connections:purge')->dailyAt('03:50');
+        });
+        if ($this->app->runningInConsole()) {
+            $this->commands([PurgeConnectionRequests::class]);
+        }
         Event::listen(OrganizationsMerged::class, MoveFollowsToMergedOrganization::class);
         // The pages belong to modules that do not know this one, so the button's data is added here.
         View::composer('profiles::show', fn (ViewInstance $view) => $this->profileButton($view));
@@ -44,7 +56,8 @@ class NetworkingServiceProvider extends ModuleServiceProvider
             return;
         }
         $on = $this->app->make(Follows::class)->has((int) Auth::id(), Follows::MEMBER, $profile->user_id);
-        $view->with('follow', ['on' => $on, 'name' => $profile->display_name, 'url' => $on ? route('app.network.follow.member.remove', $profile->user->ulid) : route('app.network.follow.member', $profile->username)]);
+        $view->with('follow', ['on' => $on, 'name' => $profile->display_name, 'url' => $on ? route('app.network.follow.member.remove', $profile->user->ulid) : route('app.network.follow.member', $profile->username)])
+            ->with('connect', ['state' => $this->app->make(Connections::class)->state((int) Auth::id(), $profile->user_id), 'name' => $profile->display_name, 'username' => $profile->username]);
     }
 
     private function organizationButton(ViewInstance $view): void

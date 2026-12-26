@@ -4,12 +4,11 @@ namespace Modules\Networking\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Identity\Models\User;
 use Modules\Networking\Services\Follows;
+use Modules\Networking\Services\MemberRows;
 use Modules\Organizations\Models\Organization;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Services\ProfileVisibility;
@@ -21,13 +20,13 @@ class FollowController
 
     public function __construct(private readonly Follows $follows, private readonly ProfileVisibility $visibility) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request, MemberRows $rows): Response
     {
         $user = $request->user();
 
         return Inertia::render('App/Network/Following', [
-            'members' => $this->people($user, 'follower_id', 'user_id', 'members'),
-            'followers' => $this->people($user, 'user_id', 'follower_id', 'followers'),
+            'members' => $rows->page($user, $this->follows->ofMembers('follower_id', $user->id)->select('user_id as id'), 'members'),
+            'followers' => $rows->page($user, $this->follows->ofMembers('user_id', $user->id)->select('follower_id as id'), 'followers'),
             'organizations' => Organization::query()->with('type')->join('follows', 'follows.organization_id', '=', 'organizations.id')
                 ->where('follows.follower_id', $user->id)->orderByDesc('follows.id')->select('organizations.*')
                 ->paginate(self::PER_PAGE, pageName: 'organizations')->withQueryString()
@@ -74,28 +73,5 @@ class FollowController
         }
 
         return back(fallback: route('app.network.following'));
-    }
-
-    /**
-     * Profiles that this member may not see any more stay in the list without a name, so they can be removed.
-     *
-     * @return LengthAwarePaginator<int, array{id: string, name: string|null, detail: string|null, url: string|null}>
-     */
-    private function people(User $user, string $mine, string $theirs, string $page): LengthAwarePaginator
-    {
-        $rows = DB::table('follows')->where($mine, $user->id)->whereNotNull('user_id')->orderByDesc('id')->paginate(self::PER_PAGE, [$theirs.' as id'], $page)->withQueryString();
-        $profiles = IndividualProfile::query()->with('user')->whereIn('user_id', collect($rows->items())->pluck('id'))->get()->keyBy('user_id');
-
-        return $rows->through(function (object $row) use ($profiles, $user): array {
-            $profile = $profiles->get($row->id);
-            $sees = $profile !== null && $this->visibility->canViewProfile(ViewerContext::for($user, $profile), $profile);
-
-            return [
-                'id' => (string) $profile?->user->ulid,
-                'name' => $sees ? $profile->display_name : null,
-                'detail' => $sees ? $profile->headline : null,
-                'url' => $sees ? $profile->publicUrl() : null,
-            ];
-        });
     }
 }

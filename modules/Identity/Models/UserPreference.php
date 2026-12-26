@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property bool $show_in_directories
  * @property bool $open_to_review
  * @property bool $open_to_expert_requests
+ * @property bool $accepts_connection_requests
  * @property string $messaging_policy
  */
 class UserPreference extends Model
@@ -17,12 +18,12 @@ class UserPreference extends Model
 
     public $incrementing = false;
 
-    protected $fillable = ['user_id', 'indexing_opt_in', 'show_in_directories', 'open_to_review', 'open_to_expert_requests', 'messaging_policy'];
+    protected $fillable = ['user_id', 'indexing_opt_in', 'show_in_directories', 'open_to_review', 'open_to_expert_requests', 'accepts_connection_requests', 'messaging_policy'];
 
-    protected $attributes = ['indexing_opt_in' => false, 'show_in_directories' => true, 'open_to_review' => false, 'open_to_expert_requests' => false, 'messaging_policy' => 'connections'];
+    protected $attributes = ['indexing_opt_in' => false, 'show_in_directories' => true, 'open_to_review' => false, 'open_to_expert_requests' => false, 'accepts_connection_requests' => true, 'messaging_policy' => 'connections'];
 
     protected function casts(): array
     {
-        return ['indexing_opt_in' => 'boolean', 'show_in_directories' => 'boolean', 'open_to_review' => 'boolean', 'open_to_expert_requests' => 'boolean'];
+        return ['indexing_opt_in' => 'boolean', 'show_in_directories' => 'boolean', 'open_to_review' => 'boolean', 'open_to_expert_requests' => 'boolean', 'accepts_connection_requests' => 'boolean'];
     }
 }
