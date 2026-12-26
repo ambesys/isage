@@ -10,6 +10,7 @@ use Modules\Integrations\Models\LinkedIdentifier;
 use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Organizations\Contracts\OrganizationPeople;
 use Modules\Organizations\Models\Organization;
+use Modules\Organizations\Seo\OrganizationSeo;
 use Modules\Platform\Services\Slugs;
 
 /**
@@ -17,7 +18,7 @@ use Modules\Platform\Services\Slugs;
  */
 class OrganizationPageController
 {
-    public function show(Request $request, string $slug, Slugs $slugs, OrganizationPeople $people): View|RedirectResponse
+    public function show(Request $request, string $slug, Slugs $slugs, OrganizationPeople $people, OrganizationSeo $seo): View|RedirectResponse
     {
         $organization = Organization::query()->with(['type', 'logo', 'departments', 'parent'])->where('slug', $slug)->first();
 
@@ -40,8 +41,9 @@ class OrganizationPageController
             'claimable' => ! $organization->hasOwner(),
             'identifiers' => $this->identifiers($organization),
             'people' => $people->preview($organization, $request->user()),
-            // Unclaimed pages are never indexed (D6). Null = the site-wide rule.
-            'robots' => $claimed ? null : 'noindex,follow',
+            'seo' => $seo->describe($organization),
+            // Null = the site-wide rule.
+            'robots' => $seo->indexable($organization) ? null : 'noindex,follow',
         ]);
     }
 

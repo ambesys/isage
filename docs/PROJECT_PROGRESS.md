@@ -77,7 +77,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 3 | Institution directories, and each institution's list of people | In review |
 | 4 | Publications and topics | In review |
 | 5 | Site-wide search | In review |
-| 6 | Search engine pages: titles, descriptions, structured data | Planned |
+| 6 | Search engine pages: titles, descriptions, structured data | In review |
 | 7 | Sitemaps and robots.txt | Planned |
 | 8 | Reviewer and expert finder | Planned |
 | 9 | Profile extras: related profiles, sourced stats, owner-only views and completeness score | Planned |
@@ -101,6 +101,8 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 4, left out:** citation filters and sorting (we collect no citation counts), and filters by journal and publisher (the text search finds both).
 - **Story 5:** `/search` covers people, organizations (with journals and publishers) and publications, with the same privacy rules as the directories. It also finds students and editors, who have no directory. The box is in the top bar, in the phone menu and on the home page. An iSage ID typed there gets a link to `/verify`; it is never looked up in search, so the limits on ID lookups still hold. Search texts are not stored by the application. The page is `noindex`.
 - **Story 5, left out:** departments, research groups, events, opportunities, questions and discussions join the search when they are built.
+- **Story 6:** titles, descriptions and Schema.org data for the home page, profiles, organizations, publications and information pages. A profile may be listed only if the member opted in, the membership is active, the account is 7 days old and the public profile says enough. Institutions must be claimed and verified, journals and publishers claimed. What search engines get never depends on who is looking. Lists of members, publications and topics stay out of search engines (owner, 2026-12-25).
+- **Story 6, left out:** titles and descriptions that staff can change per page, and a summary sentence at the top of each page.
 
 ## Public IDs (2026-12-24, D3/D4 amended)
 

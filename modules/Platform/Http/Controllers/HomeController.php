@@ -26,6 +26,15 @@ class HomeController
             'Countries represented' => $stats['members'] >= $threshold && $stats['countries'] > 0 ? $stats['countries'] : null,
         ]);
 
-        return view('public.home', ['stats' => $visibleStats]);
+        return view('public.home', ['stats' => $visibleStats, 'jsonLd' => [
+            [
+                '@type' => 'Organization', '@id' => url('/').'#organization', 'name' => brand('name'), 'url' => url('/'), 'description' => brand('description'),
+                'logo' => settings()->assetUrl('logo_light'), 'sameAs' => array_values(array_filter(settings()->group('social'))),
+            ],
+            [
+                '@type' => 'WebSite', '@id' => url('/').'#website', 'name' => brand('name'), 'url' => url('/'), 'publisher' => ['@id' => url('/').'#organization'],
+                'potentialAction' => page_exists('/search') ? ['@type' => 'SearchAction', 'target' => ['@type' => 'EntryPoint', 'urlTemplate' => url('/search').'?q={search_term_string}'], 'query-input' => 'required name=search_term_string'] : null,
+            ],
+        ]]);
     }
 }

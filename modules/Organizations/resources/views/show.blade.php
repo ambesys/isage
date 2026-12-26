@@ -1,6 +1,8 @@
 @extends('layouts.public', [
-    'title' => $organization->official_name,
-    'description' => \Illuminate\Support\Str::limit(trim($organization->type->name.' in '.implode(', ', array_filter([$organization->city, $organization->countryName()])).'. '.($organization->description ?? '')), 160),
+    'title' => $seo['title'],
+    'description' => $seo['description'],
+    'seoImage' => $seo['image'],
+    'jsonLd' => $seo['jsonLd'],
     'canonical' => route('organizations.show', $organization->slug),
     'robots' => $robots,
     'tinted' => true,
@@ -8,6 +10,7 @@
 
 @section('content')
     <div class="container-page space-y-6 py-8">
+        <x-layout.breadcrumbs :trail="$seo['trail']" />
         <header class="card p-2"><div class="seal-frame flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
             @if ($organization->logo)
                 <img src="{{ $organization->logo->url() }}" alt="Logo of {{ $organization->official_name }}" class="h-24 w-24 rounded-md border border-line bg-paper object-contain p-2">

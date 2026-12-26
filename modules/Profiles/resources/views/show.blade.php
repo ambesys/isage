@@ -1,6 +1,9 @@
 @extends('layouts.public', [
-    'title' => $name.($headline ? ' – '.$headline : ''),
-    'description' => \Illuminate\Support\Str::limit(trim(($headline ? $headline.'. ' : '').($location ? 'Based in '.$location.'. ' : '').'Academic profile on '.brand('name').'.'), 160),
+    'title' => $seo['title'] ?? $name,
+    'description' => $seo['description'] ?? null,
+    'seoImage' => $seo['image'] ?? null,
+    'seoType' => 'profile',
+    'jsonLd' => $seo['jsonLd'] ?? [],
     'canonical' => route('profiles.show', $profile->username),
     'robots' => $robots ?? null,
     'tinted' => true,

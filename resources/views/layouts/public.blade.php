@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <x-seo.head :title="$title ?? null" :description="$description ?? null" :canonical="$canonical ?? null" :robots="$robots ?? null" />
+    <x-seo.head :title="$title ?? null" :description="$description ?? null" :canonical="$canonical ?? null" :robots="$robots ?? null" :image="$seoImage ?? null" :type="$seoType ?? null" :json-ld="$jsonLd ?? []" />
     @vite(['resources/css/app.css', 'resources/js/public.js'])
     <x-layout.brand-style />
 </head>

@@ -9,6 +9,7 @@ use Modules\Integrations\Models\SubjectArea;
 use Modules\Profiles\Contracts\ClaimBadges;
 use Modules\Publications\Models\Publication;
 use Modules\Publications\Models\PublicationClaim;
+use Modules\Publications\Seo\PublicationSeo;
 use Modules\Publications\Services\PublicationMembers;
 
 /**
@@ -19,7 +20,7 @@ class PublicationPageController
 {
     private const AUTHORS_SHOWN = 100;
 
-    public function __invoke(Request $request, string $address, PublicationMembers $members, ClaimBadges $badges): View|RedirectResponse
+    public function __invoke(Request $request, string $address, PublicationMembers $members, ClaimBadges $badges, PublicationSeo $seo): View|RedirectResponse
     {
         $publication = Publication::query()->where('short_id', explode('-', $address)[0])->firstOrFail();
 
@@ -31,11 +32,16 @@ class PublicationPageController
             return redirect($publication->publicUrl(), 301);
         }
 
+        $authors = $publication->authors()->limit(self::AUTHORS_SHOWN)->pluck('name');
+        $moreAuthors = max(0, $publication->authors()->count() - self::AUTHORS_SHOWN);
+
         return view('publications::show', [
+            // Always what a visitor may see, whoever is looking.
+            'seo' => $seo->describe($publication, $authors, $moreAuthors, $members->visibleTo($publication, null)),
             'publication' => $publication,
             'subjects' => $publication->subjects()->with('parent.parent.parent')->get()->map(fn (SubjectArea $s) => $s->option()),
-            'authors' => $publication->authors()->limit(self::AUTHORS_SHOWN)->pluck('name'),
-            'moreAuthors' => max(0, $publication->authors()->count() - self::AUTHORS_SHOWN),
+            'authors' => $authors,
+            'moreAuthors' => $moreAuthors,
             'members' => $visible->map(fn (PublicationClaim $c) => [
                 'name' => $c->profile->display_name, 'url' => $c->profile->publicUrl(), 'listed_as' => $c->author->name, 'badges' => $marks[$c->id] ?? [],
             ]),
