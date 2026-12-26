@@ -28,7 +28,7 @@
     // Signed-in members get the same top bar here as in the member area (TopBar.vue).
     $user = auth()->user();
     $links = $user
-        ? [['Home', '/app'], ['Profile', '/app/profile'], ['Membership', '/app/membership'], ['Organizations', '/app/organizations']]
+        ? [['Home', '/app'], ['Profile', '/app/profile'], ['Network', '/app/network'], ['Membership', '/app/membership'], ['Organizations', '/app/organizations']]
         : [['Membership', '/membership'], ['About', '/about']];
     $unread = $user?->unreadNotifications()->count() ?? 0;
 @endphp
@@ -80,7 +80,7 @@
                         @foreach ([...$links, ['Notifications', '/app/notifications']] as [$text, $href])
                             <a href="{{ url($href) }}" class="block rounded px-3 py-2 hover:bg-paper-alt lg:hidden">{{ $text }}</a>
                         @endforeach
-                        @foreach ([['Verification', '/app/verification'], ['Privacy', '/app/settings/privacy'], ['Security', '/app/settings/security'], ['Notification settings', '/app/settings/notifications'], ['Connections', '/app/network/connections'], ['Following', '/app/network/following'], ['Blocked members', '/app/network/blocked'], ['Your data', '/app/settings/data']] as [$text, $href])
+                        @foreach ([['Verification', '/app/verification'], ['Privacy', '/app/settings/privacy'], ['Security', '/app/settings/security'], ['Notification settings', '/app/settings/notifications'], ['Your data', '/app/settings/data']] as [$text, $href])
                             <a href="{{ url($href) }}" class="block rounded px-3 py-2 hover:bg-paper-alt">{{ $text }}</a>
                         @endforeach
                         <hr class="my-1 border-line">

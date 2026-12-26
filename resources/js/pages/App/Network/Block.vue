@@ -24,7 +24,7 @@ const form = useForm({});
             </div>
         </form>
         <template #aside>
-            <InfoCard title="Good to know"><p>We do not tell {{ props.name }}. You can unblock them at any time under Settings → Blocked members.</p></InfoCard>
+            <InfoCard title="Good to know"><p>We do not tell {{ props.name }}. You can unblock them at any time under My network → Blocked.</p></InfoCard>
         </template>
     </AppLayout>
 </template>

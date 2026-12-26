@@ -119,11 +119,11 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | # | Story | Status |
 |---|---|---|
 | 1 | Blocking | Merged |
-| 2 | Reports and moderation: report button, staff queue, one appeal | In review |
-| 3 | Following members, institutions and journals | In review |
-| 4 | Connections; the "connections only" setting starts working | In review |
-| 5 | My network: requests, connections, following, blocked, notification choices | Planned |
-| 6 | Collaboration requests | Planned |
+| 2 | Reports and moderation: report button, staff queue, one appeal | Merged |
+| 3 | Following members, institutions and journals | Merged |
+| 4 | Connections; the "connections only" setting starts working | Merged |
+| 5 | My network: requests, connections, following, blocked, notification choices | In review |
+| 6 | Collaboration requests | Next |
 | 7 | Replying to a collaboration request | Planned |
 
 - **Decisions:** connection requests carry a reason from a list, never free text (members can be 16 or 17). Posting or answering a collaboration request needs a confirmation of being 18 or over. Follower and connection counts are shown only to the member. Staff check a member's first collaboration post. Groups, questions and messages come after launch (D10).
@@ -139,6 +139,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 4:** members ask to connect with a reason from a list, at `/app/network/connect/{username}`, and answer at `/app/network/connections`. "Connections only" profile sections now show to connections. A member can turn requests off (`accepts_connection_requests`, on by default). Someone can only ask a member who can see their profile. If both ask, they are connected. A block removes the connection and all requests.
 - **Story 4, a "no" stays private:** a declined request looks unanswered to the one who sent it until it ends after 90 days, also in their data export. The same person can be asked again after 90 days. Someone who was removed also waits 90 days; the one who removed them does not. Requests are deleted after 90 days (`connections:purge`).
 - **Story 4, limits:** profiles do not show mutual connections yet (PRD 3.4), because that would tell others who is connected.
+- **Story 5:** "Network" in the main menu opens one area with four tabs: connections and requests, following, blocked members, and the network part of the notification settings. These pages are no longer listed under Settings.
 - **Rate limits:** each route now counts on its own (`ThrottlePerRoute`). Before, all unnamed limits of a member shared one count, so following ten pages could stop them from reporting someone.
 
 ## CI minutes (owner, 2026-12-26)

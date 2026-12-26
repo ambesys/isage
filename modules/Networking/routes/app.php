@@ -4,8 +4,11 @@ use Illuminate\Support\Facades\Route;
 use Modules\Networking\Http\Controllers\BlockController;
 use Modules\Networking\Http\Controllers\ConnectionController;
 use Modules\Networking\Http\Controllers\FollowController;
+use Modules\Networking\Http\Controllers\NetworkNotificationsController;
 
 Route::middleware(['auth', 'verified', 'account.active'])->prefix('/network')->name('network.')->group(function () {
+    Route::redirect('/', '/app/network/connections')->name('index');
+    Route::get('/notifications', NetworkNotificationsController::class)->name('notifications');
     Route::get('/blocked', [BlockController::class, 'index'])->name('blocked');
     Route::get('/block/{username}', [BlockController::class, 'confirm'])->name('block');
     Route::post('/block/{username}', [BlockController::class, 'store'])->middleware('throttle:30,60')->name('block.store');

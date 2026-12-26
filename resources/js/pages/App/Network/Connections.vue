@@ -4,7 +4,7 @@ import { router } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Pagination from '../../../components/Pagination.vue';
-import SettingsMenu from '../../../components/SettingsMenu.vue';
+import NetworkTabs from '../../../components/NetworkTabs.vue';
 
 const props = defineProps({ received: Object, sent: Object, connections: Object, waitDays: Number });
 const busy = ref(false);
@@ -18,7 +18,8 @@ const remove = (p) => confirm(`Remove ${p.name ?? 'this member'} from your conne
 </script>
 
 <template>
-    <AppLayout title="Connections">
+    <AppLayout title="My network">
+        <NetworkTabs />
         <div class="space-y-6">
             <section v-for="l in lists" :key="l.key" class="card" :aria-labelledby="l.key">
                 <h2 :id="l.key" class="text-xl font-semibold">{{ l.title }}<span v-if="props[l.key].total" class="font-sans text-base font-normal text-ink-subtle"> ({{ props[l.key].total.toLocaleString('en') }})</span></h2>
@@ -46,7 +47,6 @@ const remove = (p) => confirm(`Remove ${p.name ?? 'this member'} from your conne
             </section>
         </div>
         <template #aside>
-            <SettingsMenu />
             <InfoCard title="Good to know">
                 <p>Connections see the profile sections you show to "Connections only". Only you see these lists and numbers.</p>
                 <p class="mt-2">If you decline or remove someone, we do not tell them. Requests end after {{ props.waitDays }} days.</p>

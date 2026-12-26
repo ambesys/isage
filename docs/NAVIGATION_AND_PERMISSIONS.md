@@ -63,8 +63,12 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 /app/verification            My claims: status per claim, submit new, respond to "more info"
 /app/publications            List · Add manually (/manual) · Import by DOI · Suggestions to confirm · Claims · Corrections
 /app/profile/links           External profile links, and ORCID (when enabled)
-/app/network                 Connections · Requests (in/out) · Following · Followers · Blocked     (5a)
-/app/network/blocked         Blocked members, unblock (built; also under Settings)
+/app/network                 My network, opens the connections (built)
+/app/network/connections     Requests to answer, connections, requests sent (built)
+/app/network/following       Following members and organizations, followers (built)
+/app/network/blocked         Blocked members, unblock (built)
+/app/network/notifications   Network part of the notification settings (built)
+/app/network/connect/{username}  Ask to connect, with a reason (built)
 /app/network/block/{username}  Confirm a block (built)
 /app/collaborations          My requests · Interests received                                       (5a)
 /app/messages                (5c)
