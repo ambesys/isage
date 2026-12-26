@@ -21,7 +21,7 @@ class OrganizationsController
             'pendingClaims' => VerificationRequest::query()->where('kind', 'organization')
                 ->whereIn('status', [RequestStatus::Submitted, RequestStatus::UnderReview, RequestStatus::MoreInfoRequested])->count(),
             'rorUpdates' => RorUpdateProposal::query()->pending()->forStaff()->whereHas('organization')->count(),
-            'identifiers' => LinkedIdentifier::query()->forReview()->whereIn('organization_id', Organization::query()->select('id'))->count(),
+            'identifiers' => LinkedIdentifier::query()->forReview()->whereIn('organization_id', Organization::query()->reviewed()->select('id'))->count(),
             'emailDomains' => AffiliationDomain::query()->where('status', 'pending')->whereHas('organization')->count(),
             'organizations' => Organization::query()->with('type')->latest('id')->paginate(25)
                 ->through(fn (Organization $o) => [

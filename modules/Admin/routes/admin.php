@@ -54,6 +54,7 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
 
     Route::middleware('can:organizations.manage')->prefix('/organizations/identifiers')->name('identifiers.')->group(function () {
         Route::get('/', [IdentifiersController::class, 'index'])->name('index');
+        Route::get('/{identifier}/registry', [IdentifiersController::class, 'registry'])->middleware('throttle:30,1')->name('registry');
         Route::post('/{identifier}/approve', [IdentifiersController::class, 'approve'])->name('approve');
         Route::post('/{identifier}/reject', [IdentifiersController::class, 'reject'])->name('reject');
     });

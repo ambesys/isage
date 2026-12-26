@@ -5,10 +5,13 @@ use Modules\Organizations\Http\Controllers\IdentifiersController;
 use Modules\Organizations\Http\Controllers\InvitationsController;
 use Modules\Organizations\Http\Controllers\MyOrganizationsController;
 use Modules\Organizations\Http\Controllers\OrganizationLookupController;
+use Modules\Organizations\Http\Controllers\RegistryLookupController;
 use Modules\Organizations\Http\Controllers\WorkspaceController;
 
 Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
     Route::get('/lookup/organizations', OrganizationLookupController::class)->middleware('throttle:60,1')->name('lookup.organizations');
+    Route::get('/lookup/journals', [RegistryLookupController::class, 'journal'])->middleware('throttle:15,1')->name('lookup.journals');
+    Route::get('/lookup/companies', [RegistryLookupController::class, 'company'])->middleware('throttle:15,1')->name('lookup.companies');
     Route::get('/organizations', [MyOrganizationsController::class, 'index'])->name('organizations.index');
     Route::get('/organizations/propose', [MyOrganizationsController::class, 'create'])->name('organizations.create');
     Route::get('/organizations/claim', [MyOrganizationsController::class, 'claim'])->name('organizations.claim');

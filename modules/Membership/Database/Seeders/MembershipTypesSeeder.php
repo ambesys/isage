@@ -26,6 +26,7 @@ class MembershipTypesSeeder extends Seeder
         'SO' => ['Academic Society or Association', 'organization', null, 150],
         'JR' => ['Journal', 'organization', null, 160],
         'PB' => ['Publisher', 'organization', null, 170],
+        'CP' => ['Company', 'organization', null, 175],
         'OR' => ['Academic Organization', 'organization', null, 180],
     ];
 

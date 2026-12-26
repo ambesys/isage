@@ -5,7 +5,10 @@ namespace Modules\Organizations\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
+use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Organizations\Models\Organization;
+use Modules\Organizations\Models\OrganizationType;
 use Symfony\Component\Intl\Countries;
 
 /**
@@ -13,6 +16,9 @@ use Symfony\Component\Intl\Countries;
  */
 class OrganizationRequest extends FormRequest
 {
+    /** Numbers that can be given when registering. The others are added in the workspace. */
+    private const REGISTRY_NUMBERS = ['issn_print', 'issn_online', 'lei'];
+
     /**
      * Authorise before validating, so outsiders get 403 instead of validation feedback.
      * Proposals (no organization in the route) are open to any active member.
@@ -44,7 +50,10 @@ class OrganizationRequest extends FormRequest
         ];
 
         if ($this->routeIs('app.organizations.store')) {
-            $rules += self::authorityRules();
+            $rules += self::authorityRules() + [
+                'identifiers' => ['nullable', 'array:'.implode(',', self::REGISTRY_NUMBERS)],
+                'identifiers.*' => ['nullable', 'string', 'max:100'],
+            ];
         }
 
         return $rules;
@@ -63,6 +72,31 @@ class OrganizationRequest extends FormRequest
             'statement' => ['nullable', 'string', 'max:2000'],
             'authority_confirmed' => ['accepted'],
         ];
+    }
+
+    /** @return array<int, callable> */
+    public function after(): array
+    {
+        return [function (Validator $validator): void {
+            $numbers = array_filter((array) $this->input('identifiers'));
+            if ($numbers === [] || $validator->errors()->isNotEmpty()) {
+                return;
+            }
+
+            $types = IdentifierTypes::organization((string) OrganizationType::query()->whereKey($this->integer('organization_type_id'))->value('code'));
+            $seen = [];
+            foreach ($numbers as $type => $input) {
+                $value = $types->normalise((string) $type, $input);
+                if (! $types->has((string) $type)) {
+                    $validator->errors()->add("identifiers.{$type}", 'This type of organization cannot have this number.');
+                } elseif ($value === null) {
+                    $validator->errors()->add("identifiers.{$type}", 'This does not look right. Please check it for typing mistakes.');
+                } elseif (in_array($value, $seen, true)) {
+                    $validator->errors()->add("identifiers.{$type}", 'The print and online ISSN are different numbers. Leave one empty if there is only one.');
+                }
+                $seen[] = $value;
+            }
+        }];
     }
 
     /** @return array<string, string> */

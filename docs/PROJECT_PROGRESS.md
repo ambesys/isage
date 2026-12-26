@@ -23,9 +23,9 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 2 | Test data for staging: a separate command, never in production | Live on staging |
 | 3a | Linked identifiers for people: 11 types, check digits, visibility per link; replaces `profile_links` | Merged |
 | 3b | Linked identifiers for organizations: ROR, ISSN, ISNI, Wikidata, LEI, Crossref; one owner and the staff review queue | Live on staging |
-| 4 | Claim an existing organization, and merge duplicate pages | Built, in review |
-| 5 | Work email for institutions that have not joined | Built, in review |
-| 6 | Journals and companies: lookups on demand, no bulk import | |
+| 4 | Claim an existing organization, and merge duplicate pages | Merged |
+| 5 | Work email for institutions that have not joined | Merged |
+| 6 | Journals and companies: lookups on demand, no bulk import | Built, in review |
 | 7 | Publications by DOI: metadata only | |
 | 8 | Authorship | |
 | 9 | Subjects and suggestions | |
@@ -43,6 +43,9 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 4, merging** (owner, 2026-12-25): Admin → Organizations → Merge. The kept page keeps its own details; everything else moves, old addresses redirect, and the duplicate is soft-deleted. Refused when ROR has an active record for each. The second membership is closed and its public ID never reused. A registration awaiting review can be merged into an existing page and becomes a request for that page. There is no undo.
 - **Story 5:** a work email works for any institution chosen from the list. Accepted domains come from ROR, from verified representatives, or from staff. If none matches but the address fits the institution's website, staff check that domain once in Admin → Organizations → E-mail domains, and the members who asked are told. Nobody gains control of a page this way.
 - **Public Suffix List:** an unchanged copy (MPL 2.0, version 2026-12-23) is in `modules/Organizations/resources/data`. Replace the file from publicsuffix.org about once a year. Checked against ROR v2.17: of 49,609 domains, 7 are registry suffixes (such as `gov.uk`) and are refused.
+- **Story 6:** when a member registers a journal, "Look up this ISSN" asks Crossref, then OpenAlex. For a company, a search asks GLEIF by legal name or LEI. Nothing is filled in until the member chooses a result, and the form works without any registry. Staff see the numbers with the registration and can ask the registry from Review identifiers. Answers are cached for 7 days ("not found" for 6 hours), and each registry has a site-wide limit and an off switch in `.env`.
+- **Story 6, company type:** `company` is the 19th organization type, with membership code `CP`. New companies picked from ROR get it. It arrives by migration, because deploys do not run seeders.
+- **Story 6, left out:** GLEIF search when a member adds an affiliation. The ROR list and free text cover it, and picking from GLEIF would need a rule for when a company gets a page. GLEIF's sole traders (about 138,000) are never shown, because those records are about a person.
 - **App shell:** wireframes and the four recommendations are confirmed. **Part 1:** width tokens, one top bar for the public site, member area and admin, phone tab bar, two-column public pages. **Part 2:** member home (three columns), one card per section on profiles and organization pages, member forms at 640 px beside a supporting panel.
 - **Backups:** every staging deploy backs up the database first (confirmed 2026-12-25).
 

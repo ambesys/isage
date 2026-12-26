@@ -11,6 +11,8 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Identity\Models\User;
+use Modules\Integrations\Models\LinkedIdentifier;
+use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Membership\Models\Membership;
 use Modules\Verification\Actions\ReviewClaim;
 use Modules\Verification\Enums\RequestStatus;
@@ -88,6 +90,7 @@ class VerificationController
                 'sla_due_at' => $verification->sla_due_at?->toDateString(),
                 'reviewer' => $verification->reviewer?->name,
                 'organization' => $verification->subjectOrganization()?->only(['official_name', 'website_url', 'country_code', 'city']),
+                'numbers' => $this->registryNumbers($verification),
             ],
             'member' => [
                 'name' => $requester->name,
@@ -313,5 +316,14 @@ class VerificationController
         imagepng($image);
 
         return (string) ob_get_clean();
+    }
+
+    /** @return array<int, array{label: string, value: string, url: string|null}> */
+    private function registryNumbers(VerificationRequest $verification): array
+    {
+        $types = IdentifierTypes::organization();
+
+        return $verification->subjectOrganization()?->identifiers()->whereIn('type', $types->exclusive())->get()
+            ->map(fn (LinkedIdentifier $i) => ['label' => $types->labels()[$i->type], 'value' => $i->value, 'url' => $types->url($i->type, $i->value)])->all() ?? [];
     }
 }
