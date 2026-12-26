@@ -11,6 +11,7 @@ use Modules\Admin\Http\Controllers\MergeOrganizationsController;
 use Modules\Admin\Http\Controllers\OrganizationsController;
 use Modules\Admin\Http\Controllers\PublicationReportsController;
 use Modules\Admin\Http\Controllers\RorUpdatesController;
+use Modules\Admin\Http\Controllers\SeoController;
 use Modules\Admin\Http\Controllers\SettingsController;
 use Modules\Admin\Http\Controllers\VerificationController;
 
@@ -89,5 +90,12 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
     Route::post('/settings/assets', [SettingsController::class, 'uploadAsset'])->name('settings.assets');
     Route::delete('/settings/assets/{kind}', [SettingsController::class, 'removeAsset'])->name('settings.assets.destroy');
 
+    Route::middleware('can:seo.manage')->prefix('/seo')->name('seo.')->group(function () {
+        Route::get('/', [SeoController::class, 'index'])->name('index');
+        Route::post('/run/{task}', [SeoController::class, 'run'])->whereIn('task', ['check', 'sitemaps'])->middleware(['can:seo.run_sitemaps', 'throttle:6,1'])->name('run');
+        Route::post('/redirects', [SeoController::class, 'store'])->name('redirects.store');
+        Route::delete('/redirects/{redirect}', [SeoController::class, 'destroy'])->name('redirects.destroy');
+        Route::delete('/missing/{page}', [SeoController::class, 'dismiss'])->name('missing.dismiss');
+    });
     Route::get('/audit', AuditController::class)->middleware('can:audit.view')->name('audit');
 });

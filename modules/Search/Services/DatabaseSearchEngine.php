@@ -76,7 +76,8 @@ class DatabaseSearchEngine implements SearchEngine
         $found = SearchDocument::query()->where('entity_type', $query->type)->where('audience', $audience)
             ->when($query->kinds !== [], fn (Builder $q) => $q->whereIn('kind', $query->kinds))
             ->when($query->country !== null, fn (Builder $q) => $q->where('country_code', $query->country))
-            ->when($query->year !== null, fn (Builder $q) => $q->where('year', $query->year));
+            ->when($query->year !== null, fn (Builder $q) => $q->where('year', $query->year))
+            ->when($query->without !== [], fn (Builder $q) => $q->whereNotIn('entity_id', $query->without));
 
         foreach ($query->facets as $facet => $value) {
             $found->whereExists(fn ($q) => $q->from('search_facets')->whereColumn('search_facets.search_document_id', 'search_documents.id')

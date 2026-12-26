@@ -23,6 +23,7 @@ use Modules\Profiles\Models\OrganizationAffiliation;
 use Modules\Publications\Models\Publication;
 use Modules\Publications\Models\PublicationClaim;
 use Modules\Search\Console\BuildSitemaps;
+use Modules\Search\Console\CheckPages;
 use Modules\Search\Console\RebuildSearch;
 use Modules\Search\Contracts\SearchEngine;
 use Modules\Search\Jobs\RefreshMember;
@@ -62,11 +63,12 @@ class SearchServiceProvider extends ModuleServiceProvider
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('search:rebuild')->dailyAt('02:40')->withoutOverlapping(180)->runInBackground();
             // Every hour, so that a member who changes their mind is soon left out.
+            $schedule->command('seo:check')->dailyAt('05:10')->withoutOverlapping(120)->runInBackground();
             $schedule->command('sitemaps:build')->hourlyAt(20)->withoutOverlapping(120)->runInBackground();
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([RebuildSearch::class, BuildSitemaps::class]);
+            $this->commands([RebuildSearch::class, BuildSitemaps::class, CheckPages::class]);
         }
     }
 

@@ -517,7 +517,7 @@ journal_publisher_links             -- history of journal ownership: journal_id,
 follows                  follower_user_id FK, followee_type (user|organization|journal), followee_id, created_at; PK(follower, type, id)
 connection_requests      ulid, requester_id, recipient_id, message?, status (pending|accepted|declined|withdrawn|expired), timestamps; UQ(requester,recipient,status=pending) via app + IX
 connections              user_low_id, user_high_id (ordered pair), connected_at, source_request_id; PK(user_low_id,user_high_id)
-blocks                   blocker_id, blocked_id, created_at; PK(blocker_id, blocked_id)
+blocks                   blocker_id, blocked_id, created_at; PK(blocker_id, blocked_id)   (built)
 collaboration_requests   ulid, slug, author_user_id, title, description, collaboration_type, subject_area_id?, required_expertise,
                          location_pref?, mode (remote|in_person|hybrid), deadline?, visibility, status (open|closed|expired|removed), SD
 collaboration_request_subjects / collaboration_expertise_tags   (pivots — no comma lists)

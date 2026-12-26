@@ -6,6 +6,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
 use Modules\Platform\Console\PurgeAuditIpHashes;
+use Modules\Platform\Console\PurgeMissingPages;
 use Modules\Platform\Events\SettingsUpdated;
 use Modules\Platform\Http\Middleware\HandleInertiaRequests;
 use Modules\Platform\Listeners\ApplyBrandedSender;
@@ -39,10 +40,11 @@ class PlatformServiceProvider extends ModuleServiceProvider
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('audit:purge-ip-hashes')->daily()->withoutOverlapping();
+            $schedule->command('seo:purge-missing-pages')->dailyAt('03:40');
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PurgeAuditIpHashes::class]);
+            $this->commands([PurgeAuditIpHashes::class, PurgeMissingPages::class]);
         }
     }
 }

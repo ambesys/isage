@@ -81,7 +81,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 7 | Sitemaps and robots.txt | In review |
 | 8 | Reviewer and expert finder | In review |
 | 9 | Profile extras: related profiles, sourced stats, owner-only views and completeness score | In review |
-| 10 | SEO dashboard for staff | Planned |
+| 10 | SEO dashboard for staff | In review |
 
 - **Decisions:** directories list active members with a public profile; members-only profiles appear only to signed-in members; the search engine setting stays separate. The expert finder is opt-in and for signed-in members only. Journals and publishers stay at `/organization/…`. Search uses MySQL, with no extra service.
 - **Story 1:** the `Search` module keeps a copy for guests and one for members, each with only what that audience may see. The same rule (`SearchVisibility`) is applied again when results are shown. Being someone's connection adds nothing in search. Never in the copy: contact details, e-mail addresses, links, the biography and iSage IDs.
@@ -110,6 +110,25 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 9, citations:** counted by OpenAlex, checked monthly (`publications:citations`, daily), and shown with source and date. A profile adds up only publications where staff confirmed the authorship. Citations never affect the order of anything.
 - **Story 9, only for the member:** profile views (totals per day, kept for a year, never who looked) and the completeness score. Staff no longer see the score.
 - **Story 9, left out:** other numbers such as an h-index, and a filter or sorting by citations.
+- **Story 10:** `/admin/seo` for staff with `seo.manage`: whether search engines may list the site, sitemap status, how many pages may be listed and why others are not, pages with the same title or description, addresses without a page, and redirects. `seo:check` runs every night.
+- **Story 10, missing addresses:** noted only when a link or a search engine led there. No visitor data is stored, only totals, for 90 days. Missing profiles are never noted, because they can be private.
+- **Story 10, left out:** titles and descriptions edited per page, checks of the structured data on live pages (tests cover its shape), and connections to Google Search Console or Bing.
+
+## Phase 5a stories (approved 2026-12-25)
+
+| # | Story | Status |
+|---|---|---|
+| 1 | Blocking | In review |
+| 2 | Reports and moderation: report button, staff queue, one appeal | Next |
+| 3 | Following members, institutions and journals | Planned |
+| 4 | Connections; the "connections only" setting starts working | Planned |
+| 5 | My network: requests, connections, following, blocked, notification choices | Planned |
+| 6 | Collaboration requests | Planned |
+| 7 | Replying to a collaboration request | Planned |
+
+- **Decisions:** connection requests carry a reason from a list, never free text (members can be 16 or 17). Posting or answering a collaboration request needs a confirmation of being 18 or over. Follower and connection counts are shown only to the member. Staff check a member's first collaboration post. Groups, questions and messages come after launch (D10).
+- **Story 1:** a block works both ways for signed-in members: no profile, no search results or member lists, no name on publication pages as a member, no related members. New ways of showing members must go through `ViewerContext::for`, `Search::find` or `BlockChecker`. The blocked member is not told, and staff do not see blocks.
+- **Story 1, limits:** a blocked member can sign out and see what the profile shows to everyone; the block screen says so. Published author names stay on publication pages, without a link to the member. Numbers next to directory filters can still include a blocked member. Colleagues in the same organization workspace still see each other there.
 
 ## Public IDs (2026-12-24, D3/D4 amended)
 

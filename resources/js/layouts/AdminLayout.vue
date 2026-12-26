@@ -17,6 +17,7 @@ const nav = computed(() => [
     { label: 'Organizations', href: '/admin/organizations', show: can('organizations.manage') },
     { label: 'Publications', href: '/admin/publications', show: can('publications.resolve_corrections') },
     { label: 'Certificate templates', href: '/admin/certificate-templates', show: can('memberships.configure') },
+    { label: 'Search engines', href: '/admin/seo', show: can('seo.manage') },
     { label: 'Settings & branding', href: '/admin/settings', show: can('settings.general') },
     { label: 'Audit log', href: '/admin/audit', show: can('audit.view') },
 ].filter((i) => i.show));
