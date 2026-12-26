@@ -24,7 +24,7 @@ class ManagePublications
 {
     public const MAX_PER_MEMBER = 1000;
 
-    public function __construct(private readonly PublicationRegistry $registry, private readonly Audit $audit) {}
+    public function __construct(private readonly PublicationRegistry $registry, private readonly Audit $audit, private readonly Authorship $authorship) {}
 
     /** @param string $name the name the member chose, to notice a list that changed meanwhile */
     public function add(User $user, string $input, int $position, string $name): PublicationClaim
@@ -48,10 +48,18 @@ class ManagePublications
 
     public function remove(User $user, PublicationClaim $claim): void
     {
+        if ($claim->status === 'rejected') {
+            throw ValidationException::withMessages(['claim' => 'Our staff hid this entry. Nobody else sees it. You can ask us to check it again.']);
+        }
+
         DB::transaction(function () use ($user, $claim): void {
             $publication = Publication::query()->lockForUpdate()->findOrFail($claim->publication_id);
             $claim->delete();
             $this->audit->record('publication.removed', $publication, ['doi' => $publication->doi], $user->id);
+
+            if ($claim->confirmed_author_id !== null) {
+                $this->authorship->release($claim->confirmed_author_id);
+            }
 
             // A record that no member lists has no purpose here.
             if (! $publication->claims()->exists()) {
@@ -60,11 +68,31 @@ class ManagePublications
         });
     }
 
+    /** Reads the details from the registry again. The author list stays, because claims point into it. */
+    public function refresh(Publication $publication): void
+    {
+        try {
+            $record = $this->registry->find($publication->doi, fresh: true) ?? $this->fail('The registry no longer has this DOI.');
+        } catch (RegistryUnavailable) {
+            $this->fail('The registry did not answer. Please try again in a few minutes.');
+        }
+        $publication->update($this->details($record));
+    }
+
+    /**
+     * @param  array<string, mixed>  $record
+     * @return array<string, mixed>
+     */
+    private function details(array $record): array
+    {
+        return collect($record)->except(['authors', 'role'])->all() + ['slug' => Str::slug(Str::words($record['title'], 12, '')) ?: 'publication', 'synced_at' => now()];
+    }
+
     /** @param array<string, mixed> $record */
     private function save(User $user, array $record, int $position, string $name): PublicationClaim
     {
         return DB::transaction(function () use ($user, $record, $position, $name): PublicationClaim {
-            $details = collect($record)->except(['authors', 'role'])->all() + ['slug' => Str::slug(Str::words($record['title'], 12, '')) ?: 'publication', 'synced_at' => now()];
+            $details = $this->details($record);
             $publication = Publication::query()->where('doi', $record['doi'])->lockForUpdate()->first();
 
             if ($publication === null) {
@@ -83,7 +111,8 @@ class ManagePublications
                 $this->fail('This publication is already on your profile.');
             }
 
-            $claim = PublicationClaim::query()->create(['publication_id' => $publication->id, 'publication_author_id' => $author->id, 'user_id' => $user->id]);
+            $claim = new PublicationClaim(['publication_id' => $publication->id, 'publication_author_id' => $author->id, 'user_id' => $user->id]);
+            $claim->forceFill(['status' => Authorship::holder($author->id) ? 'disputed' : 'self_reported'])->save();
             $this->audit->record('publication.added', $publication, ['doi' => $publication->doi, 'author' => $position], $user->id);
 
             return $claim;

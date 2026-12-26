@@ -10,6 +10,7 @@ use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationClaim;
 use Modules\Platform\Models\AuditLog;
 use Modules\Platform\Models\SupportTicket;
+use Modules\Publications\Models\PublicationReport;
 
 /**
  * Admin dashboard. Every figure is a live database count (PRD 11.2).
@@ -34,6 +35,7 @@ class DashboardController
                 'registrations_7d' => User::query()->where('created_at', '>=', now()->subDays(7))->count(),
                 'organizations_active' => Organization::query()->claimed()->where('status', 'active')->count(),
                 'claims_pending' => OrganizationClaim::query()->where('status', 'submitted')->count(),
+                'publication_reports' => PublicationReport::query()->where('status', 'open')->count(),
                 'support_open' => SupportTicket::query()->where('status', 'open')->count(),
             ],
             'byRoleGroup' => $byGroup,

@@ -15,6 +15,7 @@ const nav = computed(() => [
     { label: 'Memberships', href: '/admin/memberships', show: can('members.view') },
     { label: 'Verification', href: '/admin/verification', show: can('verification.view_queue') },
     { label: 'Organizations', href: '/admin/organizations', show: can('organizations.manage') },
+    { label: 'Publications', href: '/admin/publications', show: can('publications.resolve_corrections') },
     { label: 'Certificate templates', href: '/admin/certificate-templates', show: can('memberships.configure') },
     { label: 'Settings & branding', href: '/admin/settings', show: can('settings.general') },
     { label: 'Audit log', href: '/admin/audit', show: can('audit.view') },

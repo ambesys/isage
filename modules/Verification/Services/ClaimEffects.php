@@ -4,6 +4,9 @@ namespace Modules\Verification\Services;
 
 use Illuminate\Support\Facades\Schema;
 use Modules\Organizations\Models\Organization;
+use Modules\Publications\Actions\Authorship;
+use Modules\Publications\Models\PublicationClaim;
+use Modules\Verification\Enums\ClaimStatus;
 use Modules\Verification\Enums\ClaimType;
 use Modules\Verification\Models\VerificationClaim;
 
@@ -14,8 +17,13 @@ use Modules\Verification\Models\VerificationClaim;
  */
 class ClaimEffects
 {
+    public function __construct(private readonly Authorship $authorship) {}
+
     public function approved(VerificationClaim $claim): void
     {
+        if ($claim->claimable instanceof PublicationClaim) {
+            $this->authorship->confirm($claim->claimable);
+        }
         $this->setItemStatus($claim, 'verified');
     }
 
@@ -30,6 +38,9 @@ class ClaimEffects
 
         if (! $stillVerified) {
             $this->setItemStatus($claim, 'self_declared');
+            if ($claim->claimable instanceof PublicationClaim) {
+                $this->authorship->withdraw($claim->claimable, hide: $claim->status === ClaimStatus::Revoked);
+            }
         }
 
         if (in_array($claim->claim_type, [ClaimType::OrgExistence, ClaimType::OrgRepresentativeAuthority], true)) {

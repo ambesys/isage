@@ -24,8 +24,11 @@ class MyPublicationsController
     {
         $user = $request->user();
 
+        $page = $publications->query($user->id)->paginate(50);
+        $badges = $publications->badgesFor($page->getCollection()->pluck('id')->all());
+
         return Inertia::render('App/Publications/Index', [
-            'publications' => $publications->query($user->id)->paginate(50)->through(fn (PublicationClaim $claim) => ['ulid' => $claim->ulid] + $publications->summary($claim)),
+            'publications' => $page->through(fn (PublicationClaim $claim) => ['ulid' => $claim->ulid, 'status' => $claim->status, 'note' => $claim->note] + $publications->summary($claim, $badges[$claim->id] ?? [])),
             'visibility' => IndividualProfile::query()->where('user_id', $user->id)->firstOrFail()->visibilityFor('publications')->label(),
         ]);
     }
@@ -66,9 +69,11 @@ class MyPublicationsController
             'author' => ['required', 'integer', 'min:0'],
             'author_name' => ['required', 'string', 'max:300'],
         ], ['author.required' => 'Choose your name in the author list.']);
-        $manage->add($request->user(), $data['doi'], (int) $data['author'], $data['author_name']);
+        $claim = $manage->add($request->user(), $data['doi'], (int) $data['author'], $data['author_name']);
 
-        return back()->with('success', 'Publication added to your profile.');
+        return $claim->isHidden()
+            ? back()->with('success', 'Publication added, but hidden. Another member is already confirmed as this author. If this is your work, ask us to check it.')
+            : back()->with('success', 'Publication added to your profile.');
     }
 
     public function destroy(Request $request, PublicationClaim $claim, ManagePublications $manage): RedirectResponse

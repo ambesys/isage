@@ -9,6 +9,7 @@ use Modules\Admin\Http\Controllers\MembersController;
 use Modules\Admin\Http\Controllers\MembershipsController;
 use Modules\Admin\Http\Controllers\MergeOrganizationsController;
 use Modules\Admin\Http\Controllers\OrganizationsController;
+use Modules\Admin\Http\Controllers\PublicationReportsController;
 use Modules\Admin\Http\Controllers\RorUpdatesController;
 use Modules\Admin\Http\Controllers\SettingsController;
 use Modules\Admin\Http\Controllers\VerificationController;
@@ -38,6 +39,13 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
         Route::put('/certificate-templates/{template}', [MembershipsController::class, 'updateTemplate'])->name('certificate-templates.update');
         Route::post('/certificate-templates/{template}/activate', [MembershipsController::class, 'activateTemplate'])->name('certificate-templates.activate');
         Route::get('/certificate-templates/{template}/preview', [MembershipsController::class, 'previewTemplate'])->name('certificate-templates.preview');
+    });
+
+    Route::middleware('can:publications.resolve_corrections')->group(function () {
+        Route::get('/publications', [PublicationReportsController::class, 'index'])->name('publications.index');
+        Route::post('/publications/reports/{report}/dismiss', [PublicationReportsController::class, 'dismiss'])->name('publications.reports.dismiss');
+        Route::post('/publications/reports/{report}/refresh', [PublicationReportsController::class, 'refresh'])->name('publications.reports.refresh');
+        Route::post('/publications/reports/{report}/hide', [PublicationReportsController::class, 'hide'])->name('publications.reports.hide');
     });
 
     Route::get('/organizations', [OrganizationsController::class, 'index'])->middleware('can:organizations.manage')->name('organizations.index');

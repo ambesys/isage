@@ -22,9 +22,9 @@ $allowed = [
     'Organizations' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations'],
     'Profiles' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations'],
     'Membership' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations'],
-    'Verification' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations', 'Profiles'],
+    'Verification' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Organizations', 'Profiles', 'Publications'],
     'Publications' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations', 'Profiles'],
-    'Admin' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations', 'Profiles', 'Membership', 'Verification'],
+    'Admin' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations', 'Profiles', 'Publications', 'Membership', 'Verification'],
 ];
 
 foreach ($allowed as $module => $deps) {

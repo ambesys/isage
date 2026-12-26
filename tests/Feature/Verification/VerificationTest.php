@@ -15,15 +15,6 @@ use Modules\Verification\Models\VerificationEvent;
 use Modules\Verification\Models\VerificationEvidence;
 use Modules\Verification\Models\VerificationRequest;
 
-function fakePdf(string $body = 'Appointment letter', string $name = 'letter.pdf'): UploadedFile
-{
-    $pdf = "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n% {$body}\ntrailer << /Root 1 0 R >>\n%%EOF";
-    $path = tempnam(sys_get_temp_dir(), 'pdf');
-    file_put_contents($path, $pdf);
-
-    return new UploadedFile($path, $name, 'application/pdf', null, true);
-}
-
 function degreeOf($user): AcademicQualification
 {
     return tap((new AcademicQualification)->forceFill(['user_id' => $user->id, 'degree_level' => 'doctorate', 'degree_name' => 'PhD in Chemistry', 'institution_name_text' => 'University of Testing', 'end_year' => 2019]))->save();

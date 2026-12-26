@@ -3,7 +3,6 @@
 namespace Modules\Verification\Services;
 
 use Modules\Profiles\Contracts\ClaimBadges;
-use Modules\Profiles\Support\ProfileSections;
 use Modules\Verification\Enums\ClaimType;
 use Modules\Verification\Models\VerificationClaim;
 
@@ -19,7 +18,7 @@ class ApprovedClaimBadges implements ClaimBadges
             return [];
         }
 
-        $model = ProfileSections::model($section);
+        $model = $types[0]->claimableModel() ?? abort(500);
 
         return VerificationClaim::query()->approvedNow()->with('events')
             ->where('claimable_type', (new $model)->getMorphClass())->whereIn('claimable_id', $itemIds)
@@ -38,6 +37,7 @@ class ApprovedClaimBadges implements ClaimBadges
         return match (true) {
             in_array('3', $levels, true) => 'Credentials reviewed',
             in_array('2', $levels, true) => 'Affiliation confirmed',
+            in_array('A', $levels, true) => 'Authorship confirmed',
             in_array('1', $levels, true) => 'Identity linked',
             default => 'Registered member',
         };

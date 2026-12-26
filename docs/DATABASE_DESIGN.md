@@ -433,7 +433,10 @@ erDiagram
 --   publications         no soft delete; container and publisher as text; short_id in the address; licence only if Creative Commons;
 --                        is_retracted; source and synced_at instead of publication_sources
 --   publication_authors  position, name, orcid. No profile_id: the link is in publication_claims
---   publication_claims   publication_id, publication_author_id, user_id, status (self_reported); UQ(publication_id, user_id)
+--   publication_claims   publication_id, publication_author_id, user_id, status (self_reported|confirmed|disputed|rejected; the last two are hidden),
+--                        confirmed_author_id ? UQ (one confirmed member per author), note ?; UQ(publication_id, user_id)
+--   publication_reports  publication_id, publication_claim_id ?, reporter_user_id, kind (details|not_author), message, status (open|resolved|dismissed),
+--                        decision_note ?, decided_by ?, decided_at ?. Built in story 8 instead of publication_corrections
 -- The other tables are added when a story needs them.
 
 publications  (SD)
