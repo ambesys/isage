@@ -1,21 +1,16 @@
 name: CI
 
-# Pull requests: PHP 8.4 (production) with MySQL.
-# main: PHP 8.4, with SQLite and MySQL.
-# Every night: dependency audit, and PHP 8.5 if the code changed since it last passed there.
-# Started by hand: both PHP versions.
-# Only documents changed: the same checks report a result within a minute, without tests.
+# Every pull request and main: quick checks on PHP 8.4, the version on the server. About a minute.
+# The tests run on the developer's computer before each push (docs/PROJECT_PROGRESS.md, "CI minutes").
+# Actions → CI → Run workflow: the full tests on GitHub, on PHP 8.4 and 8.5.
 on:
   push:
     branches: [main]
   pull_request:        # every PR, whatever branch it targets
-  schedule:
-    - cron: '20 2 * * *'
   workflow_dispatch:
 
 permissions:
   contents: read
-  actions: read        # to find the last commit that passed
 
 # A new commit on a pull request stops the run for the previous one. Runs on main always finish.
 concurrency:
@@ -23,89 +18,82 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # The name is the required check for main, and staging deploys only after it passes.
   quality:
+    name: PHP 8.4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, mbstring, pdo_mysql, gd, zip, bcmath, sodium
+          coverage: none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Install JS dependencies and build
+        run: npm ci && npm run build
+
+      - name: Prepare environment
+        run: cp .env.example .env && php artisan key:generate
+
+      - name: Code style (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Static analysis (Larastan)
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Dependency audit
+        run: composer audit && npm audit --audit-level=high
+
+  tests:
+    name: Full tests, PHP ${{ matrix.php }}
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        php: ${{ fromJSON(github.event_name == 'schedule' && '["8.5"]' || github.event_name == 'workflow_dispatch' && '["8.4", "8.5"]' || '["8.4"]') }}
-    name: PHP ${{ matrix.php }}
-    env:
-      COMPOSER_NO_INTERACTION: '1'
+        php: ['8.4', '8.5']
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@v7
 
-      - name: Does the code need testing?
-        id: code
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          changed=$(.github/scripts/needs-tests.sh)
-          echo "changed=$changed" >> "$GITHUB_OUTPUT"
-          if [ "$changed" = "false" ]; then echo "::notice::No code to test: only documents changed, or this version has already passed."; fi
-
-      # Not a service, so that it does not start for document changes. The data is in memory: it is thrown away anyway.
+      # The data is in memory: it is thrown away anyway.
       - name: Start MySQL 8.4
-        if: steps.code.outputs.changed != 'false'
         run: >-
           docker run -d --name mysql -p 3306:3306 --tmpfs /var/lib/mysql
           -e MYSQL_DATABASE=testing -e MYSQL_ROOT_PASSWORD=ci-only-password mysql:8.4
 
       - uses: shivammathur/setup-php@v2
-        if: steps.code.outputs.changed != 'false' || github.event_name == 'schedule'
         with:
           php-version: ${{ matrix.php }}
           extensions: intl, mbstring, pdo_mysql, gd, zip, bcmath, sodium
           coverage: none
 
-      - uses: actions/setup-node@v4
-        if: steps.code.outputs.changed != 'false'
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
 
-      - name: Find the Composer cache
-        id: composer
-        if: steps.code.outputs.changed != 'false'
-        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      - name: Install and build
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci && npm run build
+          cp .env.example .env && php artisan key:generate
 
-      - uses: actions/cache@v4
-        if: steps.code.outputs.changed != 'false'
-        with:
-          path: ${{ steps.composer.outputs.dir }}
-          key: composer-${{ hashFiles('composer.lock') }}
-          restore-keys: composer-
-
-      - name: Install PHP dependencies
-        if: steps.code.outputs.changed != 'false'
-        run: composer install --prefer-dist --no-progress
-
-      - name: Install JS dependencies and build
-        if: steps.code.outputs.changed != 'false'
-        run: npm ci && npm run build
-
-      - name: Prepare environment
-        if: steps.code.outputs.changed != 'false'
-        run: cp .env.example .env && php artisan key:generate
-
-      - name: Code style (Pint)
-        if: steps.code.outputs.changed != 'false'
-        run: vendor/bin/pint --test
-
-      - name: Static analysis (Larastan)
-        if: steps.code.outputs.changed != 'false'
-        run: vendor/bin/phpstan analyse --no-progress --memory-limit=1G
-
-      # The MySQL run below contains the same tests, so pull requests skip this one.
-      - name: Tests on SQLite (fast)
-        if: steps.code.outputs.changed != 'false' && github.event_name != 'pull_request'
+      - name: Tests on SQLite
         run: vendor/bin/pest
 
       - name: Wait for MySQL
-        if: steps.code.outputs.changed != 'false'
         run: |
           for _ in $(seq 60); do
             if docker exec mysql mysqladmin ping -h 127.0.0.1 -pci-only-password --silent 2>/dev/null; then exit 0; fi
@@ -114,7 +102,6 @@ jobs:
           docker logs --tail 50 mysql; exit 1
 
       - name: Tests on MySQL 8.4 (constraints, locking, FULLTEXT)
-        if: steps.code.outputs.changed != 'false'
         env:
           DB_CONNECTION: mysql
           DB_HOST: 127.0.0.1
@@ -123,7 +110,3 @@ jobs:
           DB_USERNAME: root
           DB_PASSWORD: ci-only-password
         run: vendor/bin/pest --configuration=phpunit.mysql.xml
-
-      - name: Dependency audit
-        if: steps.code.outputs.changed != 'false' || github.event_name == 'schedule'
-        run: composer audit --locked && npm audit --package-lock-only --audit-level=high
