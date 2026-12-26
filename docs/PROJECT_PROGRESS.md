@@ -130,6 +130,14 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 1:** a block works both ways for signed-in members: no profile, no search results or member lists, no name on publication pages as a member, no related members. New ways of showing members must go through `ViewerContext::for`, `Search::find` or `BlockChecker`. The blocked member is not told, and staff do not see blocks.
 - **Story 1, limits:** a blocked member can sign out and see what the profile shows to everyone; the block screen says so. Published author names stay on publication pages, without a link to the member. Numbers next to directory filters can still include a blocked member. Colleagues in the same organization workspace still see each other there.
 
+## CI minutes (owner, 2026-12-25)
+
+- **Pull requests:** PHP 8.4 with MySQL only. A new commit stops the run for the previous one.
+- **`main`:** PHP 8.4 and 8.5, with SQLite and MySQL. A problem that affects only PHP 8.5 or SQLite shows up after merging, and stops the deploy.
+- **Every night:** dependency audit. The full PHP 8.5 run follows only when `main` has code that has not passed yet, because every merge already runs it.
+- **Only documents changed** (`docs/`, `*.md`): the same check reports a result without running tests. On `main` this compares with the last commit that passed, so a document change cannot hide a failure (`.github/scripts/needs-tests.sh`).
+- **Required check for `main`:** "PHP 8.4". Not "PHP 8.5", which does not run on pull requests.
+
 ## Public IDs (2026-12-24, D3/D4 amended)
 
 The MySQL concurrency test passes in CI. This replaces the numbering, `?c=` links and number formats described under Phase 2 below.
