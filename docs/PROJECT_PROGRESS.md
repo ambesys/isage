@@ -121,7 +121,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 1 | Blocking | Merged |
 | 2 | Reports and moderation: report button, staff queue, one appeal | In review |
 | 3 | Following members, institutions and journals | In review |
-| 4 | Connections; the "connections only" setting starts working | Next |
+| 4 | Connections; the "connections only" setting starts working | In review |
 | 5 | My network: requests, connections, following, blocked, notification choices | Planned |
 | 6 | Collaboration requests | Planned |
 | 7 | Replying to a collaboration request | Planned |
@@ -135,6 +135,11 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 2, limits:** visitors without an account use the contact form. Only member profiles can be reported here; publications have their own reports, and organization pages use the contact form.
 - **Story 3:** a Follow button on profiles and on organization and journal pages, and `/app/network/following` with the lists. A member is told once in the app, not by e-mail, and sees who follows them. Organizations do not. No public counts. A block removes follows both ways. Followers move along when two organizations are merged.
 - **Story 3, limits:** following does not show news yet, such as new publications of the people someone follows.
+
+- **Story 4:** members ask to connect with a reason from a list, at `/app/network/connect/{username}`, and answer at `/app/network/connections`. "Connections only" profile sections now show to connections. A member can turn requests off (`accepts_connection_requests`, on by default). Someone can only ask a member who can see their profile. If both ask, they are connected. A block removes the connection and all requests.
+- **Story 4, a "no" stays private:** a declined request looks unanswered to the one who sent it until it ends after 90 days, also in their data export. The same person can be asked again after 90 days. Someone who was removed also waits 90 days; the one who removed them does not. Requests are deleted after 90 days (`connections:purge`).
+- **Story 4, limits:** profiles do not show mutual connections yet (PRD 3.4), because that would tell others who is connected.
+- **Rate limits:** each route now counts on its own (`ThrottlePerRoute`). Before, all unnamed limits of a member shared one count, so following ten pages could stop them from reporting someone.
 
 ## CI minutes (owner, 2026-12-26)
 

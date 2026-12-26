@@ -24,6 +24,10 @@ const form = useForm({ ...props.preferences });
                 <p class="text-sm text-ink-muted">Off by default. Lists you in <a href="/experts" class="text-brand underline">Find a reviewer or expert</a>, which only signed-in members can open. It works only while you are shown in member directories. Add a subject to your profile so that others can find you by field.</p>
                 <p v-if="!form.show_in_directories && (form.open_to_review || form.open_to_expert_requests)" class="text-sm text-warn" role="status">Turn on "Show me in member directories" as well, or nobody will find you.</p>
             </fieldset>
+            <div class="space-y-2 border-t border-line pt-5">
+                <Field v-model="form.accepts_connection_requests" type="checkbox" label="Let other members ask to connect with me" />
+                <p class="text-sm text-ink-muted">On by default. You decide about each request, and you can always ask others yourself.</p>
+            </div>
             <button class="btn-primary" :disabled="form.processing">Save</button>
         </form>
         <template #aside>

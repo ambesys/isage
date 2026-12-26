@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Networking\Http\Controllers\BlockController;
+use Modules\Networking\Http\Controllers\ConnectionController;
 use Modules\Networking\Http\Controllers\FollowController;
 
 Route::middleware(['auth', 'verified', 'account.active'])->prefix('/network')->name('network.')->group(function () {
@@ -9,6 +10,14 @@ Route::middleware(['auth', 'verified', 'account.active'])->prefix('/network')->n
     Route::get('/block/{username}', [BlockController::class, 'confirm'])->name('block');
     Route::post('/block/{username}', [BlockController::class, 'store'])->middleware('throttle:30,60')->name('block.store');
     Route::delete('/blocked/{ulid}', [BlockController::class, 'destroy'])->middleware('throttle:30,60')->name('unblock');
+
+    Route::get('/connections', [ConnectionController::class, 'index'])->name('connections');
+    Route::delete('/connections/{ulid}', [ConnectionController::class, 'destroy'])->middleware('throttle:60,60')->name('connections.remove');
+    Route::get('/connect/{username}', [ConnectionController::class, 'create'])->name('connect');
+    Route::post('/connect/{username}', [ConnectionController::class, 'store'])->middleware('throttle:30,1440')->name('connect.store');
+    Route::post('/requests/{ulid}/accept', [ConnectionController::class, 'accept'])->middleware('throttle:60,60')->name('requests.accept');
+    Route::post('/requests/{ulid}/decline', [ConnectionController::class, 'decline'])->middleware('throttle:60,60')->name('requests.decline');
+    Route::delete('/requests/{ulid}', [ConnectionController::class, 'withdraw'])->middleware('throttle:60,60')->name('requests.withdraw');
 
     Route::get('/following', [FollowController::class, 'index'])->name('following');
     Route::middleware('throttle:60,60')->prefix('/follow')->name('follow.')->group(function () {

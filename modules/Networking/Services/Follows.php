@@ -2,6 +2,7 @@
 
 namespace Modules\Networking\Services;
 
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Identity\Models\User;
@@ -28,6 +29,12 @@ class Follows
     public function has(int $followerId, string $kind, int $id): bool
     {
         return DB::table('follows')->where('follower_id', $followerId)->where($kind, $id)->exists();
+    }
+
+    /** Follows between members, newest first. */
+    public function ofMembers(string $column, int $userId): Builder
+    {
+        return DB::table('follows')->where($column, $userId)->whereNotNull('user_id')->orderByDesc('id');
     }
 
     public function followMember(User $follower, IndividualProfile $profile): void

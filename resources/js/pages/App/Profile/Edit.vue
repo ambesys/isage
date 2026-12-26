@@ -123,7 +123,7 @@ const opt = { preserveScroll: true };
 
             <form class="form-card" @submit.prevent="visibilityForm.put('/app/profile/visibility', opt)">
                 <h2 id="h-sections" class="text-xl font-semibold">Sections &amp; visibility</h2>
-                <p class="mt-1 text-sm text-ink-muted">Choose who can see each section. "Connections only" takes effect when connections launch; until then it behaves like "Only me".</p>
+                <p class="mt-1 text-sm text-ink-muted">Choose who can see each section. "Connections only" means members you are connected with.</p>
                 <table class="mt-4 w-full text-sm">
                     <thead><tr class="text-left text-ink-subtle"><th class="py-2">Section</th><th>Visible to</th><th></th></tr></thead>
                     <tbody class="divide-y divide-line">

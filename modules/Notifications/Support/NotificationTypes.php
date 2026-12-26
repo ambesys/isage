@@ -27,6 +27,8 @@ final class NotificationTypes
         'report_result' => ['label' => 'Results of reports you sent', 'group' => 'Account', 'mail' => true, 'in_app' => true, 'required' => false],
         'moderation_queue' => ['label' => 'Members who were reported (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
         'new_follower' => ['label' => 'Someone follows you', 'group' => 'Network', 'mail' => false, 'in_app' => true, 'required' => false],
+        'connection_request' => ['label' => 'Someone would like to connect', 'group' => 'Network', 'mail' => true, 'in_app' => true, 'required' => false],
+        'connection_accepted' => ['label' => 'Someone accepted your request', 'group' => 'Network', 'mail' => false, 'in_app' => true, 'required' => false],
         'data_import' => ['label' => 'Data imports and organization updates (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
     ];
 
