@@ -56,7 +56,7 @@
 
         <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div class="min-w-0 space-y-6">
-            @forelse (collect($sections)->whereNotIn('key', ['roles', 'interests', 'links', 'contact']) as $section)
+            @forelse (collect($sections)->whereNotIn('key', ['roles', 'subjects', 'interests', 'links', 'contact']) as $section)
                 <section class="card" aria-labelledby="s-{{ $section['key'] }}">
                     <h2 id="s-{{ $section['key'] }}" class="text-xl font-semibold">{{ $section['label'] }}</h2>
                     @if (isset($section['text']))
@@ -107,7 +107,7 @@
                 @endforelse
                 <p class="mt-3 text-sm"><a href="{{ url('/verification-policy') }}" class="text-brand underline">How we verify</a></p>
             </section>
-            @foreach (collect($sections)->whereIn('key', ['roles', 'interests', 'links', 'contact']) as $section)
+            @foreach (collect($sections)->whereIn('key', ['roles', 'subjects', 'interests', 'links', 'contact']) as $section)
                 <section class="card" aria-labelledby="s-{{ $section['key'] }}">
                     <h2 id="s-{{ $section['key'] }}" class="eyebrow">{{ $section['label'] }}</h2>
                     @if (isset($section['list']))

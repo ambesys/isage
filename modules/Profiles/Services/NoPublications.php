@@ -11,6 +11,11 @@ class NoPublications implements ProfilePublications
         return [];
     }
 
+    public function subjects(int $userId): array
+    {
+        return [];
+    }
+
     public function total(int $userId): int
     {
         return 0;

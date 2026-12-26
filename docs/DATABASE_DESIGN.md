@@ -391,6 +391,11 @@ professional_certifications (SD)  -- user_id, name, issuer, issued_on, expires_o
 awards (SD)                        -- user_id, title, awarding_body, year, description?, visibility
 professional_memberships (SD)      -- user_id, organization_id?, body_name_text?, role?, since?, visibility
 
+-- Built in story 9 (2026-12-25), smaller than the plan below:
+--   subject_areas          parent_id, level (1 domain, 2 field, 3 subfield, 4 topic), name, slug UQ, source_record_id UQ, is_active
+--   profile_subjects       user_id, subject_area_id, sort_order (0 = main); at most 5
+--   publication_subjects   publication_id, subject_area_id, sort_order; from OpenAlex, at most 3
+--   publication_dismissals user_id, doi: "not mine", never suggested again
 subject_areas                      -- hierarchical taxonomy (D9: OpenAlex domains→fields→subfields→topics)
   id PK · ulid · parent_id ? FK self · level tinyint · name · slug UQ · source · source_record_id ?
   is_active · timestamps · IX(parent_id)

@@ -5,6 +5,7 @@ namespace Modules\Publications\Http\Controllers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Modules\Integrations\Models\SubjectArea;
 use Modules\Profiles\Contracts\ClaimBadges;
 use Modules\Publications\Models\Publication;
 use Modules\Publications\Models\PublicationClaim;
@@ -32,6 +33,7 @@ class PublicationPageController
 
         return view('publications::show', [
             'publication' => $publication,
+            'subjects' => $publication->subjects()->with('parent.parent.parent')->get()->map(fn (SubjectArea $s) => $s->option()),
             'authors' => $publication->authors()->limit(self::AUTHORS_SHOWN)->pluck('name'),
             'moreAuthors' => max(0, $publication->authors()->count() - self::AUTHORS_SHOWN),
             'members' => $visible->map(fn (PublicationClaim $c) => [

@@ -3,6 +3,7 @@
 namespace Modules\Integrations;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Modules\Integrations\Console\LoadSubjects;
 use Modules\Integrations\Console\RollBackRor;
 use Modules\Integrations\Console\SyncRor;
 use Modules\Shared\ModuleServiceProvider;
@@ -23,7 +24,7 @@ class IntegrationsServiceProvider extends ModuleServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SyncRor::class, RollBackRor::class]);
+            $this->commands([SyncRor::class, RollBackRor::class, LoadSubjects::class]);
         }
     }
 }

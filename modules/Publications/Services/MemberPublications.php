@@ -3,6 +3,8 @@
 namespace Modules\Publications\Services;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+use Modules\Integrations\Models\SubjectArea;
 use Modules\Profiles\Contracts\ClaimBadges;
 use Modules\Profiles\Contracts\ProfilePublications;
 use Modules\Publications\Models\Publication;
@@ -28,6 +30,19 @@ class MemberPublications implements ProfilePublications
         $badges = $this->badgesFor($claims->pluck('id')->all());
 
         return $claims->map(fn (PublicationClaim $claim) => $this->summary($claim, $badges[$claim->id] ?? []))->all();
+    }
+
+    public function subjects(int $userId): array
+    {
+        $counts = DB::table('publication_subjects')
+            ->join('publication_claims', 'publication_claims.publication_id', '=', 'publication_subjects.publication_id')
+            ->join('subject_areas', 'subject_areas.id', '=', 'publication_subjects.subject_area_id')
+            ->where('publication_claims.user_id', $userId)->whereNotIn('publication_claims.status', PublicationClaim::HIDDEN)->whereNotNull('subject_areas.parent_id')
+            ->selectRaw('subject_areas.parent_id, count(distinct publication_claims.publication_id) as total')
+            ->groupBy('subject_areas.parent_id')->orderByDesc('total')->orderBy('subject_areas.parent_id')->limit(5)->pluck('total', 'parent_id');
+        $subjects = SubjectArea::query()->with('parent.parent')->whereIn('id', $counts->keys())->where('is_active', true)->get()->keyBy('id');
+
+        return $counts->keys()->map(fn (int $id) => $subjects->get($id)?->option())->filter()->values()->all();
     }
 
     public function total(int $userId): int

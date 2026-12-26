@@ -3,6 +3,7 @@
 namespace Modules\Profiles\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -11,14 +12,18 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Identity\Events\AcademicRolesChanged;
 use Modules\Identity\Models\AcademicRole;
+use Modules\Integrations\Models\SubjectArea;
+use Modules\Integrations\Subjects\SubjectDirectory;
 use Modules\Platform\Models\AuditLog;
 use Modules\Platform\Services\Audit;
 use Modules\Platform\Services\ImageUploader;
 use Modules\Platform\Services\Slugs;
+use Modules\Profiles\Contracts\ProfilePublications;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\ResearchInterest;
 use Modules\Profiles\Services\ProfileCompleteness;
 use Modules\Profiles\Services\ProfilePresenter;
+use Modules\Profiles\Services\ProfileSubjects;
 use Modules\Profiles\Services\ProfileVisibility;
 use Modules\Profiles\Support\ProfileSections;
 use Modules\Profiles\Support\ViewerContext;
@@ -56,6 +61,8 @@ class ProfileController
                 'primary' => $user->primaryRole()?->code,
                 'groups' => AcademicRole::groupedOptions(),
             ],
+            'subjects' => ProfileSubjects::for($user->id)->map(fn (SubjectArea $s) => $s->option()),
+            'suggestedSubjects' => app(ProfilePublications::class)->subjects($user->id),
             'interests' => DB::table('profile_research_interests')
                 ->join('research_interests', 'research_interests.id', '=', 'research_interest_id')
                 ->where('user_id', $user->id)->orderBy('sort_order')->pluck('name'),
@@ -149,6 +156,24 @@ class ProfileController
         AcademicRolesChanged::dispatch($request->user()->fresh());
 
         return back()->with('success', 'Roles saved.');
+    }
+
+    public function updateSubjects(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'subjects' => ['present', 'array', 'max:'.ProfileSubjects::MAX],
+            'subjects.*' => ['string', 'max:191'],
+        ], ['subjects.max' => 'Choose up to '.ProfileSubjects::MAX.' subjects.']);
+        ProfileSubjects::save($request->user()->id, $data['subjects']);
+
+        return back()->with('success', 'Subjects saved.');
+    }
+
+    public function searchSubjects(Request $request, SubjectDirectory $subjects): JsonResponse
+    {
+        $q = $request->query('q');
+
+        return response()->json(is_string($q) ? $subjects->search(mb_substr($q, 0, 100))->map(fn (SubjectArea $s) => $s->option()) : []);
     }
 
     public function updateInterests(Request $request): RedirectResponse

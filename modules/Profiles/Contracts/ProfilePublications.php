@@ -9,4 +9,7 @@ interface ProfilePublications
     public function forProfile(int $userId): array;
 
     public function total(int $userId): int;
+
+    /** @return array<int, array{slug: string, name: string, path: string}> what the member's publications are mostly about */
+    public function subjects(int $userId): array;
 }

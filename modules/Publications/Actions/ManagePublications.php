@@ -11,6 +11,7 @@ use Modules\Integrations\Registries\PublicationRegistry;
 use Modules\Integrations\Registries\RegistryUnavailable;
 use Modules\Integrations\Support\Doi;
 use Modules\Platform\Services\Audit;
+use Modules\Publications\Jobs\FetchSubjects;
 use Modules\Publications\Models\Publication;
 use Modules\Publications\Models\PublicationAuthor;
 use Modules\Publications\Models\PublicationClaim;
@@ -77,6 +78,7 @@ class ManagePublications
             $this->fail('The registry did not answer. Please try again in a few minutes.');
         }
         $publication->update($this->details($record));
+        FetchSubjects::dispatch($publication);
     }
 
     /**
@@ -109,6 +111,11 @@ class ManagePublications
                 ?? $this->fail('Choose your name in the author list.');
             if ($publication->claims()->where('user_id', $user->id)->exists()) {
                 $this->fail('This publication is already on your profile.');
+            }
+
+            DB::table('publication_dismissals')->where('user_id', $user->id)->where('doi', $publication->doi)->delete();
+            if ($publication->wasRecentlyCreated) {
+                FetchSubjects::dispatch($publication)->afterCommit();
             }
 
             $claim = new PublicationClaim(['publication_id' => $publication->id, 'publication_author_id' => $author->id, 'user_id' => $user->id]);

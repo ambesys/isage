@@ -14,6 +14,8 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
         Route::put('/basics', [ProfileController::class, 'updateBasics'])->name('basics');
         Route::put('/username', [ProfileController::class, 'updateUsername'])->name('username');
         Route::put('/roles', [ProfileController::class, 'updateRoles'])->name('roles');
+        Route::put('/subjects', [ProfileController::class, 'updateSubjects'])->name('subjects');
+        Route::get('/subjects/search', [ProfileController::class, 'searchSubjects'])->middleware('throttle:120,1')->name('subjects.search');
         Route::put('/interests', [ProfileController::class, 'updateInterests'])->name('interests');
         Route::put('/visibility', [ProfileController::class, 'updateVisibility'])->name('visibility');
         Route::post('/photo', [ProfileController::class, 'uploadPhoto'])->middleware('throttle:20,60')->name('photo');
