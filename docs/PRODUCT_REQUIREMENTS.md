@@ -2237,6 +2237,15 @@ Added 2026-12-25.
 
 **Not planned:** SheerID, ID.me, ipify, OpenCorporates and Google address lookup.
 
+## Backlog: independent scholars
+
+Added 2026-12-26. Researchers without an institution are a main audience, not an exception. They often have no institutional e-mail address.
+
+- **Ways to verify without an institutional e-mail:** authorship of a publication with a DOI, reviewed by staff (built); other evidence reviewed by staff (built); a proven ORCID iD, after ORCID membership (D8). A proven iD does not confirm authorship by itself.
+- **Help page "How independent scholars can verify":** each way, what to prepare, and what the badge will say. Linked from joining, verification and the verification policy.
+- Forms, next steps and the completeness score must never treat a missing institution as something wrong. "Independent" is a complete answer.
+- Badges name what was checked. There is no "verified independent scholar" badge.
+
 ## Launch blockers
 
 Added 2026-12-24. The platform must not launch until all of these are done:
@@ -2245,6 +2254,11 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 - **Publish a conflict-of-interest policy.** It must disclose the owner's link to IORO Publications and that both sites share a server. It must also state that IORO gets no preferential treatment.
 - **Set up SPF, DKIM and DMARC for @isage.org** and check that they pass, before any mail is sent from the platform. Until then, isage.society@gmail.com is a contact address only, never the sender.
 - **IP and consent-hash deletion jobs built and tested before production; privacy page wording must match the code.** Added 2026-12-25. See 14.2.
+- **Show who is responsible and what we claim.** Added 2026-12-26. The About and Membership pages must show:
+  - named leadership with their roles, each person only with their written consent;
+  - the published criteria for every membership level that exists. Levels that do not exist yet are not advertised;
+  - "free, no fees", in plain words;
+  - a source for every factual claim, or the claim is removed.
 
 ## Phase 6–7 additions — Recognition, chapters and learning
 
@@ -2289,6 +2303,33 @@ Rules for everything in this section:
 - Chapter leads are appointed by the council and receive a Chapter Lead badge while they serve.
 - A chapter at a university does not imply that the university endorses or is affiliated with the platform.
 
+### Grants and named prizes
+
+Added 2026-12-26.
+
+- Small research grants, conference grants and named prizes, funded by sponsors.
+- Published before each round opens: criteria, amount, number of awards, dates, who decides and who pays. Free to apply.
+- Sponsors are named and labelled, and have no part in choosing. Members with a conflict of interest do not take part in the decision.
+- Past awardees are listed publicly, each with their consent.
+- Not before the legal entity can receive and pay out money, and the tax and legal rules are checked.
+
+### Partner benefits
+
+Added 2026-12-26.
+
+- Discounts or access for members, for example to databases, software and conferences.
+- Open to every member who meets the partner's published conditions. Never tied to a donation or the supporter ribbon.
+- Labelled as a partner offer, with its end date. A partner gets no placement, ranking or verification in return (see the rules above).
+- No member data goes to a partner without that member's consent.
+
+### Guides and online talks
+
+Added 2026-12-26.
+
+- Free guides, for example for independent scholars, first-time reviewers and authors. Each names its author and date, and its sources.
+- Online talks, listed under Events, with the recording under Learn when the speaker agrees. Recordings have captions.
+- News goes in a newsletter or blog. The platform does not publish a journal, so that it stays neutral towards all publishers.
+
 ### Free courses and completion badges
 
 - Short courses with a quiz. Initial topics: research ethics, peer review, open science and academic writing.
@@ -2312,6 +2353,7 @@ Rules for everything in this section:
 
 ### Decisions needed before this work starts
 
+- The first audience to focus on. Independent scholars are a candidate, not yet decided (2026-12-26).
 - The yearly Fellow cap (0.5% of membership has been suggested).
 - Who sits on the council and the Fellows Committee, and how the first Fellows are chosen before there are Senior Members or Fellows to nominate them.
 - Whether Senior Members and Fellows may use post-nominals (proposed: SMiSage, FiSage, Hon. FiSage). Ordinary members have none.
