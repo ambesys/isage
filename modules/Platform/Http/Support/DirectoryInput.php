@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Search\Http\Support;
+namespace Modules\Platform\Http\Support;
 
 use Illuminate\Http\Request;
 

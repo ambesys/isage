@@ -10,13 +10,13 @@
             <a href="{{ url('/app/settings/privacy') }}" class="btn-secondary">{{ array_filter(auth()->user()->preferences->only(['open_to_review', 'open_to_expert_requests'])) ? 'Change my listing' : 'List me here' }}</a>
         </header>
 
-        @include('search::_filters', ['title' => 'Reviewers and experts', 'noun' => 'member', 'textLabel' => 'Name, topic or keyword', 'nobody' => 'Nobody matches this search', 'empty' => 'Members appear here when they choose it under Settings → Privacy.'])
+        @include('partials.directory-filters', ['title' => 'Reviewers and experts', 'noun' => 'member', 'textLabel' => 'Name, topic or keyword', 'nobody' => 'Nobody matches this search', 'empty' => 'Members appear here when they choose it under Settings → Privacy.'])
 
         @if ($cards->isNotEmpty())
             @include('search::_people', ['showOpenTo' => true])
         @endif
 
-        @include('search::_pages')
+        @include('partials.pages')
 
         <p class="mx-auto max-w-reading text-center text-sm text-ink-subtle">Being listed is the member's own choice. We have not checked their experience as a reviewer. Check for conflicts of interest yourself, and use the contact details or links that they share on their profile.</p>
     </div>

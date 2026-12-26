@@ -26,7 +26,7 @@ Directories (index, filterable, paginated)          Detail pages (canonical)
 /discussions                (Phase 5b)               /discussions/{shortid}-{slug}
 /events                     (Phase 6)                /events/{slug}
 /opportunities              (Phase 6)                /opportunities/{slug}
-/collaborations             (Phase 5a)               /collaborations/{shortid}-{slug}
+/collaborations             (Phase 5a)               /collaborations/{ulid}
 
 Org sub-pages: /organization/{slug}/people  /departments  /publications  /events
 Verification: /verify  (lookup form)  ·  /verify/{ID}  (person, organization or credential)
@@ -70,7 +70,7 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 /app/network/notifications   Network part of the notification settings (built)
 /app/network/connect/{username}  Ask to connect, with a reason (built)
 /app/network/block/{username}  Confirm a block (built)
-/app/collaborations          My requests · Interests received                                       (5a)
+/app/network/collaborations  My collaboration requests: post, edit, close, open again (built)
 /app/messages                (5c)
 /app/groups  /app/questions  /app/events  /app/opportunities  /app/mentorship                       (later phases)
 /app/notifications
@@ -182,6 +182,7 @@ Hard rules:
 | Edit profile, publications, claims | Owner only |
 | Send connection request | Active member, not blocked, rate-limited, recipient accepts requests |
 | Message | Per recipient `messaging_policy` + not blocked + both adults if either is under 18 (D7) |
-| Post collaboration request / question | Active member, email verified, account age ≥ N hours (configurable) |
+| Post collaboration request | Active member, 18 or over, profile visible to members; staff check the first one |
+| Post question | Active member, email verified, account age ≥ N hours (configurable) |
 | Create event / opportunity | Verified org representative, **or** member with ≥ Level 2 claim (PRD 8.1 "approved members"), goes to moderation queue |
 | Suspended account | Read-only: can log in, see notice, export data, appeal. Cannot post, message, connect or change public profile |

@@ -11,14 +11,14 @@
             @if ($hasTopics)<a href="{{ route('topics.index') }}" class="btn-secondary">Browse by topic</a>@endif
         </header>
 
-        @include('search::_filters', ['noun' => 'publication', 'textLabel' => 'Title, author, journal or DOI', 'nobody' => 'Nothing matches this search', 'empty' => 'Publications appear here when members add them to a public profile.'])
+        @include('partials.directory-filters', ['noun' => 'publication', 'textLabel' => 'Title, author, journal or DOI', 'nobody' => 'Nothing matches this search', 'empty' => 'Publications appear here when members add them to a public profile.'])
 
         @if ($cards->isNotEmpty())
             <h2 class="sr-only">Results</h2>
             @include('search::_publications')
         @endif
 
-        @include('search::_pages')
+        @include('partials.pages')
 
         <p class="text-center text-sm text-ink-subtle">Details come from Crossref and DataCite, or from the member who added the work. Being listed says nothing about quality.</p>
     </div>

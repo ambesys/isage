@@ -7,13 +7,13 @@
             <p class="mt-2 max-w-reading text-ink-muted">{{ $intro }}</p>
         </header>
 
-        @include('search::_filters', ['noun' => 'organization', 'nobody' => 'Nothing matches this search', 'empty' => 'Organizations appear here when they join, or when a member names them on a profile.'])
+        @include('partials.directory-filters', ['noun' => 'organization', 'nobody' => 'Nothing matches this search', 'empty' => 'Organizations appear here when they join, or when a member names them on a profile.'])
 
         @if ($cards->isNotEmpty())
             @include('search::_organizations')
         @endif
 
-        @include('search::_pages')
+        @include('partials.pages')
 
         <p class="text-center text-sm text-ink-subtle">
             Listed by name. Being listed does not mean endorsement, accreditation or a quality rating.

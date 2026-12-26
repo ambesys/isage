@@ -10,6 +10,9 @@ use Illuminate\Support\Str;
 use Modules\Identity\Events\IndividualRegistered;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Identity\Models\User;
+use Modules\Integrations\Models\SubjectArea;
+use Modules\Networking\Models\CollaborationRequest;
+use Modules\Networking\Services\Collaborations;
 use Modules\Organizations\Actions\ProposeOrganization;
 use Modules\Organizations\Events\OrganizationApproved;
 use Modules\Organizations\Models\Organization;
@@ -150,6 +153,9 @@ class SeedTestData extends Command
             $claim->organization->update(['is_demo' => true]);
         }
 
+        $this->collaboration($users['omar'], 'research', 'Test: partners for a survey of example methods', 'members', accepted: true);
+        $this->collaboration($users['maya'], 'co_author', 'Test: co-author for a review of salt marsh studies', 'public', accepted: false);
+
         foreach ($users as $user) {
             $completeness->refresh(IndividualProfile::query()->where('user_id', $user->id)->firstOrFail());
         }
@@ -161,6 +167,22 @@ class SeedTestData extends Command
         $this->line('It is shown only now. Run the command again for a new one.');
 
         return self::SUCCESS;
+    }
+
+    /** The first one is online, the other waits for a staff check. */
+    private function collaboration(User $user, string $type, string $title, string $visibility, bool $accepted): void
+    {
+        if (CollaborationRequest::query()->where('user_id', $user->id)->exists()) {
+            return;
+        }
+        $post = (new CollaborationRequest)->forceFill([
+            'user_id' => $user->id, 'type' => $type, 'title' => $title, 'visibility' => $visibility, 'mode' => 'remote', 'adult_confirmed_at' => now(),
+            'description' => 'This is a test request. The project is made up and exists only to try out the site before it opens.',
+            'expertise' => 'Any example skill', 'status' => $accepted ? 'open' : 'pending',
+            'published_at' => $accepted ? now() : null, 'expires_at' => $accepted ? now()->addDays(Collaborations::DAYS_OPEN) : null,
+        ]);
+        $post->save();
+        $post->subjects()->sync(SubjectArea::query()->where('level', SubjectArea::FIELD)->orderBy('id')->limit(1)->pluck('id')->mapWithKeys(fn (int $id) => [$id => ['sort_order' => 0]])->all());
     }
 
     public static function email(string $key): string

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Networking\Http\Controllers\BlockController;
+use Modules\Networking\Http\Controllers\CollaborationController;
 use Modules\Networking\Http\Controllers\ConnectionController;
 use Modules\Networking\Http\Controllers\FollowController;
 use Modules\Networking\Http\Controllers\NetworkNotificationsController;
@@ -21,6 +22,19 @@ Route::middleware(['auth', 'verified', 'account.active'])->prefix('/network')->n
     Route::post('/requests/{ulid}/accept', [ConnectionController::class, 'accept'])->middleware('throttle:60,60')->name('requests.accept');
     Route::post('/requests/{ulid}/decline', [ConnectionController::class, 'decline'])->middleware('throttle:60,60')->name('requests.decline');
     Route::delete('/requests/{ulid}', [ConnectionController::class, 'withdraw'])->middleware('throttle:60,60')->name('requests.withdraw');
+
+    Route::prefix('/collaborations')->name('collaborations')->group(function () {
+        Route::get('/', [CollaborationController::class, 'index']);
+        Route::get('/new', [CollaborationController::class, 'create'])->name('.create');
+        Route::get('/{ulid}/edit', [CollaborationController::class, 'edit'])->name('.edit');
+        Route::middleware('throttle:20,1440')->group(function () {
+            Route::post('/', [CollaborationController::class, 'store'])->name('.store');
+            Route::put('/{ulid}', [CollaborationController::class, 'update'])->name('.update');
+            Route::post('/{ulid}/close', [CollaborationController::class, 'close'])->name('.close');
+            Route::post('/{ulid}/reopen', [CollaborationController::class, 'reopen'])->name('.reopen');
+            Route::delete('/{ulid}', [CollaborationController::class, 'destroy'])->name('.destroy');
+        });
+    });
 
     Route::get('/following', [FollowController::class, 'index'])->name('following');
     Route::middleware('throttle:60,60')->prefix('/follow')->name('follow.')->group(function () {

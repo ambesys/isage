@@ -5,6 +5,7 @@ const page = usePage();
 const tabs = [
     { label: 'Connections', href: '/app/network/connections' },
     { label: 'Following', href: '/app/network/following' },
+    { label: 'Collaborations', href: '/app/network/collaborations' },
     { label: 'Blocked', href: '/app/network/blocked' },
     { label: 'Notifications', href: '/app/network/notifications' },
 ];

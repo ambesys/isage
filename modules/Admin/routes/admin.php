@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Admin\Http\Controllers\AuditController;
+use Modules\Admin\Http\Controllers\CollaborationsController;
 use Modules\Admin\Http\Controllers\DashboardController;
 use Modules\Admin\Http\Controllers\EmailDomainsController;
 use Modules\Admin\Http\Controllers\IdentifiersController;
@@ -48,6 +49,12 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
         Route::post('/publications/reports/{report}/dismiss', [PublicationReportsController::class, 'dismiss'])->name('publications.reports.dismiss');
         Route::post('/publications/reports/{report}/refresh', [PublicationReportsController::class, 'refresh'])->name('publications.reports.refresh');
         Route::post('/publications/reports/{report}/hide', [PublicationReportsController::class, 'hide'])->name('publications.reports.hide');
+    });
+
+    Route::middleware('can:moderation.view_reports')->prefix('/collaborations')->name('collaborations.')->group(function () {
+        Route::get('/', [CollaborationsController::class, 'index'])->name('index');
+        Route::post('/{ulid}/accept', [CollaborationsController::class, 'accept'])->middleware('can:moderation.act')->name('accept');
+        Route::post('/{ulid}/return', [CollaborationsController::class, 'return'])->middleware('can:moderation.act')->name('return');
     });
 
     Route::middleware('can:moderation.view_reports')->prefix('/moderation')->name('moderation.')->group(function () {

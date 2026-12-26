@@ -8,12 +8,15 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Modules\Identity\Models\User;
+use Modules\Moderation\Contracts\ReportablePosts;
+use Modules\Networking\Console\PurgeCollaborationRequests;
 use Modules\Networking\Console\PurgeConnectionRequests;
 use Modules\Networking\Listeners\MoveFollowsToMergedOrganization;
 use Modules\Networking\Services\Blocks;
 use Modules\Networking\Services\Connections;
 use Modules\Networking\Services\Follows;
 use Modules\Networking\Services\NetworkingPersonalData;
+use Modules\Networking\Services\ReportableCollaborations;
 use Modules\Organizations\Events\OrganizationsMerged;
 use Modules\Profiles\Contracts\BlockChecker;
 use Modules\Profiles\Contracts\ConnectionChecker;
@@ -32,6 +35,7 @@ class NetworkingServiceProvider extends ModuleServiceProvider
         $this->app->bind(BlockChecker::class, Blocks::class);
         $this->app->scoped(Connections::class);
         $this->app->bind(ConnectionChecker::class, Connections::class);
+        $this->app->bind(ReportablePosts::class, ReportableCollaborations::class);
         $this->app->tag([NetworkingPersonalData::class], 'personal-data');
     }
 
@@ -39,9 +43,10 @@ class NetworkingServiceProvider extends ModuleServiceProvider
     {
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('connections:purge')->dailyAt('03:50');
+            $schedule->command('collaborations:purge')->dailyAt('03:55');
         });
         if ($this->app->runningInConsole()) {
-            $this->commands([PurgeConnectionRequests::class]);
+            $this->commands([PurgeConnectionRequests::class, PurgeCollaborationRequests::class]);
         }
         Event::listen(OrganizationsMerged::class, MoveFollowsToMergedOrganization::class);
         // The pages belong to modules that do not know this one, so the button's data is added here.

@@ -518,9 +518,11 @@ follows                  follower_id FK, user_id FK? or organization_id FK? (jou
 connection_requests      ulid, requester_id, recipient_id, reason (from a list, no free text), status (pending|declined|withdrawn|ended), asked_at, answered_at?; UQ(requester,recipient); deleted 90 days after asked_at   (built)
 connections              user_low_id, user_high_id (ordered pair), connected_at; PK(user_low_id,user_high_id)   (built)
 blocks                   blocker_id, blocked_id, created_at; PK(blocker_id, blocked_id)   (built)
-collaboration_requests   ulid, slug, author_user_id, title, description, collaboration_type, subject_area_id?, required_expertise,
-                         location_pref?, mode (remote|in_person|hybrid), deadline?, visibility, status (open|closed|expired|removed), SD
-collaboration_request_subjects / collaboration_expertise_tags   (pivots — no comma lists)
+collaboration_requests   ulid, user_id, type, title, description, expertise?, mode (remote|in_person|hybrid), country_code?, deadline?,
+                         visibility (public|members), status (pending|open|closed|returned), staff_note?, adult_confirmed_at,
+                         published_at?, expires_at?                                               (built; deleted a year after the end)
+collaboration_request_subjects  (collaboration_request_id, subject_area_id, sort_order)           (built)
+collaboration_trusted_authors   user_id PK, since: posts appear without a check                   (built)
 collaboration_interests  ulid, collaboration_request_id, user_id, message, status (sent|accepted|declined), timestamps; UQ(request,user)
 mentorship_profiles      user_id UQ, is_available, capacity, expertise via pivot, languages via pivot, bio
 mentorship_requests      ulid, mentee_id, mentor_id, topic, message, status, timestamps

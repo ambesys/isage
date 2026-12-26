@@ -4,7 +4,7 @@ namespace Modules\Search\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Modules\Search\Http\Support\DirectoryInput;
+use Modules\Platform\Http\Support\DirectoryInput;
 use Modules\Search\Services\OrganizationCards;
 use Modules\Search\Services\PersonCards;
 use Modules\Search\Services\PublicationCards;

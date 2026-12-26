@@ -5,7 +5,7 @@ namespace Modules\Search\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Modules\Organizations\Models\OrganizationType;
-use Modules\Search\Http\Support\DirectoryInput;
+use Modules\Platform\Http\Support\DirectoryInput;
 use Modules\Search\Services\DirectoryFilters;
 use Modules\Search\Services\OrganizationCards;
 use Modules\Search\Services\Search;

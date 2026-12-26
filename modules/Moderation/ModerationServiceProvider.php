@@ -4,7 +4,9 @@ namespace Modules\Moderation;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Moderation\Console\PurgeModerationCases;
+use Modules\Moderation\Contracts\ReportablePosts;
 use Modules\Moderation\Services\ModerationPersonalData;
+use Modules\Moderation\Services\NoReportablePosts;
 use Modules\Shared\ModuleServiceProvider;
 
 class ModerationServiceProvider extends ModuleServiceProvider
@@ -16,6 +18,7 @@ class ModerationServiceProvider extends ModuleServiceProvider
 
     public function register(): void
     {
+        $this->app->bindIf(ReportablePosts::class, NoReportablePosts::class);
         $this->app->tag([ModerationPersonalData::class], 'personal-data');
     }
 

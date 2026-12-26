@@ -53,7 +53,7 @@
 
             @if ($only)
                 @if ($groups[$only]['cards']->isEmpty() && $groups[$only]['results']->total() > 0)<p class="card text-center">This page is empty. <a href="{{ $groups[$only]['url'] }}" class="text-brand underline">Go to the first page</a>.</p>@endif
-                @include('search::_pages', ['results' => $groups[$only]['results']])
+                @include('partials.pages', ['results' => $groups[$only]['results']])
             @endif
 
             @unless ($isMember)<p class="text-center text-sm text-ink-subtle">Some members can be found only by signed-in members.</p>@endunless

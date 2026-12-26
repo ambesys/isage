@@ -9,13 +9,13 @@
             <p class="mt-2 max-w-reading text-ink-muted">{{ $intro }}</p>
         </header>
 
-        @include('search::_filters', ['noun' => 'member', 'nobody' => 'Nobody matches this search', 'empty' => isset($organization) ? 'Members appear here when they add this organization to their profile as a current affiliation.' : 'Members appear here when they choose a matching academic role and a public profile.'])
+        @include('partials.directory-filters', ['noun' => 'member', 'nobody' => 'Nobody matches this search', 'empty' => isset($organization) ? 'Members appear here when they add this organization to their profile as a current affiliation.' : 'Members appear here when they choose a matching academic role and a public profile.'])
 
         @if ($cards->isNotEmpty())
             @include('search::_people')
         @endif
 
-        @include('search::_pages')
+        @include('partials.pages')
 
         <p class="text-center text-sm text-ink-subtle">
             Listed by name, never by number of publications. Details are self-reported unless marked as confirmed.

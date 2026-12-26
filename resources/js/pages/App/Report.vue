@@ -4,18 +4,19 @@ import AppLayout from '../../layouts/AppLayout.vue';
 import Field from '../../components/Field.vue';
 import InfoCard from '../../components/InfoCard.vue';
 
-const props = defineProps({ name: String, username: String, reasons: Array, blocked: Boolean });
-const form = useForm({ reason: null, details: '' });
+const props = defineProps({ name: String, username: String, reasons: Array, blocked: Boolean, post: Object });
+const form = useForm({ reason: null, details: '', post: props.post?.id });
 </script>
 
 <template>
     <AppLayout :title="`Report ${props.name}`">
         <form class="form-card space-y-5" @submit.prevent="form.post(`/app/report/${props.username}`)">
+            <p v-if="props.post">You are reporting this collaboration request: <strong>{{ props.post.title }}</strong></p>
             <Field v-model="form.reason" type="select" label="What is wrong?" :options="reasons" placeholder="Choose a reason" required :error="form.errors.reason" />
             <Field v-model="form.details" type="textarea" label="What should we know?" required :maxlength="2000" :error="form.errors.details" help="Say what you saw and where. A link helps." />
             <div class="flex flex-wrap gap-3">
                 <button class="btn-primary" :disabled="form.processing">Send report</button>
-                <a :href="blocked ? '/app/network/blocked' : `/profile/${props.username}`" class="btn-secondary">Cancel</a>
+                <a :href="blocked ? '/app/network/blocked' : props.post ? `/collaborations/${props.post.id}` : `/profile/${props.username}`" class="btn-secondary">Cancel</a>
             </div>
         </form>
         <template #aside>
