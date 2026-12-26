@@ -4,6 +4,7 @@ use Modules\Admin\AdminServiceProvider;
 use Modules\Identity\IdentityServiceProvider;
 use Modules\Integrations\IntegrationsServiceProvider;
 use Modules\Membership\MembershipServiceProvider;
+use Modules\Moderation\ModerationServiceProvider;
 use Modules\Networking\NetworkingServiceProvider;
 use Modules\Notifications\NotificationsServiceProvider;
 use Modules\Organizations\OrganizationsServiceProvider;
@@ -32,6 +33,7 @@ return [
         IntegrationsServiceProvider::class,
         OrganizationsServiceProvider::class,
         ProfilesServiceProvider::class,
+        ModerationServiceProvider::class,
         NetworkingServiceProvider::class,
         PublicationsServiceProvider::class,
         MembershipServiceProvider::class,

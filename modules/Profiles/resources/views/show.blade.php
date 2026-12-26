@@ -29,11 +29,14 @@
         <div class="container-page py-16">
             <div class="card text-center">
                 <h1 class="text-2xl font-semibold">This audience cannot see your profile</h1>
-                <p class="mt-2 text-ink-muted">Your profile visibility is set to <strong>{{ $profile->visibility->label() }}</strong>. These viewers would see a "page not found" message.</p>
+                <p class="mt-2 text-ink-muted">@if ($profile->hidden_at)Our staff hid your profile. <a href="{{ route('app.decisions') }}" class="text-brand underline">See why</a>.@else Your profile visibility is set to <strong>{{ $profile->visibility->label() }}</strong>.@endif These viewers would see a "page not found" message.</p>
             </div>
         </div>
     @else
     <div class="container-page space-y-6 py-8">
+        @if ($viewer->isOwner && $profile->hidden_at)
+            <p class="rounded-md border-l-4 border-bad bg-paper px-4 py-3 text-sm text-bad">Our staff hid your profile. Only you can see it. <a href="{{ route('app.decisions') }}" class="underline">See why, and how to appeal</a></p>
+        @endif
         <header class="card p-2"><div class="seal-frame flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
             @if ($photo_url)
                 <img src="{{ $photo_url }}" alt="Photo of {{ $name }}" width="128" height="128" class="size-28 shrink-0 rounded-full border border-line object-cover">
@@ -172,7 +175,7 @@
                 </section>
             @endif
             @if ($viewer->isMember && ! $viewer->isOwner && ! $viewer->previewAs)
-                <p class="px-2 text-sm"><a href="{{ route('app.network.block', $profile->username) }}" class="text-ink-muted underline">Block this member</a></p>
+                <p class="flex flex-wrap gap-x-5 gap-y-1 px-2 text-sm"><a href="{{ route('app.report', $profile->username) }}" class="text-ink-muted underline">Report this member</a><a href="{{ route('app.network.block', $profile->username) }}" class="text-ink-muted underline">Block this member</a></p>
             @endif
         </aside>
         </div>

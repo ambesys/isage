@@ -6,7 +6,7 @@ import NavIcon from '../../components/NavIcon.vue';
 
 const props = defineProps({
     name: String, card: Object, score: Number, checklist: Array, unverifiedItem: String, activity: Array, views: Object, publicUrl: String, profileVisibility: String,
-    twoFactorEnabled: Boolean, isStaff: Boolean, accountActive: Boolean,
+    twoFactorEnabled: Boolean, isStaff: Boolean, accountActive: Boolean, profileHidden: Boolean,
 });
 const page = usePage();
 const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((n) => [...n][0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase());
@@ -16,6 +16,9 @@ const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((
     <AppLayout :title="`Welcome, ${name}`">
         <div v-if="isStaff && !twoFactorEnabled" class="mb-6 rounded-md border-l-4 border-warn bg-paper px-4 py-3 text-sm text-warn">
             Your account has staff access. <a href="/app/settings/security" class="underline">Enable two-factor authentication</a> to use the admin area.
+        </div>
+        <div v-if="profileHidden" class="mb-6 rounded-md border-l-4 border-bad bg-paper px-4 py-3 text-sm text-bad">
+            Our staff hid your profile. Only you can see it. <Link href="/app/decisions" class="underline">See why, and how to appeal</Link>
         </div>
         <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-rows-none xl:grid-cols-[17.5rem_minmax(0,1fr)_19rem]">
             <section class="card p-5 text-center lg:order-2 xl:order-none" aria-labelledby="me">

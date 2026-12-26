@@ -48,6 +48,7 @@ class DashboardController
             'checklist' => $completeness->checklist($profile),
             'publicUrl' => $profile->publicUrl(),
             'profileVisibility' => $profile->visibility->value,
+            'profileHidden' => $profile->hidden_at !== null,
             'twoFactorEnabled' => $user->hasConfirmedTwoFactor(),
             'isStaff' => $user->can('admin.access'),
             'accountActive' => $user->isActive(),

@@ -118,9 +118,9 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 
 | # | Story | Status |
 |---|---|---|
-| 1 | Blocking | In review |
-| 2 | Reports and moderation: report button, staff queue, one appeal | Next |
-| 3 | Following members, institutions and journals | Planned |
+| 1 | Blocking | Merged |
+| 2 | Reports and moderation: report button, staff queue, one appeal | In review |
+| 3 | Following members, institutions and journals | Next |
 | 4 | Connections; the "connections only" setting starts working | Planned |
 | 5 | My network: requests, connections, following, blocked, notification choices | Planned |
 | 6 | Collaboration requests | Planned |
@@ -129,6 +129,10 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Decisions:** connection requests carry a reason from a list, never free text (members can be 16 or 17). Posting or answering a collaboration request needs a confirmation of being 18 or over. Follower and connection counts are shown only to the member. Staff check a member's first collaboration post. Groups, questions and messages come after launch (D10).
 - **Story 1:** a block works both ways for signed-in members: no profile, no search results or member lists, no name on publication pages as a member, no related members. New ways of showing members must go through `ViewerContext::for`, `Search::find` or `BlockChecker`. The blocked member is not told, and staff do not see blocks.
 - **Story 1, limits:** a blocked member can sign out and see what the profile shows to everyone; the block screen says so. Published author names stay on publication pages, without a link to the member. Numbers next to directory filters can still include a blocked member. Colleagues in the same organization workspace still see each other there.
+- **Story 2:** signed-in members report a profile at `/app/report/{username}`, also for a member they blocked. New `Moderation` module. All reports about one member share one open case, with a copy of the name, headline and "About" text the reporter saw. Staff decide at `/admin/moderation`: no action, warning, hidden profile or suspension. Threats, private information and the safety of someone under 18 come first.
+- **Story 2, fairness:** the member is told what was decided and why at `/app/decisions`, and can appeal each decision once, also while suspended. Nobody decides about themselves, about a member they reported or about an appeal against their own decision, unless no colleague could do it. The reported member never learns who reported them, and staff do not see that a case about themselves exists. A suspension from Admin → Members is now explained to the member and can be appealed too.
+- **Story 2, retention:** closed cases are deleted after two years, unless the profile is still hidden or the account still suspended (`moderation:purge`).
+- **Story 2, limits:** visitors without an account use the contact form. Only member profiles can be reported here; publications have their own reports, and organization pages use the contact form.
 
 ## CI minutes (owner, 2026-12-26)
 

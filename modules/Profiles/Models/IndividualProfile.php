@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Carbon;
 use Modules\Identity\Models\User;
 use Modules\Platform\Models\Media;
 use Modules\Profiles\Support\ProfileSections;
@@ -28,6 +29,7 @@ use Symfony\Component\Intl\Countries;
  * @property string|null $primary_language
  * @property Visibility $visibility
  * @property int $completeness_score
+ * @property Carbon|null $hidden_at
  * @property User $user
  * @property Media|null $photo
  */
@@ -42,7 +44,7 @@ class IndividualProfile extends Model
 
     protected function casts(): array
     {
-        return ['visibility' => Visibility::class, 'is_demo' => 'boolean'];
+        return ['visibility' => Visibility::class, 'is_demo' => 'boolean', 'hidden_at' => 'datetime'];
     }
 
     /** @return BelongsTo<User, $this> */

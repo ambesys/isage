@@ -552,10 +552,11 @@ comments                 ulid, commentable_type (answer|question|discussion), co
                          (replaces separate answer_comments / discussion_comments with one polymorphic table)
 votes                    user_id, votable_type, votable_id, value tinyint (±1); PK(user_id, votable_type, votable_id)
 discussions              ulid, slug, author_id, group_id?, title, body, status, is_indexable, SD
-content_reports          ulid, reporter_id, reportable_type, reportable_id, reason_code, details?, status, created_at; IX(reportable)
-moderation_cases         ulid, subject_type, subject_id, opened_by?, assigned_to?, status (open|actioned|dismissed|appealed|closed), priority
-moderation_actions       case_id, actor_id, action (warn|hide|remove|restrict|suspend|restore), reason_code, internal_note?, public_note?, created_at
-moderation_appeals       case_id, appellant_id, statement, status, decided_by?, decided_at?
+content_reports          case_id, reporter_id?, reason, details, snapshot json, created_at; UQ(case_id, reporter_id)       (built, Moderation module)
+moderation_cases         ulid, user_id (the member), status (open|closed), is_urgent, outcome (none|warn|hide|suspend), reason, member_note,
+                         internal_note, decided_by?, decided_at, lifted_at                                               (built; a subject type follows with collaboration posts)
+moderation_appeals       case_id UQ, statement, status (open|accepted|rejected), note, decided_by?, decided_at             (built)
+individual_profiles.hidden_at   set by staff; only the member then sees the profile                                       (built)
 ```
 
 ## 9. Events & opportunities (Phase 6)

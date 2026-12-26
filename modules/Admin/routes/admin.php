@@ -8,6 +8,7 @@ use Modules\Admin\Http\Controllers\IdentifiersController;
 use Modules\Admin\Http\Controllers\MembersController;
 use Modules\Admin\Http\Controllers\MembershipsController;
 use Modules\Admin\Http\Controllers\MergeOrganizationsController;
+use Modules\Admin\Http\Controllers\ModerationController;
 use Modules\Admin\Http\Controllers\OrganizationsController;
 use Modules\Admin\Http\Controllers\PublicationReportsController;
 use Modules\Admin\Http\Controllers\RorUpdatesController;
@@ -47,6 +48,14 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
         Route::post('/publications/reports/{report}/dismiss', [PublicationReportsController::class, 'dismiss'])->name('publications.reports.dismiss');
         Route::post('/publications/reports/{report}/refresh', [PublicationReportsController::class, 'refresh'])->name('publications.reports.refresh');
         Route::post('/publications/reports/{report}/hide', [PublicationReportsController::class, 'hide'])->name('publications.reports.hide');
+    });
+
+    Route::middleware('can:moderation.view_reports')->prefix('/moderation')->name('moderation.')->group(function () {
+        Route::get('/', [ModerationController::class, 'index'])->name('index');
+        Route::get('/{case}', [ModerationController::class, 'show'])->name('show');
+        Route::post('/{case}/decide', [ModerationController::class, 'decide'])->middleware('can:moderation.act')->name('decide');
+        Route::post('/{case}/lift', [ModerationController::class, 'lift'])->middleware('can:moderation.act')->name('lift');
+        Route::post('/{case}/appeal', [ModerationController::class, 'appeal'])->middleware('can:moderation.decide_appeals')->name('appeal');
     });
 
     Route::get('/organizations', [OrganizationsController::class, 'index'])->middleware('can:organizations.manage')->name('organizations.index');

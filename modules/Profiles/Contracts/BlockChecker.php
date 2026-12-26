@@ -7,4 +7,7 @@ interface BlockChecker
 {
     /** @return array<int, int> user IDs this member blocked or was blocked by */
     public function hiddenFrom(int $userId): array;
+
+    /** Did the first member block the second? */
+    public function has(int $blockerId, int $blockedId): bool;
 }

@@ -89,7 +89,7 @@ class MembershipLifecycleListener
         }
 
         if ($event->to === AccountStatus::Suspended && $membership->status === MembershipStatus::Active) {
-            $this->status->handle($membership, MembershipStatus::Suspended, 'account_suspended');
+            $this->status->handle($membership, MembershipStatus::Suspended, 'account_suspended', notify: false); // staff's decision is sent to the member
 
             return;
         }
@@ -98,7 +98,7 @@ class MembershipLifecycleListener
         if ($event->from === AccountStatus::Suspended && $event->to === AccountStatus::Active
             && $membership->status === MembershipStatus::Suspended
             && $membership->history()->value('reason_code') === 'account_suspended') {
-            $this->status->handle($membership, MembershipStatus::Active, 'account_restored');
+            $this->status->handle($membership, MembershipStatus::Active, 'account_restored', notify: false);
         }
     }
 }

@@ -19,7 +19,7 @@ class ProfileVisibility
         }
 
         $user = $profile->user;
-        if ($viewer->isBlocked || $user->trashed() || ! $user->isActive() || ! $user->hasVerifiedEmail() || $profile->trashed()) {
+        if ($viewer->isBlocked || $profile->hidden_at !== null || $user->trashed() || ! $user->isActive() || ! $user->hasVerifiedEmail() || $profile->trashed()) {
             return false;
         }
 

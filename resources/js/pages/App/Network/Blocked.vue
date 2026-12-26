@@ -19,6 +19,7 @@ const unblock = (id) => router.delete(`/app/network/blocked/${id}`, { preserveSc
                         <p class="font-semibold">{{ b.name }}</p>
                         <p class="text-sm text-ink-muted">Blocked on {{ b.since }}</p>
                     </div>
+                    <a :href="`/app/report/${b.username}`" class="ml-auto shrink-0 text-sm text-ink-muted underline" :aria-label="`Report ${b.name}`">Report</a>
                     <button type="button" class="btn-secondary shrink-0" :disabled="busy !== null" :aria-label="`Unblock ${b.name}`" @click="unblock(b.id)">Unblock</button>
                 </li>
             </ul>
