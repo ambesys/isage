@@ -7,6 +7,7 @@ use Modules\Profiles\Models\AcademicQualification;
 use Modules\Profiles\Models\OrganizationAffiliation;
 use Modules\Profiles\Models\ProfessionalCertification;
 use Modules\Profiles\Models\ProfessionalExperience;
+use Modules\Publications\Models\PublicationClaim;
 
 /**
  * One specific assertion each (docs/MEMBERSHIP_AND_VERIFICATION_WORKFLOWS.md §5.1).
@@ -19,6 +20,7 @@ enum ClaimType: string
     case Appointment = 'appointment';
     case Degree = 'degree';
     case ProfessionalCert = 'professional_cert';
+    case Authorship = 'authorship';
     case OrgExistence = 'org_existence';
     case OrgRepresentativeAuthority = 'org_representative_authority';
     case JournalIssn = 'journal_issn';
@@ -30,6 +32,7 @@ enum ClaimType: string
             self::OrcidControl => '1',
             self::EmailDomain, self::Affiliation => '2',
             self::Appointment, self::Degree, self::ProfessionalCert => '3',
+            self::Authorship => 'A',
             default => 'O',
         };
     }
@@ -40,6 +43,7 @@ enum ClaimType: string
             self::OrcidControl => 'identity_link',
             self::EmailDomain, self::Affiliation => 'affiliation',
             self::Appointment, self::Degree, self::ProfessionalCert => 'credential',
+            self::Authorship => 'authorship',
             self::JournalIssn => 'journal',
             self::PublisherIdentity => 'publisher',
             default => 'organization',
@@ -54,6 +58,7 @@ enum ClaimType: string
             self::Appointment => ProfessionalExperience::class,
             self::Degree => AcademicQualification::class,
             self::ProfessionalCert => ProfessionalCertification::class,
+            self::Authorship => PublicationClaim::class,
             self::OrgExistence, self::OrgRepresentativeAuthority => Organization::class,
             default => null,
         };
@@ -67,6 +72,7 @@ enum ClaimType: string
             self::Appointment => 'experience',
             self::Degree => 'qualifications',
             self::ProfessionalCert => 'certifications',
+            self::Authorship => 'publications',
             default => null,
         };
     }
@@ -78,7 +84,7 @@ enum ClaimType: string
      */
     public static function documentTypes(): array
     {
-        return [self::Affiliation, self::Appointment, self::Degree, self::ProfessionalCert];
+        return [self::Affiliation, self::Appointment, self::Degree, self::ProfessionalCert, self::Authorship];
     }
 
     public function label(): string
@@ -90,6 +96,7 @@ enum ClaimType: string
             self::Appointment => 'Appointment or position',
             self::Degree => 'Degree',
             self::ProfessionalCert => 'Professional certification',
+            self::Authorship => 'Author of a publication',
             self::OrgExistence => 'Organization exists',
             self::OrgRepresentativeAuthority => 'Authority to represent the organization',
             self::JournalIssn => 'Journal ISSN',
@@ -108,6 +115,7 @@ enum ClaimType: string
             self::Appointment => "Appointment reviewed by {$brand} staff · {$date}",
             self::Degree => "Degree reviewed by {$brand} staff · {$date}",
             self::ProfessionalCert => "Certification reviewed by {$brand} staff · {$date}",
+            self::Authorship => "Authorship reviewed by {$brand} staff · {$date}",
             self::OrcidControl => "ORCID iD authenticated · {$date}",
             self::OrgExistence, self::OrgRepresentativeAuthority => 'Verified organization',
             self::JournalIssn => 'Verified journal profile (ISSN confirmed)',

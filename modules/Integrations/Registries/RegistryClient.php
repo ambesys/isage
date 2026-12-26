@@ -22,7 +22,7 @@ final class RegistryClient
      *
      * @throws RegistryUnavailable
      */
-    public function get(string $provider, string $path, array $query = [], ?callable $reduce = null): ?array
+    public function get(string $provider, string $path, array $query = [], ?callable $reduce = null, bool $fresh = false): ?array
     {
         $config = config("integrations.{$provider}");
         if (! ($config['enabled'] ?? false)) {
@@ -30,7 +30,7 @@ final class RegistryClient
         }
 
         $cacheKey = 'registry:'.hash('sha256', $provider.'|'.$path.'|'.json_encode($query));
-        $cached = Cache::get($cacheKey);
+        $cached = $fresh ? null : Cache::get($cacheKey);
         if (is_array($cached)) {
             return $cached['body'];
         }

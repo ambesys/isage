@@ -41,11 +41,11 @@ final class PublicationRegistry
      *
      * @throws RegistryUnavailable
      */
-    public function find(string $doi): ?array
+    public function find(string $doi, bool $fresh = false): ?array
     {
         $unavailable = null;
         try {
-            $record = $this->client->get('crossref', '/works/'.rawurlencode($doi), reduce: fn (array $body) => ['record' => $this->crossref($doi, $body['message'] ?? [])]);
+            $record = $this->client->get('crossref', '/works/'.rawurlencode($doi), reduce: fn (array $body) => ['record' => $this->crossref($doi, $body['message'] ?? [])], fresh: $fresh);
             if ($record !== null) {
                 return $record['record'];
             }
@@ -53,7 +53,7 @@ final class PublicationRegistry
             $unavailable = $e;
         }
 
-        $record = $this->client->get('datacite', '/dois/'.rawurlencode($doi), reduce: fn (array $body) => ['record' => $this->dataCite($doi, $body['data']['attributes'] ?? [])]);
+        $record = $this->client->get('datacite', '/dois/'.rawurlencode($doi), reduce: fn (array $body) => ['record' => $this->dataCite($doi, $body['data']['attributes'] ?? [])], fresh: $fresh);
 
         // Not in DataCite says nothing when Crossref could not answer.
         return $record === null && $unavailable !== null ? throw $unavailable : $record['record'] ?? null;

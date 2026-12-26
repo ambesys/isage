@@ -121,3 +121,12 @@ function claimOrganization(Organization $org, User $owner): Organization
 
     return $org->fresh();
 }
+
+function fakePdf(string $body = 'Appointment letter', string $name = 'letter.pdf'): UploadedFile
+{
+    $pdf = "%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n% {$body}\ntrailer << /Root 1 0 R >>\n%%EOF";
+    $path = tempnam(sys_get_temp_dir(), 'pdf');
+    file_put_contents($path, $pdf);
+
+    return new UploadedFile($path, $name, 'application/pdf', null, true);
+}

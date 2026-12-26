@@ -2,12 +2,16 @@
 
 namespace Modules\Publications\Services;
 
+use Modules\Publications\Actions\Authorship;
 use Modules\Publications\Models\Publication;
 use Modules\Publications\Models\PublicationClaim;
+use Modules\Publications\Models\PublicationReport;
 use Modules\Shared\Contracts\PersonalDataContributor;
 
 class PublicationsPersonalData implements PersonalDataContributor
 {
+    public function __construct(private readonly Authorship $authorship) {}
+
     public function key(): string
     {
         return 'publications';
@@ -17,6 +21,8 @@ class PublicationsPersonalData implements PersonalDataContributor
     {
         return ['publications' => PublicationClaim::query()->with(['publication', 'author'])->where('user_id', $userId)->get()->map(fn (PublicationClaim $c) => [
             'doi' => $c->publication->doi, 'title' => $c->publication->title, 'listed_as' => $c->author->name, 'status' => $c->status, 'added_at' => $c->created_at->toIso8601String(),
+        ])->all(), 'reports' => PublicationReport::query()->with('publication')->where('reporter_user_id', $userId)->get()->map(fn (PublicationReport $r) => [
+            'doi' => $r->publication->doi, 'kind' => $r->kind, 'message' => $r->message, 'status' => $r->status, 'sent_at' => $r->created_at->toIso8601String(),
         ])->all()];
     }
 
@@ -28,7 +34,10 @@ class PublicationsPersonalData implements PersonalDataContributor
     public function anonymise(int $userId): void
     {
         $publications = PublicationClaim::query()->where('user_id', $userId)->pluck('publication_id');
+        $confirmed = PublicationClaim::query()->where('user_id', $userId)->whereNotNull('confirmed_author_id')->pluck('confirmed_author_id');
         PublicationClaim::query()->where('user_id', $userId)->delete();
+        PublicationReport::query()->where('reporter_user_id', $userId)->delete();
+        $confirmed->each(fn (int $authorId) => $this->authorship->release($authorId));
         Publication::query()->whereIn('id', $publications)->whereDoesntHave('claims')->delete();
     }
 }

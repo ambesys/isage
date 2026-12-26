@@ -14,6 +14,7 @@ use Modules\Identity\Models\User;
 use Modules\Integrations\Models\LinkedIdentifier;
 use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Membership\Models\Membership;
+use Modules\Publications\Models\PublicationClaim;
 use Modules\Verification\Actions\ReviewClaim;
 use Modules\Verification\Enums\RequestStatus;
 use Modules\Verification\Models\ReasonCode;
@@ -65,7 +66,7 @@ class VerificationController
         return Inertia::render('Admin/Verification/Index', [
             'requests' => $requests,
             'filters' => ['status' => $status, 'kind' => $kind, 'assigned' => $assigned],
-            'kinds' => ['affiliation', 'credential', 'organization', 'identity_link'],
+            'kinds' => ['affiliation', 'credential', 'authorship', 'organization', 'identity_link'],
         ]);
     }
 
@@ -110,6 +111,7 @@ class VerificationController
                 'method' => $c->method,
                 'scope_note' => $c->scope_note,
                 'expires_at' => $c->expires_at?->toDateString(),
+                'authorship' => $this->authorship($c),
                 'evidence' => $c->evidence->map(fn (VerificationEvidence $e) => [
                     'ulid' => $e->ulid,
                     'type' => $e->evidence_type,
@@ -325,5 +327,29 @@ class VerificationController
 
         return $verification->subjectOrganization()?->identifiers()->whereIn('type', $types->exclusive())->get()
             ->map(fn (LinkedIdentifier $i) => ['label' => $types->labels()[$i->type], 'value' => $i->value, 'url' => $types->url($i->type, $i->value)])->all() ?? [];
+    }
+
+    /**
+     * What staff need to compare. None of it proves anything alone: a member
+     * types their own ORCID iD, and names repeat.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function authorship(VerificationClaim $claim): ?array
+    {
+        $entry = $claim->claimable;
+        if (! $entry instanceof PublicationClaim) {
+            return null;
+        }
+
+        return [
+            'title' => $entry->publication->title,
+            'url' => $entry->publication->doiUrl(),
+            'listed_as' => $entry->author->name,
+            'publisher_orcid' => $entry->author->orcid,
+            'member_orcid' => LinkedIdentifier::query()->where('user_id', $entry->user_id)->where('type', 'orcid')->value('value'),
+            'others' => PublicationClaim::query()->with('user')->where('publication_author_id', $entry->publication_author_id)->whereKeyNot($entry->id)->get()
+                ->map(fn (PublicationClaim $other) => ['name' => $other->user->name, 'ulid' => $other->user->ulid, 'confirmed' => $other->status === 'confirmed']),
+        ];
     }
 }

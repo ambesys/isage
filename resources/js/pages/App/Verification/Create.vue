@@ -5,11 +5,13 @@ import AppLayout from '../../../layouts/AppLayout.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
-const props = defineProps({ targets: Object, types: Array, orcidEnabled: Boolean });
-const docs = useForm({ claim_type: 'affiliation', target: null, statement: '', files: [] });
+const props = defineProps({ targets: Object, types: Array, chosen: Object, orcidEnabled: Boolean });
+const docs = useForm({ claim_type: props.types.some((t) => t.value === props.chosen?.type) ? props.chosen.type : 'affiliation', target: null, statement: '', files: [] });
 const email = useForm({ target: null, email: '' });
 const confirm = useForm({ target: null });
 const items = computed(() => props.targets[docs.claim_type] ?? []);
+if (items.value.some((i) => i.ulid === props.chosen?.target)) docs.target = props.chosen.target;
+const authorship = computed(() => docs.claim_type === 'authorship');
 const selected = computed(() => items.value.find((i) => i.ulid === docs.target));
 const method = ref('documents');
 const pickFiles = (e) => (docs.files = Array.from(e.target.files ?? []));
@@ -33,7 +35,7 @@ const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.err
         <form class="form-card space-y-5" @submit.prevent="submit">
             <Field v-model="docs.claim_type" type="select" label="What would you like verified?" :options="types" @update:model-value="docs.target = null; method = 'documents'" />
             <Field v-model="docs.target" type="select" label="Which item on your profile?" :options="items.map((i) => ({ value: i.ulid, label: i.label }))" placeholder="Choose an item" :error="errors.target" />
-            <p v-if="!items.length" class="text-sm text-ink-muted">You have no items of this kind yet. <Link href="/app/profile" class="text-brand underline">Add them to your profile</Link> first.</p>
+            <p v-if="!items.length" class="text-sm text-ink-muted">You have no items of this kind yet. <Link :href="authorship ? '/app/publications' : '/app/profile'" class="text-brand underline">Add them to your profile</Link> first.</p>
 
             <fieldset v-if="docs.claim_type === 'affiliation' && selected" class="space-y-2">
                 <legend class="text-sm font-medium">How should we confirm it?</legend>
@@ -47,13 +49,15 @@ const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.err
             <Field v-if="method === 'work_email'" v-model="email.email" type="email" label="Work e-mail address" required :error="errors.email" help="We only keep the domain, not the full address." />
 
             <template v-if="method === 'documents'">
+                <Field v-if="authorship" v-model="docs.statement" type="textarea" label="How can we check that this is you?" :maxlength="2000" :error="errors.statement"
+                    help="For example, a link to your page at the institution that lists this publication. A matching name is not enough." />
                 <div class="space-y-1">
-                    <label for="files" class="block text-sm font-medium">Supporting documents <span class="text-bad" aria-hidden="true">*</span></label>
+                    <label for="files" class="block text-sm font-medium">Supporting documents <span v-if="authorship" class="font-normal text-ink-subtle">(optional)</span><span v-else class="text-bad" aria-hidden="true">*</span></label>
                     <input id="files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="block max-w-full text-sm" @change="pickFiles" />
                     <p class="text-xs text-ink-subtle">PDF, JPEG or PNG, up to 5 files of 10 MB each. Files are encrypted, seen only by verification staff, and deleted after the decision. Remove information we do not need, such as ID numbers.</p>
                     <p v-if="errors.files || errors['files.0']" class="text-sm text-bad">{{ errors.files || errors['files.0'] }}</p>
                 </div>
-                <Field v-model="docs.statement" type="textarea" label="Anything we should know (optional)" :maxlength="2000" />
+                <Field v-if="!authorship" v-model="docs.statement" type="textarea" label="Anything we should know (optional)" :maxlength="2000" />
             </template>
 
             <p class="text-xs text-ink-subtle">ORCID iD verification will be available once the platform's ORCID integration is enabled.</p>

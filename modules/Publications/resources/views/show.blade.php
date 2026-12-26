@@ -30,13 +30,15 @@
                     @if ($publication->published_on)<div><dt class="text-ink-subtle">Published</dt><dd>{{ $publication->published_on->toFormattedDateString() }}</dd></div>@endif
                     @if ($publication->license)<div><dt class="text-ink-subtle">Open licence</dt><dd><a href="{{ $publication->license_url }}" rel="noopener" class="text-brand underline">{{ $publication->license }}</a></dd></div>@endif
                 </dl>
-                <p class="mt-4 text-xs text-ink-subtle">Details from {{ $publication->source }}, {{ $publication->synced_at->toFormattedDateString() }}. Something wrong? <a href="{{ route('contact') }}" class="underline">Tell us</a>.</p>
+                <p class="mt-4 text-xs text-ink-subtle">Details from {{ $publication->source }}, {{ $publication->synced_at->toFormattedDateString() }}. <a href="{{ route('app.publications.report', $publication->short_id) }}" rel="nofollow" class="underline">Report a problem</a></p>
             </section>
             <section class="card text-sm">
                 <h2 class="eyebrow">Members who list it</h2>
                 <ul class="mt-3 space-y-3">
                     @foreach ($members as $member)
-                        <li><a href="{{ $member['url'] }}" class="font-semibold text-brand underline">{{ $member['name'] }}</a><br><span class="text-ink-muted">Listed as {{ $member['listed_as'] }}</span> <span class="mark">Self-reported</span></li>
+                        <li><a href="{{ $member['url'] }}" class="font-semibold text-brand underline">{{ $member['name'] }}</a><br><span class="text-ink-muted">Listed as {{ $member['listed_as'] }}</span> 
+                            @forelse ($member['badges'] as $badge)<p class="font-semibold text-ok">{{ $badge }}</p>@empty<span class="mark">Self-reported</span>@endforelse
+                        </li>
                     @endforeach
                 </ul>
                 <p class="mt-3 text-xs text-ink-subtle">Self-reported means that we have not checked that the member is this author.</p>

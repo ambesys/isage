@@ -6,6 +6,7 @@ use Modules\Identity\Models\User;
 use Modules\Organizations\Models\OrganizationClaim;
 use Modules\Organizations\Models\OrganizationMember;
 use Modules\Profiles\Models\OrganizationAffiliation;
+use Modules\Publications\Models\PublicationClaim;
 use Modules\Verification\Models\VerificationRequest;
 
 /**
@@ -26,6 +27,9 @@ class ConflictOfInterest
         }
 
         foreach ($request->claims as $claim) {
+            if ($claim->claimable instanceof PublicationClaim && PublicationClaim::query()->where('publication_id', $claim->claimable->publication_id)->where('user_id', $reviewer->id)->exists()) {
+                return 'You list this publication yourself, so you cannot review this request.';
+            }
             if ($claim->claimable_type === (new OrganizationAffiliation)->getMorphClass()) {
                 $organizationIds[] = OrganizationAffiliation::query()->whereKey($claim->claimable_id)->value('organization_id');
             }

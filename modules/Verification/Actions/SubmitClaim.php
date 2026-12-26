@@ -24,6 +24,8 @@ class SubmitClaim
 {
     public const SLA_DAYS = 14;
 
+    private const MIN_EXPLANATION = 30;
+
     public function __construct(
         private readonly ClaimTargets $targets,
         private readonly EvidenceStore $evidence,
@@ -41,7 +43,11 @@ class SubmitClaim
         $item = $this->targets->resolve($type, $targetUlid, $user);
         self::assertNoOpenOrApprovedClaim($item->getMorphClass(), $item->getKey(), $type);
 
-        if ($files === []) {
+        // Authorship is often shown best by a web page, so an explanation is enough there.
+        if ($type === ClaimType::Authorship && $files === [] && mb_strlen(trim((string) $statement)) < self::MIN_EXPLANATION) {
+            throw ValidationException::withMessages(['statement' => 'Tell us how we can check this, in a sentence or two, or upload a document.']);
+        }
+        if ($type !== ClaimType::Authorship && $files === []) {
             throw ValidationException::withMessages(['files' => 'Please upload at least one supporting document.']);
         }
 
@@ -70,7 +76,7 @@ class SubmitClaim
 
         $this->notifier->toRequester($request, 'Verification request received', [
             'We received your request to verify: '.$request->claims()->value('claim_summary').'.',
-            'A member of staff will review it, usually within '.self::SLA_DAYS.' days. Your documents are stored encrypted and deleted after the decision.',
+            'A member of staff will review it, usually within '.self::SLA_DAYS.' days.'.($files === [] ? '' : ' Your documents are stored encrypted and deleted after the decision.'),
         ]);
 
         return $request;

@@ -2,6 +2,7 @@
 
 namespace Modules\Verification\Services;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Modules\Identity\Models\User;
@@ -10,6 +11,7 @@ use Modules\Organizations\Models\Organization;
 use Modules\Profiles\Models\OrganizationAffiliation;
 use Modules\Profiles\Models\ProfileItem;
 use Modules\Profiles\Services\ProfileItems;
+use Modules\Publications\Models\PublicationClaim;
 use Modules\Verification\Enums\ClaimType;
 
 /**
@@ -24,27 +26,38 @@ class ClaimTargets
     {
         $out = [];
         foreach (ClaimType::documentTypes() as $type) {
-            /** @var class-string<ProfileItem> $model */
-            $model = $type->claimableModel();
-            $out[$type->value] = $model::query()->where('user_id', $user->id)->orderBy('sort_order')->get()
-                ->map(fn (ProfileItem $item) => $this->describe($type, $item))->values()->all();
+            $out[$type->value] = $this->owned($type, $user)->get()->map(fn (ProfileItem|PublicationClaim $item) => $this->describe($type, $item))->values()->all();
         }
 
         return $out;
     }
 
-    public function resolve(ClaimType $type, string $ulid, User $user): ProfileItem
+    public function resolve(ClaimType $type, string $ulid, User $user): ProfileItem|PublicationClaim
     {
+        return $this->owned($type, $user)->where('ulid', $ulid)->firstOrFail();
+    }
+
+    /** @return Builder<covariant ProfileItem|PublicationClaim> */
+    private function owned(ClaimType $type, User $user): Builder
+    {
+        if ($type === ClaimType::Authorship) {
+            return PublicationClaim::query()->with(['publication', 'author'])->where('user_id', $user->id)->latest('id');
+        }
+
         /** @var class-string<ProfileItem> $model */
         $model = $type->claimableModel() ?? abort(404);
 
-        return $model::query()->where('user_id', $user->id)->where('ulid', $ulid)->firstOrFail();
+        return $model::query()->where('user_id', $user->id)->orderBy('sort_order');
     }
 
     public function summary(ClaimType $type, Model $item): string
     {
         if ($item instanceof Organization) {
             return Str::limit($item->official_name, 300, '');
+        }
+
+        if ($item instanceof PublicationClaim) {
+            return Str::limit($item->publication->title, 180).' ('.implode(', ', array_filter([$item->publication->year, 'listed as '.Str::limit($item->author->name, 80)])).')';
         }
 
         if (! $item instanceof ProfileItem) {
@@ -57,7 +70,7 @@ class ClaimTargets
     }
 
     /** @return array<string, mixed> */
-    private function describe(ClaimType $type, ProfileItem $item): array
+    private function describe(ClaimType $type, ProfileItem|PublicationClaim $item): array
     {
         $org = $item instanceof OrganizationAffiliation && $item->getAttribute('organization_id')
             ? Organization::query()->find($item->getAttribute('organization_id'))

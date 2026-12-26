@@ -5,11 +5,10 @@ namespace Modules\Publications\Http\Controllers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Modules\Profiles\Models\IndividualProfile;
-use Modules\Profiles\Services\ProfileVisibility;
-use Modules\Profiles\Support\ViewerContext;
+use Modules\Profiles\Contracts\ClaimBadges;
 use Modules\Publications\Models\Publication;
 use Modules\Publications\Models\PublicationClaim;
+use Modules\Publications\Services\PublicationMembers;
 
 /**
  * Public page of a publication. It exists for people who may see it on at
@@ -19,14 +18,13 @@ class PublicationPageController
 {
     private const AUTHORS_SHOWN = 100;
 
-    public function __invoke(Request $request, string $address, ProfileVisibility $visibility): View|RedirectResponse
+    public function __invoke(Request $request, string $address, PublicationMembers $members, ClaimBadges $badges): View|RedirectResponse
     {
         $publication = Publication::query()->where('short_id', explode('-', $address)[0])->firstOrFail();
 
-        $claims = $publication->claims()->with('author')->get();
-        $profiles = IndividualProfile::query()->with('user')->whereIn('user_id', $claims->pluck('user_id'))->get()
-            ->filter(fn (IndividualProfile $p) => $visibility->canViewSection(ViewerContext::for($request->user(), $p), $p, 'publications'))->keyBy('user_id');
-        abort_if($profiles->isEmpty(), 404);
+        $visible = $members->visibleTo($publication, $request->user());
+        abort_if($visible->isEmpty(), 404);
+        $marks = $badges->forItems('publications', $visible->pluck('id')->all());
 
         if ($address !== "{$publication->short_id}-{$publication->slug}") {
             return redirect($publication->publicUrl(), 301);
@@ -36,11 +34,10 @@ class PublicationPageController
             'publication' => $publication,
             'authors' => $publication->authors()->limit(self::AUTHORS_SHOWN)->pluck('name'),
             'moreAuthors' => max(0, $publication->authors()->count() - self::AUTHORS_SHOWN),
-            'members' => $claims->filter(fn (PublicationClaim $c) => $profiles->has($c->user_id))->map(fn (PublicationClaim $c) => [
-                'name' => $profiles[$c->user_id]->display_name, 'url' => $profiles[$c->user_id]->publicUrl(), 'listed_as' => $c->author->name,
-            ])->values(),
-            // Until authorship can be confirmed (story 8), search engines are told to leave these pages out.
-            'robots' => 'noindex,follow',
+            'members' => $visible->map(fn (PublicationClaim $c) => [
+                'name' => $c->profile->display_name, 'url' => $c->profile->publicUrl(), 'listed_as' => $c->author->name, 'badges' => $marks[$c->id] ?? [],
+            ]),
+            'robots' => $members->indexable($publication) ? null : 'noindex,follow',
         ]);
     }
 }

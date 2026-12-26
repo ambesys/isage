@@ -125,6 +125,7 @@ flowchart TD
 | 1 Identity linked | `orcid_control` | ORCID OAuth (when enabled) | "ORCID iD authenticated" |
 | 2 Affiliation confirmed | `email_domain`, `affiliation` | work email at an accepted domain (auto, see 5.3), **or** confirmation by that org's representative, **or** staff review of evidence | Work email: "Email at {domain} confirmed · {date}", never a role. Representative or staff: "Affiliation confirmed · {method} · {date}" |
 | 3 Credentials reviewed | `degree`, `appointment`, `professional_cert` | uploaded documents + staff review | "Degree reviewed by {brand} staff · {date}" |
+| A Authorship confirmed | `authorship` | an explanation or a document + staff review; never a name match | "Authorship reviewed by {brand} staff · {date}" |
 | Org | `org_existence`, `org_representative_authority`, `journal_issn`, `publisher_identity` | domain DNS/email, official registry/URL, authorisation letter, ISSN check digit plus Crossref/OpenAlex match, with the ISSN Portal as a link for staff | "Verified organization" / "Verified journal profile (ISSN confirmed)" |
 
 A profile summary may show the **highest** approved level ("Affiliation confirmed"), but the tooltip and profile always list the exact claims. Self-declared items carry a neutral "self-reported" marker. There is no single generic "verified" tick.

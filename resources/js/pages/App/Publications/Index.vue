@@ -93,12 +93,16 @@ const remove = (p) => confirm(`Remove "${p.title}" from your profile?`) && route
             <ul v-if="publications.data.length" class="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-paper">
                 <li v-for="p in publications.data" :key="p.ulid" class="flex items-start justify-between gap-4 p-4">
                     <div class="min-w-0 break-words">
-                        <p class="font-semibold"><a :href="p.page_url" class="hover:underline">{{ p.title }}</a></p>
+                        <p class="font-semibold"><span v-if="['disputed', 'rejected'].includes(p.status)">{{ p.title }}</span><a v-else :href="p.page_url" class="hover:underline">{{ p.title }}</a></p>
                         <p v-if="p.subtitle" class="text-sm text-ink-muted">{{ p.subtitle }}</p>
                         <p class="text-xs text-ink-subtle">{{ p.meta }}</p>
                         <p v-if="p.warning" class="text-sm text-bad">{{ p.warning }}</p>
+                        <p v-for="b in p.badges" :key="b" class="mt-1 text-sm font-semibold text-ok">{{ b }}</p>
+                        <p v-if="p.status === 'disputed'" class="mt-1 text-sm text-warn">Hidden. Another member is confirmed as this author.</p>
+                        <p v-if="p.status === 'rejected'" class="mt-1 text-sm text-warn">Hidden by our staff. {{ p.note }}</p>
+                        <p v-if="p.status !== 'confirmed'" class="mt-1 text-sm"><Link :href="`/app/verification/new?type=authorship&target=${p.ulid}`" class="text-brand underline">Ask us to check that you are the author<span class="sr-only"> of {{ p.title }}</span></Link></p>
                     </div>
-                    <button type="button" class="shrink-0 text-sm text-bad underline" @click="remove(p)">Remove<span class="sr-only"> {{ p.title }}</span></button>
+                    <button v-if="p.status !== 'rejected'" type="button" class="shrink-0 text-sm text-bad underline" @click="remove(p)">Remove<span class="sr-only"> {{ p.title }}</span></button>
                 </li>
             </ul>
             <EmptyState v-else text="No publications on your profile yet." />
@@ -106,6 +110,7 @@ const remove = (p) => confirm(`Remove "${p.title}" from your profile?`) && route
         </div>
         <template #aside>
             <InfoCard title="How this works"><p>We take the details from Crossref or DataCite, so you do not have to type them. You choose which author you are.</p><p>We do not copy the abstract or the full text. Your publication page links to the publisher.</p></InfoCard>
+            <InfoCard title="Self-reported or confirmed?"><p>Everything you add is self-reported. If you ask, our staff check that you are the author. Only one member can be confirmed for each author.</p></InfoCard>
             <InfoCard title="Who sees this"><p><strong class="text-ink">{{ visibility }}</strong> · <a href="/app/profile#h-sections" class="text-brand underline">Change</a></p></InfoCard>
             <InfoCard title="No DOI?"><p>For now you can only add publications that have a DOI.</p></InfoCard>
         </template>

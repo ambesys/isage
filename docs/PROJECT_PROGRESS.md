@@ -27,9 +27,9 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 5 | Work email for institutions that have not joined | Merged |
 | 6 | Journals and companies: lookups on demand, no bulk import | Merged |
 | 7 | Publications by DOI: metadata only | Built, in review |
-| 8 | Authorship | |
+| 8 | Authorship: staff checks, one confirmed member per author, reports | Built, in review |
 | 9 | Subjects and suggestions | |
-| 10 | More profile sections | |
+| 10 | More profile sections, and a form for publications without a DOI | |
 | 11 | ORCID connection, built but off (D8) | |
 
 - **Owner's choices:** an organization page is created when a member first picks the institution. Unclaimed pages are never indexed. Test data comes from a separate staging command.
@@ -48,7 +48,12 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 6, left out:** GLEIF search when a member adds an affiliation. The ROR list and free text cover it, and picking from GLEIF would need a rule for when a company gets a page. GLEIF's sole traders (about 138,000) are never shown, because those records are about a person.
 - **Story 7:** members add publications by DOI at `/app/publications` (new `Publications` module). Details come from Crossref, then DataCite, and are fetched again on the server when saving. The member chooses which author they are; similar names are only marked. Everything shows as "Self-reported". Retracted works say so. Only Creative Commons licences are named.
 - **Story 7, public page:** `/publication/{short id}-{title}` exists only for people who may see the publication on at least one profile, and is never indexed until authorship can be confirmed. A record that no member lists is deleted.
-- **Story 7, left out:** abstracts; publications without a DOI; editing the details; refreshing them on a schedule (they refresh when another member adds the same DOI). Confirming, disputing and correcting authorship is story 8.
+- **Story 7, left out:** abstracts; publications without a DOI; editing the details; refreshing them on a schedule (they refresh when another member adds the same DOI). A form for publications without a DOI is part of story 10.
+- **Story 8:** a member asks staff to confirm that they are an author, with an explanation or a document. It uses the normal verification queue. A matching name or a typed ORCID iD is shown to staff but decides nothing.
+- **Story 8, disputes:** the database allows one confirmed member per author. Others who chose the same author are hidden and told why; they come back if the confirmation ends. A revoked entry stays hidden until staff confirm it.
+- **Story 8, reports:** signed-in members can report wrong details or a wrong member. Staff decide under Admin → Publications. Nobody decides about a publication they list themselves.
+- **Story 8, search engines:** a publication page may be indexed only with a confirmed author, and only if every member shown to guests allows indexing.
+- **Story 8, left out:** correcting details by hand (they come from the registry), changing the author list after import, and confirmation by a co-author.
 - **App shell:** wireframes and the four recommendations are confirmed. **Part 1:** width tokens, one top bar for the public site, member area and admin, phone tab bar, two-column public pages. **Part 2:** member home (three columns), one card per section on profiles and organization pages, member forms at 640 px beside a supporting panel.
 - **Backups:** every staging deploy backs up the database first (confirmed 2026-12-25).
 
