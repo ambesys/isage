@@ -4,7 +4,7 @@ import { router } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Pagination from '../../../components/Pagination.vue';
-import SettingsMenu from '../../../components/SettingsMenu.vue';
+import NetworkTabs from '../../../components/NetworkTabs.vue';
 
 const props = defineProps({ members: Object, followers: Object, organizations: Object });
 const busy = ref(null);
@@ -17,7 +17,8 @@ const unfollow = (kind, id) => router.delete(`/app/network/follow/${kind}/${id}`
 </script>
 
 <template>
-    <AppLayout title="Following">
+    <AppLayout title="My network">
+        <NetworkTabs />
         <div class="space-y-6">
             <section v-for="l in lists" :key="l.key" class="card" :aria-labelledby="l.key">
                 <h2 :id="l.key" class="text-xl font-semibold">{{ l.title }}<span v-if="props[l.key].total" class="font-sans text-base font-normal text-ink-subtle"> ({{ props[l.key].total.toLocaleString('en') }})</span></h2>
@@ -36,7 +37,6 @@ const unfollow = (kind, id) => router.delete(`/app/network/follow/${kind}/${id}`
             </section>
         </div>
         <template #aside>
-            <SettingsMenu />
             <InfoCard title="Who sees this?"><p>A member you follow can see that you follow them. Organizations cannot. Only you see these lists and numbers.</p></InfoCard>
             <InfoCard title="A follower you do not want?"><p>Block them on their profile. That also removes the follow.</p></InfoCard>
         </template>

@@ -18,6 +18,7 @@ const initials = computed(() => {
 const main = [
     { label: 'Home', href: '/app', icon: 'home' },
     { label: 'Profile', href: '/app/profile', icon: 'user' },
+    { label: 'Network', href: '/app/network' },
     { label: 'Membership', href: '/app/membership', icon: 'id' },
     { label: 'Organizations', href: '/app/organizations' },
 ];
@@ -28,9 +29,6 @@ const settings = [
     { label: 'Privacy', href: '/app/settings/privacy' },
     { label: 'Security', href: '/app/settings/security', full: true }, // may redirect to password confirmation (Blade)
     { label: 'Notification settings', href: '/app/settings/notifications' },
-    { label: 'Connections', href: '/app/network/connections' },
-    { label: 'Following', href: '/app/network/following' },
-    { label: 'Blocked members', href: '/app/network/blocked' },
     { label: 'Your data', href: '/app/settings/data' },
 ];
 const path = computed(() => page.url.split(/[?#]/)[0]);
