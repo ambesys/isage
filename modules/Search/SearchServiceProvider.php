@@ -2,8 +2,11 @@
 
 namespace Modules\Search;
 
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Modules\Identity\Events\AcademicRolesChanged;
 use Modules\Identity\Models\User;
 use Modules\Identity\Models\UserPreference;
@@ -25,6 +28,7 @@ use Modules\Search\Jobs\RefreshSearchDocument;
 use Modules\Search\Services\DatabaseSearchEngine;
 use Modules\Search\Support\EntityType;
 use Modules\Shared\ModuleServiceProvider;
+use Modules\Shared\Support\ClientNetwork;
 
 class SearchServiceProvider extends ModuleServiceProvider
 {
@@ -43,6 +47,10 @@ class SearchServiceProvider extends ModuleServiceProvider
         $this->followMembers();
         $this->followOrganizations();
         $this->followPublications();
+
+        // Slows down copying of the member list. Signed-in members are counted per account.
+        RateLimiter::for('directory', fn (Request $request) => Limit::perMinute(60)
+            ->by('directory|'.($request->user() !== null ? 'u'.$request->user()->getAuthIdentifier() : ClientNetwork::key($request->ip()))));
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('search:rebuild')->dailyAt('02:40')->withoutOverlapping(180)->runInBackground();

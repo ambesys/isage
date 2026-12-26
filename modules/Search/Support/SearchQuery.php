@@ -8,7 +8,7 @@ final class SearchQuery
 
     /**
      * @param  array<int, string>  $kinds  organization or publication types; empty for all
-     * @param  array<string, string>  $facets  each one must match
+     * @param  array<string, string|array<int, string>>  $facets  each one must match; in a list, one value is enough
      */
     public function __construct(
         public readonly string $type,

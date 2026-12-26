@@ -73,7 +73,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | # | Story | Status |
 |---|---|---|
 | 1 | Search foundation: one rule for who can be found | In review |
-| 2 | People directories: `/researchers`, `/educators` | Planned |
+| 2 | People directories: `/researchers`, `/educators` | In review |
 | 3 | Institution directories, and each institution's list of people | Planned |
 | 4 | Publications and topics | Planned |
 | 5 | Site-wide search | Planned |
@@ -88,6 +88,9 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 1, keeping up:** changes reach search through the queue within seconds, and `search:rebuild` runs every night. After the first deploy, run it once or wait for the night.
 - **Story 1, bug fixed:** after the first save, later changes to who sees a profile section were silently ignored. Nobody was affected: staging had no saved section settings when this was found (2026-12-26).
 - **Story 1, limits:** no tolerance for typing mistakes. A biography is not searched.
+- **Story 2:** filters for role, subject, institution and country, plus a text search. 24 people per page, sorted by name, or by the best match when searching. Each card follows that member's section settings. A member with roles in both groups is in both lists. Students and editorial roles have no directory of their own yet; site-wide search (story 5) will find them.
+- **Story 2, search engines:** directory pages are `noindex`, because they also list members who did not opt in to search engines. Story 6 must decide what search engines may see.
+- **Story 2, limits:** a filter shows its number of results only from 10 (`search.min_filter_count`, an admin setting); these numbers are up to 10 minutes old. The institution filter offers the 100 largest. 60 directory pages a minute per visitor.
 
 ## Public IDs (2026-12-24, D3/D4 amended)
 
