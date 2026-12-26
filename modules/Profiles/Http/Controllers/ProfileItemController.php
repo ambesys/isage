@@ -6,8 +6,10 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Integrations\Orcid\OrcidClient;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\ProfileItem;
+use Modules\Profiles\Models\ProfileLink;
 use Modules\Profiles\Services\ProfileCompleteness;
 use Modules\Profiles\Services\ProfileItems;
 use Modules\Profiles\Services\ProfilePresenter;
@@ -24,6 +26,7 @@ class ProfileItemController
     public function __construct(
         private readonly ProfileItems $items,
         private readonly ProfileCompleteness $completeness,
+        private readonly OrcidClient $orcid,
     ) {}
 
     public function index(Request $request, string $section): Response
@@ -46,6 +49,10 @@ class ProfileItemController
             'items' => $model::query()->where('user_id', $request->user()->id)->orderBy('sort_order')->orderByDesc('id')->get()
                 ->map(fn (ProfileItem $item) => $this->items->toForm($item, $section)),
             'countries' => Countries::getNames(),
+            'orcid' => $section === 'links' ? [
+                'available' => $this->orcid->isEnabled(),
+                'connected' => ProfileLink::query()->where('user_id', $request->user()->id)->where('type', 'orcid')->where('status', 'verified')->value('value'),
+            ] : null,
         ]);
     }
 

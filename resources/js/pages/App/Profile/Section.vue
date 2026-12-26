@@ -3,14 +3,15 @@
 // the server (Modules\Profiles\Support\ProfileSections), so every section uses
 // the same validated, ownership-checked endpoints.
 import { ref } from 'vue';
-import { Link, useForm } from '@inertiajs/vue3';
+import { Link, router, useForm } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import EmptyState from '../../../components/EmptyState.vue';
 import Field from '../../../components/Field.vue';
 import OrgPicker from '../../../components/OrgPicker.vue';
 
-const props = defineProps({ section: Object, items: Array, countries: Object });
+const props = defineProps({ section: Object, items: Array, countries: Object, orcid: Object });
+const disconnect = (keep) => router.delete('/app/orcid', { data: { keep }, preserveScroll: true });
 
 const blank = () => Object.fromEntries(props.section.fields.map((f) => [
     f.name, f.type === 'checkbox' ? false : f.type === 'organization' ? { ulid: null, ror_id: null, name: '' } : f.default ?? null,
@@ -75,6 +76,14 @@ const inputType = (t) => ({ month: 'month', year: 'number', url: 'url' })[t] ?? 
             </div>
         </form>
         <template #aside>
+            <InfoCard v-if="orcid?.connected" title="ORCID is connected">
+                <p>You signed in at ORCID and proved that <span class="font-mono">{{ orcid.connected }}</span> is yours. If you change it in the list, the proof ends.</p>
+                <p class="flex flex-wrap gap-x-4 gap-y-1"><button type="button" class="text-brand underline" @click="disconnect(true)">Disconnect, keep the iD</button><button type="button" class="text-bad underline" @click="disconnect(false)">Disconnect and remove it</button></p>
+            </InfoCard>
+            <InfoCard v-else-if="orcid?.available" title="Connect your ORCID iD">
+                <p>Sign in at ORCID to prove that an iD is yours. It replaces an iD that you typed, and your profile shows it as authenticated. We keep only the iD. We cannot read or change your ORCID record.</p>
+                <p><button type="button" class="btn-secondary" @click="router.post('/app/orcid/connect')">Connect ORCID</button></p>
+            </InfoCard>
             <InfoCard v-if="section.help" title="About this section"><p>{{ section.help }}</p></InfoCard>
             <InfoCard title="Who sees this"><p><strong class="text-ink">{{ section.visibility }}</strong> · <a href="/app/profile#h-sections" class="text-brand underline">Change</a></p></InfoCard>
             <InfoCard v-if="section.verifiable" title="Getting it verified">

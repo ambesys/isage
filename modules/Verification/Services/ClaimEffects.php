@@ -4,6 +4,7 @@ namespace Modules\Verification\Services;
 
 use Illuminate\Support\Facades\Schema;
 use Modules\Organizations\Models\Organization;
+use Modules\Profiles\Models\ProfileLink;
 use Modules\Publications\Actions\Authorship;
 use Modules\Publications\Models\PublicationClaim;
 use Modules\Verification\Enums\ClaimStatus;
@@ -38,6 +39,9 @@ class ClaimEffects
 
         if (! $stillVerified) {
             $this->setItemStatus($claim, 'self_declared');
+            if ($claim->claimable instanceof ProfileLink) {
+                $claim->claimable->unprove();
+            }
             if ($claim->claimable instanceof PublicationClaim) {
                 $this->authorship->withdraw($claim->claimable, hide: $claim->status === ClaimStatus::Revoked);
             }

@@ -7,6 +7,7 @@ use Modules\Profiles\Models\AcademicQualification;
 use Modules\Profiles\Models\OrganizationAffiliation;
 use Modules\Profiles\Models\ProfessionalCertification;
 use Modules\Profiles\Models\ProfessionalExperience;
+use Modules\Profiles\Models\ProfileLink;
 use Modules\Publications\Models\PublicationClaim;
 
 /**
@@ -59,6 +60,7 @@ enum ClaimType: string
             self::Degree => AcademicQualification::class,
             self::ProfessionalCert => ProfessionalCertification::class,
             self::Authorship => PublicationClaim::class,
+            self::OrcidControl => ProfileLink::class,
             self::OrgExistence, self::OrgRepresentativeAuthority => Organization::class,
             default => null,
         };
@@ -73,6 +75,7 @@ enum ClaimType: string
             self::Degree => 'qualifications',
             self::ProfessionalCert => 'certifications',
             self::Authorship => 'publications',
+            self::OrcidControl => 'links',
             default => null,
         };
     }

@@ -7,12 +7,15 @@ use Illuminate\Support\Facades\Event;
 use Modules\Organizations\Events\OrganizationClaimSubmitted;
 use Modules\Organizations\Events\OrganizationsMerged;
 use Modules\Profiles\Contracts\ClaimBadges;
+use Modules\Profiles\Events\OrcidConnected;
+use Modules\Profiles\Events\OrcidDisconnected;
 use Modules\Publications\Events\PublicationRewritten;
 use Modules\Publications\Models\PublicationClaim;
 use Modules\Shared\ModuleServiceProvider;
 use Modules\Verification\Console\MaintainVerification;
 use Modules\Verification\Listeners\CloseAuthorshipChecks;
 use Modules\Verification\Listeners\CreateOrganizationVerification;
+use Modules\Verification\Listeners\FollowOrcidConnection;
 use Modules\Verification\Listeners\MoveVerificationToMergedOrganization;
 use Modules\Verification\Services\ApprovedClaimBadges;
 use Modules\Verification\Services\VerificationPersonalData;
@@ -34,6 +37,9 @@ class VerificationServiceProvider extends ModuleServiceProvider
     {
         Event::listen(OrganizationClaimSubmitted::class, CreateOrganizationVerification::class);
         Event::listen(OrganizationsMerged::class, MoveVerificationToMergedOrganization::class);
+
+        Event::listen(OrcidConnected::class, [FollowOrcidConnection::class, 'connected']);
+        Event::listen(OrcidDisconnected::class, [FollowOrcidConnection::class, 'disconnected']);
 
         PublicationClaim::deleting(fn (PublicationClaim $claim) => app(CloseAuthorshipChecks::class)->handle($claim));
         Event::listen(PublicationRewritten::class, fn (PublicationRewritten $event) => app(CloseAuthorshipChecks::class)->handle($event->claim));

@@ -5,7 +5,7 @@ import AppLayout from '../../../layouts/AppLayout.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
-const props = defineProps({ targets: Object, types: Array, chosen: Object, orcidEnabled: Boolean });
+const props = defineProps({ targets: Object, types: Array, chosen: Object });
 const docs = useForm({ claim_type: props.types.some((t) => t.value === props.chosen?.type) ? props.chosen.type : 'affiliation', target: null, statement: '', files: [] });
 const email = useForm({ target: null, email: '' });
 const confirm = useForm({ target: null });
@@ -60,7 +60,6 @@ const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.err
                 <Field v-if="!authorship" v-model="docs.statement" type="textarea" label="Anything we should know (optional)" :maxlength="2000" />
             </template>
 
-            <p class="text-xs text-ink-subtle">ORCID iD verification will be available once the platform's ORCID integration is enabled.</p>
             <button class="btn-primary" :disabled="!docs.target || docs.processing || email.processing || confirm.processing">Continue</button>
         </form>
         <template #aside>
