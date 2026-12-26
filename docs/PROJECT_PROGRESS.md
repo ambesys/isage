@@ -81,7 +81,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 7 | Sitemaps and robots.txt | In review |
 | 8 | Reviewer and expert finder | In review |
 | 9 | Profile extras: related profiles, sourced stats, owner-only views and completeness score | In review |
-| 10 | SEO dashboard for staff | Planned |
+| 10 | SEO dashboard for staff | In review |
 
 - **Decisions:** directories list active members with a public profile; members-only profiles appear only to signed-in members; the search engine setting stays separate. The expert finder is opt-in and for signed-in members only. Journals and publishers stay at `/organization/…`. Search uses MySQL, with no extra service.
 - **Story 1:** the `Search` module keeps a copy for guests and one for members, each with only what that audience may see. The same rule (`SearchVisibility`) is applied again when results are shown. Being someone's connection adds nothing in search. Never in the copy: contact details, e-mail addresses, links, the biography and iSage IDs.
@@ -110,6 +110,9 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 9, citations:** counted by OpenAlex, checked monthly (`publications:citations`, daily), and shown with source and date. A profile adds up only publications where staff confirmed the authorship. Citations never affect the order of anything.
 - **Story 9, only for the member:** profile views (totals per day, kept for a year, never who looked) and the completeness score. Staff no longer see the score.
 - **Story 9, left out:** other numbers such as an h-index, and a filter or sorting by citations.
+- **Story 10:** `/admin/seo` for staff with `seo.manage`: whether search engines may list the site, sitemap status, how many pages may be listed and why others are not, pages with the same title or description, addresses without a page, and redirects. `seo:check` runs every night.
+- **Story 10, missing addresses:** noted only when a link or a search engine led there. No visitor data is stored, only totals, for 90 days. Missing profiles are never noted, because they can be private.
+- **Story 10, left out:** titles and descriptions edited per page, checks of the structured data on live pages (tests cover its shape), and connections to Google Search Console or Bing.
 
 ## Public IDs (2026-12-24, D3/D4 amended)
 

@@ -37,6 +37,7 @@ it('renders every member-area page', function (string $url, string $component) {
     ['/app/settings/privacy', 'App/Settings/Privacy'],
     ['/app/publications', 'App/Publications/Index'],
     ['/app/organizations', 'App/Organizations/Index'],
+    ['/admin/seo', 'Admin/Seo'],
     ['/app/organizations/propose', 'App/Organizations/Propose'],
     ['/app/org/{org}', 'App/Org/Workspace'],
     ['/app/membership', 'App/Membership/Show'],

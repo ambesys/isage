@@ -32,15 +32,33 @@ class ProfileSeo
     /** docs/SEO_IMPLEMENTATION_PLAN.md §3. The member's own choice comes first. */
     public function indexable(IndividualProfile $profile): bool
     {
-        $user = $profile->user;
-        if (! $user->preferences->indexing_opt_in || $user->is_demo || ! $this->sees($profile) || $user->created_at->gt(now()->subDays(self::MIN_AGE_DAYS)) || ! $this->memberships->has($user->id)) {
-            return false;
-        }
+        return $this->missing($profile) === [];
+    }
 
+    /** @return array<int, string> why search engines may not list the profile; empty when they may */
+    public function missing(IndividualProfile $profile): array
+    {
+        $user = $profile->user;
+        $closed = match (true) {
+            ! $user->preferences->indexing_opt_in => 'opted_out',
+            $user->is_demo => 'test',
+            ! $this->sees($profile) => 'hidden',
+            $user->created_at->gt(now()->subDays(self::MIN_AGE_DAYS)) => 'new',
+            ! $this->memberships->has($user->id) => 'membership',
+            default => null,
+        };
+        if ($closed !== null) {
+            return [$closed];
+        }
         $facts = $this->facts($profile);
 
-        return filled($profile->headline) && filled($profile->country_code) && $facts['role'] !== null && $facts['topics'] !== []
-            && ($facts['work'] !== null || mb_strlen((string) $facts['bio']) >= self::MIN_BIO);
+        return array_keys(array_filter([
+            'headline' => blank($profile->headline),
+            'country' => blank($profile->country_code),
+            'role' => $facts['role'] === null,
+            'topics' => $facts['topics'] === [],
+            'work_or_bio' => $facts['work'] === null && mb_strlen((string) $facts['bio']) < self::MIN_BIO,
+        ]));
     }
 
     /** @return array{title: string, description: string, image: string|null, jsonLd: array<int, array<string, mixed>>} */
