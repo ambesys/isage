@@ -2,15 +2,16 @@
 
 namespace Modules\Integrations\Registries;
 
+use Modules\Integrations\Journals\JournalList;
 use Modules\Integrations\Support\IdentifierTypes;
 
 /**
- * Finds a journal by ISSN in Crossref, then OpenAlex. A match shows that the
+ * Finds a journal by ISSN: first in our copy of Crossref's list, then at Crossref and OpenAlex. A match shows that the
  * ISSN exists. It says nothing about the journal's quality or who owns it.
  */
 final class JournalRegistry
 {
-    public function __construct(private readonly RegistryClient $client) {}
+    public function __construct(private readonly RegistryClient $client, private readonly JournalList $list) {}
 
     /**
      * @return array{source: string, name: string, publisher: string|null, website: string|null, issn_print: string|null, issn_online: string|null}|null
@@ -19,6 +20,10 @@ final class JournalRegistry
      */
     public function find(string $issn): ?array
     {
+        if ($journal = $this->list->find($issn)) {
+            return $journal;
+        }
+
         $unavailable = null;
         foreach ([$this->crossref(...), $this->openAlex(...)] as $registry) {
             try {

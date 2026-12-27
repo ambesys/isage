@@ -2,19 +2,29 @@
 // Looks something up in a public registry when the member asks, and offers the
 // result for the form. Nothing is filled in until they choose it. The form
 // always works without it.
-import { ref, watch } from 'vue';
+import { onBeforeUnmount, ref, watch } from 'vue';
 
-const props = defineProps({ url: String, term: { type: String, default: '' }, button: String, invalid: String });
+const props = defineProps({ url: String, term: { type: String, default: '' }, button: String, invalid: String, suggest: Boolean });
 const emit = defineEmits(['use']);
 const state = ref('idle');
 const results = ref([]);
 const used = ref(null);
 let latest = 0;
+let timer;
 
 // Choosing a result can fill in the term, so only an unanswered search is cleared.
-watch(() => props.term, () => { if (!used.value) { latest++; state.value = 'idle'; results.value = []; } });
+// With "suggest" it also searches by itself shortly after typing stops.
+watch(() => props.term, () => {
+    clearTimeout(timer);
+    if (props.suggest) used.value = null;
+    if (used.value) return;
+    latest++; state.value = 'idle'; results.value = [];
+    if (props.suggest && props.term.trim().length >= 3) timer = setTimeout(() => look(true), 400);
+});
+onBeforeUnmount(() => clearTimeout(timer));
 
-async function look() {
+async function look(byItself = false) {
+    clearTimeout(timer);
     const request = ++latest;
     state.value = 'loading';
     results.value = [];
@@ -26,7 +36,8 @@ async function look() {
         else if (res.status === 429) answer.status = 'busy';
     } catch { /* offline: the message below says what to do */ }
     if (request !== latest) return;
-    state.value = answer.status;
+    // Half an ISSN is not a mistake while someone is still typing.
+    state.value = byItself && answer.status === 'invalid' ? 'idle' : answer.status;
     results.value = answer.results;
 }
 // Enter in a search field searches; it must not submit the whole form.
@@ -44,7 +55,7 @@ function choose(result) {
 <template>
     <div class="space-y-4 rounded-md bg-paper-alt p-4" @keydown.enter="onEnter">
         <slot />
-        <button type="button" class="btn-secondary" :disabled="state === 'loading'" @click="look">{{ state === 'loading' ? 'Looking…' : button }}</button>
+        <button type="button" class="btn-secondary" :disabled="state === 'loading'" @click="look()">{{ state === 'loading' ? 'Looking…' : button }}</button>
         <div aria-live="polite" class="text-sm">
             <p v-if="used" class="text-ok">Filled in: {{ used }}. Please check the details below.</p>
             <p v-else-if="state === 'invalid'" class="text-bad">{{ invalid }}</p>
@@ -56,6 +67,7 @@ function choose(result) {
                     <div class="min-w-0 flex-1 break-words">
                         <p class="font-semibold">{{ r.name }}</p>
                         <p class="text-ink-muted">{{ [r.publisher, r.city, r.country_code, r.lei].filter(Boolean).join(' · ') }}</p>
+                        <p v-if="r.issn_print || r.issn_online" class="text-ink-muted">ISSN {{ [r.issn_print && `${r.issn_print} (print)`, r.issn_online && `${r.issn_online} (online)`].filter(Boolean).join(', ') }}</p>
                         <p class="text-xs text-ink-subtle">From {{ r.source }}{{ r.active === false ? ' · no longer active' : '' }}</p>
                     </div>
                     <a v-if="r.page" :href="r.page.url" class="text-brand underline">Already here: see its page</a>

@@ -17,6 +17,7 @@ const form = useForm({
 const typeOptions = props.types.map((t) => ({ value: t.id, label: t.name }));
 const kind = computed(() => ({ academic_journal: 'journal', company: 'company' })[props.types.find((t) => t.id === form.organization_type_id)?.code]);
 const companySearch = ref('');
+const journalSearch = ref('');
 
 function use(result) {
     form.official_name = result.name;
@@ -44,13 +45,10 @@ const submit = () => form.transform((data) => ({
             <section class="form-card space-y-5">
                 <h2 class="text-xl font-semibold">Organization</h2>
                 <Field v-model="form.organization_type_id" type="select" label="Type" required :options="typeOptions" :error="form.errors.organization_type_id" />
-                <RegistryLookup v-if="kind === 'journal'" key="journal" url="/app/lookup/journals" :term="form.identifiers.issn_print || form.identifiers.issn_online"
-                    button="Look up this ISSN" invalid="Enter a complete ISSN first, such as 2049-3630, and check it for typing mistakes." @use="use">
-                    <div class="grid gap-5 sm:grid-cols-2">
-                        <Field v-model="form.identifiers.issn_print" label="ISSN (print)" placeholder="1234-567X" :error="form.errors['identifiers.issn_print']" />
-                        <Field v-model="form.identifiers.issn_online" label="ISSN (online)" placeholder="1234-567X" :error="form.errors['identifiers.issn_online']" />
-                    </div>
-                    <template #note>We look in Crossref and OpenAlex. A match shows that the ISSN exists. It does not show who owns the journal or how good it is.</template>
+                <RegistryLookup v-if="kind === 'journal'" key="journal" url="/app/lookup/journals" :term="journalSearch" suggest
+                    button="Search journals" invalid="Enter at least three letters of the title, or a complete ISSN such as 2049-3630." @use="use">
+                    <Field v-model="journalSearch" label="Search by title or ISSN" />
+                    <template #note>Names and ISSNs come from Crossref, and from OpenAlex if Crossref does not know the ISSN. A match shows that the ISSN exists. It does not show who owns the journal or how good it is. If yours is missing, fill in the form yourself.</template>
                 </RegistryLookup>
                 <RegistryLookup v-else-if="kind === 'company'" key="company" url="/app/lookup/companies" :term="companySearch"
                     button="Search companies" invalid="Enter at least three letters of the legal name, or a complete LEI." @use="use">
@@ -60,6 +58,10 @@ const submit = () => form.transform((data) => ({
                 <div class="grid gap-5 sm:grid-cols-2">
                     <Field v-model="form.official_name" label="Official name" required :error="form.errors.official_name" />
                     <Field v-model="form.short_name" label="Short name or acronym" :error="form.errors.short_name" />
+                </div>
+                <div v-if="kind === 'journal'" class="grid gap-5 sm:grid-cols-2">
+                    <Field v-model="form.identifiers.issn_print" label="ISSN (print)" placeholder="1234-567X" :error="form.errors['identifiers.issn_print']" />
+                    <Field v-model="form.identifiers.issn_online" label="ISSN (online)" placeholder="1234-567X" :error="form.errors['identifiers.issn_online']" />
                 </div>
                 <Field v-if="kind === 'company'" v-model="form.identifiers.lei" label="LEI (Legal Entity Identifier)" help="Optional. 20 letters and digits." :error="form.errors['identifiers.lei']" />
                 <div class="grid gap-5 sm:grid-cols-3">

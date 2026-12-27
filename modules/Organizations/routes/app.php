@@ -10,7 +10,7 @@ use Modules\Organizations\Http\Controllers\WorkspaceController;
 
 Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
     Route::get('/lookup/organizations', OrganizationLookupController::class)->middleware('throttle:60,1')->name('lookup.organizations');
-    Route::get('/lookup/journals', [RegistryLookupController::class, 'journal'])->middleware('throttle:15,1')->name('lookup.journals');
+    Route::get('/lookup/journals', [RegistryLookupController::class, 'journal'])->middleware('throttle:60,1')->name('lookup.journals');
     Route::get('/lookup/companies', [RegistryLookupController::class, 'company'])->middleware('throttle:15,1')->name('lookup.companies');
     Route::get('/organizations', [MyOrganizationsController::class, 'index'])->name('organizations.index');
     Route::get('/organizations/propose', [MyOrganizationsController::class, 'create'])->name('organizations.create');
