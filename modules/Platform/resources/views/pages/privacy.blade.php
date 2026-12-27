@@ -35,7 +35,7 @@
 <p>You can view and correct your data at any time. Data export and account deletion requests will be available in your settings. Until then, you can request them through the <a href="{{ route('contact') }}">contact form</a>.</p>
 <h2>Retention</h2>
 <p>Verification documents are deleted after review. Audit records keep only identifiers, never your name or e-mail, so they remain meaningful after an account is deleted.</p>
-<p>Web server logs are deleted after 30 days. The one-way codes made from IP addresses are deleted after 90 days, including those in audit and consent records. Backups can hold them for up to 35 days longer. The date and policy version of your consent are kept.</p>
+<p>Web server logs are deleted after 30 days. The one-way codes made from IP addresses are deleted after 90 days, including those in audit and consent records. When someone checks an ID on the verification page, we keep a record of that check for 90 days: the membership or certificate it matched, the result, and a one-way code made from the visitor's IP address. Backups can hold them for up to 35 days longer. The date and policy version of your consent are kept.</p>
 <h2>Cookies</h2>
 <p>We use only the cookies needed to keep you signed in and protect forms. There are no advertising or tracking cookies.</p>
 @endsection

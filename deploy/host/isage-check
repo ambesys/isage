@@ -32,6 +32,7 @@ no  "main Nginx has no iSage file path" grep -q "$I" /etc/nginx/sites-enabled/$H
 no  "iSage scripts never name IORO's folder" grep -rl "/var/www/ioro" /usr/local/sbin/isage-release /usr/local/sbin/isage-dc $D/compose.yml $D/setup.sh
 no  "isage cannot read IORO's .env" sudo -u isage cat /var/www/ioro/.env
 no  "isage cannot enter IORO's folder" sudo -u isage ls /var/www/ioro
+no  "internal web server logs no visitor addresses" sh -c "docker logs isage-web-1 2>&1 | grep 'client: '"
 yes "php is still 8.3 for IORO" sh -c "php -v | grep -q '^PHP 8.3'"
 yes "ioro.org answers" curl -fsS -o /dev/null https://ioro.org
 yes "iSage answers inside the server" test "$(in_code /up)" = 200

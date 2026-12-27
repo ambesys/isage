@@ -15,9 +15,9 @@ use Modules\Identity\Events\AcademicRolesChanged;
 use Modules\Identity\Events\AccountStatusChanged;
 use Modules\Identity\Events\IndividualRegistered;
 use Modules\Membership\Console\BackfillMemberships;
+use Modules\Membership\Console\PurgeVerificationLookups;
 use Modules\Membership\Console\RegenerateCertificates;
 use Modules\Membership\Listeners\MembershipLifecycleListener;
-use Modules\Membership\Models\CertificateVerification;
 use Modules\Membership\Models\Membership;
 use Modules\Membership\Services\CurrentMemberships;
 use Modules\Membership\Services\MembershipPersonalData;
@@ -73,13 +73,11 @@ class MembershipServiceProvider extends ModuleServiceProvider
         ]);
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-            // Lookup logs are kept 90 days (docs/SECURITY_PLAN.md retention schedule).
-            $schedule->call(fn () => CertificateVerification::query()->where('created_at', '<', now()->subDays(90))->delete())
-                ->daily()->name('membership:prune-verification-log');
+            $schedule->command('membership:purge-lookups')->daily()->withoutOverlapping();
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([BackfillMemberships::class, RegenerateCertificates::class]);
+            $this->commands([BackfillMemberships::class, PurgeVerificationLookups::class, RegenerateCertificates::class]);
         }
     }
 }
