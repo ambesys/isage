@@ -313,6 +313,7 @@ verification_claims                -- ONE specific assertion each
 verification_evidence              -- files and non-file evidence
   id PK · ulid · claim_id FK CASCADE · evidence_type (document|work_email|dns_txt|official_url|rep_confirmation|orcid_oauth)
   file_path ? (private disk, encrypted) · original_name_enc ? · mime · size · sha256
+  scan_status ? (waiting|clean|infected; empty = not scanned) · scanned_at ?
   url ? · note ?
   uploaded_by FK→users · purge_after date ? · purged_at ?
   timestamps

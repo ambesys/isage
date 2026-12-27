@@ -18,6 +18,7 @@ const viewer = ref(null);
 const errors = computed(() => page.props.errors ?? {});
 const url = (a) => `/admin/verification/${props.request.ulid}/${a}`;
 const revoke = (c) => router.post(`/admin/verification/claims/${c.ulid}/revoke`, revokeForms[c.ulid] ?? {}, { preserveScroll: true });
+const scanNotes = { none: 'not scanned for viruses', waiting: 'waiting for the virus scan, can be opened after it', clean: 'no virus found', infected: 'virus found, file deleted' };
 </script>
 
 <template>
@@ -67,6 +68,7 @@ const revoke = (c) => router.post(`/admin/verification/claims/${c.ulid}/revoke`,
                     <ul class="mt-1 space-y-1">
                         <li v-for="e in c.evidence" :key="e.ulid">
                             {{ e.type }}<span v-if="e.name"> · {{ e.name }}</span><span v-if="e.size_kb"> · {{ e.size_kb }} kB</span>
+                            <span v-if="scanNotes[e.scan]" :class="e.scan === 'clean' ? 'text-ink-muted' : 'text-warn'"> · {{ scanNotes[e.scan] }}</span>
                             <span v-if="e.note" class="block text-ink-muted">{{ e.note }}</span>
                             <span v-if="e.purged" class="text-ink-subtle"> · deleted (hash {{ e.sha256?.slice(0, 12) }}…)</span>
                             <button v-else-if="e.viewable" type="button" class="ml-2 text-brand underline" @click="viewer = { url: `/admin/verification/evidence/${e.ulid}`, mime: e.mime }">View (logged)</button>

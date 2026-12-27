@@ -20,6 +20,8 @@ use Modules\Shared\Concerns\HasPublicUlid;
  * @property string|null $mime
  * @property int|null $size
  * @property string|null $sha256
+ * @property string|null $scan_status
+ * @property Carbon|null $scanned_at
  * @property string|null $url
  * @property string|null $note
  * @property int|null $uploaded_by
@@ -34,7 +36,7 @@ class VerificationEvidence extends Model
 
     protected $table = 'verification_evidence';
 
-    protected $fillable = ['claim_id', 'evidence_type', 'file_path', 'original_name_enc', 'mime', 'size', 'sha256', 'url', 'note', 'uploaded_by', 'purge_after', 'purged_at'];
+    protected $fillable = ['claim_id', 'evidence_type', 'file_path', 'original_name_enc', 'mime', 'size', 'sha256', 'scan_status', 'scanned_at', 'url', 'note', 'uploaded_by', 'purge_after', 'purged_at'];
 
     protected function casts(): array
     {
@@ -43,6 +45,7 @@ class VerificationEvidence extends Model
             'note' => 'encrypted',
             'purge_after' => 'date',
             'purged_at' => 'datetime',
+            'scanned_at' => 'datetime',
             'size' => 'integer',
         ];
     }
@@ -51,6 +54,12 @@ class VerificationEvidence extends Model
     public function claim(): BelongsTo
     {
         return $this->belongsTo(VerificationClaim::class, 'claim_id');
+    }
+
+    /** Whether staff may open the file: not while it waits for the virus scanner. */
+    public function canBeOpened(): bool
+    {
+        return $this->file_path !== null && $this->purged_at === null && ! in_array($this->scan_status, ['waiting', 'infected'], true);
     }
 
     public function isFile(): bool

@@ -60,6 +60,32 @@ sudo isage-release <release that matches the backup>
 
 Tables added after the backup stay in place. If the next deploy then fails because a table already exists, remove that table first.
 
+## Virus scanner
+
+ClamAV scans documents that members upload as evidence. It is off until these steps are done. A normal deploy does not change `compose.yml` on the server.
+
+It normally uses about 1.3 GB of memory, and up to 2.4 GB for a moment when new virus definitions load. Check `free -h` first. It is limited to 3 GB, so it cannot take memory from the rest of the server beyond that.
+
+```bash
+sudo install -d -o root -g root -m 755 /srv/isage.org/clamav
+sudo cp -p /srv/isage.org/deploy/compose.yml /srv/isage.org/deploy/compose.yml.before-clamav
+sudo install -o root -g root -m 644 compose.yml /srv/isage.org/deploy/compose.yml
+sudo isage-dc --profile released --profile scanner config --quiet && echo ok
+sudo isage-dc --profile released --profile scanner up -d
+sudo isage-dc --profile scanner ps clamav          # wait for "healthy"; the first start downloads the definitions
+```
+
+Then add `CLAMAV_ADDRESS=tcp://clamav:3310` to `/var/www/isage.org/shared/.env`, and activate the current release again so that it is read: `sudo isage-release <current release name>`.
+
+Check it, then scan the documents that were uploaded before:
+
+```bash
+sudo isage-dc exec -T -e HOME=/tmp app php /var/www/isage.org/current/artisan verification:scan-evidence
+sudo isage-check
+```
+
+If the scanner stops, uploads still work, but staff cannot open new documents until they have been scanned. The scan is retried every ten minutes. To switch it off, empty `CLAMAV_ADDRESS`, activate the release again, and run `sudo isage-dc --profile scanner stop clamav`. Documents that are still waiting stay closed until a scanner is on again.
+
 ## Automatic deploys
 
 **Health check:** `isage-release` checks on the server that the new version answers, and the deploy fails if it does not. GitHub then checks from outside that Cloudflare Access is in front, and fails if staging is open to everyone. While the repository variable `STAGING_ACCESS_EXPECTED` is `false`, an open site is only a warning; errors and outages still fail. Set it to `true` when Access is back on. No Access token is needed. The outside check cannot see past the login page, so it does not test the path from Cloudflare to the server.

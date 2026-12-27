@@ -13,6 +13,7 @@ use Modules\Publications\Events\PublicationRewritten;
 use Modules\Publications\Models\PublicationClaim;
 use Modules\Shared\ModuleServiceProvider;
 use Modules\Verification\Console\MaintainVerification;
+use Modules\Verification\Console\ScanEvidence;
 use Modules\Verification\Listeners\CloseAuthorshipChecks;
 use Modules\Verification\Listeners\CreateOrganizationVerification;
 use Modules\Verification\Listeners\FollowOrcidConnection;
@@ -46,10 +47,11 @@ class VerificationServiceProvider extends ModuleServiceProvider
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('verification:maintain')->dailyAt('03:15')->withoutOverlapping();
+            $schedule->command('verification:scan-evidence')->everyTenMinutes()->withoutOverlapping(60);
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([MaintainVerification::class]);
+            $this->commands([MaintainVerification::class, ScanEvidence::class]);
         }
     }
 }
