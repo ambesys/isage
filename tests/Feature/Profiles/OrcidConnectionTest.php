@@ -28,7 +28,7 @@ beforeEach(function () {
     $this->state = function (User $user): string {
         $url = $this->actingAs($user)->post('/app/orcid/connect')->assertRedirectContains('https://sandbox.orcid.org/oauth/authorize?')->headers->get('Location');
         parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
-        expect($query)->toMatchArray(['client_id' => 'APP-TEST', 'scope' => '/authenticate', 'response_type' => 'code', 'redirect_uri' => route('app.orcid.callback')])->not->toHaveKey('client_secret');
+        expect($query)->toMatchArray(['client_id' => 'APP-TEST', 'scope' => 'openid', 'prompt' => 'login', 'response_type' => 'code', 'redirect_uri' => route('app.orcid.callback')])->not->toHaveKey('client_secret');
 
         return $query['state'];
     };
