@@ -5,7 +5,7 @@ import AdminLayout from '../../../layouts/AdminLayout.vue';
 import EmptyState from '../../../components/EmptyState.vue';
 import Pagination from '../../../components/Pagination.vue';
 
-const props = defineProps({ leads: Object, filters: Object, totals: Object, keepMonths: Number });
+const props = defineProps({ leads: Object, filters: Object, totals: Object, invitations: Object, keepMonths: Number });
 const f = reactive({ q: props.filters.q ?? '', show: props.filters.show ?? '' });
 const search = () => router.get('/admin/leads', { q: f.q || undefined, show: f.show || undefined, import: props.filters.import || undefined }, { preserveState: true });
 
@@ -15,23 +15,39 @@ const all = computed({ get: () => ids.value.length > 0 && form.leads.length === 
 const remove = () => {
     if (confirm(`Remove ${form.leads.length} from the list for good? They cannot be added again.`)) form.post('/admin/leads/remove', { preserveScroll: true });
 };
+const invitable = computed(() => props.leads.data.filter((l) => l.can_invite && form.leads.includes(l.ulid)));
+const invite = () => {
+    const n = invitable.value.length;
+    if (confirm(`Send an invitation to ${n === 1 ? '1 person' : `${n} people`}?`)) form.transform(() => ({ leads: invitable.value.map((l) => l.ulid) })).post('/admin/leads/invite', { preserveScroll: true, onSuccess: () => { form.leads = []; }, onFinish: () => form.transform((d) => d) });
+};
+const cancel = () => { if (confirm('Cancel all invitations that are still waiting?')) router.post('/admin/leads/invite/cancel', {}, { preserveScroll: true }); };
 watch(() => ids.value.join(), () => { form.leads = []; });
 </script>
 
 <template>
     <AdminLayout title="Leads">
-        <p class="mb-4 max-w-[720px] text-ink-muted">People we may invite to join. They are not members and appear nowhere on the site. Nothing is sent to them from here. We delete leads after {{ keepMonths }} months.</p>
-        <p class="mb-6 text-sm">{{ totals.all.toLocaleString() }} leads · {{ totals.joined.toLocaleString() }} joined · {{ totals.no_mail.toLocaleString() }} cannot receive e-mail</p>
+        <p class="mb-4 max-w-[720px] text-ink-muted">People we may invite to join. They are not members and appear nowhere on the site. We never invite anyone who has an account, and nobody gets more than {{ invitations.max }} invitations or two within {{ invitations.days }} days. We delete leads after {{ keepMonths }} months.</p>
+        <p class="mb-6 text-sm">{{ totals.all.toLocaleString() }} leads · {{ totals.joined.toLocaleString() }} joined ({{ totals.after_invitation.toLocaleString() }} after an invitation) · {{ totals.no_mail.toLocaleString() }} cannot receive e-mail</p>
+
+        <section v-if="invitations.missing.length" class="card mb-6 max-w-[720px] text-sm">
+            <h2 class="text-lg font-semibold">Invitations cannot be sent yet</h2>
+            <p class="mt-1 text-ink-muted">Still missing:</p>
+            <ul class="mt-2 list-disc space-y-1 pl-5"><li v-for="m in invitations.missing" :key="m">{{ m }}</li></ul>
+            <p class="mt-3"><Link href="/admin/settings" class="text-brand underline">Settings</Link> · <Link href="/admin/emails/lead_invitation" class="text-brand underline">Edit the invitation e-mail</Link></p>
+        </section>
+        <p v-else class="mb-6 text-sm">Up to {{ invitations.per_day }} invitations go out in 24 hours. <Link href="/admin/emails/lead_invitation" class="text-brand underline">Edit the invitation e-mail</Link></p>
+        <p v-if="invitations.waiting" class="mb-6 text-sm" role="status">{{ invitations.waiting.toLocaleString() }} waiting to be sent. <button type="button" class="text-brand underline" @click="cancel">Cancel them</button></p>
 
         <div class="mb-4 flex flex-wrap items-center gap-2">
             <form class="flex flex-wrap gap-2" @submit.prevent="search">
                 <input v-model="f.q" type="search" placeholder="Name, e-mail or domain" aria-label="Search leads" class="w-64 rounded-md border border-line px-3 py-2 text-sm" />
                 <select v-model="f.show" aria-label="Show" class="rounded-md border border-line px-3 py-2 text-sm">
-                    <option value="">Everyone</option><option value="new">Not joined yet</option><option value="joined">Joined</option><option value="no_mail">Cannot receive e-mail</option>
+                    <option value="">Everyone</option><option value="new">Not joined yet</option><option value="waiting">Waiting to be sent</option><option value="joined">Joined</option><option value="no_mail">Cannot receive e-mail</option>
                 </select>
                 <button class="btn-secondary">Search</button>
             </form>
             <Link href="/admin/leads/import" class="btn-primary">Add leads</Link>
+            <button type="button" class="btn-primary disabled:opacity-50" :disabled="!invitable.length || invitations.missing.length > 0 || form.processing" @click="invite">Send invitation<template v-if="invitable.length"> ({{ invitable.length }})</template></button>
             <button type="button" class="btn-secondary disabled:opacity-50" :disabled="!form.leads.length || form.processing" @click="remove">Remove for good<template v-if="form.leads.length"> ({{ form.leads.length }})</template></button>
         </div>
         <p v-if="filters.import" class="mb-4 text-sm">Showing one import. <Link href="/admin/leads" class="text-brand underline">Show everyone</Link></p>
@@ -40,7 +56,7 @@ watch(() => ids.value.join(), () => { form.leads = []; });
             <table class="data-table">
                 <thead class="bg-paper-alt text-left text-ink-subtle"><tr>
                     <th class="w-10 p-3"><input v-model="all" type="checkbox" :indeterminate="form.leads.length > 0 && !all" aria-label="Select everyone on this page" /></th>
-                    <th class="p-3">Person</th><th>Affiliation</th><th>Source</th><th>Added by</th><th>Status</th>
+                    <th class="p-3">Person</th><th>Affiliation</th><th>Source</th><th>Added by</th><th>Invitations</th><th>Status</th>
                 </tr></thead>
                 <tbody class="divide-y divide-line">
                     <tr v-for="l in leads.data" :key="l.ulid" :class="form.leads.includes(l.ulid) && 'bg-paper-alt'">
@@ -49,7 +65,8 @@ watch(() => ids.value.join(), () => { form.leads = []; });
                         <td>{{ l.affiliation ?? '—' }}<template v-if="l.country_code"> ({{ l.country_code }})</template></td>
                         <td>{{ l.source ?? '—' }}</td>
                         <td>{{ l.added_by ?? '—' }}<div class="text-xs text-ink-subtle">{{ l.added_at }}</div><div v-if="l.referred_by" class="text-xs">Referred by {{ l.referred_by }}</div></td>
-                        <td><span v-if="l.status === 'joined'" class="text-ok">Joined</span><span v-else-if="l.domain_check === 'no_mail'" class="text-warn">Cannot receive e-mail</span><span v-else>Not joined yet</span></td>
+                        <td>{{ l.invites_sent ? `${l.invites_sent} sent` : 'None' }}<div v-if="l.last_invited_at" class="text-xs text-ink-subtle">Last {{ l.last_invited_at }}</div><div v-if="l.waiting" class="text-xs">Waiting to be sent</div><div v-else-if="l.failed" class="text-xs text-bad">Last attempt failed</div></td>
+                        <td><span v-if="l.status === 'joined'" class="text-ok">Joined</span><span v-else-if="l.has_account" class="text-ok">Has an account</span><span v-else-if="l.domain_check === 'no_mail'" class="text-warn">Cannot receive e-mail</span><span v-else>Not joined yet</span></td>
                     </tr>
                 </tbody>
             </table>

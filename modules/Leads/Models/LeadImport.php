@@ -17,6 +17,7 @@ use Modules\Identity\Models\User;
  * @property string $label
  * @property string $method
  * @property string $basis
+ * @property string|null $reason
  * @property array<string, int> $counts
  * @property Carbon $created_at
  * @property-read User|null $addedBy
@@ -32,7 +33,7 @@ class LeadImport extends Model
         'personal' => 'We know them personally',
     ];
 
-    protected $fillable = ['label', 'method', 'basis', 'counts', 'added_by'];
+    protected $fillable = ['label', 'method', 'basis', 'reason', 'counts', 'added_by'];
 
     protected function casts(): array
     {

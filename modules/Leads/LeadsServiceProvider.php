@@ -2,11 +2,14 @@
 
 namespace Modules\Leads;
 
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Modules\Leads\Console\CheckLeadDomains;
 use Modules\Leads\Console\PurgeLeads;
+use Modules\Leads\Console\SendInvitations;
+use Modules\Leads\Listeners\LinkInvitationToAccount;
 use Modules\Leads\Listeners\MarkLeadAsJoined;
 use Modules\Leads\Services\LeadsPersonalData;
 use Modules\Shared\ModuleServiceProvider;
@@ -25,13 +28,15 @@ class LeadsServiceProvider extends ModuleServiceProvider
 
     protected function bootModule(): void
     {
+        Event::listen(Registered::class, LinkInvitationToAccount::class);
         Event::listen(Verified::class, MarkLeadAsJoined::class);
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('leads:check-domains')->everyTenMinutes()->withoutOverlapping(30);
+            $schedule->command('leads:send-invitations')->everyFiveMinutes()->withoutOverlapping(30);
             $schedule->command('leads:purge')->dailyAt('03:55');
         });
         if ($this->app->runningInConsole()) {
-            $this->commands([CheckLeadDomains::class, PurgeLeads::class]);
+            $this->commands([CheckLeadDomains::class, PurgeLeads::class, SendInvitations::class]);
         }
     }
 }

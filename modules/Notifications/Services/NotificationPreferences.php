@@ -29,7 +29,7 @@ class NotificationPreferences
     {
         $rows = NotificationPreference::query()->where('user_id', $userId)->get()->keyBy('type');
 
-        return collect(NotificationTypes::TYPES)->reject(fn (array $d) => ! $staff && ($d['staff'] ?? false))->map(fn (array $d, string $type) => [
+        return collect(NotificationTypes::TYPES)->reject(fn (array $d) => ($d['outside'] ?? false) || (! $staff && ($d['staff'] ?? false)))->map(fn (array $d, string $type) => [
             'type' => $type,
             'label' => $d['label'],
             'group' => $d['group'],

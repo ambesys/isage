@@ -88,6 +88,8 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
         Route::post('/import', [LeadsController::class, 'store'])->middleware('throttle:20,1')->name('import.store');
         Route::delete('/imports/{import}', [LeadsController::class, 'undo'])->name('import.undo');
         Route::post('/remove', [LeadsController::class, 'remove'])->name('remove');
+        Route::post('/invite', [LeadsController::class, 'invite'])->name('invite');
+        Route::post('/invite/cancel', [LeadsController::class, 'cancelInvitations'])->name('invite.cancel');
     });
 
     Route::get('/organizations', [OrganizationsController::class, 'index'])->middleware('can:organizations.manage')->name('organizations.index');

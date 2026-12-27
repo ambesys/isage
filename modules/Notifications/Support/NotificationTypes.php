@@ -6,11 +6,12 @@ namespace Modules\Notifications\Support;
  * Every notification the platform sends (docs/MEMBERSHIP_AND_VERIFICATION_WORKFLOWS.md §6).
  * `required` types cannot be switched off: they concern account security,
  * account status or a request the member made themselves. `staff` types are
- * shown only to staff in the notification settings.
+ * shown only to staff in the notification settings, `outside` types go to people
+ * without an account and are in nobody's settings.
  */
 final class NotificationTypes
 {
-    /** @var array<string, array{label: string, group: string, mail: bool, in_app: bool, required: bool, staff?: bool}> */
+    /** @var array<string, array{label: string, group: string, mail: bool, in_app: bool, required: bool, staff?: bool, outside?: bool}> */
     public const TYPES = [
         'welcome' => ['label' => 'Welcome message', 'group' => 'Account', 'mail' => true, 'in_app' => true, 'required' => false],
         'security_alert' => ['label' => 'Security alerts (new sign-in, password or two-factor changes)', 'group' => 'Account', 'mail' => true, 'in_app' => true, 'required' => true],
@@ -36,9 +37,10 @@ final class NotificationTypes
         'server_alert' => ['label' => 'Server problems: disk space, backups, failed jobs (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
         'contact_message' => ['label' => 'Messages from the contact form (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
         'data_import' => ['label' => 'Data imports and organization updates (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
+        'lead_invitation' => ['label' => 'Invitations to join, for people without an account', 'group' => 'Invitations', 'mail' => true, 'in_app' => false, 'required' => true, 'outside' => true],
     ];
 
-    /** @return array{label: string, group: string, mail: bool, in_app: bool, required: bool, staff?: bool} */
+    /** @return array{label: string, group: string, mail: bool, in_app: bool, required: bool, staff?: bool, outside?: bool} */
     public static function get(string $type): array
     {
         return self::TYPES[$type] ?? throw new \InvalidArgumentException("Unknown notification type [{$type}].");

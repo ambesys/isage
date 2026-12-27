@@ -83,7 +83,7 @@ class EmailTemplatesController
         return $text;
     }
 
-    /** @return array<string, array{label: string, group: string, mail: bool, in_app: bool, required: bool, staff?: bool}> */
+    /** @return array<string, array{label: string, group: string, mail: bool, in_app: bool, required: bool, staff?: bool, outside?: bool}> */
     public static function types(): array
     {
         return array_filter(NotificationTypes::TYPES, fn (array $t) => $t['mail']);

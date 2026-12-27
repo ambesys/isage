@@ -105,6 +105,11 @@ return [
         // Sign-ups. Existing members can always sign in.
         'registration.open' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Allow new people to create an account'],
 
+        // Invitations to leads. Off until a sending service that allows them is set up.
+        'invitations.enabled' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Send invitations to leads (only after the legal check)', 'needs' => ['mail.mailers.invitations.host', 'mail.mailers.invitations.username', 'mail.mailers.invitations.password']],
+        'invitations.per_day' => ['type' => 'int', 'default' => 50, 'public' => false, 'label' => 'Most invitations in 24 hours. Start low and raise it slowly', 'min' => 1, 'max' => 2000],
+        'invitations.postal_address' => ['type' => 'string', 'default' => '', 'public' => false, 'optional' => true, 'label' => 'Postal address at the end of each invitation (many countries require it)'],
+
         // Services that need keys in .env. "needs" must be filled before staff can switch one on.
         'features.turnstile' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Cloudflare Turnstile check on forms', 'needs' => ['services.turnstile.site_key', 'services.turnstile.secret']],
         'features.orcid' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Members can connect their ORCID iD, and sign in with it', 'needs' => ['integrations.orcid.client_id', 'integrations.orcid.client_secret', 'integrations.orcid.terms_reviewed_on']],
@@ -142,6 +147,7 @@ return [
         'Database password' => ['database.connections.mysql.password'],
         'Redis password' => ['database.redis.default.password'],
         'E-mail sending' => ['mail.mailers.smtp.username', 'mail.mailers.smtp.password'],
+        'Invitation sending' => ['mail.mailers.invitations.username', 'mail.mailers.invitations.password'],
         'Cloudflare Turnstile keys' => ['services.turnstile.site_key', 'services.turnstile.secret'],
         'ORCID keys' => ['integrations.orcid.client_id', 'integrations.orcid.client_secret'],
         'OpenAlex key' => ['integrations.openalex.key'],

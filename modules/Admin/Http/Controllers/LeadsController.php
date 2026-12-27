@@ -8,9 +8,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Identity\Models\User;
 use Modules\Leads\Console\PurgeLeads;
 use Modules\Leads\Models\Lead;
 use Modules\Leads\Models\LeadImport;
+use Modules\Leads\Services\Invitations;
 use Modules\Leads\Services\LeadImporter;
 use Modules\Leads\Services\LeadReader;
 use Modules\Leads\Services\Suppressions;
@@ -28,25 +30,37 @@ class LeadsController
         'shared' => 'shared mailbox', 'number' => 'starts with a number', 'throwaway' => 'throwaway address',
     ];
 
-    public function index(Request $request): Response
+    public function index(Request $request, Invitations $invitations): Response
     {
-        $filters = $request->validate(['q' => ['nullable', 'string', 'max:190'], 'show' => ['nullable', Rule::in(['new', 'joined', 'no_mail'])], 'import' => ['nullable', 'string', 'size:26']]);
+        $filters = $request->validate(['q' => ['nullable', 'string', 'max:190'], 'show' => ['nullable', Rule::in(['new', 'waiting', 'joined', 'no_mail'])], 'import' => ['nullable', 'string', 'size:26']]);
         $q = trim($filters['q'] ?? '');
         $like = addcslashes($q, '%_\\').'%';
 
         $leads = Lead::query()->with(['import', 'addedBy', 'referrer'])
             ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w->where('email', 'like', $like)->orWhere('name', 'like', '%'.$like)->orWhere('email_domain', 'like', $like)))
             ->when($filters['import'] ?? null, fn ($query, $ulid) => $query->whereHas('import', fn ($i) => $i->where('ulid', $ulid)))
-            ->when($filters['show'] ?? null, fn ($query, $show) => $show === 'no_mail' ? $query->where('domain_check', 'no_mail') : $query->where('status', $show))
-            ->orderByDesc('id')->paginate(self::PER_PAGE)->withQueryString()
-            ->through(fn (Lead $l) => $l->only(['ulid', 'email', 'name', 'affiliation', 'country_code', 'status', 'domain_check']) + [
-                'source' => $l->import?->label, 'added_by' => $l->addedBy?->name, 'referred_by' => $l->referrer?->name, 'added_at' => $l->created_at->toDateString(),
-            ]);
+            ->when($filters['show'] ?? null, fn ($query, $show) => match ($show) {
+                'no_mail' => $query->where('domain_check', 'no_mail'),
+                'waiting' => $query->whereNotNull('invite_queued_at'),
+                default => $query->where('status', $show),
+            })
+            // Not joined first; then the fewest invitations; then the newest.
+            ->orderByDesc('status')->orderBy('invites_sent')->orderByDesc('updated_at')->orderByDesc('id')
+            ->paginate(self::PER_PAGE)->withQueryString();
+        $page = array_values($leads->pluck('ulid')->all());
+        $eligible = $invitations->eligible()->whereIn('ulid', $page)->whereNull('invite_queued_at')->pluck('ulid')->flip();
+        $accounts = User::query()->whereIn('email', $leads->pluck('email'))->pluck('email')->map(fn (string $e) => mb_strtolower($e))->flip();
+        $leads->through(fn (Lead $l) => $l->only(['ulid', 'email', 'name', 'affiliation', 'country_code', 'status', 'domain_check']) + [
+            'source' => $l->import?->label, 'added_by' => $l->addedBy?->name, 'referred_by' => $l->referrer?->name, 'added_at' => $l->created_at->toDateString(),
+            'has_account' => $l->user_id !== null || $accounts->has($l->email), 'can_invite' => $eligible->has($l->ulid),
+            'invites_sent' => $l->invites_sent, 'last_invited_at' => $l->last_invited_at?->toDateString(), 'waiting' => $l->invite_queued_at !== null, 'failed' => $l->invite_failed_at !== null,
+        ]);
 
         return Inertia::render('Admin/Leads/Index', [
             'leads' => $leads,
             'filters' => $filters,
-            'totals' => ['all' => Lead::query()->count(), 'joined' => Lead::query()->where('status', 'joined')->count(), 'no_mail' => Lead::query()->where('domain_check', 'no_mail')->count()],
+            'totals' => ['all' => Lead::query()->count(), 'joined' => Lead::query()->where('status', 'joined')->count(), 'after_invitation' => Lead::query()->where('status', 'joined')->where('invites_sent', '>', 0)->count(), 'no_mail' => Lead::query()->where('domain_check', 'no_mail')->count()],
+            'invitations' => ['missing' => $invitations->missing(), 'waiting' => Lead::query()->whereNotNull('invite_queued_at')->count(), 'per_day' => settings('invitations.per_day'), 'max' => Invitations::MAX_PER_PERSON, 'days' => Invitations::DAYS_BETWEEN],
             'keepMonths' => PurgeLeads::KEEP_MONTHS,
         ]);
     }
@@ -69,6 +83,7 @@ class LeadsController
             'method' => ['required', Rule::in(['file', 'text', 'single'])],
             'label' => ['required', 'string', 'min:3', 'max:120'],
             'basis' => ['required', Rule::in(array_keys(LeadImport::BASES))],
+            'reason' => ['nullable', 'string', 'max:160'],
             'confirmed' => ['accepted'],
             'file' => ['exclude_unless:method,file', 'required', 'file', 'extensions:csv,txt', 'mimetypes:text/plain,text/csv,application/csv', 'max:8192'],
             'text' => ['exclude_unless:method,text', 'required', 'string', 'max:500000'],
@@ -83,16 +98,38 @@ class LeadsController
             default => [['email' => $data['email'], 'name' => $data['name'] ?? '', 'affiliation' => $data['affiliation'] ?? '']],
         };
         set_time_limit(120);
-        $import = $importer->import($rows, $data['label'], $data['method'], $data['basis'], $request->user());
+        $import = $importer->import($rows, $data['label'], $data['method'], $data['basis'], $request->user(), reason: $data['reason'] ?? null);
 
         return back()->with($import->counts['added'] > 0 ? 'success' : 'warning', $this->describe($import->counts));
     }
 
-    /** Takes a batch back. People who joined since stay. */
+    /** Puts people in the queue. The scheduled command sends the messages slowly. */
+    public function invite(Request $request, Invitations $invitations, Audit $audit): RedirectResponse
+    {
+        $data = $request->validate(['leads' => ['required', 'array', 'max:'.self::PER_PAGE], 'leads.*' => ['string', 'size:26']]);
+        if ($invitations->missing() !== []) {
+            return back()->with('error', 'Invitations cannot be sent yet. The list above the leads shows what is missing.');
+        }
+        $count = $invitations->queue(array_values($data['leads']));
+        $audit->record('leads.invited', null, ['count' => $count], $request->user()->id, 'admin');
+        $skipped = count($data['leads']) - $count;
+
+        return back()->with($count > 0 ? 'success' : 'warning', "{$count} waiting to be sent.".($skipped > 0 ? " {$skipped} left out: they have an account, were invited recently or cannot be invited." : ''));
+    }
+
+    public function cancelInvitations(Request $request, Invitations $invitations, Audit $audit): RedirectResponse
+    {
+        $count = $invitations->cancel();
+        $audit->record('leads.invitations_cancelled', null, ['count' => $count], $request->user()->id, 'admin');
+
+        return back()->with('success', "{$count} waiting invitations cancelled.");
+    }
+
+    /** Takes a batch back. People who joined or were invited since stay: we must remember that we wrote to them. */
     public function undo(LeadImport $import, Request $request, Audit $audit): RedirectResponse
     {
         $deleted = DB::transaction(function () use ($import, $request, $audit) {
-            $deleted = $import->leads()->where('status', 'new')->delete();
+            $deleted = $import->leads()->where('status', 'new')->where('invites_sent', 0)->delete();
             $audit->record('leads.import_undone', $import, ['label' => $import->label, 'deleted' => $deleted], $request->user()->id, 'admin');
             if (! $import->leads()->exists()) {
                 $import->delete();
