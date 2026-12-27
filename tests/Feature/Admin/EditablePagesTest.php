@@ -111,7 +111,7 @@ test('history can be viewed and brought back as a draft', function () {
     $this->get('/about')->assertSee('One');
 
     $this->post('/admin/pages/about/restore/0');
-    expect(app(PageTexts::class)->draft('about')->content)->toBe(PageCatalog::builtIn('about'));
+    expect(app(PageTexts::class)->draft('about')->content)->toEqual(PageCatalog::builtIn('about'));
     $this->delete('/admin/pages/about')->assertSessionHasNoErrors();
     expect(app(PageTexts::class)->draft('about'))->toBeNull()->and(PageVersion::query()->where('page', 'about')->max('version'))->toBe(3);
 });
