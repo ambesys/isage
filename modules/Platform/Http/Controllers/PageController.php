@@ -20,6 +20,7 @@ class PageController
         'membership' => ['title' => 'Membership', 'description' => 'Free academic membership: who can join, what is included and what membership does and does not mean.'],
         'verification-policy' => ['title' => 'How we verify', 'description' => 'How verification works: claim-specific, evidence-based and transparent.'],
         'independent-scholars' => ['title' => 'How independent scholars can verify', 'description' => 'How researchers without an institution can join and have publications, degrees and positions verified.'],
+        'get-involved' => ['title' => 'Get involved', 'description' => 'Ways to take part in this academic network today, from reporting a mistake to setting up a page for your institution.'],
         'leadership' => ['title' => 'Leadership', 'description' => 'The people responsible for this network, and their roles.'],
         'conflict-of-interest' => ['title' => 'Conflict of interest policy', 'description' => 'How this network deals with the other interests of its owner and staff.', 'draft' => true],
         'accessibility' => ['title' => 'Accessibility', 'description' => 'What we do to make this site usable for everyone, known limits and how to report a problem.'],

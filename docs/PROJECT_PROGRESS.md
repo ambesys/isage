@@ -214,6 +214,12 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **About page:** no longer says that the network is not part of any commercial group. The owner still has to decide the legal entity.
 - **Independent researchers** no longer lose points in the completeness score for having no institution.
 
+## Get involved page (2026-12-27)
+
+- `/get-involved` lists only what people can do today and is editable in Admin → Pages. It says plainly that there is no volunteer programme yet, and that helping gives no badge, level or faster check.
+- The contact form has a new topic, "Suggestion or offer to help". `/contact?topic=…` selects a topic; unknown values are ignored.
+- When reviewing volunteers, groups or events open, add them to the page in Admin.
+
 ## Statistics (launch hardening story 6)
 
 - **Admin → Statistics** (`reports.view`): new accounts by week, ten totals with the change over 30 days, and how many newer members came back. Test accounts are left out.

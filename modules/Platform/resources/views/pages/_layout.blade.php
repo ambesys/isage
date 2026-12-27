@@ -56,7 +56,7 @@
                         <a href="{{ url('/verify') }}" class="btn-primary mt-4">Verify</a>
                     </section>
                 @endif
-                @if (in_array($page['slug'], ['about', 'membership', 'independent-scholars'], true) && auth()->guest() && settings('registration.open'))
+                @if (in_array($page['slug'], ['about', 'membership', 'independent-scholars', 'get-involved'], true) && auth()->guest() && settings('registration.open'))
                     <section class="card">
                         <h2 class="text-xl font-semibold">Join {{ brand('name') }}</h2>
                         <p class="mt-1 text-sm text-ink-muted">Core membership is free.</p>
