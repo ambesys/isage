@@ -3,7 +3,7 @@
 use Modules\Shared\Support\ClientNetwork;
 
 it('groups IPv6 by /64 and keeps IPv4 addresses apart', function (?string $ip, string $key) {
-    expect(ClientNetwork::key($ip))->toBe($key);
+    expect(ClientNetwork::network($ip))->toBe($key);
 })->with([
     ['192.0.2.7', '192.0.2.7'],
     ['::ffff:192.0.2.7', '192.0.2.7'],
