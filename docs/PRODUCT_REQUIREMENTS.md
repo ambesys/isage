@@ -577,10 +577,10 @@ Certificate should have a professional, minimalist academic design.
 
 Support configurable templates.
 
-Two actions (2026-12-24):
+Two actions (2026-12-24, wording changed 2026-12-26):
 
-- **Rebuild:** new PDF with the current name and design. The certificate ID, issue date and printed category stay, so existing QR codes keep working.
-- **Replace:** new certificate with a new ID, for cancelling copies already shared. The old ID then shows "replaced" only, without a link to the new one.
+- **Rebuild:** new PDF with the current name and design. The certificate ID, issue date and printed category stay, so existing QR codes keep working. Members see it as "Update my certificate", and only when the name or the design has changed, or the PDF is missing.
+- **Replace:** new certificate with a new ID, for cancelling copies already shared. Members see it as a small link, "Replace with a new ID". It asks first, and explains that old copies will show "replaced". The old ID then shows "replaced" only, without a link to the new one.
 
 ## 4.5 Certificate verification
 
@@ -2226,6 +2226,16 @@ Added 2026-12-25. See also 11.5.
 - Images, video and animation (Part 19), with media credits.
 - Cloudflare Access on staging.isage.org. Then set the GitHub variable `STAGING_ACCESS_EXPECTED` to `true`.
 
+- Off-server backups and a tested restore, SPF, DKIM and DMARC passing, an alert when a disk is 80% full, and the move to the 50 GB volume. Added 2026-12-26.
+- Leadership names on the trust pages come from the owner. Until then the pages have placeholders, and the launch blocker below stays open.
+
+## Journal list (approved 2026-12-26)
+
+- A local copy of journal names and ISSNs from Crossref, like the ROR copy. It is used only for suggestions while typing and for ISSN checks.
+- Metadata only. No public journal page exists until a member links or claims the journal, and unclaimed pages are never indexed.
+- Every publisher is treated the same.
+- **Not decided:** importing the articles of a journal. If it is ever built, a journal's representative opts in, on equal terms for any publisher.
+
 ## Backlog: affiliation and lookups
 
 Added 2026-12-25.
@@ -2259,6 +2269,8 @@ Added 2026-12-24. The platform must not launch until all of these are done:
   - the published criteria for every membership level that exists. Levels that do not exist yet are not advertised;
   - "free, no fees", in plain words;
   - a source for every factual claim, or the claim is removed.
+
+- **Reports and moderation, account deletion and data export are confirmed complete.** Added 2026-12-26. Checked in the last hardening story; anything missing blocks the launch.
 
 ## Phase 6–7 additions — Recognition, chapters and learning
 
