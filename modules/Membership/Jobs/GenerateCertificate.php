@@ -34,7 +34,7 @@ class GenerateCertificate implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    /** Someone opened a certificate that was out of date: no message, and nothing to do if another request was faster. */
+    /** Someone opened a certificate that was out of date: nothing to do if another request was faster. */
     public const OPENED = 'opened_out_of_date';
 
     public int $tries = 3;
@@ -122,7 +122,8 @@ class GenerateCertificate implements ShouldQueue
             Storage::disk('private_documents')->delete($oldPath);
         }
 
-        if ($this->reason !== self::OPENED) {
+        // A new PDF of a certificate the member already has is not news.
+        if ($certificate->revision === 1) {
             $notifier->certificateReady($membership, $certificate);
         }
     }
