@@ -141,7 +141,7 @@ return [
     ],
 
     /*
-    | Shown in Admin → Settings as "set" or "not set" only. The values stay in .env.
+    | Admin → Settings only shows whether each one is on the server. The values stay in .env.
     */
     'secrets' => [
         'Encryption key' => ['app.key'],

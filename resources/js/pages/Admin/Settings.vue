@@ -31,10 +31,10 @@ const groupHelp = {
         </form>
 
         <section v-if="Object.keys(secrets).length" class="form-card mt-6">
-            <h2 class="text-xl font-semibold">Keys and passwords</h2>
-            <p class="mt-1 text-sm text-ink-muted">They are kept in the server settings (.env) and cannot be seen or changed here.</p>
+            <h2 class="text-xl font-semibold">Status of keys and passwords</h2>
+            <p class="mt-1 text-sm text-ink-muted">For information only, there is nothing to click here. For safety, keys are added on the server (.env) and never shown or changed on this page.</p>
             <dl class="mt-3 divide-y divide-line text-sm">
-                <div v-for="(isSet, name) in secrets" :key="name" class="flex justify-between gap-4 py-2"><dt>{{ name }}</dt><dd :class="isSet ? 'font-semibold' : 'text-ink-muted'">{{ isSet ? 'Set' : 'Not set' }}</dd></div>
+                <div v-for="(isSet, name) in secrets" :key="name" class="flex justify-between gap-4 py-2"><dt>{{ name }}</dt><dd :class="isSet ? 'text-ok' : 'text-ink-muted'">{{ isSet ? '✓ On the server' : 'Not added yet' }}</dd></div>
             </dl>
         </section>
 
