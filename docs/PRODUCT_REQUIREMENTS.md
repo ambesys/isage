@@ -2281,7 +2281,7 @@ Added 2026-12-27 by the owner. For after launch.
 - A suspended member cannot download it. A card saved earlier cannot be withdrawn, so the verify page always shows the current status.
 - Always made new from current data, like certificates. An affiliation that has expired or was revoked is left out.
 
-**Search engines and `/verify` (decision needed):** pages for people are `noindex` by default today, and certificate pages always are. One switch, off, could open the pages of people and organizations together (`seo.index_verify_pages`). Proposal: people's pages stay `noindex` for good, and the switch applies to organizations only. A member who wants to be found has the profile page, which has its own consent.
+**Search engines and `/verify`** (2026-12-27): pages of people and certificates are never indexed. The switch `seo.index_verify_pages`, off by default, applies to organizations only. A member who wants to be found has the profile page, which has its own consent.
 
 **Not planned:** plagiarism checking, paid placements, hidden flags on members.
 

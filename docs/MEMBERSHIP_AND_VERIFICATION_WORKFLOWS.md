@@ -111,7 +111,7 @@ flowchart TD
   F & I & NF & P & N & RP --> LOG[certificate_verifications row]
 ```
 
-- Headers: `X-Robots-Tag: noindex` by default (setting `seo.index_verify_pages`). Credential pages are never indexed.
+- Headers: `X-Robots-Tag: noindex` by default (setting `seo.index_verify_pages`, organizations only). Pages of people and certificates are never indexed.
 - Telling "not valid" from "nothing found" reveals nothing: anyone can compute the check character.
 - `GET /api/v1/verify?id=` returns the same privacy-filtered payload.
 

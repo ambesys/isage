@@ -97,7 +97,7 @@ return [
 
         // SEO
         'seo.title_template' => ['type' => 'string', 'default' => '%page% · %brand%', 'public' => false, 'label' => 'Title template (%page%, %brand%)'],
-        'seo.index_verify_pages' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Allow search engines to index membership verification pages'],
+        'seo.index_verify_pages' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Allow search engines to show the verification pages of organizations (never those of people)'],
         'seo.allow_indexing' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Allow search engines to index the site (keep off until launch)'],
         'seo.allow_ai_answers' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Allow AI assistants to look up public pages when they answer questions'],
         'seo.allow_ai_training' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Allow AI companies to collect public pages for training'],
