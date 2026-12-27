@@ -4,6 +4,7 @@ namespace Modules\Organizations\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Modules\Integrations\Journals\JournalList;
 use Modules\Integrations\Registries\CompanyRegistry;
 use Modules\Integrations\Registries\JournalRegistry;
 use Modules\Integrations\Registries\RegistryUnavailable;
@@ -19,14 +20,20 @@ class RegistryLookupController
 {
     public function __construct(private readonly ManageIdentifiers $identifiers) {}
 
-    public function journal(Request $request, JournalRegistry $journals): JsonResponse
+    /** A complete ISSN is looked up here and, if needed, outside. A title is searched in our own copy only. */
+    public function journal(Request $request, JournalRegistry $journals, JournalList $list): JsonResponse
     {
-        $issn = IdentifierTypes::organization()->normalise('issn_print', $this->input($request));
-        if ($issn === null) {
+        $input = $this->input($request);
+        $issn = IdentifierTypes::organization()->normalise('issn_print', $input);
+        if ($issn === null && (mb_strlen($input) < 3 || ! preg_match('/\p{L}{2}/u', $input))) {
             return response()->json(['status' => 'invalid', 'results' => []]);
         }
+        if ($issn === null && $list->isEmpty()) {
+            return response()->json(['status' => 'unavailable', 'results' => []]);
+        }
 
-        return $this->answer('issn_print', fn () => array_filter([$journals->find($issn)]), fn () => $issn);
+        return $this->answer('issn_print', fn () => $issn !== null ? array_filter([$journals->find($issn)]) : $list->search($input),
+            fn (array $journal) => array_filter([$issn, $journal['issn_print'], $journal['issn_online']]));
     }
 
     public function company(Request $request, CompanyRegistry $companies): JsonResponse
@@ -37,7 +44,7 @@ class RegistryLookupController
             return response()->json(['status' => 'invalid', 'results' => []]);
         }
 
-        return $this->answer('lei', fn () => $lei !== null ? array_filter([$companies->find($lei)]) : $companies->search($input), fn (array $company) => $company['lei']);
+        return $this->answer('lei', fn () => $lei !== null ? array_filter([$companies->find($lei)]) : $companies->search($input), fn (array $company) => [$company['lei']]);
     }
 
     private function input(Request $request): string
@@ -49,9 +56,9 @@ class RegistryLookupController
 
     /**
      * @param  callable(): array<int, array<string, mixed>>  $find
-     * @param  callable(array<string, mixed>): string  $number
+     * @param  callable(array<string, mixed>): array<int, string>  $numbers
      */
-    private function answer(string $type, callable $find, callable $number): JsonResponse
+    private function answer(string $type, callable $find, callable $numbers): JsonResponse
     {
         try {
             $results = array_values($find());
@@ -61,14 +68,17 @@ class RegistryLookupController
 
         return response()->json([
             'status' => $results === [] ? 'not_found' : 'found',
-            'results' => array_map(fn (array $result) => $result + ['page' => $this->page($type, $number($result))], $results),
+            'results' => array_map(fn (array $result) => $result + ['page' => $this->page($type, $numbers($result))], $results),
         ]);
     }
 
-    /** @return array{name: string, url: string}|null the public page that already holds this number */
-    private function page(string $type, string $value): ?array
+    /**
+     * @param  array<int, string>  $values
+     * @return array{name: string, url: string}|null the public page that already holds one of these numbers
+     */
+    private function page(string $type, array $values): ?array
     {
-        $holder = $this->identifiers->holder((string) IdentifierTypes::organization()->exclusiveKey($type, $value));
+        $holder = collect($values)->unique()->map(fn (string $value) => $this->identifiers->holder((string) IdentifierTypes::organization()->exclusiveKey($type, $value)))->first(fn ($h) => $h !== null);
         $page = $holder ? Organization::query()->public()->find($holder->organization_id) : null;
 
         return $page ? ['name' => $page->official_name, 'url' => route('organizations.show', $page->slug)] : null;

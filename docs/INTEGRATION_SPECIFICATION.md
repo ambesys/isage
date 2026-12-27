@@ -122,12 +122,14 @@ These cases are real. In release v2.17 (2026-12-14), 3,955 of 153,858 records ar
 
 ### Journals by ISSN
 1. Test the ISSN check digit offline. Stop if it is wrong.
-2. Look it up in Crossref, then OpenAlex.
+2. Look it up in the local copy of Crossref's title list. If it is not there, or two titles share it, ask Crossref, then OpenAlex.
 3. Show a link to the ISSN Portal. Its API is paid, so it is never called.
 
 A match proves that the ISSN exists. It says nothing about who owns the journal or how good it is.
 
-**Built (story 6)** in `Modules\Integrations\Registries`. A lookup runs only when a person presses the button, with a 6-second limit per registry. If one registry does not answer and the other does not know the ISSN, the member sees "did not answer", never "not found".
+**Local journal list** (`Modules\Integrations\Journals`). `journals:sync` runs monthly. It downloads Crossref's title file (`titleFile.csv`, about 55 MB, renewed by Crossref every day), keeps the title, publisher and ISSNs of journals with a valid ISSN (about 142,000 of 186,000 on 2026-12-26), and swaps the tables. A broken file, other columns or a fall of more than 5% leaves the old copy in use and tells staff. It serves title suggestions and ISSN checks only: it creates no pages, and results are ordered by how well the title matches, never by publisher.
+
+**Built (story 6)** in `Modules\Integrations\Registries`. A lookup outside runs only when a person presses the button, with a 6-second limit per registry. If one registry does not answer and the other does not know the ISSN, the member sees "did not answer", never "not found".
 
 ### GLEIF
 - **Uses:** company search during organization registration (built, story 6). Not during affiliation entry yet. Store the `lei` identifier after an offline check-digit test (ISO 7064 mod 97-10).
