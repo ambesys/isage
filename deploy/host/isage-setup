@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# First-time folders and secrets for iSage staging.
-# Never prints a secret and never overwrites one. Touches /srv/isage.org and iSage's .env only.
+# First-time folders and secrets. Usage: isage-setup for staging, isage-live setup for the public site.
+# Never prints a secret and never overwrites one. Touches this site's own two folders only.
 set -euo pipefail
-B=/srv/isage.org
+. /usr/local/lib/isage-site.sh
+B=$SITE_DATA
 D=$B/deploy
 mountpoint -q "$B"
-mountpoint -q /var/www/isage.org
+mountpoint -q "$SITE_WWW"
 umask 077
 
-install -d -o isage -g isage -m 700 $B/run $B/redis
+install -d -o "$SITE_USER" -g "$SITE_USER" -m 700 $B/run $B/redis
 [ -d $B/mysql/data ] || install -d -o 999 -g 999 -m 700 $B/mysql/data
 chown root:root $B/mysql
 chmod 700 $B/mysql
@@ -31,34 +32,45 @@ maxmemory 256mb
 maxmemory-policy noeviction
 CONF
 fi
-chown isage:isage $D/secrets/redis.conf
+chown "$SITE_USER:$SITE_USER" $D/secrets/redis.conf
 chmod 400 $D/secrets/redis.conf
 
-printf 'ISAGE_UID=%s\nISAGE_GID=%s\n' "$(id -u isage)" "$(id -g isage)" > $D/.env
+printf 'ISAGE_UID=%s\nISAGE_GID=%s\n' "$(id -u "$SITE_USER")" "$(id -g "$SITE_USER")" > $D/.env
 
-E=/var/www/isage.org/shared/.env
+if [ "$SITE_PROJECT" = isage-live ]; then
+  ENVIRONMENT=production; LEVEL=warning; TURNSTILE='# Real keys from Cloudflare. The test keys let every bot through.
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+BACKUPS_EXPECTED=true'
+else
+  ENVIRONMENT=staging; LEVEL=debug; TURNSTILE="# Cloudflare's public test keys, which always pass. Staging only.
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA"
+fi
+
+E=$SITE_WWW/shared/.env
 if [ ! -s $E ]; then
 cat > $E <<CONF
 APP_NAME=isage
-APP_ENV=staging
+APP_ENV=$ENVIRONMENT
 APP_DEBUG=false
-APP_URL=https://staging.isage.org
+APP_URL=https://$SITE_HOST
 APP_KEY=base64:$(openssl rand -base64 32)
 LOG_CHANNEL=stack
 LOG_STACK=daily
-LOG_LEVEL=debug
+LOG_LEVEL=$LEVEL
 DB_CONNECTION=mysql
 DB_HOST=mysql
 DB_PORT=3306
-DB_DATABASE=isage
-DB_USERNAME=isage
+DB_DATABASE=$SITE_DB
+DB_USERNAME=$SITE_DB
 DB_PASSWORD=$(cat $D/secrets/mysql_isage)
 REDIS_CLIENT=phpredis
 REDIS_HOST=redis
 REDIS_PORT=6379
 REDIS_PASSWORD=$(cat $D/secrets/redis)
-REDIS_PREFIX=isage-
-CACHE_PREFIX=isage-cache-
+REDIS_PREFIX=$SITE_PROJECT-
+CACHE_PREFIX=$SITE_PROJECT-cache-
 CACHE_STORE=redis
 SESSION_DRIVER=redis
 SESSION_SECURE_COOKIE=true
@@ -71,11 +83,9 @@ MAIL_MAILER=log
 MAIL_FROM_ADDRESS="no-reply@example.invalid"
 MAIL_FROM_NAME="isage"
 INERTIA_SSR_ENABLED=false
-# Cloudflare's public test keys, which always pass. Staging only.
-TURNSTILE_SITE_KEY=1x00000000000000000000AA
-TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+$TURNSTILE
 CONF
 fi
-chown isage:isage $E
+chown "$SITE_USER:$SITE_USER" "$E"
 chmod 640 $E
-echo "setup ok"
+echo "setup ok: $SITE_HOST"

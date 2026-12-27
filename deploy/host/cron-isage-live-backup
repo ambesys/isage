@@ -1,0 +1,4 @@
+# Off-server backups of iSage's public site. Output goes to the system log: journalctl -t isage-live-backup
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+40 0-2,4-23 * * * root isage-live backup 2>&1 | logger -t isage-live-backup
+10 3 * * * root isage-live backup full 2>&1 | logger -t isage-live-backup

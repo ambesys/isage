@@ -6,11 +6,11 @@
 |---|---|---|
 | 0 Architecture & foundation | Complete (approved) | 2026-11-27 |
 | 1 Core platform | Complete (approved) | 2026-11-28 |
-| 2 Membership & verification | **Complete, awaiting owner review** | 2026-11-28 |
-| 3 Scholarly identity | Built | 2026-12-25 |
-| 4 Search & SEO | Built | 2026-12-25 |
-| 5a Networking core | Built | 2026-12-26 |
-| Launch hardening | In progress | 2026-12-26 |
+| 2 Membership & verification | Complete, live on staging | 2026-11-28 |
+| 3 Scholarly identity | Built, live on staging | 2026-12-25 |
+| 4 Search & SEO | Built, live on staging | 2026-12-25 |
+| 5a Networking core | Built, live on staging | 2026-12-26 |
+| Launch hardening | Code merged except the last items below; setup on the server and the owner's items remain | 2026-12-27 |
 | 5b, 5c, 6, 7 | Not started, after launch | — |
 
 ---
@@ -32,8 +32,8 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 7 | Publications by DOI: metadata only | Merged |
 | 8 | Authorship: staff checks, one confirmed member per author, reports | Merged |
 | 9 | Subjects and suggestions | Merged |
-| 10 | More profile sections, and a form for publications without a DOI | Built, in review |
-| 11 | ORCID connection, built but off (D8) | Built, in review |
+| 10 | More profile sections, and a form for publications without a DOI | Merged |
+| 11 | ORCID connection, built but off (D8) | Merged |
 
 - **Owner's choices:** an organization page is created when a member first picks the institution. Unclaimed pages are never indexed. Test data comes from a separate staging command.
 - **Story 1a:** Integrations module, `ror:sync` on the 20th of each month, `ror:rollback`, a staff summary for every run, and data sources on `/credits`.
@@ -75,16 +75,16 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 
 | # | Story | Status |
 |---|---|---|
-| 1 | Search foundation: one rule for who can be found | In review |
-| 2 | People directories: `/researchers`, `/educators` | In review |
-| 3 | Institution directories, and each institution's list of people | In review |
-| 4 | Publications and topics | In review |
-| 5 | Site-wide search | In review |
-| 6 | Search engine pages: titles, descriptions, structured data | In review |
-| 7 | Sitemaps and robots.txt | In review |
-| 8 | Reviewer and expert finder | In review |
-| 9 | Profile extras: related profiles, sourced stats, owner-only views and completeness score | In review |
-| 10 | SEO dashboard for staff | In review |
+| 1 | Search foundation: one rule for who can be found | Merged |
+| 2 | People directories: `/researchers`, `/educators` | Merged |
+| 3 | Institution directories, and each institution's list of people | Merged |
+| 4 | Publications and topics | Merged |
+| 5 | Site-wide search | Merged |
+| 6 | Search engine pages: titles, descriptions, structured data | Merged |
+| 7 | Sitemaps and robots.txt | Merged |
+| 8 | Reviewer and expert finder | Merged |
+| 9 | Profile extras: related profiles, sourced stats, owner-only views and completeness score | Merged |
+| 10 | SEO dashboard for staff | Merged |
 
 - **Decisions:** directories list active members with a public profile; members-only profiles appear only to signed-in members; the search engine setting stays separate. The expert finder is opt-in and for signed-in members only. Journals and publishers stay at `/organization/…`. Search uses MySQL, with no extra service.
 - **Story 1:** the `Search` module keeps a copy for guests and one for members, each with only what that audience may see. The same rule (`SearchVisibility`) is applied again when results are shown. Being someone's connection adds nothing in search. Never in the copy: contact details, e-mail addresses, links, the biography and iSage IDs.
@@ -159,20 +159,27 @@ Built in this order. The numbers are those of the list the owner approved.
 | – | Membership page | Certificates are always the latest when opened; "Replace with a new ID" as a link | Merged |
 | 1st | 1 Privacy clean-up | Delete old IP addresses and consent hashes on time; the privacy page matches the code | Merged |
 | – | Brand images | Logo, icons, sharing image and certificate seal; logo upload in Admin | Merged |
-| 2nd | 2 Safe uploads | Scan uploads for viruses and unsafe PDFs | In review. The virus scanner still has to be installed on the server |
-| 3rd | 3 Admin controls | ORCID, Turnstile and directory switches, announcement banner, formal name, secrets status | In review |
-| 4th | Journal list | Local copy of journal names and ISSNs, for suggestions and checks only (PRD Part 20) | In review |
-| 5th | 7 Backups and server | Off-server backups, tested restore, log limits, updates, SPF/DKIM/DMARC, disk alert at 80%, 50 GB volume | In review. Backups, the tested restore and the 50 GB volume still have to be set up on the server |
-| 6th | 4 Pages and e-mails | Drafts, preview and version history | In review |
-| 7th | 5 Trust pages | Leadership (names from the owner, placeholders until then), criteria, conflict of interest, accessibility, independent scholars | In review. Leadership names, the conflict of interest details and the legal review are open |
-| 8th | 6 Statistics | A simple staff dashboard | In review |
-| 9th | 8 Final checks | Security review, load test, full tests; reports, moderation, account deletion and data export confirmed complete, or they block the launch; production setup | In progress. Account deletion and data export are checked; the defects found are fixed |
+| 2nd | 2 Safe uploads | Scan uploads for viruses and unsafe PDFs | Merged. The virus scanner still has to be installed on the server |
+| 3rd | 3 Admin controls | ORCID, Turnstile and directory switches, announcement banner, formal name, secrets status | Merged |
+| 4th | Journal list | Local copy of journal names and ISSNs, for suggestions and checks only (PRD Part 20) | Merged. The first import on staging still has to be run |
+| 5th | 7 Backups and server | Off-server backups, tested restore, log limits, updates, SPF/DKIM/DMARC, disk alert at 80%, 50 GB volume | Merged. Backups, the tested restore and the 50 GB volume still have to be set up on the server |
+| 6th | 4 Pages and e-mails | Drafts, preview and version history | Merged |
+| 7th | 5 Trust pages | Leadership (names from the owner, placeholders until then), criteria, conflict of interest, accessibility, independent scholars | Merged. Leadership names, the conflict of interest details and the legal review are open |
+| 8th | 6 Statistics | A simple staff dashboard | Merged |
+| 9th | 8 Final checks | Security review, load test, full tests; reports, moderation, account deletion and data export confirmed complete, or they block the launch; production setup | In progress. Done: security review, load test on a development computer, account deletion and data export, reports and moderation; the defects found are fixed. Open: production setup, and a load test on the server |
 
 ## Backups and server (launch hardening story 7)
 
 - **In the app:** `server:check` every 15 minutes, with a daily notice to staff who hold `system.health`, and a "Server" panel on the admin dashboard. Disk alert at 80%.
 - **For the server, not installed yet:** `isage-backup` (hourly and nightly, encrypted, off the server) and `isage-restore-test`. Steps: `DEPLOYMENT_SHARED_VM.md` section 5.
 - **Needs the owner:** a bucket, its access key, the encryption key pair, and the 50 GB volume.
+
+## Public site prepared (owner, 2026-12-27)
+
+- **Decision:** production runs next to staging and shares nothing with it: own Linux user, folders, disk, containers, database user, Redis, queue, storage, keys and deploy login. Steps: `docs/DEPLOYMENT_PRODUCTION.md`. Nothing is installed yet.
+- **Deploys** to the public site start only by hand, and only with a version that staging already ran. **Off-server backups are required from the first release.**
+- **Journal list on staging:** first import on 2026-12-27: 142,608 journals in 31 seconds, 53.7 MB. 43,802 entries without a valid ISSN were left out. It is one file, downloaded with a contact address.
+- **ORCID on staging:** test keys are stored, and the switch is off. It needs the callback address `https://staging.isage.org/app/orcid/callback` at ORCID and the date on which the owner reviewed the terms.
 
 ## Admin controls (launch hardening story 3)
 
@@ -384,6 +391,7 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 - Brochures.
 - Brand name on the 500 and 503 pages without using the database, for example from a small cached file updated whenever branding is saved.
 - Admin media library for hero images and banners, with a required licence field.
+- After launch (PRD, "Backlog: map, tools, card and badge"): members by country, free tools, browsing by subject, disputes about confirmed affiliations, a badge for other websites, and a membership card.
 
 ---
 
