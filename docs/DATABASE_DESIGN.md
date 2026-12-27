@@ -234,6 +234,10 @@ ror_records                        -- Phase 3: local copy of the ROR dump, repla
   types json · country_code char(2) IX · city ? · domains json · links json · relationships json · record_hash
   -- ror_records_staging and ror_records_previous have the same shape. No foreign keys point here, so the swap is safe.
 
+crossref_journals                  -- local copy of Crossref's title list, replaced monthly by an atomic swap
+  id PK (Crossref's number) · title(300) IX FULLTEXT · publisher ? · issn_print ? IX · issn_online ? IX
+  -- crossref_journals_staging has the same shape. For suggestions and ISSN checks only: it never creates a page.
+
 ror_imports                        -- one row per run
   id PK · version · schema_version · checksum · status (no_change|imported|failed|blocked_schema)
   counts json · error ? · started_at · finished_at ?
