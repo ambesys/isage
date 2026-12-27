@@ -285,7 +285,7 @@ Measured on 2026-12-27 on a development computer, with 20,000 made-up members, 2
 
 ## Certificate design (owner, 2026-12-27)
 
-- Logo, name and tagline at the top left; formal name, website and contact address at the top right. A band with fine interlaced lines between two gold lines, corner rosettes and a pale rosette behind the text. Everything is drawn from the brand colours (`CertificateArt`), so new colours change the frame too.
+- Logo, name and tagline at the top left; formal name, website and contact address in one line above the footer note. A band with fine interlaced lines between two gold lines, corner rosettes and a pale rosette behind the text. Everything is drawn from the brand colours (`CertificateArt`), so new colours change the frame too.
 - Text uses Source Serif 4, which is stored with the application. The PDF engine only reads that folder.
 - There is no signature line: nobody signs these certificates, and a printed signature would suggest it. The QR code is the proof.
 - Existing certificates change the next time somebody opens them. ID, date and QR code stay the same.

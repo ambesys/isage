@@ -22,7 +22,8 @@
     .brand { position: absolute; left: {{ $logo ? '48mm' : '27mm' }}; top: 24.2mm; width: 120mm; }
     .brand .display { font-size: 25pt; line-height: 0.75; color: {{ $primary }}; }
     .brand .tagline { margin-top: 1mm; font-size: 11pt; line-height: 0.9; font-style: italic; color: #5b5340; }
-    .contact { position: absolute; right: 27mm; top: 26mm; width: 95mm; text-align: right; font-size: 9pt; line-height: 0.95; color: #4a4f5c; }
+    .contact { position: absolute; left: 29mm; right: 29mm; top: 168.5mm; text-align: center; font-size: 10pt; line-height: 0.95; color: {{ $primary }}; }
+    .contact .dot { color: {{ $accent }}; }
     .content { position: absolute; top: 48mm; left: 34mm; right: 34mm; text-align: center; }
     .title { font-size: 37pt; line-height: 0.8; color: {{ $primary }}; }
     .rule { height: 4mm; margin: 1.5mm 0 4mm; }
@@ -39,7 +40,7 @@
     table.meta strong { font-family: "certificate display", "DejaVu Serif", "DejaVu Sans", serif; }
     .seal { position: absolute; right: 28mm; top: 121mm; width: 43mm; }
     .seal img { width: 43mm; height: auto; }
-    .disclaimer { position: absolute; left: 29mm; right: 29mm; top: 172mm; font-size: 8pt; line-height: 0.85; color: #4a4f5c; text-align: center; }
+    .disclaimer { position: absolute; left: 29mm; right: 29mm; top: 174.5mm; font-size: 8pt; line-height: 0.85; color: #4a4f5c; text-align: center; }
 </style>
 </head>
 <body>
@@ -48,11 +49,6 @@
 <div class="brand">
     <div class="display">{{ $brandName }}</div>
     @if ($tagline)<div class="tagline">{{ $tagline }}</div>@endif
-</div>
-<div class="contact">
-    @if ($formalName)<div>{{ $formalName }}</div>@endif
-    <div>{{ $website }}</div>
-    @if ($contact)<div>{{ $contact }}</div>@endif
 </div>
 <div class="content">
     <div class="title display">Certificate of Membership</div>
@@ -72,6 +68,9 @@
     <tr><td class="k">Verify</td><td>{{ $verifyUrl }}</td></tr>
 </table>
 @if ($seal)<div class="seal"><img src="{{ $seal }}" alt=""></div>@endif
+<div class="contact">
+    @foreach (array_filter([$formalName, $website, $contact]) as $line)@if (! $loop->first)<span class="dot">&nbsp;&nbsp;·&nbsp;&nbsp;</span>@endif{{ $line }}@endforeach
+</div>
 <div class="disclaimer">{{ $disclaimer }}</div>
 </body>
 </html>
