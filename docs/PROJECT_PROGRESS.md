@@ -286,6 +286,7 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 
 ### Backlog
 
+- After launch: rules for any recognition list or metrics-based award (PRD, "Recognition lists and metrics-based awards"). None is planned.
 - Independent scholars as a main audience: help page "How independent scholars can verify" (PRD, "Backlog: independent scholars").
 - Phase 7: small research and conference grants and named prizes, partner benefits, guides and online talks (PRD, Phase 6–7 additions). No journal of our own.
 - Models to study before designing the levels: IEEE (member, senior member and fellow, with published requirements), Sigma Xi (nomination and chapters), Advance HE (teaching recognition).
