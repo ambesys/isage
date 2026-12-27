@@ -52,12 +52,12 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
                 </p>
                 <template v-if="m.certificate">
                     <p class="text-sm text-ink-muted">Certificate ID <span class="font-mono">{{ m.certificate.public_id }}</span>, issued {{ m.certificate.issued_at }} to <strong>{{ m.certificate.name }}</strong>.</p>
-                    <p class="text-sm text-ink-muted">Downloads and share links always give the latest version, with your current name.</p>
+                    <p class="text-sm text-ink-muted">It opens in a new window, where you can save or print it. This page and share links always give the latest version, with your current name.</p>
                     <div class="flex flex-wrap gap-2">
-                        <a :href="`/app/membership/certificates/${m.certificate.ulid}/download`" class="btn-primary">Download PDF</a>
+                        <a :href="`/app/membership/certificates/${m.certificate.ulid}/download`" target="_blank" rel="noopener" class="btn-primary">Open certificate (PDF)<span class="sr-only">, opens in a new window</span></a>
                         <button v-if="manage" type="button" class="btn-secondary" @click="share">Create 7-day share link</button>
                     </div>
-                    <p v-if="shareUrl" class="break-all rounded-md bg-paper-alt p-3 font-mono text-xs">{{ shareUrl }}</p>
+                    <p v-if="shareUrl" class="break-all rounded-md bg-paper-alt p-3 font-mono text-xs"><a :href="shareUrl" target="_blank" rel="noopener" class="text-brand underline">{{ shareUrl }}<span class="sr-only">, opens in a new window</span></a></p>
                 </template>
                 <p v-else-if="m.status === 'active' && !m.needs_printable_name" class="text-sm text-ink-muted">Your certificate is being prepared.</p>
                 <div v-if="manage && m.status === 'active' && !m.certificate && !m.needs_printable_name" class="space-y-2 border-t border-line pt-3">

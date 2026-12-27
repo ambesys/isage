@@ -16,7 +16,7 @@ const save = (t) => router.put(`/admin/certificate-templates/${t.ulid}`, drafts[
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="text-lg font-semibold">{{ t.holder_type }} · v{{ t.version }} <span v-if="t.is_active" class="ml-2 rounded-full border border-ok px-2 text-xs text-ok">active</span></h2>
                 <div class="flex gap-2">
-                    <a :href="`/admin/certificate-templates/${t.ulid}/preview`" target="_blank" rel="noopener" class="btn-secondary">Preview PDF</a>
+                    <a :href="`/admin/certificate-templates/${t.ulid}/preview`" target="_blank" rel="noopener" class="btn-secondary">Preview PDF<span class="sr-only">, opens in a new window</span></a>
                     <button v-if="!t.is_active" type="button" class="btn-secondary" @click="router.post(`/admin/certificate-templates/${t.ulid}/activate`, {}, { preserveScroll: true })">Activate</button>
                 </div>
             </div>
