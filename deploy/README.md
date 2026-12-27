@@ -12,6 +12,9 @@ No secrets are in this folder. `setup.sh` creates them on the server, in `/srv/i
 | `host/isage-dc` | `/usr/local/sbin/isage-dc`: Docker Compose for iSage |
 | `host/isage-release` | `/usr/local/sbin/isage-release`: activate an uploaded release |
 | `host/isage-check` | `/usr/local/sbin/isage-check`: isolation checks, read-only |
+| `backup/` | `/srv/isage.org/deploy/backup/`: image with the encryption and upload tools |
+| `host/isage-backup`, `host/isage-restore-test` | `/usr/local/sbin/`: off-server backup, and proof that it can be restored |
+| `host/cron-isage-backup` | `/etc/cron.d/isage-backup` |
 | `host/isage-receive` | `/usr/local/sbin/isage-receive`: entry point for automatic deploys |
 | `host/nginx-staging.isage.org.conf` | `/etc/nginx/sites-available/staging.isage.org` |
 | `host/logrotate-isage-nginx` | `/etc/logrotate.d/isage-nginx` |
@@ -59,6 +62,8 @@ sudo isage-release <release that matches the backup>
 ```
 
 Tables added after the backup stay in place. If the next deploy then fails because a table already exists, remove that table first.
+
+**Off-server backups** are set up with `docs/DEPLOYMENT_SHARED_VM.md` section 5. By hand: `sudo isage-backup full`. Results: `journalctl -t isage-backup`.
 
 ## Automatic deploys
 

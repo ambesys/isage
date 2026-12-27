@@ -33,7 +33,7 @@ services:
     secrets: [mysql_root, mysql_isage]
     volumes:
       - { type: bind, source: /srv/isage.org/mysql/data, target: /var/lib/mysql, bind: { create_host_path: false } }
-    command: --innodb-buffer-pool-size=512M --max-connections=60 --binlog-expire-logs-seconds=259200 --slow-query-log=1 --long-query-time=1
+    command: --innodb-buffer-pool-size=512M --max-connections=60 --binlog-expire-logs-seconds=259200 --slow-query-log=1 --slow-query-log-file=isage-slow.log --long-query-time=1
     healthcheck:
       test: ["CMD-SHELL", "MYSQL_PWD=$$(cat /run/secrets/mysql_isage) mysql -h 127.0.0.1 -uisage isage -e 'select 1'"]
       interval: 10s
@@ -92,8 +92,28 @@ services:
       - { type: bind, source: /srv/isage.org/deploy/nginx/nginx.conf, target: /etc/nginx/isage.conf, read_only: true, bind: { create_host_path: false } }
     profiles: [released]
 
+  # Started only by isage-backup and isage-restore-test.
+  backup:
+    <<: *common
+    restart: "no"
+    image: isage-backup
+    build: ./backup
+    user: "${ISAGE_UID}:${ISAGE_GID}"
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: ["/tmp:mode=1777,size=16m"]
+    networks: [offsite]
+    mem_limit: 256m
+    cpus: 0.5
+    environment: { RCLONE_CONFIG: /run/rclone.conf }
+    volumes:
+      - { type: bind, source: /srv/isage.org/backups/outgoing, target: /outgoing, bind: { create_host_path: false } }
+      - { type: bind, source: /srv/isage.org/deploy/secrets/rclone.conf, target: /run/rclone.conf, read_only: true, bind: { create_host_path: false } }
+    profiles: [backup]
+
 networks:
   data: { internal: true }
+  offsite: {}
   web: { ipam: { config: [{ subnet: 172.30.81.0/24, gateway: 172.30.81.1 }] } }
 
 secrets:

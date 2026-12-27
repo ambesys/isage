@@ -168,6 +168,12 @@ Built in this order. The numbers are those of the list the owner approved.
 | 8th | 6 Statistics | A simple staff dashboard | |
 | 9th | 8 Final checks | Security review, load test, full tests; reports, moderation, account deletion and data export confirmed complete, or they block the launch; production setup | |
 
+## Backups and server (launch hardening story 7)
+
+- **In the app:** `server:check` every 15 minutes, with a daily notice to staff who hold `system.health`, and a "Server" panel on the admin dashboard. Disk alert at 80%.
+- **For the server, not installed yet:** `isage-backup` (hourly and nightly, encrypted, off the server) and `isage-restore-test`. Steps: `DEPLOYMENT_SHARED_VM.md` section 5.
+- **Needs the owner:** a bucket, its access key, the encryption key pair, and the 50 GB volume.
+
 ## Brand images (owner, 2026-12-26)
 
 - **Built in:** `public/brand/` holds the symbol, its white version, icons, the sharing image and the gold and navy certificate seal. They are listed in `config/platform.php` and used until something is uploaded in Admin → Settings & branding.

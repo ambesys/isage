@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Proves that the newest off-server backup can be restored. Usage: isage-restore-test
+# Asks for the private age key, which is never stored on the server's disk.
+# Restores into a temporary MySQL without a network. The live database is only read.
+set -euo pipefail
+umask 077
+B=/srv/isage.org/backups
+OUT=$B/outgoing
+CONF=/srv/isage.org/deploy/secrets/backup.conf
+STORAGE=/var/www/isage.org/shared/storage/app
+NAME=isage-restore-test
+DEST=$(sed -n 's/^DEST=//p' "$CONF"); [ -n "$DEST" ] || { echo "DEST is missing in $CONF"; exit 1; }
+
+W=$(mktemp -d "$B/.work.XXXXXX")
+trap 'docker rm -fv "$NAME" > /dev/null 2>&1 || true; rm -rf -- "$W"' EXIT
+printf 'Paste the private age key (AGE-SECRET-KEY-...), it is not shown: ' >&2
+IFS= read -rs KEY; echo >&2
+case "$KEY" in AGE-SECRET-KEY-*) ;; *) echo "that is not a private age key"; exit 1;; esac
+
+newest() { isage-dc run --rm -T --no-deps backup rclone lsf --files-only "$DEST/$1" < /dev/null | sort | tail -n 1; }
+# The key goes in through standard input and lives in the container's memory only.
+fetch() {
+  printf '%s\n' "$KEY" | isage-dc run --rm -T --no-deps backup sh -c '
+    set -eo pipefail; umask 077; cat > /tmp/key
+    rclone cat "$1" | age -d -i /tmp/key' fetch "$DEST/$1"
+}
+
+db=$(newest db-full); files=$(newest files)
+[ -n "$db" ] && [ -n "$files" ] || { echo "FAIL  no full backup found"; exit 1; }
+echo "Database: $db"; echo "Files:    $files"
+fetch "db-full/$db" | gzip -dc > "$W/db.sql"
+grep -q '^-- Dump completed' "$W/db.sql" || { echo "FAIL  the database copy is incomplete"; exit 1; }
+fetch "files/$files" > "$W/files.tgz"
+
+docker rm -fv "$NAME" > /dev/null 2>&1 || true
+docker run -d --name "$NAME" --network none --memory 1g --cpus 1 -e MYSQL_ALLOW_EMPTY_PASSWORD=1 -e MYSQL_DATABASE=isage mysql:8.4 > /dev/null
+# The image first runs a temporary server that is not reachable over TCP.
+for i in $(seq 1 60); do docker exec "$NAME" mysql -h127.0.0.1 -uroot -e 'select 1' isage > /dev/null 2>&1 && break; sleep 2; done
+docker exec -i "$NAME" mysql -h127.0.0.1 -uroot isage < "$W/db.sql"
+
+fails=0
+old() { docker exec "$NAME" mysql -h127.0.0.1 -uroot -N isage -e "$1" < /dev/null; }
+live() { isage-dc exec -T mysql sh -c 'MYSQL_PWD=$(cat /run/secrets/mysql_isage) exec mysql -h127.0.0.1 -uisage -N isage -e "$1"' q "$1" < /dev/null; }
+tables="select count(*) from information_schema.tables where table_schema='isage'"
+echo; printf '%-28s %10s %10s\n' "" "backup" "live"
+printf '%-28s %10s %10s\n' tables "$(old "$tables")" "$(live "$tables")"
+for t in users memberships membership_certificates organizations audit_logs migrations; do
+  a=$(old "select count(*) from $t" || echo missing); b=$(live "select count(*) from $t")
+  printf '%-28s %10s %10s\n' "$t" "$a" "$b"
+  if [ "$a" = missing ] || { [ "$a" = 0 ] && [ "$b" != 0 ]; }; then echo "FAIL  $t was not restored"; fails=$((fails+1)); fi
+done
+
+mkdir "$W/files"; tar -C "$W/files" --no-same-owner -xzf "$W/files.tgz"
+same=0; different=0
+while IFS= read -r -d '' f; do
+  p=${f#"$W/files/"}
+  [ -f "$STORAGE/$p" ] || continue                 # deleted since the backup
+  if cmp -s "$f" "$STORAGE/$p"; then same=$((same+1)); else different=$((different+1)); fi
+done < <(find "$W/files" -type f -print0)
+echo; echo "Files that match the live ones: $same. Changed since the backup: $different."
+[ "$same" -gt 0 ] || { echo "FAIL  no restored file matches a live one"; fails=$((fails+1)); }
+echo; [ "$fails" -eq 0 ] && echo "The backup can be restored. Normal differences: rows added or removed since the backup." || { echo "$fails check(s) failed."; exit 1; }

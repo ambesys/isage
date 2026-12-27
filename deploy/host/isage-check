@@ -29,7 +29,7 @@ yes "/.env is refused" test "$(in_code /.env)" = 403
 yes "/.git/config is refused" test "$(in_code /.git/config)" = 403
 no  "no .env through a parent path" sh -c "curl -s --path-as-is -H 'Host: $H' http://127.0.0.1:8081/../.env | grep APP_KEY"
 no  "main Nginx has no iSage file path" grep -q "$I" /etc/nginx/sites-enabled/$H
-no  "iSage scripts never name IORO's folder" grep -rl "/var/www/ioro" /usr/local/sbin/isage-release /usr/local/sbin/isage-dc $D/compose.yml $D/setup.sh
+no  "iSage scripts never name IORO's folder" grep -rl "/var/www/ioro" /usr/local/sbin/isage-release /usr/local/sbin/isage-dc /usr/local/sbin/isage-backup /usr/local/sbin/isage-restore-test $D/compose.yml $D/setup.sh
 no  "isage cannot read IORO's .env" sudo -u isage cat /var/www/ioro/.env
 no  "isage cannot enter IORO's folder" sudo -u isage ls /var/www/ioro
 no  "internal web server logs no visitor addresses" sh -c "docker logs isage-web-1 2>&1 | grep 'client: '"

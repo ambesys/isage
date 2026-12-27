@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Off-server backup of iSage. Usage: isage-backup [full]
+#   isage-backup       the database, without lists that can be downloaded or rebuilt (hourly)
+#   isage-backup full  the whole database and the members' files (nightly)
+# Everything is encrypted before it leaves the server, with a key that is not on the server.
+# Reads and writes iSage's own folders only.
+set -euo pipefail
+umask 077
+KIND=${1:-hourly}
+case "$KIND" in hourly|full) ;; *) echo "usage: isage-backup [full]"; exit 2;; esac
+
+B=/srv/isage.org/backups
+OUT=$B/outgoing
+STORAGE=/var/www/isage.org/shared/storage/app
+STATUS=$STORAGE/backup-status
+CONF=/srv/isage.org/deploy/secrets/backup.conf     # DEST=remote:bucket and RECIPIENT=age1...
+REBUILDABLE="ror_records ror_records_staging ror_records_previous ror_records_swap crossref_journals crossref_journals_staging search_documents search_facets"
+
+# One at a time. A backup that is still running is not a failure.
+exec 9> "$B/.backup.lock"
+flock -n 9 || { echo "another backup is still running"; exit 0; }
+
+DEST=$(sed -n 's/^DEST=//p' "$CONF"); RECIPIENT=$(sed -n 's/^RECIPIENT=//p' "$CONF")
+[ -n "$DEST" ] || { echo "DEST is missing in $CONF"; exit 1; }
+case "$RECIPIENT" in age1*) ;; *) echo "RECIPIENT must be a public age key (age1...)"; exit 1;; esac
+
+T=$(date -u +%Y%m%dT%H%M%SZ)
+W=$(mktemp -d "$B/.work.XXXXXX")
+trap 'rm -rf -- "$W"; rm -f -- "$OUT"/*' EXIT
+
+tool() { isage-dc run --rm -T --no-deps backup "$@"; }
+dump() {
+  isage-dc exec -T mysql sh -c 'MYSQL_PWD=$(cat /run/secrets/mysql_isage) exec mysqldump -h127.0.0.1 -uisage --single-transaction --no-tablespaces "$@" isage' dump "$@" < /dev/null
+}
+# send <file> <folder>: encrypt, upload, and make sure that the copy has the right size.
+send() {
+  local name=${1##*/}.age
+  tool age -r "$RECIPIENT" -o "/outgoing/$name" < "$1"
+  tool rclone copyto --immutable "/outgoing/$name" "$DEST/$2/$name" < /dev/null
+  tool rclone check --one-way --size-only --include "/$name" /outgoing "$DEST/$2" < /dev/null
+  rm -f -- "$OUT/$name"
+}
+# The time is written as the iSage user, inside iSage's own folder.
+done_with() { sudo -u isage mkdir -p "$STATUS"; date -u +%Y-%m-%dT%H:%M:%SZ | sudo -u isage tee "$STATUS/$1" > /dev/null; }
+
+DB="$W/db-$KIND-$T.sql"
+if [ "$KIND" = full ]; then
+  dump > "$DB"; parts=1
+else
+  skip=(); for t in $REBUILDABLE; do skip+=("--ignore-table=isage.$t"); done
+  { dump --no-data --skip-triggers; dump --no-create-info "${skip[@]}"; } > "$DB"; parts=2
+fi
+[ "$(grep -c '^-- Dump completed' "$DB")" = "$parts" ] || { echo "the database dump is incomplete; nothing was uploaded"; exit 1; }
+gzip "$DB"
+send "$DB.gz" "db-$KIND"
+done_with database
+
+if [ "$KIND" = full ]; then
+  tar -C "$STORAGE" -czf "$W/files-$T.tgz" public private_documents
+  send "$W/files-$T.tgz" files
+  done_with files
+  # The slow query log has no size limit of its own.
+  isage-dc exec -T mysql sh -c 'for f in /var/lib/mysql/*slow.log; do [ ! -f "$f" ] || [ "$(stat -c %s "$f")" -lt 20000000 ] || : > "$f"; done' < /dev/null
+fi
+echo "Backup finished: $KIND $T"

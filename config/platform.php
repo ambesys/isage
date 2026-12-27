@@ -28,6 +28,16 @@ return [
     // Copy of the brand name for the 500 and 503 pages, which cannot use the database.
     'offline_brand_file' => storage_path('framework/brand-name.txt'),
 
+    // Server checks (server:check and the admin dashboard). In the container, "/" is the server's own disk.
+    'server' => [
+        'disks' => ['Site disk' => storage_path(), 'Server disk' => '/'],
+        'disk_alert_percent' => 80,
+        // Turn on once the server's backup script runs. The script writes the times below.
+        'backups_expected' => (bool) env('BACKUPS_EXPECTED', false),
+        'backup_status_path' => storage_path('app/backup-status'),
+        'backup_max_hours' => ['database' => 3, 'files' => 26],
+    ],
+
     // Built-in brand images (in public/), used until others are uploaded in Admin → Settings & branding.
     'brand_files' => [
         'logo_light' => 'brand/symbol.svg',

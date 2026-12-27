@@ -2,9 +2,11 @@
 
 namespace Modules\Admin\Http\Controllers;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Admin\Services\ServerHealth;
 use Modules\Identity\Models\User;
 use Modules\Moderation\Models\ModerationCase;
 use Modules\Networking\Models\CollaborationRequest;
@@ -19,7 +21,7 @@ use Modules\Publications\Models\PublicationReport;
  */
 class DashboardController
 {
-    public function __invoke(): Response
+    public function __invoke(Request $request, ServerHealth $health): Response
     {
         $byGroup = DB::table('user_academic_roles')
             ->join('academic_roles', 'academic_roles.id', '=', 'user_academic_roles.academic_role_id')
@@ -42,6 +44,7 @@ class DashboardController
                 'moderation_open' => ModerationCase::query()->where('status', 'open')->orWhereHas('appeal', fn ($q) => $q->where('status', 'open'))->count(),
                 'support_open' => SupportTicket::query()->where('status', 'open')->count(),
             ],
+            'server' => $request->user()?->can('system.health') ? $health->checks() : null,
             'byRoleGroup' => $byGroup,
             'recentAudit' => AuditLog::query()->latest('id')->limit(10)->get(['action', 'actor_type', 'created_at'])
                 ->map(fn (AuditLog $a) => ['action' => $a->action, 'actor' => $a->actor_type, 'at' => $a->created_at->diffForHumans()]),
