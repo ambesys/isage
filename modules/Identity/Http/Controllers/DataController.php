@@ -81,6 +81,6 @@ class DataController
     {
         $deletion->cancel($request->user());
 
-        return back()->with('success', 'Deletion cancelled. Your account is active again.');
+        return back()->with('success', $request->user()->fresh()?->isActive() ? 'Deletion cancelled. Your account is active again.' : 'Deletion cancelled. Your account is still suspended.');
     }
 }

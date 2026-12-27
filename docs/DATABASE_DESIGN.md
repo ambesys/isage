@@ -615,7 +615,7 @@ sitemap_generations      ulid, started_at, finished_at, status, files json, url_
 seo_audits               run_at, check, entity_type, entity_id?, url, severity, message   (dashboard source)
 support_tickets          ulid, user_id?, email_enc?, subject, body, category, status, assigned_to?, timestamps
 data_export_requests     ulid, user_id, status, file_path?, expires_at?, timestamps
-account_deletion_requests ulid, user_id, reason?, status (requested|cooling_off|processing|completed|cancelled), scheduled_for, completed_at?
+account_deletion_requests ulid, user_id, reason?, status (requested|cooling_off|processing|completed|cancelled), status_before (the account returns to it when cancelled), scheduled_for, completed_at?
 email_domain_blocklist   domain UQ, kind (freemail|disposable)
 reserved_slugs           slug UQ, reason
 countries / languages    ISO reference tables (code PK, name)
