@@ -117,7 +117,7 @@ sudo install -d -o root -g root -m 755 /etc/ssl/isage-live
 sudo install -o root -g root -m 600 /dev/null /etc/ssl/isage-live/origin.key
 sudo install -o root -g root -m 644 /dev/null /etc/ssl/isage-live/origin.pem
 sudo nano /etc/ssl/isage-live/origin.pem; sudo nano /etc/ssl/isage-live/origin.key
-sudo install -d -o www-data -g adm -m 750 /var/log/nginx/isage-live
+sudo install -d -o root -g adm -m 751 /var/log/nginx/isage-live
 sudo install -o root -g root -m 644 host/logrotate-isage-nginx /etc/logrotate.d/isage-nginx
 sudo install -o root -g root -m 644 host/nginx-isage.org.conf /etc/nginx/sites-available/isage.org
 sudo ln -s /etc/nginx/sites-available/isage.org /etc/nginx/sites-enabled/isage.org
