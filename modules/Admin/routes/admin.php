@@ -9,6 +9,7 @@ use Modules\Admin\Http\Controllers\DashboardController;
 use Modules\Admin\Http\Controllers\EmailDomainsController;
 use Modules\Admin\Http\Controllers\EmailTemplatesController;
 use Modules\Admin\Http\Controllers\IdentifiersController;
+use Modules\Admin\Http\Controllers\LeadsController;
 use Modules\Admin\Http\Controllers\MembersController;
 use Modules\Admin\Http\Controllers\MembershipsController;
 use Modules\Admin\Http\Controllers\MergeOrganizationsController;
@@ -78,6 +79,15 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
         Route::post('/{case}/decide', [ModerationController::class, 'decide'])->middleware('can:moderation.act')->name('decide');
         Route::post('/{case}/lift', [ModerationController::class, 'lift'])->middleware('can:moderation.act')->name('lift');
         Route::post('/{case}/appeal', [ModerationController::class, 'appeal'])->middleware('can:moderation.decide_appeals')->name('appeal');
+    });
+
+    // No role holds leads.manage, so only Super Administrators get in.
+    Route::middleware('can:leads.manage')->prefix('/leads')->name('leads.')->group(function () {
+        Route::get('/', [LeadsController::class, 'index'])->name('index');
+        Route::get('/import', [LeadsController::class, 'create'])->name('import');
+        Route::post('/import', [LeadsController::class, 'store'])->middleware('throttle:20,1')->name('import.store');
+        Route::delete('/imports/{import}', [LeadsController::class, 'undo'])->name('import.undo');
+        Route::post('/remove', [LeadsController::class, 'remove'])->name('remove');
     });
 
     Route::get('/organizations', [OrganizationsController::class, 'index'])->middleware('can:organizations.manage')->name('organizations.index');

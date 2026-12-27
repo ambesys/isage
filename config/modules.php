@@ -3,6 +3,7 @@
 use Modules\Admin\AdminServiceProvider;
 use Modules\Identity\IdentityServiceProvider;
 use Modules\Integrations\IntegrationsServiceProvider;
+use Modules\Leads\LeadsServiceProvider;
 use Modules\Membership\MembershipServiceProvider;
 use Modules\Moderation\ModerationServiceProvider;
 use Modules\Networking\NetworkingServiceProvider;
@@ -39,6 +40,7 @@ return [
         MembershipServiceProvider::class,
         SearchServiceProvider::class,
         VerificationServiceProvider::class,
+        LeadsServiceProvider::class,
         AdminServiceProvider::class,
     ],
 ];
