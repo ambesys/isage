@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Identity\Actions\GoogleSignIn;
+use Modules\Identity\Contracts\SignInMethod;
 use Modules\Identity\Events\PasswordChanged;
 use Modules\Identity\Google\GoogleClient;
 use Modules\Identity\Models\UserConsent;
@@ -25,7 +26,10 @@ class SettingsController
                 'confirmed' => $user->hasConfirmedTwoFactor(),
                 'required' => $user->can('admin.access'),
             ],
-            'google' => ['enabled' => $google->isEnabled(), 'connected_at' => $googleSignIn->accountOf($user)?->created_at->isoFormat('D MMMM YYYY')],
+            'methods' => [
+                'google' => ['enabled' => $google->isEnabled(), 'connected_at' => $googleSignIn->accountOf($user)?->created_at->isoFormat('D MMMM YYYY')],
+                ...collect(app()->tagged('sign-in-methods'))->mapWithKeys(fn (SignInMethod $method) => [$method->key() => $method->status($user)]),
+            ],
             'status' => session('status'),
             'csrf' => csrf_token(),
         ]);

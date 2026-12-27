@@ -75,7 +75,7 @@ class OrcidController
             return $this->back('error', $e->getMessage());
         }
 
-        return $this->back('success', 'Your ORCID iD is connected.');
+        return $this->back('success', 'Your ORCID iD is connected. It is on your profile, and you can now sign in with it.');
     }
 
     /** Works while ORCID is off, so nobody is stuck with a connection. */
@@ -89,6 +89,6 @@ class OrcidController
 
     private function back(string $kind, string $message): RedirectResponse
     {
-        return (auth()->check() ? redirect()->route('app.profile.section', 'links') : redirect()->route('login'))->with($kind, $message);
+        return (auth()->check() ? redirect()->route('app.settings.security') : redirect()->route('login'))->with($kind, $message);
     }
 }

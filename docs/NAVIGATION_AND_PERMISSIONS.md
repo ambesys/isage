@@ -63,7 +63,7 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 /app/verification            My claims: status per claim, submit new, respond to "more info"
 /app/publications            List · Add manually (/manual) · Import by DOI · Suggestions to confirm · Claims · Corrections
 /login/google                Sign in or sign up with Google (when enabled; also `/login/google/callback`, and connected under /app/settings/security)
-/app/profile/links           External profile links, and ORCID (when enabled; also `/login/orcid` for visitors)
+/app/profile/links           External profile links. ORCID is connected under /app/settings/security (when enabled; also `/login/orcid` for visitors)
 /app/network                 My network, opens the connections (built)
 /app/network/connections     Requests to answer, connections, requests sent (built)
 /app/network/following       Following members and organizations, followers (built)

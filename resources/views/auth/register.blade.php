@@ -20,7 +20,7 @@
         <div class="mb-8 rounded-md border border-line bg-paper-alt p-4 text-sm">
             <p class="font-semibold">Your ORCID iD is confirmed: <span class="font-mono">{{ $provenOrcid }}</span></p>
             <p class="mt-1">No account here uses it yet. Fill in this form, and we connect it to your new account. It is then shown on your public profile, and you can hide or remove it at any time.</p>
-            <p class="mt-1">Already a member? <a href="{{ route('login') }}" class="text-brand underline">Sign in with your e-mail address</a>, then connect ORCID under Profile → Identifiers.</p>
+            <p class="mt-1">Already a member? <a href="{{ route('login') }}" class="text-brand underline">Sign in with your e-mail address</a>, then connect ORCID under Settings → Security.</p>
         </div>
     @elseif ($orcid)
         <div class="mb-8 border-b border-line pb-6">
