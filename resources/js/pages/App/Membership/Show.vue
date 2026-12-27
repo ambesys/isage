@@ -6,20 +6,21 @@ import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
 const props = defineProps({ membership: Object, manage: Boolean, organization: Object, shareUrl: String });
-const m = props.membership;
+const m = computed(() => props.membership);
 const page = usePage();
 const idLabel = computed(() => `${page.props.platform.settings.brand.short_name} ID`);
 const form = useForm({
-    public_name_on_verify: m?.public_name_on_verify ?? false,
-    certificate_name_latin: m?.certificate_name_latin ?? '',
+    public_name_on_verify: m.value?.public_name_on_verify ?? false,
+    certificate_name_latin: m.value?.certificate_name_latin ?? '',
 });
 const regen = useForm({});
-const save = () => form.put(`/app/membership/${m.ulid}`, { preserveScroll: true });
-const rebuild = () => regen.post(`/app/membership/${m.ulid}/rebuild`, { preserveScroll: true });
+const limitReached = computed(() => props.membership?.regenerations_left === 0);
+const save = () => form.put(`/app/membership/${m.value.ulid}`, { preserveScroll: true });
+const rebuild = () => regen.post(`/app/membership/${m.value.ulid}/rebuild`, { preserveScroll: true });
 const replace = () => {
-    if (confirm('Replace this certificate? Every copy you have shared will show "replaced".')) regen.post(`/app/membership/${m.ulid}/replace`, { preserveScroll: true });
+    if (confirm('Replace this certificate with a new ID?\n\nThe link and QR code on every copy of the old certificate will show "replaced". You cannot undo this. You will need to download and share the new certificate.')) regen.post(`/app/membership/${m.value.ulid}/replace`, { preserveScroll: true });
 };
-const share = () => router.post(`/app/membership/certificates/${m.certificate.ulid}/share`, {}, { preserveScroll: true });
+const share = () => router.post(`/app/membership/certificates/${m.value.certificate.ulid}/share`, {}, { preserveScroll: true });
 const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-bad', closed: 'text-bad border-bad' })[s] ?? 'text-warn border-warn';
 </script>
 
@@ -51,7 +52,6 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
                 </p>
                 <template v-if="m.certificate">
                     <p class="text-sm text-ink-muted">Certificate ID <span class="font-mono">{{ m.certificate.public_id }}</span>, issued {{ m.certificate.issued_at }} to <strong>{{ m.certificate.name }}</strong>.</p>
-                    <p v-if="m.certificate.outdated" class="text-sm text-warn">A newer certificate design is available. Rebuild your certificate below to use it.</p>
                     <div class="flex flex-wrap gap-2">
                         <a v-if="m.certificate.ready" :href="`/app/membership/certificates/${m.certificate.ulid}/download`" class="btn-primary">Download PDF</a>
                         <span v-else class="text-sm text-ink-muted">The PDF is being generated. Refresh in a minute.</span>
@@ -60,14 +60,17 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
                     <p v-if="shareUrl" class="break-all rounded-md bg-paper-alt p-3 font-mono text-xs">{{ shareUrl }}</p>
                 </template>
                 <p v-else-if="m.status === 'active' && !m.needs_printable_name" class="text-sm text-ink-muted">Your certificate is being prepared.</p>
-                <div v-if="manage && m.status === 'active'" class="border-t border-line pt-3">
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" class="btn-secondary" :disabled="regen.processing || m.regenerations_left === 0" @click="rebuild">Rebuild</button>
-                        <button v-if="m.certificate" type="button" class="btn-secondary" :disabled="regen.processing || m.regenerations_left === 0" @click="replace">Replace</button>
-                    </div>
-                    <p class="mt-2 text-xs text-ink-subtle"><strong>Rebuild</strong> updates the name and design; the ID, issue date and QR code stay the same. <strong>Replace</strong> gives you a new ID and cancels every copy of the old certificate. {{ m.regenerations_left }} left in the current 30-day period.</p>
-                    <p v-if="regen.errors.certificate" class="text-sm text-bad">{{ regen.errors.certificate }}</p>
+                <div v-if="manage && m.can_update_certificate" class="space-y-2 border-t border-line pt-3">
+                    <p class="text-sm">{{ m.certificate ? 'Your name or the certificate design has changed since this certificate was made. Its ID, issue date and QR code will stay the same.' : 'Is it taking longer than a few minutes?' }}</p>
+                    <button type="button" class="btn-secondary" :disabled="regen.processing || limitReached" @click="rebuild">{{ m.certificate ? 'Update my certificate' : 'Prepare it again' }}</button>
                 </div>
+                <div v-if="manage && m.status === 'active' && m.certificate" class="border-t border-line pt-3 text-sm text-ink-muted">
+                    <p>Shared a copy you want to cancel?
+                        <button type="button" class="text-brand underline disabled:cursor-not-allowed disabled:text-ink-subtle disabled:no-underline" :disabled="regen.processing || limitReached" @click="replace">Replace with a new ID</button>
+                    </p>
+                </div>
+                <p v-if="manage && m.status === 'active' && limitReached && (m.certificate || m.can_update_certificate)" class="text-xs text-ink-subtle">You have used all your certificate updates and replacements for this 30-day period.</p>
+                <p v-if="regen.errors.certificate" role="alert" class="text-sm text-bad">{{ regen.errors.certificate }}</p>
             </section>
 
             <section v-if="manage" class="card" aria-labelledby="set-h">
