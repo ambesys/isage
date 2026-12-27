@@ -47,6 +47,9 @@ if id "$OU" >/dev/null 2>&1; then
   fi
 fi
 no  "internal web server logs no visitor addresses" sh -c "docker logs $P-web-1 2>&1 | grep 'client: '"
+yes "main Nginx can open new log files after rotation" sudo -u www-data test -x "/var/log/nginx/$P"
+# Pages are cut off, with status 200, when Nginx's workers cannot write large answers here.
+no  "main Nginx can use its folders for large files" sh -c "stat -c %U /var/lib/nginx/body /var/lib/nginx/fastcgi /var/lib/nginx/proxy /var/lib/nginx/scgi /var/lib/nginx/uwsgi 2>&1 | grep -vx www-data"
 yes "php is still 8.3 for IORO" sh -c "php -v | grep -q '^PHP 8.3'"
 yes "ioro.org answers" curl -fsS -o /dev/null https://ioro.org
 yes "iSage answers inside the server" test "$(in_code /up)" = 200
