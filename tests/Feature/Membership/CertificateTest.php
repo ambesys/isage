@@ -173,12 +173,13 @@ it('waits for a Latin-script name before printing names the PDF engine cannot sh
     expect(MembershipCertificate::query()->sole()->name_on_certificate)->toBe('Aditi Sharma');
 });
 
-it('lets only the owner download the certificate', function () {
+it('shows the certificate in the browser, to its owner only', function () {
     $user = issuedMember();
     $certificate = membershipOf($user)->currentCertificate()->firstOrFail();
     $url = "/app/membership/certificates/{$certificate->ulid}/download";
 
-    $this->actingAs($user)->get($url)->assertOk()->assertHeader('content-type', 'application/pdf');
+    $shown = $this->actingAs($user)->get($url)->assertOk()->assertHeader('content-type', 'application/pdf');
+    expect($shown->headers->get('content-disposition'))->toStartWith('inline')->toContain('.pdf');
     $this->actingAs(member())->get($url)->assertNotFound();
     auth()->logout();
     $this->get($url)->assertRedirect('/login');
@@ -202,7 +203,8 @@ it('creates a 7-day signed share link that stops working when the certificate is
     $url = session('share_url');
     auth()->logout();
 
-    $this->get($url)->assertOk()->assertHeader('content-type', 'application/pdf');
+    $shared = $this->get($url)->assertOk()->assertHeader('content-type', 'application/pdf');
+    expect($shared->headers->get('content-disposition'))->toStartWith('inline');
     $this->get("/certificates/{$certificate->public_id}/shared")->assertForbidden(); // unsigned
 
     $this->travel(8)->days();

@@ -32,8 +32,8 @@ class MembershipNotifier
         $this->send($membership, new PlatformNotice(
             'certificate_ready',
             'Your membership certificate is ready',
-            ['Certificate '.$certificate->displayId().' for '.id_label().' '.$membership->displayId().' can now be downloaded.'],
-            'Download certificate',
+            ['Certificate '.$certificate->displayId().' for '.id_label().' '.$membership->displayId().' is ready to view, save or print.'],
+            'View certificate',
             $this->membershipUrl($membership),
         ));
     }
