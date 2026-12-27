@@ -536,7 +536,7 @@ Amended 2026-12-24. Replaces prefixed, sequential membership numbers.
 - At least 2 letters and 2 digits. Candidates containing offensive words are discarded.
 - No prefix, category or year. Type, category and membership level are fields and never change the ID.
 - The category follows the member's primary role or the organization's type. Changes go in the audit log. Certificates keep the category printed at issue.
-- Label: "iSage ID" for people and organizations (the short name comes from the brand settings), "Certificate ID" for certificates.
+- Label: "iSage ID" for people and organizations (the short name comes from the brand settings), "Verification code" for certificates (until 2026-12-27: "Certificate ID").
 - ROR, ISSN, ORCID and DOI identifiers are stored alongside and never replaced.
 - Profiles are shared by username address (`/profile/{username}`). The iSage ID is for verification.
 
@@ -574,7 +574,7 @@ Certificate contents:
 - Current status.
 - Verification URL.
 - QR code.
-- Certificate ID.
+- Verification code (the public ID of the certificate).
 - Signature line: typed name and title from Admin → Settings, never an image. No line until a name is set.
 
 Generate PDF certificates.
@@ -584,10 +584,10 @@ Certificate should have a professional, minimalist academic design.
 Design rules (owner, 2026-12-27):
 
 - Always one page. Logo and brand name centred at the top, the tagline in gold below. QR code and details at the bottom left, seal in the centre, signature line on the right. Without a signatory the seal takes the place of the signature. Plain navy band with a thick gold line inside it, 9 mm from the edge of the page so that home printers cut nothing off, and a watermark too pale to compete with the text.
-- Wording: "This is to certify that" in small gold capitals, the name, then "is a registered member of {brand} in the category shown below."
+- Wording: "This is to certify that" in small gold capitals, the name, then "is a registered member of {brand} in the category of {category}, and part of its worldwide community of scholars." on two lines, with the category in medium weight.
 - Short names are about three times the size of the text. Long names shrink, then use two lines, never more, and never below 11 pt. A name that still does not fit ends with "…"; the verification page shows it in full.
 - The plain name only. Titles and degrees (Dr., Prof., PhD) are left out, because no title is verified today. Names of organizations are never changed.
-- The sentence does not repeat the name, ID, category or date.
+- Nothing is said twice: the category is only in the sentence, and the ID, date and code are only beside the QR code.
 - The disclaimer is never smaller than 7 pt.
 - Names in scripts the PDF engine cannot draw (Chinese, Arabic, Devanagari and others) are printed in the Latin version the member gives.
 
@@ -596,7 +596,7 @@ Support configurable templates.
 Two actions (2026-12-24, wording changed 2026-12-26):
 
 - **PDFs open in a new window:** certificates, shared certificates and template previews are shown in the browser, never forced as a download. Evidence PDFs stay in the reviewer's panel, because their confidential mark exists only there.
-- **Always the latest:** opening a certificate or opening its share link gives the current name, design, logo and colours. If any of them changed, a new PDF is made first. The certificate ID, issue date and printed category stay, so existing QR codes keep working. There is no button for it.
+- **Always the latest:** opening a certificate or opening its share link gives the current name, design, logo and colours. If any of them changed, a new PDF is made first. The verification code, issue date and printed category stay, so existing QR codes keep working. There is no button for it.
 - **Replace:** new certificate with a new ID, for cancelling copies already shared. Members see it as a small link, "Replace with a new ID". It asks first, and explains that old copies will show "replaced". The old ID then shows "replaced" only, without a link to the new one.
 
 ## 4.5 Certificate verification

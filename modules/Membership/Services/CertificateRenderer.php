@@ -101,10 +101,10 @@ class CertificateRenderer
             'name' => $certificate['name'],
             'idLabel' => id_label(),
             'memberId' => $memberId,
-            'category' => $certificate['category'],
             'issued' => $certificate['issued_at']->format('j F Y'),
             'certificateId' => PublicId::display($certificate['public_id']),
-            'body' => strtr($template->body_text, $replace),
+            // HTML: everything is escaped, and only the category gets a tag.
+            'body' => nl2br(strtr(e($template->body_text), ['{category}' => '<span class="category">'.e($certificate['category']).'</span>'] + array_map(e(...), $replace))),
             'disclaimer' => strtr($template->disclaimer_text, $replace),
         ];
     }

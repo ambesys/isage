@@ -51,7 +51,7 @@ it('renders the brand from the database, the QR SVG and the mandatory disclaimer
 
     $html = view('membership::certificate.pdf', [
         'brandName' => brand('name'), 'tagline' => 'A tagline', 'formalName' => '', 'website' => 'example.test', 'contact' => 'hello@example.test', 'art' => 'x', 'rule' => 'x', 'primary' => '#18284A', 'accent' => '#B8954A', 'goldText' => '#866a2e', 'signerName' => '', 'signerTitle' => '', 'logo' => null, 'seal' => null, 'name' => 'X', 'nameSize' => 26, 'nameLines' => ['X'], 'idLabel' => id_label(), 'memberId' => 'N',
-        'category' => 'C', 'issued' => 'today', 'certificateId' => $certificate->displayId(),
+        'issued' => 'today', 'certificateId' => $certificate->displayId(),
         'body' => 'b', 'disclaimer' => strtr(CertificateTemplate::activeFor(HolderType::Individual)->disclaimer_text, ['{brand}' => brand('name'), '{verify_url}' => 'u']),
         'qr' => 'data:image/svg+xml;base64,x',
     ])->render();
@@ -371,12 +371,12 @@ it('leaves titles out of a member\'s certificate, but never changes the name of 
     expect(CertificateName::forMembership($membership))->toBe('Dr. Example College');
 });
 
-it('says each fact once: the sentence repeats no name, ID, category or date', function () {
+it('says each fact once: the sentence has the category, the table has the ID, date and code', function () {
     [$data] = printedCertificate('Ada Lovelace');
 
-    expect(preg_replace('/\s+/', ' ', $data['body']))->toBe('is a registered member of '.brand('name').' in the category shown below.');
+    expect(preg_replace('/\s+/', ' ', $data['body']))->toBe('is a registered member of '.brand('name').' in the category of <span class="category">Independent researcher</span>,<br /> and part of its worldwide community of scholars.');
     $html = view('membership::certificate.pdf', $data)->render();
-    expect($html)->toContain('This is to certify that')->toContain('Certificate ID')->not->toContain('This is to confirm')
+    expect($html)->toContain('This is to certify that')->toContain('Verification code')->not->toContain('Certificate ID')->not->toContain('>Category<')
         ->and(substr_count($html, 'Ada Lovelace'))->toBe(1)
         ->and(substr_count($html, 'Independent researcher'))->toBe(1);
 });
@@ -420,4 +420,18 @@ it('keeps a white margin for home printers and a disclaimer of at least 7 pt on 
     [$data] = printedCertificate('Ada Lovelace');
     expect(preg_match('/\.disclaimer \{[^}]*font-size: ([\d.]+)pt/', view('membership::certificate.pdf', $data)->render(), $size))->toBe(1)
         ->and((float) $size[1])->toBeGreaterThanOrEqual(7.0);
+});
+
+it('escapes the wording, and prints the category in the medium weight', function () {
+    $template = CertificateTemplate::activeFor(HolderType::Individual);
+    $template->forceFill(['body_text' => '<b>x</b> member of {brand}, {category}'])->save();
+    settings()->set(['brand.name' => 'A & B']);
+    $data = [];
+    view()->composer('membership::certificate.pdf', function ($view) use (&$data) {
+        $data = $view->getData();
+    });
+    $pdf = app(CertificateRenderer::class)->render(membershipOf(issuedMember()), $template->fresh(), ['public_id' => '3GR0H7KTM54MZVPX', 'name' => 'X', 'category' => 'Publishing & <Review>', 'issued_at' => now()]);
+
+    expect($data['body'])->toBe('&lt;b&gt;x&lt;/b&gt; member of A &amp; B, <span class="category">Publishing &amp; &lt;Review&gt;</span>')
+        ->and($pdf)->toContain('SourceSerif4-Medium');
 });

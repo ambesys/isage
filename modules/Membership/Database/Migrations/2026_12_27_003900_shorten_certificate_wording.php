@@ -4,8 +4,8 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 
 /**
- * "This is to certify that" and the name are printed above the sentence. ID,
- * category and date are printed below it.
+ * "This is to certify that" and the name are printed above the sentence. ID and
+ * date are printed below it.
  * Wording that staff have changed stays as it is. Certificates are updated the
  * next time they are opened, with the same ID and issue date.
  */
@@ -14,11 +14,11 @@ return new class extends Migration
     private const WORDING = [
         'individual' => [
             "This is to confirm that {member_name} is a registered member of {brand}\nin the category {category}, with {id_label} {member_id}, issued on {issue_date}.",
-            'is a registered member of {brand} in the category shown below.',
+            "is a registered member of {brand} in the category of {category},\nand part of its worldwide community of scholars.",
         ],
         'organization' => [
             "This is to confirm that {member_name} is a registered organization member of {brand}\nin the category {category}, with {id_label} {member_id}, issued on {issue_date}.",
-            'is a registered organization member of {brand} in the category shown below.',
+            "is a registered organization member of {brand} in the category of {category},\nand part of its worldwide community of scholars.",
         ],
     ];
 

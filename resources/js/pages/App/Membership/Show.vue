@@ -51,7 +51,7 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
                     The name uses a writing system our PDF generator cannot print correctly. Add the name in Latin letters below and we will create the certificate. The verification page always shows the name as entered.
                 </p>
                 <template v-if="m.certificate">
-                    <p class="text-sm text-ink-muted">Certificate ID <span class="font-mono">{{ m.certificate.public_id }}</span>, issued {{ m.certificate.issued_at }} to <strong>{{ m.certificate.name }}</strong>.</p>
+                    <p class="text-sm text-ink-muted">Verification code <span class="font-mono">{{ m.certificate.public_id }}</span>, issued {{ m.certificate.issued_at }} to <strong>{{ m.certificate.name }}</strong>.</p>
                     <p class="text-sm text-ink-muted">It opens in a new window, where you can save or print it. This page and share links always give the latest version, with your current name. Titles such as Dr. or Prof. are not printed.</p>
                     <div class="flex flex-wrap gap-2">
                         <a :href="`/app/membership/certificates/${m.certificate.ulid}/download`" target="_blank" rel="noopener" class="btn-primary">Open certificate (PDF)<span class="sr-only">, opens in a new window</span></a>
@@ -78,7 +78,7 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
                 <form class="mt-4 max-w-form space-y-4" @submit.prevent="save">
                     <template v-if="!organization">
                         <Field v-model="form.public_name_on_verify" type="checkbox" label="Show my name on the public verification page" />
-                        <p class="-mt-3 text-sm text-ink-muted">Off by default. When off, people who look up your {{ idLabel }} only see that the membership is valid. People who scan the QR code or enter the ID of your certificate always see the name printed on it.</p>
+                        <p class="-mt-3 text-sm text-ink-muted">Off by default. When off, people who look up your {{ idLabel }} only see that the membership is valid. People who scan the QR code or enter its verification code always see the name printed on it.</p>
                     </template>
                     <Field v-model="form.certificate_name_latin" label="Name on certificate in Latin letters (optional)" :maxlength="200" :error="form.errors.certificate_name_latin || form.errors.certificate"
                         help="Only needed if the name uses a script such as Arabic, Devanagari, Chinese or Japanese. Your certificate shows it the next time it is opened." />
@@ -87,9 +87,9 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
             </section>
         </div>
         <template #aside>
-            <InfoCard title="Your two IDs">
+            <InfoCard title="Your ID and your code">
                 <p><strong class="text-ink">{{ idLabel }}:</strong> permanent. It identifies {{ organization ? 'the organization' : 'you' }} and never changes.</p>
-                <p><strong class="text-ink">Certificate ID:</strong> identifies one certificate. Its QR code opens the current status.</p>
+                <p><strong class="text-ink">Verification code:</strong> identifies one certificate, and changes only if you replace it with a new ID. Its QR code opens the current status.</p>
             </InfoCard>
             <InfoCard title="What it means"><p>Membership confirms registration only. It is not an academic qualification. <a href="/membership" class="text-brand underline">How membership works</a></p></InfoCard>
             <section v-if="m?.history.length" class="card" aria-labelledby="hist-h">

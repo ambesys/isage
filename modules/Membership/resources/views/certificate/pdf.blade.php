@@ -24,14 +24,15 @@
     .rule { height: 4mm; margin: 1.5mm 0 3mm; }
     .label { font-size: 10pt; letter-spacing: 2pt; text-transform: uppercase; color: {{ $goldText }}; }
     .name { font-size: {{ $nameSize }}pt; line-height: 0.85; margin: {{ count($nameLines) > 1 ? '3mm 0 4mm' : '4mm 0 5mm' }}; white-space: nowrap; color: #14171f; }
-    .body { margin: 0 14mm; font-size: 12.5pt; line-height: 1.0; }
+    .body { font-size: 12.5pt; line-height: 1.0; }
+    .category { font-family: "certificate medium", "DejaVu Serif", "DejaVu Sans", serif; }
     .qr { position: absolute; left: 22mm; top: 131mm; width: 26mm; text-align: center; font-size: 8pt; color: #4a4f5c; }
     .qr img { width: 26mm; height: 26mm; }
     /* Keeps at least four modules of empty space beside the QR code, so it scans. */
     .divider { position: absolute; left: 51.5mm; top: 129mm; height: 35mm; border-left: 0.75pt solid {{ $accent }}; }
-    table.meta { position: absolute; left: 55mm; top: 129.5mm; width: 62mm; border-collapse: collapse; font-size: 9.5pt; }
+    table.meta { position: absolute; left: 55mm; top: 132mm; width: 68mm; border-collapse: collapse; font-size: 9.5pt; }
     table.meta td { padding: 1.3mm 0; vertical-align: top; }
-    table.meta td.k { width: 23mm; color: #6a6455; }
+    table.meta td.k { width: 28.5mm; color: #6a6455; }
     table.meta strong { font-family: "certificate display", "DejaVu Serif", "DejaVu Sans", serif; }
     .seal { position: absolute; left: {{ $signerName === '' ? '214mm' : '131.5mm' }}; top: 129mm; width: 34mm; }
     .seal img { width: 34mm; height: auto; }
@@ -57,15 +58,14 @@
     <div class="rule"><img src="{{ $rule }}" alt="" style="width: 110mm; height: 4mm; margin: 0 auto;"></div>
     <div class="label">This is to certify that</div>
     <div class="name display">@foreach ($nameLines as $line){{ $line }}@if (! $loop->last)<br>@endif @endforeach</div>
-    <div class="body">{!! nl2br(e($body)) !!}</div>
+    <div class="body">{!! $body !!}</div>
 </div>
 <div class="qr"><img src="{{ $qr }}" alt="QR code linking to the verification page"><br>Scan to verify</div>
 <div class="divider"></div>
 <table class="meta">
     <tr><td class="k">{{ $idLabel }}</td><td><strong>{{ $memberId }}</strong></td></tr>
-    <tr><td class="k">Category</td><td>{{ $category }}</td></tr>
     <tr><td class="k">Issued</td><td>{{ $issued }}</td></tr>
-    <tr><td class="k">Certificate ID</td><td>{{ $certificateId }}</td></tr>
+    <tr><td class="k">Verification code</td><td>{{ $certificateId }}</td></tr>
 </table>
 @if ($seal)<div class="seal"><img src="{{ $seal }}" alt=""></div>@endif
 @if ($signerName !== '')
