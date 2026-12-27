@@ -24,7 +24,7 @@ class CertificateRenderer
 {
     private const FONTS = 'fonts/certificate';
 
-    public function __construct(private BrandImages $images, private CertificateArt $art) {}
+    public function __construct(private BrandImages $images, private CertificateArt $art, private CertificateNameFit $nameFit) {}
 
     /**
      * Canonical form: uppercase, no dashes. Works for people, organizations and credentials.
@@ -43,7 +43,11 @@ class CertificateRenderer
         $pdf = Pdf::setOption(['fontDir' => resource_path(self::FONTS), 'isRemoteEnabled' => false, 'isPhpEnabled' => false, 'isFontSubsettingEnabled' => true]);
         $pdf->getDomPDF()->getFontMetrics()->loadFontFamilies(); // reads our own fonts from the folder above
 
+        $fitted = $this->nameFit->fit($certificate['name'], $pdf->getDomPDF());
+
         return $pdf->loadView('membership::certificate.pdf', $this->printed($membership, $template, $certificate) + [
+            'nameSize' => $fitted['size'],
+            'nameLines' => $fitted['lines'],
             'qr' => $this->dataUri($this->qrSvg(self::verifyUrl($certificate['public_id']))),
             'art' => $this->dataUri($this->art->page((string) brand('primary_color'), (string) brand('accent_color'))),
             'rule' => $this->dataUri($this->art->rule((string) brand('accent_color'))),
@@ -58,7 +62,7 @@ class CertificateRenderer
     public function designHash(Membership $membership, CertificateTemplate $template, array $certificate): string
     {
         return hash('sha256', serialize($this->printed($membership, $template, $certificate))
-            .hash_file('sha256', __DIR__.'/../resources/views/certificate/pdf.blade.php').hash_file('sha256', __DIR__.'/CertificateArt.php'));
+            .hash_file('sha256', __DIR__.'/../resources/views/certificate/pdf.blade.php').hash_file('sha256', __DIR__.'/CertificateArt.php').hash_file('sha256', __DIR__.'/CertificateNameFit.php'));
     }
 
     /**
@@ -88,6 +92,10 @@ class CertificateRenderer
             'contact' => (string) settings('contact.public_email'),
             'primary' => (string) brand('primary_color'),
             'accent' => (string) brand('accent_color'),
+            'goldText' => $this->art->readable((string) brand('accent_color')),
+            // Typed, never an image. Without a name the line stays empty (PRD 4.4).
+            'signerName' => trim((string) settings('membership.signer_name')),
+            'signerTitle' => trim((string) settings('membership.signer_title')),
             'logo' => $this->images->dataUri('logo_light'),
             'seal' => $this->images->dataUri('certificate_seal'),
             'name' => $certificate['name'],

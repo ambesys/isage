@@ -20,7 +20,7 @@ class CertificateTemplatesSeeder extends Seeder
             CertificateTemplate::query()->create([
                 'name' => 'Individual membership (default)',
                 'holder_type' => 'individual',
-                'body_text' => "This is to confirm that {member_name} is a registered member of {brand}\nin the category {category}, with {id_label} {member_id}, issued on {issue_date}.",
+                'body_text' => "This is to confirm that the person named above is a registered member\nof {brand} in the category shown below.",
                 'disclaimer_text' => self::DISCLAIMER,
                 'is_active' => true,
             ]);
@@ -30,7 +30,7 @@ class CertificateTemplatesSeeder extends Seeder
             CertificateTemplate::query()->create([
                 'name' => 'Organization membership (default)',
                 'holder_type' => 'organization',
-                'body_text' => "This is to confirm that {member_name} is a registered organization member of {brand}\nin the category {category}, with {id_label} {member_id}, issued on {issue_date}.",
+                'body_text' => "This is to confirm that the organization named above is a registered member\nof {brand} in the category shown below.",
                 'disclaimer_text' => self::DISCLAIMER,
                 'is_active' => true,
             ]);

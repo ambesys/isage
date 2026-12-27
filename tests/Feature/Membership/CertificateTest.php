@@ -1,5 +1,7 @@
 <?php
 
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
@@ -14,6 +16,7 @@ use Modules\Membership\Models\CertificateTemplate;
 use Modules\Membership\Models\MembershipCertificate;
 use Modules\Membership\Services\CertificateArt;
 use Modules\Membership\Services\CertificateName;
+use Modules\Membership\Services\CertificateNameFit;
 use Modules\Membership\Services\CertificateRenderer;
 use Modules\Membership\Services\LatestCertificate;
 use Modules\Membership\Services\MembershipPresenter;
@@ -47,7 +50,7 @@ it('renders the brand from the database, the QR SVG and the mandatory disclaimer
     $certificate = membershipOf($user)->currentCertificate()->firstOrFail();
 
     $html = view('membership::certificate.pdf', [
-        'brandName' => brand('name'), 'tagline' => 'A tagline', 'formalName' => '', 'website' => 'example.test', 'contact' => 'hello@example.test', 'art' => 'x', 'rule' => 'x', 'primary' => '#18284A', 'accent' => '#B8954A', 'logo' => null, 'seal' => null, 'name' => 'X', 'idLabel' => id_label(), 'memberId' => 'N',
+        'brandName' => brand('name'), 'tagline' => 'A tagline', 'formalName' => '', 'website' => 'example.test', 'contact' => 'hello@example.test', 'art' => 'x', 'rule' => 'x', 'primary' => '#18284A', 'accent' => '#B8954A', 'goldText' => '#866a2e', 'signerName' => '', 'signerTitle' => '', 'logo' => null, 'seal' => null, 'name' => 'X', 'nameSize' => 26, 'nameLines' => ['X'], 'idLabel' => id_label(), 'memberId' => 'N',
         'category' => 'C', 'holderLabel' => 'Member', 'issued' => 'today', 'certificateId' => $certificate->displayId(),
         'body' => 'b', 'disclaimer' => strtr(CertificateTemplate::activeFor(HolderType::Individual)->disclaimer_text, ['{brand}' => brand('name'), '{verify_url}' => 'u']),
         'qr' => 'data:image/svg+xml;base64,x',
@@ -255,7 +258,7 @@ it('opens the previous PDF when a new one cannot be made', function () {
     $user = issuedMember(['name' => 'Before Name']);
     $certificate = membershipOf($user)->currentCertificate()->firstOrFail();
     $user->forceFill(['name' => 'After Name'])->save();
-    $renderer = Mockery::mock(CertificateRenderer::class, [app(BrandImages::class), new CertificateArt])->makePartial();
+    $renderer = Mockery::mock(CertificateRenderer::class, [app(BrandImages::class), new CertificateArt, new CertificateNameFit])->makePartial();
     $renderer->shouldReceive('render')->andThrow(new RuntimeException('no PDF'));
     $this->instance(CertificateRenderer::class, $renderer);
 
@@ -306,4 +309,104 @@ it('shows the organization membership only to its representatives', function () 
     $this->actingAs($owner)->get("/app/org/{$org->ulid}/membership")->assertOk()
         ->assertInertia(fn ($p) => $p->component('App/Membership/Show')->where('membership.code', 'UN')->where('manage', true));
     $this->actingAs(member())->get("/app/org/{$org->ulid}/membership")->assertNotFound();
+});
+
+/** What the view receives for this name, and the finished PDF. */
+function printedCertificate(string $name): array
+{
+    $data = [];
+    view()->composer('membership::certificate.pdf', function ($view) use (&$data) {
+        $data = $view->getData();
+    });
+    $pdf = app(CertificateRenderer::class)->render(membershipOf(issuedMember()), CertificateTemplate::activeFor(HolderType::Individual), [
+        'public_id' => '3GR0H7KTM54MZVPX', 'name' => $name, 'category' => 'Independent researcher', 'issued_at' => now(),
+    ]);
+
+    return [$data, preg_match_all('#/Type\s*/Page\b(?!s)#', $pdf)];
+}
+
+it('stays on one page, with the name on at most two lines and never too small', function (string $name, int $lines, float $smallest) {
+    [$data, $pages] = printedCertificate($name);
+
+    expect($pages)->toBe(1)
+        ->and($data['nameLines'])->toHaveCount($lines)
+        ->and(preg_replace('/\s+/u', '', implode('', $data['nameLines'])))->toBe(preg_replace('/\s+/u', '', $name))
+        ->and($data['nameSize'])->toBeGreaterThanOrEqual($smallest)->toBeLessThanOrEqual(CertificateNameFit::LARGEST);
+})->with([
+    'one letter' => ['O', 1, 26.0],
+    'short' => ['Ada Lovelace', 1, 26.0],
+    'medium, one smaller line' => ['Maria Fernanda de los Santos Villanueva-Echeverria Montenegro', 1, 19.0],
+    'very long' => [trim(str_repeat('Maximiliana Bartholomea ', 8)), 2, CertificateNameFit::SMALLEST],
+    'one very long word' => [str_repeat('Wolfeschlegel', 9), 2, CertificateNameFit::SMALLEST],
+    // The PDF engine cannot join these letters yet, so members give a Latin version (next test). The page must hold anyway.
+    'Chinese' => ['欧阳娜娜', 1, 26.0],
+    'long Chinese' => [str_repeat('欧阳娜娜', 12), 2, CertificateNameFit::SMALLEST],
+    'Arabic' => ['أمينة عبد الرحمن الخوارزمي', 1, 19.0],
+    'Devanagari' => ['अमृता शर्मा', 1, 26.0],
+]);
+
+it('shortens a name that cannot fit, instead of adding a page', function () {
+    [$data, $pages] = printedCertificate(trim(str_repeat('WWWWWWWWWWWW ', 23)));
+
+    expect($pages)->toBe(1)->and($data['nameSize'])->toBe(CertificateNameFit::SMALLEST)
+        ->and($data['nameLines'])->toHaveCount(2)->and($data['nameLines'][1])->toEndWith('…');
+});
+
+it('prints the plain name, without titles that nobody checked', function (string $entered, string $printed) {
+    expect(CertificateName::plain($entered))->toBe($printed);
+})->with([
+    ['Dr. Amina Okafor', 'Amina Okafor'], ['dr Amina Okafor', 'Amina Okafor'], ['Prof. Dr. med. Jan Weiß', 'Jan Weiß'],
+    ['Assoc. Prof. Dr. Li Na', 'Li Na'], ['Prof.Dr. Ayşe Yılmaz', 'Ayşe Yılmaz'], ['Mrs. Ann Lee', 'Ann Lee'],
+    ['Er. Ravi Kumar', 'Ravi Kumar'], ['John Smith, PhD, MSc', 'John Smith'], ['John Smith Ph.D.', 'John Smith'], ['др. Иван Петров', 'Иван Петров'],
+    // Names that only look like titles stay.
+    ['Md Rahman', 'Md Rahman'], ['Rahman, Md', 'Rahman, Md'], ['Drew Mason', 'Drew Mason'], ['Eng Wei Tan', 'Eng Wei Tan'],
+    ['Hon Chan', 'Hon Chan'], ['Medina Alvarez', 'Medina Alvarez'], ['Missy Elliott', 'Missy Elliott'], ['Profeta Ruiz', 'Profeta Ruiz'], ['Dr.', 'Dr.'],
+]);
+
+it('leaves titles out of a member\'s certificate, but never changes the name of an organization', function () {
+    expect(membershipOf(issuedMember(['name' => 'Prof. Dr. Ada Lovelace']))->currentCertificate()->firstOrFail()->name_on_certificate)->toBe('Ada Lovelace');
+
+    $organization = claimOrganization(organization(['official_name' => 'Dr. Example College']), member());
+    $membership = app(IssueMembership::class)->forOrganization($organization);
+    expect(CertificateName::forMembership($membership))->toBe('Dr. Example College');
+});
+
+it('says each fact once: the sentence repeats no name, ID, category or date', function () {
+    [$data] = printedCertificate('Ada Lovelace');
+
+    expect(preg_replace('/\s+/', ' ', $data['body']))->toBe('This is to confirm that the person named above is a registered member of '.brand('name').' in the category shown below.');
+    $html = view('membership::certificate.pdf', $data)->render();
+    expect($html)->toContain('Verification code')->not->toContain('Certificate ID')
+        ->and(substr_count($html, 'Ada Lovelace'))->toBe(1)
+        ->and(substr_count($html, 'Independent researcher'))->toBe(1);
+});
+
+it('prints a typed name and title on the signature line, or an empty line', function () {
+    [$data] = printedCertificate('Ada Lovelace');
+    expect(view('membership::certificate.pdf', $data)->render())->toContain('<div class="who display"></div>')->toContain('Authorized signatory');
+
+    settings()->set(['membership.signer_name' => 'Grace <Example>', 'membership.signer_title' => 'President']);
+    [$data, $pages] = printedCertificate('Ada Lovelace');
+    expect(view('membership::certificate.pdf', $data)->render())->toContain('Grace &lt;Example&gt;')->toContain('President')->not->toContain('Authorized signatory')
+        ->and($pages)->toBe(1);
+});
+
+it('updates the standard wording, leaves wording that staff changed, and keeps every ID and issue date', function () {
+    $migration = require base_path('modules/Membership/Database/Migrations/2026_12_27_003900_shorten_certificate_wording.php');
+    $texts = fn () => DB::table('certificate_templates')->orderBy('holder_type')->pluck('body_text', 'holder_type')->all();
+    $new = $texts();
+
+    $migration->down();
+    $user = issuedMember(); // with a certificate in the old wording
+    $before = membershipOf($user)->currentCertificate()->firstOrFail();
+    expect($texts()['individual'])->toContain('{member_name}')->and($texts()['organization'])->toContain('{member_name}');
+    DB::table('certificate_templates')->where('holder_type', 'organization')->update(['body_text' => 'Our own wording for {member_name}.']);
+    $migration->up();
+    expect($texts()['individual'])->toBe($new['individual'])->and($texts()['organization'])->toBe('Our own wording for {member_name}.');
+
+    $this->travel(3)->days();
+    $this->actingAs($user)->get("/app/membership/certificates/{$before->ulid}/download")->assertOk();
+    expect($before->fresh())->revision->toBe(2)->public_id->toBe($before->public_id)->category_on_certificate->toBe($before->category_on_certificate)
+        ->and($before->fresh()->issued_at->equalTo($before->issued_at))->toBeTrue()
+        ->and(MembershipCertificate::query()->count())->toBe(1);
 });

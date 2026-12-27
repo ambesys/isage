@@ -1,4 +1,4 @@
-@extends('layouts.public', ['title' => 'Verify a membership or certificate', 'description' => 'Check a member, organization or certificate ID issued by '.brand('name').'.', 'robots' => $robots, 'tinted' => true])
+@extends('layouts.public', ['title' => 'Verify a membership or certificate', 'description' => 'Check a member, an organization or a certificate issued by '.brand('name').'.', 'robots' => $robots, 'tinted' => true])
 
 @section('content')
     <div class="container-page py-8 sm:py-10">
@@ -6,10 +6,10 @@
         <div class="card sm:p-10">
         <p class="eyebrow">Verification</p>
         <h1 class="mt-1 text-3xl font-semibold">Verify a membership or certificate</h1>
-        <p class="mt-3 max-w-reading text-ink-muted">Enter the {{ id_label() }} or certificate ID as printed. Capitals and dashes do not matter. Scanning a certificate's QR code opens the result directly.</p>
+        <p class="mt-3 max-w-reading text-ink-muted">Enter the {{ id_label() }} or verification code as printed. Capitals and dashes do not matter. Scanning a certificate's QR code opens the result directly.</p>
         <form method="get" action="{{ route('verify.form') }}" class="mt-6 max-w-form space-y-4">
             <div class="space-y-1">
-                <label for="id" class="block text-sm font-medium">{{ id_label() }} or certificate ID</label>
+                <label for="id" class="block text-sm font-medium">{{ id_label() }} or verification code</label>
                 <input id="id" name="id" required maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="id-help"
                     class="block w-full rounded-md border border-line bg-paper px-3 py-2 font-mono text-sm uppercase">
                 <p id="id-help" class="text-xs text-ink-subtle">8 characters for an organization, 9 for a person, 16 for a certificate.</p>
