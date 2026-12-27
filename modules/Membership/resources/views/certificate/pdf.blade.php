@@ -34,8 +34,8 @@
     .qr img { width: 34mm; height: 34mm; }
     /* Keeps at least four modules of empty space beside the QR code, so it scans. */
     .divider { position: absolute; left: 69mm; top: 125mm; height: 38mm; border-left: 0.75pt solid {{ $accent }}; }
-    table.meta { position: absolute; left: 75mm; top: 123.5mm; border-collapse: collapse; font-size: 10.5pt; }
-    table.meta td { padding: 0.55mm 5mm 0.55mm 0; vertical-align: top; }
+    table.meta { position: absolute; left: 75mm; top: 126mm; border-collapse: collapse; font-size: 12pt; }
+    table.meta td { padding: 1.3mm 7mm 1.3mm 0; vertical-align: top; }
     table.meta td.k { color: #6a6455; }
     table.meta strong { font-family: "certificate display", "DejaVu Serif", "DejaVu Sans", serif; }
     .seal { position: absolute; right: 28mm; top: 121mm; width: 43mm; }
@@ -63,9 +63,7 @@
     <tr><td class="k">{{ $idLabel }}</td><td><strong>{{ $memberId }}</strong></td></tr>
     <tr><td class="k">Category</td><td>{{ $category }}</td></tr>
     <tr><td class="k">Issued</td><td>{{ $issued }}</td></tr>
-    <tr><td class="k">Status at issue</td><td>{{ $statusAtIssue }} (check the live status online)</td></tr>
     <tr><td class="k">Certificate ID</td><td>{{ $certificateId }}</td></tr>
-    <tr><td class="k">Verify</td><td>{{ $verifyUrl }}</td></tr>
 </table>
 @if ($seal)<div class="seal"><img src="{{ $seal }}" alt=""></div>@endif
 <div class="contact">

@@ -48,9 +48,9 @@ it('renders the brand from the database, the QR SVG and the mandatory disclaimer
 
     $html = view('membership::certificate.pdf', [
         'brandName' => brand('name'), 'tagline' => 'A tagline', 'formalName' => '', 'website' => 'example.test', 'contact' => 'hello@example.test', 'art' => 'x', 'rule' => 'x', 'primary' => '#18284A', 'accent' => '#B8954A', 'logo' => null, 'seal' => null, 'name' => 'X', 'idLabel' => id_label(), 'memberId' => 'N',
-        'category' => 'C', 'holderLabel' => 'Member', 'issued' => 'today', 'certificateId' => $certificate->displayId(), 'statusAtIssue' => 'Active',
+        'category' => 'C', 'holderLabel' => 'Member', 'issued' => 'today', 'certificateId' => $certificate->displayId(),
         'body' => 'b', 'disclaimer' => strtr(CertificateTemplate::activeFor(HolderType::Individual)->disclaimer_text, ['{brand}' => brand('name'), '{verify_url}' => 'u']),
-        'verifyUrl' => 'u', 'qr' => 'data:image/svg+xml;base64,x',
+        'qr' => 'data:image/svg+xml;base64,x',
     ])->render();
 
     expect($html)->toContain('Open Scholars Test Brand')

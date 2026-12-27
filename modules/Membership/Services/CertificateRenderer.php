@@ -97,10 +97,8 @@ class CertificateRenderer
             'holderLabel' => $membership->isIndividual() ? 'Member' : 'Organization member',
             'issued' => $certificate['issued_at']->format('j F Y'),
             'certificateId' => PublicId::display($certificate['public_id']),
-            'statusAtIssue' => ucfirst($membership->status->value),
             'body' => strtr($template->body_text, $replace),
             'disclaimer' => strtr($template->disclaimer_text, $replace),
-            'verifyUrl' => $verifyUrl,
         ];
     }
 
