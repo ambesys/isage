@@ -178,6 +178,14 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **Formal name:** footer, About, terms and privacy. The owner sets it.
 - **Keys and passwords:** shows only "Set" or "Not set".
 
+## Editable pages (launch hardening story 4, part 1)
+
+- **Admin → Pages:** draft, preview, publish and history for the home page, About, Membership, How we verify, Privacy, Terms and Community guidelines. The credits page stays in code, because licences depend on it.
+- **Built-in texts** are Markdown files in `modules/Platform/resources/pages/`. They are shown until staff publish their own text. Changing such a file later does not change a page that staff already published.
+- **Safe text only** (`PageRenderer`): headings, lists, bold, links and fixed placeholders. HTML, pictures and unusual links are refused when saving and removed again when shown.
+- **Required text:** the membership disclaimer on Membership and Terms; the contact address and the AI training sentence on Privacy.
+- **Consents:** a published Terms or Privacy text has its own version, such as `2027-02-03-v1`, stored with each new consent. Existing members are not told or asked again automatically; decide before launch whether they should be.
+
 ## Brand images (owner, 2026-12-26)
 
 - **Built in:** `public/brand/` holds the symbol, its white version, icons, the sharing image and the gold and navy certificate seal. They are listed in `config/platform.php` and used until something is uploaded in Admin → Settings & branding.

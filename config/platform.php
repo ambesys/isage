@@ -151,7 +151,7 @@ return [
 
     /*
     | Versions of the legal documents members consent to at registration.
-    | Bump when the text changes; consents are recorded per version.
+    | Used until staff publish their own text in Admin → Pages, which then has its own version.
     */
     'policy_versions' => [
         'terms' => '2026-11-draft',
