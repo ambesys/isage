@@ -378,6 +378,7 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 - Brochures.
 - Brand name on the 500 and 503 pages without using the database, for example from a small cached file updated whenever branding is saved.
 - Admin media library for hero images and banners, with a required licence field.
+- After launch (PRD, "Backlog: map, tools, card and badge"): members by country, free tools, browsing by subject, disputes about confirmed affiliations, a badge for other websites, and a membership card.
 
 ---
 
