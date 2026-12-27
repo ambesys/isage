@@ -514,8 +514,10 @@ It can be trusted because step 2 refuses connections that don't come from Cloudf
 **6.** Keep access logs for 30 days. Ubuntu's own Nginx rule already covers every `/var/log/nginx/*.log` file, IORO's included, and two rules for one file make logrotate report an error. So iSage's logs get their own folder. Create it before the first `nginx -t` in section 3.7, and use the same two log lines in the staging file:
 
 ```bash
-sudo install -d -o root -g adm -m 750 /var/log/nginx/isage
+sudo install -d -o root -g adm -m 751 /var/log/nginx/isage
 ```
+
+The `1` in `751` lets Nginx's workers (`www-data`) reach the files by name. Without it they cannot open the new files after the nightly rotation and keep writing to yesterday's. The files stay readable by `adm` only.
 
 ```nginx
     access_log /var/log/nginx/isage/access.log;
