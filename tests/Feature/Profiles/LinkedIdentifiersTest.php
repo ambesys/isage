@@ -54,7 +54,7 @@ it('shows a link as self-reported, never as verified', function () {
     expect(ProfileLink::query()->sole()->status)->toBe('self_reported');
     auth()->logout();
     $this->get('/profile/'.$this->profile->username)->assertOk()
-        ->assertSee('href="https://orcid.org/0000-0002-1825-0097"', false)->assertSee('(Self-reported)')
+        ->assertSee('href="https://orcid.org/0000-0002-1825-0097"', false)->assertSee('(unauthenticated)')
         ->assertSee('No item on this page has been checked yet.');
 });
 

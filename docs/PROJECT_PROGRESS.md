@@ -214,6 +214,12 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **About page:** no longer says that the network is not part of any commercial group. The owner still has to decide the legal entity.
 - **Independent researchers** no longer lose points in the completeness score for having no institution.
 
+## Get involved page (2026-12-27)
+
+- `/get-involved` lists only what people can do today and is editable in Admin → Pages. It says plainly that there is no volunteer programme yet, and that helping gives no badge, level or faster check.
+- The contact form has a new topic, "Suggestion or offer to help". `/contact?topic=…` selects a topic; unknown values are ignored.
+- When reviewing volunteers, groups or events open, add them to the page in Admin.
+
 ## Statistics (launch hardening story 6)
 
 - **Admin → Statistics** (`reports.view`): new accounts by week, ten totals with the change over 30 days, and how many newer members came back. Test accounts are left out.
@@ -232,6 +238,9 @@ All in Admin → Settings & branding, and every change is in the audit log.
 ## ORCID sign-in (owner, 2026-12-27)
 
 "Sign in with ORCID" and "Start with ORCID" are built and use the ORCID switch in Admin → Settings. Only a proven iD opens an account, two-factor sign-in still follows, and new members still fill in the sign-up form. Rules: `INTEGRATION_SPECIFICATION.md`.
+
+**How iDs are shown (2026-12-27):** a proven iD has ORCID's official icon and its full address; a typed one has the full address and "(unauthenticated)". Still open: ORCID also asks for its separate "unauthenticated" icon there. The owner has to download it from ORCID's brand library, because that means accepting ORCID's terms.
+**Which account (2026-12-27):** ORCID now always asks who is signing in. The two-factor page shows the name and the masked e-mail address of the account, with a way to start again. The sign-in and password pages link to the sign-up form, or say that sign-ups are closed.
 
 ## Launch check
 
@@ -282,6 +291,15 @@ Measured on 2026-12-27 on a development computer, with 20,000 made-up members, 2
 - **The seal** says "The Global Society of Scholars" and "Est. 2026" (the founding year, chosen by the owner) only, so that it does not suggest a degree or accreditation. Its text is part of the drawing: a new tagline needs a new seal and sharing image.
 - **Certificate layout:** QR code on the left without a background, a thin line, the details, and the seal on the right. The space around the QR code must stay empty so that it scans.
 - **Certificate notice:** members are told about a new certificate only, not when the PDF of the same certificate is made again.
+
+## Certificate design (owner, 2026-12-27)
+
+- Logo, name and tagline at the top left; formal name, website and contact address in one line above the footer note. A band with fine interlaced lines between two gold lines, corner rosettes and a pale rosette behind the text. Everything is drawn from the brand colours (`CertificateArt`), so new colours change the frame too.
+- Text uses Source Serif 4, which is stored with the application. The PDF engine only reads that folder.
+- Beside the QR code: ID, category, issue date and certificate ID only. The status at issue was removed (owner): it could only say "Active", and the QR code shows the current one.
+- There is no signature line: nobody signs these certificates, and a printed signature would suggest it. The QR code is the proof.
+- Existing certificates change the next time somebody opens them. ID, date and QR code stay the same.
+- **Open defect (not new):** names in Chinese, Japanese, Korean, Indic and some other scripts show boxes, and Arabic is not joined correctly, because the PDF engine has no font for them or cannot shape them. Solve before inviting members who would use such a name on the certificate.
 
 ## Brand colours (owner, 2026-12-26)
 

@@ -33,7 +33,7 @@ class OrcidSignIn
 
         if ($user === null || $user->status === AccountStatus::Anonymized) {
             if (! settings('registration.open')) {
-                return redirect()->route('login')->with('error', 'No account is connected to this ORCID iD. If you have an account, sign in with your e-mail address and connect ORCID under Profile → Identifiers. New sign-ups are closed at the moment.');
+                return redirect()->route('login')->with('error', "No account is connected to the ORCID iD {$orcid}. If you have an account, sign in with your e-mail address and connect ORCID under Profile → Identifiers. New sign-ups are closed at the moment.");
             }
             $request->session()->put(self::PROVEN, ['orcid' => $orcid, 'until' => now()->addMinutes(self::MINUTES)->timestamp]);
 

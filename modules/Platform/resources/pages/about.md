@@ -27,6 +27,10 @@ The people who run the network may have other roles. The [conflict of interest p
 
 The [leadership page](/leadership) names the people responsible for {brand}. Names are published only with written consent.
 
+## Take part
+
+You can [get involved](/get-involved) by improving your profile, reporting mistakes, posting collaboration requests or setting up a page for your institution.
+
 ## Principles
 
 - Membership is free, with no fees. Profiles, certificates and verification are free too.
