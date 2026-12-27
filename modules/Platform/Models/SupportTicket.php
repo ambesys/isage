@@ -3,8 +3,18 @@
 namespace Modules\Platform\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Modules\Shared\Concerns\HasPublicUlid;
 
+/**
+ * @property string $name
+ * @property string $email
+ * @property string $category
+ * @property string $subject
+ * @property string $body
+ * @property string $status
+ * @property Carbon|null $created_at
+ */
 class SupportTicket extends Model
 {
     use HasPublicUlid;

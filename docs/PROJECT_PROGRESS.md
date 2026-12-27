@@ -168,6 +168,15 @@ Built in this order. The numbers are those of the list the owner approved.
 | 8th | 6 Statistics | A simple staff dashboard | |
 | 9th | 8 Final checks | Security review, load test, full tests; reports, moderation, account deletion and data export confirmed complete, or they block the launch; production setup | |
 
+## Account deletion and data export, checked (launch hardening story 8)
+
+- **Defects found and fixed.** After a deletion these stayed in the database: the profile itself (it was only hidden), old usernames, contact form messages, finished exports until they expired, position and staff reasons in organization requests, staff notes on verification requests, invitations to the address, and notices to other members that name the person.
+- **Migration:** it removes the same leftovers of accounts that were deleted earlier.
+- **`DeletionLeavesNothingTest`** fills the tables with a marker, deletes the account and searches every column of the database for it. Encrypted columns cannot be searched, so their rows are checked by hand in the same test file. A new table with member data needs a line there.
+- **Audit log:** a username change no longer records the usernames.
+- **Export:** now also contains the messages a member sent with the contact form.
+- **Side effect:** the username of a deleted account can be chosen again.
+
 ## Brand images (owner, 2026-12-26)
 
 - **Built in:** `public/brand/` holds the symbol, its white version, icons, the sharing image and the gold and navy certificate seal. They are listed in `config/platform.php` and used until something is uploaded in Admin → Settings & branding.

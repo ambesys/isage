@@ -40,11 +40,12 @@ class OrganizationsPersonalData implements PersonalDataContributor
     {
         OrganizationMember::query()->where('user_id', $userId)->delete();
         DB::table('affiliation_domain_requests')->where('user_id', $userId)->delete();
-        OrganizationClaim::query()->where('claimant_user_id', $userId)->update(['claimant_work_email' => null, 'statement' => null]);
+        OrganizationClaim::query()->where('claimant_user_id', $userId)->update(['claimant_position' => 'Removed', 'claimant_work_email' => null, 'statement' => null, 'decision_reason' => null]);
 
         $email = User::query()->whereKey($userId)->value('email');
         OrganizationInvitation::query()->pending()
             ->where(fn ($q) => $q->where('invited_by', $userId)->orWhere('email_hash', OrganizationInvitation::emailHash((string) $email)))
             ->update(['revoked_at' => now()]);
+        OrganizationInvitation::query()->where('accepted_user_id', $userId)->orWhere('email_hash', OrganizationInvitation::emailHash((string) $email))->delete();
     }
 }

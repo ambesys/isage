@@ -12,6 +12,7 @@ use Modules\Platform\Http\Middleware\HandleInertiaRequests;
 use Modules\Platform\Listeners\ApplyBrandedSender;
 use Modules\Platform\Listeners\SkipTestAddresses;
 use Modules\Platform\Services\Audit;
+use Modules\Platform\Services\PlatformPersonalData;
 use Modules\Platform\Services\Settings;
 use Modules\Shared\ModuleServiceProvider;
 
@@ -24,6 +25,8 @@ class PlatformServiceProvider extends ModuleServiceProvider
 
     public function register(): void
     {
+        $this->app->tag([PlatformPersonalData::class], 'personal-data');
+
         // Scoped, not singleton: queue workers run for a long time and must re-read the
         // settings for each job, or certificates and emails keep an old brand.
         $this->app->scoped(Settings::class, fn ($app) => new Settings($app['cache.store']));
