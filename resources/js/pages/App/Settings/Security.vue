@@ -1,7 +1,7 @@
 <script setup>
 // Two-factor setup uses Fortify's endpoints via native form posts (they
 // require password confirmation, which is a full-page Fortify flow).
-import { ref, onMounted } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 import { router, useForm } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
 import SettingsMenu from '../../../components/SettingsMenu.vue';
@@ -9,7 +9,7 @@ import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 import { csrfToken } from '../../../csrf';
 
-const props = defineProps({ twoFactor: Object, google: Object, status: String });
+const props = defineProps({ twoFactor: Object, methods: Object, status: String });
 const qr = ref(null);
 const recovery = ref([]);
 const password = useForm({ current_password: '', password: '', password_confirmation: '' });
@@ -24,8 +24,10 @@ onMounted(async () => {
 });
 async function showRecovery() { recovery.value = (await getJson('/user/two-factor-recovery-codes')) ?? []; }
 const busy = ref(false);
-const connectGoogle = () => router.post('/app/settings/google', {}, { onStart: () => { busy.value = true; }, onFinish: () => { busy.value = false; } });
+const shown = computed(() => Object.fromEntries(Object.entries(props.methods).map(([key, m]) => [key, m.enabled || m.connected_at])));
+const connect = (url) => router.post(url, {}, { onStart: () => { busy.value = true; }, onFinish: () => { busy.value = false; } });
 const disconnectGoogle = () => { if (confirm('Disconnect Google? You then sign in with your e-mail address and password only.')) router.delete('/app/settings/google', { preserveScroll: true }); };
+const disconnectOrcid = (keep) => { if (confirm('Disconnect ORCID? You can then no longer sign in with it, and your profile no longer shows the iD as proven.')) router.delete('/app/orcid', { data: { keep }, preserveScroll: true }); };
 const savePassword = () => password.put('/app/settings/password', { preserveScroll: true, onSuccess: () => password.reset() });
 </script>
 
@@ -71,17 +73,39 @@ const savePassword = () => password.put('/app/settings/password', { preserveScro
             </div>
         </section>
 
-        <section v-if="google.enabled || google.connected_at" class="form-card mt-6">
-            <h2 class="text-xl font-semibold">Sign in with Google</h2>
-            <template v-if="google.connected_at">
-                <p class="mt-1 text-sm text-ok">Connected on {{ google.connected_at }}.</p>
-                <p v-if="!google.enabled" class="mt-1 text-sm text-ink-muted">Google sign-in is switched off on this site at the moment.</p>
-                <button type="button" class="btn-secondary mt-4" @click="disconnectGoogle">Disconnect Google</button>
-            </template>
-            <template v-else>
-                <p class="mt-1 text-sm text-ink-muted">Open your account without typing your password. Your password keeps working, and two-factor codes are still asked for.</p>
-                <button type="button" class="btn-secondary mt-4" :disabled="busy" @click="connectGoogle">Connect Google</button>
-            </template>
+        <section v-if="shown.google || shown.orcid" class="form-card mt-6" aria-labelledby="sign-in-h">
+            <h2 id="sign-in-h" class="scroll-mt-24 text-xl font-semibold">Sign in with other accounts</h2>
+            <p class="mt-1 text-sm text-ink-muted">Open your account without typing your password. Your password keeps working, and two-factor codes are still asked for.</p>
+            <ul class="mt-4 divide-y divide-line border-t border-line">
+                <li v-if="shown.google" class="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
+                    <img src="/images/google/g.png" alt="" width="24" height="24" class="size-6" />
+                    <div class="min-w-0 flex-1 basis-48 text-sm">
+                        <h3 class="font-semibold">Google</h3>
+                        <p v-if="methods.google.connected_at" class="text-ok">Connected on {{ methods.google.connected_at }}</p>
+                        <p v-else class="text-ink-muted">Not connected</p>
+                        <p v-if="!methods.google.enabled" class="text-ink-muted">Google sign-in is switched off on this site at the moment.</p>
+                    </div>
+                    <button v-if="methods.google.connected_at" type="button" class="btn-secondary" @click="disconnectGoogle">Disconnect Google</button>
+                    <button v-else type="button" class="btn-secondary" :disabled="busy" @click="connect('/app/settings/google')">Connect Google</button>
+                </li>
+                <li v-if="shown.orcid" class="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
+                    <img src="/images/orcid/ORCID-iD_icon-vector.svg" alt="" width="24" height="24" class="size-6" />
+                    <div class="min-w-0 flex-1 basis-48 text-sm">
+                        <h3 class="font-semibold">ORCID</h3>
+                        <template v-if="methods.orcid.connected_at">
+                            <p class="text-ok">Connected on {{ methods.orcid.connected_at }}</p>
+                            <p class="break-all font-mono text-ink-muted">{{ methods.orcid.id }}</p>
+                        </template>
+                        <p v-else class="text-ink-muted">Not connected. Connecting also proves on your profile that the iD is yours. We keep only the iD, and cannot change your ORCID record.</p>
+                        <p v-if="!methods.orcid.enabled" class="text-ink-muted">ORCID is switched off on this site at the moment.</p>
+                    </div>
+                    <div v-if="methods.orcid.connected_at" class="flex flex-wrap gap-2">
+                        <button type="button" class="btn-secondary" @click="disconnectOrcid(true)">Disconnect, keep the iD on my profile</button>
+                        <button type="button" class="btn-secondary text-bad" @click="disconnectOrcid(false)">Disconnect and remove the iD</button>
+                    </div>
+                    <button v-else type="button" class="btn-secondary" :disabled="busy" @click="connect('/app/orcid/connect')">Connect ORCID</button>
+                </li>
+            </ul>
         </section>
 
         <form class="form-card mt-6 space-y-4" @submit.prevent="savePassword">
