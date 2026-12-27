@@ -6,7 +6,7 @@
     <div class="container-page py-8 sm:py-10">
         <x-layout.columns>
         <div class="card sm:p-10">
-        <p class="eyebrow normal-case">{{ $result['kind'] === null ? 'Verification' : ($isCredential ? 'Verification code' : id_label()) }}</p>
+        <p class="eyebrow normal-case">{{ $result['kind'] === null ? 'Verification' : ($isCredential ? 'Certificate ID' : id_label()) }}</p>
         <h1 class="mt-1 break-all font-mono text-2xl font-semibold">{{ $result['id_display'] }}</h1>
 
         @if (! $result['found'])
@@ -27,7 +27,7 @@
                         @break
                     @case('invalid')
                         <p class="text-lg font-semibold">This is not a valid ID</p>
-                        <p class="mt-2 text-sm text-ink-muted">Check it for typing mistakes. {{ id_label() }}s have 9 characters for people and 8 for organizations, and verification codes of certificates have 16.</p>
+                        <p class="mt-2 text-sm text-ink-muted">Check it for typing mistakes. {{ id_label() }}s have 9 characters for people and 8 for organizations, and certificate IDs have 16.</p>
                         @break
                     @default
                         <p class="text-lg font-semibold">Nothing found with this ID</p>

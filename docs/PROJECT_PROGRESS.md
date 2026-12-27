@@ -294,14 +294,14 @@ Measured on 2026-12-27 on a development computer, with 20,000 made-up members, 2
 
 ## Certificate design (owner, 2026-12-27)
 
-- Logo and brand name centred at the top, tagline in gold below. Plain navy band up to the edge of the page, a thick gold line inside it, and a very pale rosette behind the text, drawn from the brand colours (`CertificateArt`), so new colours change them too. This replaced the woven band and corner rosettes of the same day.
+- Logo and brand name centred at the top, tagline in gold below. Plain navy band 9 mm from the edge of the page (white outside, for home printers), a thick gold line inside it, and a very pale rosette behind the text, drawn from the brand colours (`CertificateArt`), so new colours change them too. This replaced the woven band and corner rosettes of the same day.
 - Text uses Source Serif 4, which is stored with the application. The PDF engine only reads that folder.
-- Name: 26 pt (text is 12.5 pt), shrinks to one or two lines, never below 11 pt (`CertificateNameFit`). Tests hold every certificate to one page.
+- Name: 39 pt (text is 12.5 pt), shrinks for long names, then two lines of 26 pt or less, never below 11 pt (`CertificateNameFit`). Tests hold every certificate to one page.
 - Plain name only: titles and degrees are left out (`CertificateName::plain`). Printing a verified title is not built, because no verification claim covers a title.
-- Beside the QR code: ID, category, issue date and verification code (called "Certificate ID" before; same value). The sentence repeats none of them.
-- Signature line: typed name and title from Admin → Settings, no image. Empty line with "Authorized signatory" until the owner supplies them.
+- Beside the QR code: ID, category, issue date and certificate ID. The sentence repeats none of them.
+- Signature line: typed name and title from Admin → Settings, no image. No line until a name is set; the seal takes that place.
 - The standard wording is changed by a migration. Wording that staff changed stays.
-- Existing certificates change the next time somebody opens them. Verification code, date and QR code stay the same.
+- Existing certificates change the next time somebody opens them. ID, date and QR code stay the same.
 - **Open defect (not new):** names in Chinese, Japanese, Korean, Arabic, Indic and some other scripts cannot be drawn, because the PDF engine has no font for them or cannot shape them. Members with such a name are asked for a Latin version, and that is what is printed. Printing the original needs more fonts and another PDF engine: owner's decision.
 
 ## Brand colours (owner, 2026-12-26)

@@ -93,7 +93,7 @@ class CertificateRenderer
             'primary' => (string) brand('primary_color'),
             'accent' => (string) brand('accent_color'),
             'goldText' => $this->art->readable((string) brand('accent_color')),
-            // Typed, never an image. Without a name the line stays empty (PRD 4.4).
+            // Typed, never an image. Without a name there is no signature line (PRD 4.4).
             'signerName' => trim((string) settings('membership.signer_name')),
             'signerTitle' => trim((string) settings('membership.signer_title')),
             'logo' => $this->images->dataUri('logo_light'),
@@ -102,7 +102,6 @@ class CertificateRenderer
             'idLabel' => id_label(),
             'memberId' => $memberId,
             'category' => $certificate['category'],
-            'holderLabel' => $membership->isIndividual() ? 'Member' : 'Organization member',
             'issued' => $certificate['issued_at']->format('j F Y'),
             'certificateId' => PublicId::display($certificate['public_id']),
             'body' => strtr($template->body_text, $replace),

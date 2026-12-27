@@ -52,7 +52,7 @@
                 @if (in_array($page['slug'], ['membership', 'verification-policy'], true))
                     <section class="card">
                         <h2 class="text-xl font-semibold">Check an ID</h2>
-                        <p class="mt-1 text-sm text-ink-muted">Enter an {{ id_label() }} or verification code.</p>
+                        <p class="mt-1 text-sm text-ink-muted">Enter an {{ id_label() }} or certificate ID.</p>
                         <a href="{{ url('/verify') }}" class="btn-primary mt-4">Verify</a>
                     </section>
                 @endif

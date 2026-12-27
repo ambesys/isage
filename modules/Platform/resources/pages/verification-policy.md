@@ -35,4 +35,4 @@ Documents are encrypted before they are stored, can be opened only by authorised
 
 ## Checking a membership
 
-Anyone can check {id_label}s and verification codes on the [verification page](/verify). The member's name is shown only if they allow it, or to someone who has the certificate and checks its QR code or verification code.
+Anyone can check {id_label}s and certificate IDs on the [verification page](/verify). The member's name is shown only if they allow it, or to someone who has the certificate and checks its QR code or certificate ID.

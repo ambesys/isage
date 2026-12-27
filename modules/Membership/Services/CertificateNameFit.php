@@ -5,19 +5,22 @@ namespace Modules\Membership\Services;
 use Dompdf\Dompdf;
 
 /**
- * Finds the largest size at which a name fits on the certificate: about twice
- * the body text, smaller for long names, on one line if possible and never on
+ * Finds the largest size at which a name fits on the certificate: about three
+ * times the body text, smaller for long names, on one line if possible and never on
  * more than two. The lines are broken here, so the PDF engine cannot add one.
  */
 class CertificateNameFit
 {
     /** In points. The body text is 12.5. */
-    public const LARGEST = 26.0;
+    public const LARGEST = 39.0;
+
+    /** Two lines need more height, so they start smaller. */
+    public const LARGEST_OF_TWO = 26.0;
 
     public const SMALLEST = 11.0;
 
     /** Below this size, two larger lines are easier to read than one. */
-    private const ONE_LINE = 19.0;
+    private const ONE_LINE = 21.0;
 
     /** 225 mm in points. */
     private const WIDTH = 637.0;
@@ -36,7 +39,7 @@ class CertificateNameFit
                 return ['size' => $size, 'lines' => [$name]];
             }
         }
-        for ($size = self::LARGEST; $size >= self::SMALLEST; $size -= self::STEP) {
+        for ($size = self::LARGEST_OF_TWO; $size >= self::SMALLEST; $size -= self::STEP) {
             $at = $this->breakAt($name, $widths, self::WIDTH / $size);
             if ($at !== null) {
                 return ['size' => $size, 'lines' => [trim(mb_substr($name, 0, $at)), trim(mb_substr($name, $at))]];

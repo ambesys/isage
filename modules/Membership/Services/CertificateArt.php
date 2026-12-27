@@ -3,14 +3,17 @@
 namespace Modules\Membership\Services;
 
 /**
- * The background of a certificate, drawn in the brand colours: a plain
- * band up to the edge of the paper with a thick gold line inside it, and a very
- * pale rosette behind the text. Shapes instead of pictures stay sharp at any size. The PDF engine has no gradients and ignores the viewBox,
+ * The background of a certificate, drawn in the brand colours: a
+ * plain band with a thick gold line inside it, and a very pale rosette behind the
+ * text. The margin outside the band stays white, so home printers cut nothing off. Shapes instead of pictures stay sharp at any size. The PDF engine has no gradients and ignores the viewBox,
  * so width and height must use the same units as the drawing.
  */
 class CertificateArt
 {
     public const PAPER = '#fcfaf4';
+
+    /** White space around the frame, in mm. */
+    public const MARGIN = 9.0;
 
     private const W = 297.0;
 
@@ -19,9 +22,9 @@ class CertificateArt
     public function page(string $primary, string $accent): string
     {
         return '<svg xmlns="http://www.w3.org/2000/svg" width="'.self::W.'" height="'.self::H.'" viewBox="0 0 '.self::W.' '.self::H.'">'
+            .'<rect x="'.(self::MARGIN + 1).'" y="'.(self::MARGIN + 1).'" width="'.(self::W - 2 * self::MARGIN - 2).'" height="'.(self::H - 2 * self::MARGIN - 2).'" fill="'.self::PAPER.'"/>'
             .$this->rosette(self::W / 2, 100, 62, 24, 12, $primary, 0.1, 0.03)
-            // Slightly past the edge, so no paper shows outside the band.
-            .$this->line(3.5, 9, $primary).$this->line(8.7, 1.8, $accent).'</svg>';
+            .$this->line(self::MARGIN + 2.5, 5, $primary).$this->line(self::MARGIN + 5.7, 1.5, $accent).'</svg>';
     }
 
     /** The accent colour, dark enough to read as text on the paper. */

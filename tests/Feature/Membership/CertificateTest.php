@@ -51,7 +51,7 @@ it('renders the brand from the database, the QR SVG and the mandatory disclaimer
 
     $html = view('membership::certificate.pdf', [
         'brandName' => brand('name'), 'tagline' => 'A tagline', 'formalName' => '', 'website' => 'example.test', 'contact' => 'hello@example.test', 'art' => 'x', 'rule' => 'x', 'primary' => '#18284A', 'accent' => '#B8954A', 'goldText' => '#866a2e', 'signerName' => '', 'signerTitle' => '', 'logo' => null, 'seal' => null, 'name' => 'X', 'nameSize' => 26, 'nameLines' => ['X'], 'idLabel' => id_label(), 'memberId' => 'N',
-        'category' => 'C', 'holderLabel' => 'Member', 'issued' => 'today', 'certificateId' => $certificate->displayId(),
+        'category' => 'C', 'issued' => 'today', 'certificateId' => $certificate->displayId(),
         'body' => 'b', 'disclaimer' => strtr(CertificateTemplate::activeFor(HolderType::Individual)->disclaimer_text, ['{brand}' => brand('name'), '{verify_url}' => 'u']),
         'qr' => 'data:image/svg+xml;base64,x',
     ])->render();
@@ -333,16 +333,16 @@ it('stays on one page, with the name on at most two lines and never too small', 
         ->and(preg_replace('/\s+/u', '', implode('', $data['nameLines'])))->toBe(preg_replace('/\s+/u', '', $name))
         ->and($data['nameSize'])->toBeGreaterThanOrEqual($smallest)->toBeLessThanOrEqual(CertificateNameFit::LARGEST);
 })->with([
-    'one letter' => ['O', 1, 26.0],
-    'short' => ['Ada Lovelace', 1, 26.0],
-    'medium, one smaller line' => ['Maria Fernanda de los Santos Villanueva-Echeverria Montenegro', 1, 19.0],
+    'one letter' => ['O', 1, 39.0],
+    'short' => ['Ada Lovelace', 1, 39.0],
+    'medium, one smaller line' => ['Maria Fernanda de los Santos Villanueva-Echeverria', 1, 21.0],
     'very long' => [trim(str_repeat('Maximiliana Bartholomea ', 8)), 2, CertificateNameFit::SMALLEST],
     'one very long word' => [str_repeat('Wolfeschlegel', 9), 2, CertificateNameFit::SMALLEST],
     // The PDF engine cannot join these letters yet, so members give a Latin version (next test). The page must hold anyway.
-    'Chinese' => ['欧阳娜娜', 1, 26.0],
+    'Chinese' => ['欧阳娜娜', 1, 39.0],
     'long Chinese' => [str_repeat('欧阳娜娜', 12), 2, CertificateNameFit::SMALLEST],
-    'Arabic' => ['أمينة عبد الرحمن الخوارزمي', 1, 19.0],
-    'Devanagari' => ['अमृता शर्मा', 1, 26.0],
+    'Arabic' => ['أمينة عبد الرحمن الخوارزمي', 1, 21.0],
+    'Devanagari' => ['अमृता शर्मा', 1, 39.0],
 ]);
 
 it('shortens a name that cannot fit, instead of adding a page', function () {
@@ -374,20 +374,20 @@ it('leaves titles out of a member\'s certificate, but never changes the name of 
 it('says each fact once: the sentence repeats no name, ID, category or date', function () {
     [$data] = printedCertificate('Ada Lovelace');
 
-    expect(preg_replace('/\s+/', ' ', $data['body']))->toBe('This is to confirm that the person named above is a registered member of '.brand('name').' in the category shown below.');
+    expect(preg_replace('/\s+/', ' ', $data['body']))->toBe('is a registered member of '.brand('name').' in the category shown below.');
     $html = view('membership::certificate.pdf', $data)->render();
-    expect($html)->toContain('Verification code')->not->toContain('Certificate ID')
+    expect($html)->toContain('This is to certify that')->toContain('Certificate ID')->not->toContain('This is to confirm')
         ->and(substr_count($html, 'Ada Lovelace'))->toBe(1)
         ->and(substr_count($html, 'Independent researcher'))->toBe(1);
 });
 
-it('prints a typed name and title on the signature line, or an empty line', function () {
+it('prints a typed name and title on the signature line, or no signature line at all', function () {
     [$data] = printedCertificate('Ada Lovelace');
-    expect(view('membership::certificate.pdf', $data)->render())->toContain('<div class="who display"></div>')->toContain('Authorized signatory');
+    expect(view('membership::certificate.pdf', $data)->render())->not->toContain('class="signature"')->not->toContain('Authorized signatory');
 
     settings()->set(['membership.signer_name' => 'Grace <Example>', 'membership.signer_title' => 'President']);
     [$data, $pages] = printedCertificate('Ada Lovelace');
-    expect(view('membership::certificate.pdf', $data)->render())->toContain('Grace &lt;Example&gt;')->toContain('President')->not->toContain('Authorized signatory')
+    expect(view('membership::certificate.pdf', $data)->render())->toContain('Grace &lt;Example&gt;')->toContain('President')->toContain('class="signature"')
         ->and($pages)->toBe(1);
 });
 
@@ -409,4 +409,15 @@ it('updates the standard wording, leaves wording that staff changed, and keeps e
     expect($before->fresh())->revision->toBe(2)->public_id->toBe($before->public_id)->category_on_certificate->toBe($before->category_on_certificate)
         ->and($before->fresh()->issued_at->equalTo($before->issued_at))->toBeTrue()
         ->and(MembershipCertificate::query()->count())->toBe(1);
+});
+
+it('keeps a white margin for home printers and a disclaimer of at least 7 pt on A4', function () {
+    settings()->set(['membership.signer_name' => '']);
+    $page = simplexml_load_string((new CertificateArt)->page('#18284a', '#b8954a'));
+    $edges = array_map(fn ($r) => (float) $r['x'] - (float) $r['stroke-width'] / 2, iterator_to_array($page->rect, false));
+    expect(min($edges))->toBeGreaterThanOrEqual(8.0)->toBeLessThanOrEqual(10.0);
+
+    [$data] = printedCertificate('Ada Lovelace');
+    expect(preg_match('/\.disclaimer \{[^}]*font-size: ([\d.]+)pt/', view('membership::certificate.pdf', $data)->render(), $size))->toBe(1)
+        ->and((float) $size[1])->toBeGreaterThanOrEqual(7.0);
 });
