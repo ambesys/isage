@@ -9,7 +9,7 @@
         @if ($groups->isEmpty())
             <div class="card py-12 text-center">
                 <h2 class="text-xl font-semibold">No topic is large enough yet</h2>
-                <p class="mt-2 text-ink-muted">Members can add subjects to their profile. Meanwhile, look through the <a href="{{ route('directory.publications') }}" class="text-brand underline">publications</a>.</p>
+                <p class="mt-2 text-ink-muted">Members can add subjects to their profile. Meanwhile, look through the <x-directory-link to="/publications">publications</x-directory-link>.</p>
             </div>
         @else
             <div class="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">

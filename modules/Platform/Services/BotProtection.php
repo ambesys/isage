@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 
 /**
  * Cloudflare Turnstile verification. When no secret is configured (local
- * development, tests) verification is skipped; a honeypot field is always
+ * development, tests) or staff switched it off, verification is skipped; a honeypot field is always
  * checked regardless.
  */
 class BotProtection
@@ -17,7 +17,7 @@ class BotProtection
 
     public function enabled(): bool
     {
-        return filled(config('services.turnstile.secret'));
+        return settings('features.turnstile') && filled(config('services.turnstile.secret'));
     }
 
     public function siteKey(): ?string

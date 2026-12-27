@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Event;
 use Modules\Platform\Console\PurgeAuditIpHashes;
 use Modules\Platform\Console\PurgeMissingPages;
 use Modules\Platform\Events\SettingsUpdated;
+use Modules\Platform\Http\Middleware\EnsureDirectoryOpen;
 use Modules\Platform\Http\Middleware\HandleInertiaRequests;
 use Modules\Platform\Listeners\ApplyBrandedSender;
 use Modules\Platform\Listeners\SkipTestAddresses;
@@ -32,6 +33,7 @@ class PlatformServiceProvider extends ModuleServiceProvider
     protected function bootModule(): void
     {
         $this->app['router']->aliasMiddleware('inertia', HandleInertiaRequests::class);
+        $this->app['router']->aliasMiddleware('directory.open', EnsureDirectoryOpen::class);
 
         Event::listen(MessageSending::class, SkipTestAddresses::class);
         Event::listen(MessageSending::class, ApplyBrandedSender::class);

@@ -65,7 +65,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 10, no DOI:** at `/app/publications/manual` a member types the details. The record belongs to that member alone and says so. A DOI typed there is refused, so registry details are always preferred. The member can edit it until staff confirm the authorship; an edit ends an open check.
 - **Story 10, reports:** staff can hide a typed record with wrong details. The member can correct it and ask for a check.
 - **Story 10, left out:** co-authors listing the same typed record (each types their own), ISBN lookup, and joining a typed record to a DOI that appears later (remove it and add the DOI).
-- **Story 11:** members can prove an ORCID iD by signing in at ORCID. Off (`ORCID_ENABLED=false`) until ORCID membership. Only the iD is kept, never the access token. The checklist for switching it on is in `INTEGRATION_SPECIFICATION.md`. Tested with made-up answers only: a test with ORCID's sandbox needs a client ID.
+- **Story 11:** members can prove an ORCID iD by signing in at ORCID. Off (switch in Admin → Settings) until ORCID membership. Only the iD is kept, never the access token. The checklist for switching it on is in `INTEGRATION_SPECIFICATION.md`. Tested with made-up answers only: a test with ORCID's sandbox needs a client ID.
 - **Story 11, authorship (open decision):** a proven iD does not confirm authorship automatically. Publishers sometimes record a wrong iD, so staff still decide.
 - **Story 8, left out:** correcting details by hand (they come from the registry), changing the author list after import, and confirmation by a co-author.
 - **App shell:** wireframes and the four recommendations are confirmed. **Part 1:** width tokens, one top bar for the public site, member area and admin, phone tab bar, two-column public pages. **Part 2:** member home (three columns), one card per section on profiles and organization pages, member forms at 640 px beside a supporting panel.
@@ -167,6 +167,16 @@ Built in this order. The numbers are those of the list the owner approved.
 | 7th | 5 Trust pages | Leadership (names from the owner, placeholders until then), criteria, conflict of interest, accessibility, independent scholars | |
 | 8th | 6 Statistics | A simple staff dashboard | |
 | 9th | 8 Final checks | Security review, load test, full tests; reports, moderation, account deletion and data export confirmed complete, or they block the launch; production setup | |
+
+## Admin controls (launch hardening story 3)
+
+All in Admin → Settings & branding, and every change is in the audit log.
+
+- **Services:** switches for Turnstile and ORCID. Neither can be switched on until its keys are in `.env`; ORCID also needs the date of the terms review. `ORCID_ENABLED` is no longer used. The hidden form field and the rate limits stay on without Turnstile.
+- **Lists that are open:** one switch per directory (`directories.*`). A closed one answers 404 and is left out of menus, links and sitemaps. Single pages, the site search and an organization's member list still work. New directories need the `directory.open` middleware and a setting; a test checks both.
+- **Announcement:** plain text with an optional https link and first and last day (UTC), on public pages and in the member area.
+- **Formal name:** footer, About, terms and privacy. The owner sets it.
+- **Keys and passwords:** shows only "Set" or "Not set".
 
 ## Brand images (owner, 2026-12-26)
 

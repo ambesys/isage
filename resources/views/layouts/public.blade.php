@@ -9,6 +9,7 @@
 </head>
 <body class="flex min-h-screen flex-col pb-[calc(3.75rem+env(safe-area-inset-bottom))] lg:pb-0 print:pb-0">
     <x-layout.header />
+    <x-layout.announcement />
     <main id="main" @class(['flex-1', 'bg-paper-alt' => $tinted ?? false])>
         @yield('content')
     </main>

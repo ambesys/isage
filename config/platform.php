@@ -47,7 +47,8 @@ return [
         'brand.primary_color' => ['type' => 'color', 'default' => '#18284A', 'public' => true, 'label' => 'Primary colour (headings, top bar, footer, main buttons)', 'min_contrast_on_white' => 4.5],
         'brand.secondary_color' => ['type' => 'color', 'default' => '#4F6F5B', 'public' => true, 'label' => 'Secondary colour (other buttons, links under the pointer)', 'min_contrast_on_white' => 4.5],
         'brand.accent_color' => ['type' => 'color', 'default' => '#B8954A', 'public' => true, 'label' => 'Accent colour (thin lines and highlights, never text)'],
-        'brand.footer_text' => ['type' => 'text', 'default' => '', 'public' => true, 'optional' => true, 'max_length' => 500, 'label' => 'Footer text (e.g. the formal name; plain text, blank = hidden)'],
+        'brand.formal_name' => ['type' => 'string', 'default' => '', 'public' => true, 'optional' => true, 'label' => 'Formal name (footer, About page and legal pages; blank = hidden)'],
+        'brand.footer_text' => ['type' => 'text', 'default' => '', 'public' => true, 'optional' => true, 'max_length' => 500, 'label' => 'Footer text (plain text, blank = hidden)'],
 
         // Social profiles, linked from the public footer. Blank = not shown.
         'social.linkedin' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'LinkedIn'],
@@ -56,6 +57,13 @@ return [
         'social.facebook' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'Facebook'],
         'social.instagram' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'Instagram'],
         'social.youtube' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'YouTube'],
+
+        // One announcement on every page, shown between its dates
+        'announcement.text' => ['type' => 'string', 'default' => '', 'public' => false, 'optional' => true, 'label' => 'Announcement (plain text, blank = hidden)'],
+        'announcement.link_url' => ['type' => 'url', 'default' => '', 'public' => false, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'Link (https, optional)'],
+        'announcement.link_text' => ['type' => 'string', 'default' => '', 'public' => false, 'optional' => true, 'max_length' => 60, 'label' => 'Link text (blank = "Read more")'],
+        'announcement.starts_on' => ['type' => 'date', 'default' => '', 'public' => false, 'optional' => true, 'label' => 'First day (UTC, blank = now)'],
+        'announcement.ends_on' => ['type' => 'date', 'default' => '', 'public' => false, 'optional' => true, 'label' => 'Last day (UTC, blank = until you remove it)'],
 
         // Contact
         'contact.public_email' => ['type' => 'email', 'default' => 'contact@example.invalid', 'public' => true, 'label' => 'Public contact e-mail'],
@@ -87,6 +95,24 @@ return [
         // Sign-ups. Existing members can always sign in.
         'registration.open' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Allow new people to create an account'],
 
+        // Services that need keys in .env. "needs" must be filled before staff can switch one on.
+        'features.turnstile' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Cloudflare Turnstile check on forms', 'needs' => ['services.turnstile.site_key', 'services.turnstile.secret']],
+        'features.orcid' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Members can connect their ORCID iD', 'needs' => ['integrations.orcid.client_id', 'integrations.orcid.client_secret', 'integrations.orcid.terms_reviewed_on']],
+
+        // Lists of people, organizations and content. The key is the first part of the address.
+        'directories.researchers' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Researchers'],
+        'directories.educators' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Educators'],
+        'directories.experts' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Reviewers and experts (members only)'],
+        'directories.institutions' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Institutions'],
+        'directories.universities' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Universities'],
+        'directories.colleges' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Colleges'],
+        'directories.research-organizations' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Research organizations'],
+        'directories.journals' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Journals'],
+        'directories.publishers' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Publishers'],
+        'directories.publications' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Publications'],
+        'directories.topics' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Topics'],
+        'directories.collaborations' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Collaboration requests'],
+
         // Policy
         'policy.min_age' => ['type' => 'int', 'default' => 16, 'public' => true, 'label' => 'Minimum age to register', 'min' => 13, 'max' => 21],
 
@@ -96,6 +122,19 @@ return [
 
         // Homepage: statistics stay hidden until real counts reach this number (never faked)
         'home.stats_threshold' => ['type' => 'int', 'default' => 100, 'public' => false, 'label' => 'Show homepage statistics once each count reaches', 'min' => 0, 'max' => 1000000],
+    ],
+
+    /*
+    | Shown in Admin → Settings as "set" or "not set" only. The values stay in .env.
+    */
+    'secrets' => [
+        'Encryption key' => ['app.key'],
+        'Database password' => ['database.connections.mysql.password'],
+        'Redis password' => ['database.redis.default.password'],
+        'E-mail sending' => ['mail.mailers.smtp.username', 'mail.mailers.smtp.password'],
+        'Cloudflare Turnstile keys' => ['services.turnstile.site_key', 'services.turnstile.secret'],
+        'ORCID keys' => ['integrations.orcid.client_id', 'integrations.orcid.client_secret'],
+        'OpenAlex key' => ['integrations.openalex.key'],
     ],
 
     /*

@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../layouts/AppLayout.vue';
+import DirectoryLink from '../../components/DirectoryLink.vue';
 import NavIcon from '../../components/NavIcon.vue';
 
 const props = defineProps({
@@ -9,6 +10,7 @@ const props = defineProps({
     twoFactorEnabled: Boolean, isStaff: Boolean, accountActive: Boolean, profileHidden: Boolean,
 });
 const page = usePage();
+const isOpen = (list) => !(page.props.closedDirectories ?? []).includes(list);
 const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((n) => [...n][0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase());
 </script>
 
@@ -73,8 +75,8 @@ const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((
                 <ul class="mt-1 divide-y divide-line text-sm">
                     <li v-if="unverifiedItem" class="py-3"><Link href="/app/verification/new" class="font-semibold text-brand underline">Verify an item</Link><p class="mt-0.5 break-words text-ink-muted">"{{ unverifiedItem }}" is still marked as self-reported.</p></li>
                     <li v-if="!twoFactorEnabled" class="py-3"><a href="/app/settings/security" class="font-semibold text-brand underline">Turn on two-factor sign-in</a><p class="mt-0.5 text-ink-muted">Protects your account if someone learns your password.</p></li>
-                    <li class="py-3"><a href="/researchers" class="font-semibold text-brand underline">Find other members</a><p class="mt-0.5 text-ink-muted">Browse <a href="/researchers" class="underline">researchers</a> and <a href="/educators" class="underline">educators</a> by subject, institution or country.</p></li>
-                    <li class="py-3"><a href="/experts" class="font-semibold text-brand underline">Find a reviewer or expert</a><p class="mt-0.5 text-ink-muted">Members who are open to requests. You can <Link href="/app/settings/privacy" class="underline">list yourself</Link> too.</p></li>
+                    <li v-if="isOpen('researchers') || isOpen('educators')" class="py-3"><a :href="isOpen('researchers') ? '/researchers' : '/educators'" class="font-semibold text-brand underline">Find other members</a><p class="mt-0.5 text-ink-muted">Browse <DirectoryLink to="/researchers">researchers</DirectoryLink> and <DirectoryLink to="/educators">educators</DirectoryLink> by subject, institution or country.</p></li>
+                    <li v-if="isOpen('experts')" class="py-3"><a href="/experts" class="font-semibold text-brand underline">Find a reviewer or expert</a><p class="mt-0.5 text-ink-muted">Members who are open to requests. You can <Link href="/app/settings/privacy" class="underline">list yourself</Link> too.</p></li>
                     <li class="py-3"><a href="/app/profile/preview?as=public" class="font-semibold text-brand underline">Preview your profile</a><p class="mt-0.5 text-ink-muted">See it as a visitor does. Visibility: {{ profileVisibility }}.</p></li>
                 </ul>
             </section>

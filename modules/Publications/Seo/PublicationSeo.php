@@ -28,7 +28,7 @@ class PublicationSeo
         // Only authors that staff confirmed are tied to a profile.
         $confirmed = $claims->where('status', 'confirmed')->mapWithKeys(fn (PublicationClaim $c) => [$c->author->name => $c->profile->publicUrl()]);
         $by = $authors->take(3)->implode(', ').($authors->count() + $moreAuthors > 3 ? ' and others' : '');
-        $trail = ['Home' => url('/'), 'Publications' => url('/publications'), Str::limit($publication->title, 60) => $url];
+        $trail = ['Home' => url('/')] + (page_exists('/publications') ? ['Publications' => url('/publications')] : []) + [Str::limit($publication->title, 60) => $url];
         $people = $authors->map(fn (string $name) => ['@type' => 'Person', 'name' => $name, 'url' => $confirmed->get($name)])->all();
         $type = self::TYPES[$publication->type] ?? 'CreativeWork';
 

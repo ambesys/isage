@@ -20,7 +20,9 @@ const OTHER_ORCID = '0000-0002-1694-233X';
 
 beforeEach(function () {
     Http::preventStrayRequests();
-    config(['integrations.orcid' => ['enabled' => true, 'environment' => 'sandbox', 'client_id' => 'APP-TEST', 'client_secret' => 'test-secret', 'terms_reviewed_on' => null]]);
+    config(['integrations.orcid' => ['environment' => 'sandbox', 'client_id' => 'APP-TEST', 'client_secret' => 'test-secret', 'terms_reviewed_on' => '2027-01-01']]);
+    settings()->set(['features.orcid' => true]);
+    config(['integrations.orcid.terms_reviewed_on' => null]); // only the live site needs it
     $this->user = member();
     profileOf($this->user)->update(['visibility' => 'public']);
     $this->state = function (User $user): string {
@@ -42,9 +44,8 @@ beforeEach(function () {
 });
 
 it('is off by default and cannot be used', function () {
-    $defaults = (require base_path('config/integrations.php'))['orcid'];
-    expect($defaults['enabled'])->toBeFalse();
-    config(['integrations.orcid' => $defaults]);
+    expect(settings()->definitions()['features.orcid']['default'])->toBeFalse();
+    settings()->set(['features.orcid' => false]);
 
     $this->actingAs($this->user)->post('/app/orcid/connect')->assertNotFound();
     $this->get('/app/orcid/callback?code=abc&state=x')->assertNotFound();
@@ -158,7 +159,7 @@ it('ends the proof whichever way the iD goes', function (Closure $end) {
 
 it('lets a member disconnect while ORCID is off, but not someone without a connection', function () {
     ($this->connect)($this->user);
-    config(['integrations.orcid.enabled' => false]);
+    settings()->set(['features.orcid' => false]);
     $this->delete('/app/orcid', ['keep' => true])->assertSessionHas('success');
     $this->delete('/app/orcid', ['keep' => true])->assertNotFound();
 });
