@@ -8,6 +8,7 @@ Every image, icon and video on the site is recorded here (rules: PRD Part 19). T
 |---|---|---|---|---|---|---|
 | `resources/views/components/icon.blade.php`: microscope, school, building-bank, books, circle-check, circle-x, replace, help-circle, user, user-plus, file-text, clipboard-check | Home, `/verify`, Join, Register an organization | <https://github.com/tabler/tabler-icons> (v3.62.0) | Paweł Kuna | MIT | <https://github.com/tabler/tabler-icons/blob/main/LICENSE>, copy in `resources/licenses/tabler-icons.txt` | 2026-12-25 |
 | `public/images/about-open-book-{640,1200}.{avif,webp}`: cropped and resized | About | <https://www.pexels.com/photo/close-up-shot-of-a-book-6801054/> | Ahmet Polat | Pexels licence | <https://www.pexels.com/license/> | 2026-12-25 |
+| `resources/fonts/certificate/*.ttf` (Source Serif 4, unchanged; the `.ufm` files are measurements made from them) | Certificates | <https://github.com/adobe-fonts/source-serif/tree/release/TTF> | The Source Serif 4 Project Authors | SIL Open Font License 1.1, copy in `resources/licenses/source-serif.md` | <https://github.com/adobe-fonts/source-serif/blob/release/LICENSE.md> | 2026-12-27 |
 | Letter shapes in `public/brand/seal.svg` and `share.png` (Source Serif 4, converted to outlines; the font itself is not included) | Certificates, link previews | <https://github.com/adobe-fonts/source-serif> | The Source Serif 4 Project Authors | SIL Open Font License 1.1 | <https://github.com/adobe-fonts/source-serif/blob/release/LICENSE.md> | 2026-12-26 |
 
 ## Original

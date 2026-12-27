@@ -283,6 +283,14 @@ Measured on 2026-12-27 on a development computer, with 20,000 made-up members, 2
 - **Certificate layout:** QR code on the left without a background, a thin line, the details, and the seal on the right. The space around the QR code must stay empty so that it scans.
 - **Certificate notice:** members are told about a new certificate only, not when the PDF of the same certificate is made again.
 
+## Certificate design (owner, 2026-12-27)
+
+- Logo, name and tagline at the top left; formal name, website and contact address at the top right. A band with fine interlaced lines between two gold lines, corner rosettes and a pale rosette behind the text. Everything is drawn from the brand colours (`CertificateArt`), so new colours change the frame too.
+- Text uses Source Serif 4, which is stored with the application. The PDF engine only reads that folder.
+- There is no signature line: nobody signs these certificates, and a printed signature would suggest it. The QR code is the proof.
+- Existing certificates change the next time somebody opens them. ID, date and QR code stay the same.
+- **Open defect (not new):** names in Chinese, Japanese, Korean, Indic and some other scripts show boxes, and Arabic is not joined correctly, because the PDF engine has no font for them or cannot shape them. Solve before inviting members who would use such a name on the certificate.
+
 ## Brand colours (owner, 2026-12-26)
 
 - **Palette:** ink navy, deep sage, soft sage, cream and muted gold. Values and uses are in `DESIGN_TOKENS.md`. Primary, secondary and accent can be changed in Admin → Settings & branding.

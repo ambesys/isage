@@ -22,7 +22,9 @@ use Modules\Shared\Support\PublicId;
  */
 class CertificateRenderer
 {
-    public function __construct(private BrandImages $images) {}
+    private const FONTS = 'fonts/certificate';
+
+    public function __construct(private BrandImages $images, private CertificateArt $art) {}
 
     /**
      * Canonical form: uppercase, no dashes. Works for people, organizations and credentials.
@@ -38,9 +40,14 @@ class CertificateRenderer
      */
     public function render(Membership $membership, CertificateTemplate $template, array $certificate): string
     {
-        return Pdf::loadView('membership::certificate.pdf', $this->printed($membership, $template, $certificate) + [
-            'qr' => 'data:image/svg+xml;base64,'.base64_encode($this->qrSvg(self::verifyUrl($certificate['public_id']))),
-        ])->setPaper('a4', 'landscape')->setOption(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'isFontSubsettingEnabled' => true])->output();
+        $pdf = Pdf::setOption(['fontDir' => resource_path(self::FONTS), 'isRemoteEnabled' => false, 'isPhpEnabled' => false, 'isFontSubsettingEnabled' => true]);
+        $pdf->getDomPDF()->getFontMetrics()->loadFontFamilies(); // reads our own fonts from the folder above
+
+        return $pdf->loadView('membership::certificate.pdf', $this->printed($membership, $template, $certificate) + [
+            'qr' => $this->dataUri($this->qrSvg(self::verifyUrl($certificate['public_id']))),
+            'art' => $this->dataUri($this->art->page((string) brand('primary_color'), (string) brand('accent_color'))),
+            'rule' => $this->dataUri($this->art->rule((string) brand('accent_color'))),
+        ])->setPaper('a4', 'landscape')->output();
     }
 
     /**
@@ -50,7 +57,8 @@ class CertificateRenderer
      */
     public function designHash(Membership $membership, CertificateTemplate $template, array $certificate): string
     {
-        return hash('sha256', serialize($this->printed($membership, $template, $certificate)).hash_file('sha256', __DIR__.'/../resources/views/certificate/pdf.blade.php'));
+        return hash('sha256', serialize($this->printed($membership, $template, $certificate))
+            .hash_file('sha256', __DIR__.'/../resources/views/certificate/pdf.blade.php').hash_file('sha256', __DIR__.'/CertificateArt.php'));
     }
 
     /**
@@ -74,6 +82,10 @@ class CertificateRenderer
 
         return [
             'brandName' => (string) brand('name'),
+            'tagline' => (string) brand('tagline'),
+            'formalName' => (string) brand('formal_name'),
+            'website' => preg_replace('#^https?://#', '', rtrim((string) config('app.url'), '/')),
+            'contact' => (string) settings('contact.public_email'),
             'primary' => (string) brand('primary_color'),
             'accent' => (string) brand('accent_color'),
             'logo' => $this->images->dataUri('logo_light'),
@@ -90,6 +102,11 @@ class CertificateRenderer
             'disclaimer' => strtr($template->disclaimer_text, $replace),
             'verifyUrl' => $verifyUrl,
         ];
+    }
+
+    private function dataUri(string $svg): string
+    {
+        return 'data:image/svg+xml;base64,'.base64_encode($svg);
     }
 
     public function qrSvg(string $data): string

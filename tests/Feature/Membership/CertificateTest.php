@@ -12,6 +12,7 @@ use Modules\Membership\Enums\MembershipStatus;
 use Modules\Membership\Jobs\GenerateCertificate;
 use Modules\Membership\Models\CertificateTemplate;
 use Modules\Membership\Models\MembershipCertificate;
+use Modules\Membership\Services\CertificateArt;
 use Modules\Membership\Services\CertificateName;
 use Modules\Membership\Services\CertificateRenderer;
 use Modules\Membership\Services\LatestCertificate;
@@ -46,7 +47,7 @@ it('renders the brand from the database, the QR SVG and the mandatory disclaimer
     $certificate = membershipOf($user)->currentCertificate()->firstOrFail();
 
     $html = view('membership::certificate.pdf', [
-        'brandName' => brand('name'), 'primary' => '#18284A', 'accent' => '#B8954A', 'logo' => null, 'seal' => null, 'name' => 'X', 'idLabel' => id_label(), 'memberId' => 'N',
+        'brandName' => brand('name'), 'tagline' => 'A tagline', 'formalName' => '', 'website' => 'example.test', 'contact' => 'hello@example.test', 'art' => 'x', 'rule' => 'x', 'primary' => '#18284A', 'accent' => '#B8954A', 'logo' => null, 'seal' => null, 'name' => 'X', 'idLabel' => id_label(), 'memberId' => 'N',
         'category' => 'C', 'holderLabel' => 'Member', 'issued' => 'today', 'certificateId' => $certificate->displayId(), 'statusAtIssue' => 'Active',
         'body' => 'b', 'disclaimer' => strtr(CertificateTemplate::activeFor(HolderType::Individual)->disclaimer_text, ['{brand}' => brand('name'), '{verify_url}' => 'u']),
         'verifyUrl' => 'u', 'qr' => 'data:image/svg+xml;base64,x',
@@ -58,6 +59,20 @@ it('renders the brand from the database, the QR SVG and the mandatory disclaimer
 
     $svg = app(CertificateRenderer::class)->qrSvg('https://example.test/verify/ABC');
     expect($svg)->toContain('<svg');
+});
+
+it('uses its own fonts, never writes beside them, and draws the frame in the brand colours', function () {
+    $folder = resource_path('fonts/certificate');
+    $files = fn () => collect(scandir($folder))->mapWithKeys(fn (string $f) => [$f => is_file("{$folder}/{$f}") ? hash_file('sha256', "{$folder}/{$f}") : ''])->all();
+    $before = $files();
+    $membership = membershipOf(issuedMember(['name' => 'Наталія Nguyễn']));
+    $pdf = Storage::disk('private_documents')->get($membership->currentCertificate()->firstOrFail()->pdf_path);
+
+    expect($pdf)->toContain('SourceSerif4Display-Semibold')->toContain('SourceSerif4-Regular')->not->toContain('DejaVu')
+        ->and($files())->toBe($before);
+
+    $page = (new CertificateArt)->page('#123456', '#b8954a');
+    expect($page)->toContain('#123456')->and(simplexml_load_string($page))->not->toBeFalse();
 });
 
 it('rebuilds a certificate in place: same ID, issue date and category, new PDF', function () {
@@ -238,7 +253,7 @@ it('opens the previous PDF when a new one cannot be made', function () {
     $user = issuedMember(['name' => 'Before Name']);
     $certificate = membershipOf($user)->currentCertificate()->firstOrFail();
     $user->forceFill(['name' => 'After Name'])->save();
-    $renderer = Mockery::mock(CertificateRenderer::class, [app(BrandImages::class)])->makePartial();
+    $renderer = Mockery::mock(CertificateRenderer::class, [app(BrandImages::class), new CertificateArt])->makePartial();
     $renderer->shouldReceive('render')->andThrow(new RuntimeException('no PDF'));
     $this->instance(CertificateRenderer::class, $renderer);
 
