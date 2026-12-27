@@ -11,7 +11,7 @@
     body { margin: 0; font-family: "certificate text", "DejaVu Serif", "DejaVu Sans", serif; color: #1f2430; background: #ffffff; font-size: 11pt; line-height: 0.95; }
     .display { font-family: "certificate display", "DejaVu Serif", "DejaVu Sans", serif; }
     .art { position: absolute; left: 0; top: 0; width: 297mm; height: 210mm; }
-    .head { position: absolute; left: 34mm; right: 34mm; top: 20.5mm; text-align: center; }
+    .head { position: absolute; left: 34mm; right: 34mm; top: 19.5mm; text-align: center; }
     .head table { margin: 0 auto; border-collapse: collapse; }
     .head td { padding: 0; vertical-align: middle; }
     .head img { height: 12.5mm; width: auto; max-width: 60mm; }
@@ -19,7 +19,7 @@
     .head .tagline { margin-top: 1.5mm; font-size: 14pt; line-height: 0.9; font-style: italic; color: {{ $goldText }}; }
     .contact { position: absolute; left: 29mm; right: 29mm; top: 176mm; text-align: center; font-size: 10pt; line-height: 0.95; color: {{ $primary }}; }
     .contact .dot { color: {{ $accent }}; }
-    .content { position: absolute; top: 43.5mm; left: 34mm; right: 34mm; text-align: center; }
+    .content { position: absolute; top: 45mm; left: 34mm; right: 34mm; text-align: center; }
     .title { font-size: 35pt; line-height: 0.8; color: {{ $primary }}; }
     .rule { height: 4mm; margin: 1mm 0 2.5mm; }
     .label { font-size: 10pt; letter-spacing: 2pt; text-transform: uppercase; color: {{ $goldText }}; }
