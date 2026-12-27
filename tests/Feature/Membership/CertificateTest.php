@@ -42,7 +42,7 @@ it('renders the brand from the database, the QR SVG and the mandatory disclaimer
     $certificate = membershipOf($user)->currentCertificate()->firstOrFail();
 
     $html = view('membership::certificate.pdf', [
-        'brandName' => brand('name'), 'primary' => '#1F4E79', 'accent' => '#8A5A00', 'logo' => null, 'name' => 'X', 'idLabel' => id_label(), 'memberId' => 'N',
+        'brandName' => brand('name'), 'primary' => '#18284A', 'accent' => '#B8954A', 'logo' => null, 'name' => 'X', 'idLabel' => id_label(), 'memberId' => 'N',
         'category' => 'C', 'holderLabel' => 'Member', 'issued' => 'today', 'certificateId' => $certificate->displayId(), 'statusAtIssue' => 'Active',
         'body' => 'b', 'disclaimer' => strtr(CertificateTemplate::activeFor(HolderType::Individual)->disclaimer_text, ['{brand}' => brand('name'), '{verify_url}' => 'u']),
         'verifyUrl' => 'u', 'qr' => 'data:image/svg+xml;base64,x',

@@ -33,8 +33,9 @@ return [
         'brand.short_name' => ['type' => 'string', 'default' => 'ACNET', 'public' => true, 'label' => 'Short name'],
         'brand.tagline' => ['type' => 'string', 'default' => 'An independent international academic network', 'public' => true, 'label' => 'Tagline'],
         'brand.description' => ['type' => 'text', 'default' => 'A free academic identity, membership and discovery network for researchers, educators and academic organizations worldwide.', 'public' => true, 'label' => 'Default description'],
-        'brand.primary_color' => ['type' => 'color', 'default' => '#1F4E79', 'public' => true, 'label' => 'Primary colour', 'min_contrast_on_white' => 4.5],
-        'brand.accent_color' => ['type' => 'color', 'default' => '#8A5A00', 'public' => true, 'label' => 'Accent colour', 'min_contrast_on_white' => 4.5],
+        'brand.primary_color' => ['type' => 'color', 'default' => '#18284A', 'public' => true, 'label' => 'Primary colour (headings, top bar, footer, main buttons)', 'min_contrast_on_white' => 4.5],
+        'brand.secondary_color' => ['type' => 'color', 'default' => '#4F6F5B', 'public' => true, 'label' => 'Secondary colour (other buttons, links under the pointer)', 'min_contrast_on_white' => 4.5],
+        'brand.accent_color' => ['type' => 'color', 'default' => '#B8954A', 'public' => true, 'label' => 'Accent colour (thin lines and highlights, never text)'],
         'brand.footer_text' => ['type' => 'text', 'default' => '', 'public' => true, 'optional' => true, 'max_length' => 500, 'label' => 'Footer text (e.g. the formal name; plain text, blank = hidden)'],
 
         // Social profiles, linked from the public footer. Blank = not shown.
