@@ -16,6 +16,9 @@
 <details><summary class="cursor-pointer">Read the licence</summary><pre class="mt-3 whitespace-pre-wrap text-xs">{{ file_get_contents(resource_path('licenses/tabler-icons.txt')) }}</pre></details>
 <p>The ORCID iD icon is a trademark of ORCID, Inc. and used unchanged, following its <a href="https://info.orcid.org/documentation/integration-guide/orcid-id-display-guidelines/" rel="noopener">display guidelines</a>. ORCID published it under <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">CC0 1.0</a>.</p>
 <p>The Google logo is a trademark of Google LLC and used only in the sign-in button, following its <a href="https://developers.google.com/identity/branding-guidelines" rel="noopener">branding guidelines</a>.</p>
+<h2>Fonts</h2>
+<p>Certificates use <a href="https://github.com/adobe-fonts/source-serif" rel="noopener">Source Serif 4</a> by Adobe, under the SIL Open Font License 1.1.</p>
+<details><summary class="cursor-pointer">Read the licence</summary><pre class="mt-3 whitespace-pre-wrap text-xs">{{ file_get_contents(resource_path('licenses/source-serif.md')) }}</pre></details>
 <h2>Photographs</h2>
 <p>Every image is stored on our own servers.</p>
 <p><a href="https://www.pexels.com/photo/close-up-shot-of-a-book-6801054/" rel="noopener">Open book</a> on the About page, by Ahmet Polat, used under the <a href="https://www.pexels.com/license/" rel="noopener">Pexels licence</a>.</p>
