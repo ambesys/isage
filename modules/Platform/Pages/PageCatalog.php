@@ -1,0 +1,83 @@
+<?php
+
+namespace Modules\Platform\Pages;
+
+/** The pages staff can edit, their fields and the text that each must contain. */
+class PageCatalog
+{
+    /** @var array<string, array{title: string, required?: array<int, string>, legal?: bool, policy?: bool}> */
+    public const PAGES = [
+        'home' => ['title' => 'Home page'],
+        'about' => ['title' => 'About'],
+        'membership' => ['title' => 'Membership', 'required' => ['disclaimer']],
+        'verification-policy' => ['title' => 'How we verify'],
+        'privacy' => ['title' => 'Privacy policy', 'required' => ['contact_email', 'ai_training'], 'legal' => true, 'policy' => true],
+        'terms' => ['title' => 'Terms of service', 'required' => ['disclaimer'], 'legal' => true, 'policy' => true],
+        'community-guidelines' => ['title' => 'Community guidelines', 'legal' => true],
+    ];
+
+    /** Plain-text parts of the home page: label, longest text and built-in text. */
+    public const HOME = [
+        'hero_label' => ['Line above the tagline', 60, 'Free academic membership'],
+        'researchers' => ['Who can join: researchers', 250, 'Research scholars, doctoral and postdoctoral researchers, scientists and independent researchers.'],
+        'educators' => ['Who can join: educators', 250, 'Professors, lecturers, teachers, faculty, supervisors, mentors and academic librarians.'],
+        'institutions' => ['Who can join: institutions', 250, 'Universities, colleges, schools, research institutes, laboratories and academic societies.'],
+        'journals' => ['Who can join: journals and publishers', 250, 'Academic journals and publishers, each treated equally, with no preferred or promoted publisher.'],
+        'roles_note' => ['Note below "Who can join"', 250, 'One account can hold several roles. A professor can also be a supervisor, editor and peer reviewer.'],
+        'verification' => ['Verification you can check', 800, 'Verification is evidence-based and specific to each claim. A badge shows exactly what was confirmed, such as an affiliation or a degree, how it was confirmed and when. One check never implies the rest of a profile is verified, and self-reported details are labelled as such.'],
+        'never' => ['What we never do (one per line)', 1000, "Charge for membership, profiles or verification badges.\nSell impact factors, rankings or \"indexing\" to journals.\nShow invented statistics, metrics or testimonials.\nGive paying organizations or any publisher preferential visibility.\nPublish your e-mail, phone number, messages or verification documents."],
+        'join_text' => ['Text beside the last "Join free"', 200, 'Free core membership, now and in the future.'],
+    ];
+
+    /** Meaning of each placeholder, shown to staff. */
+    public const PLACEHOLDERS = [
+        'brand' => 'Name of the site',
+        'id_label' => 'Name of the member ID',
+        'contact_email' => 'Public contact address',
+        'formal_name' => 'Sentence with the formal name, if one is set',
+        'disclaimer' => 'What membership does not mean (fixed wording)',
+        'ai_training' => 'Our request to AI companies, according to the setting',
+        'evidence_days' => 'Days until documents are deleted',
+        'work_email_months' => 'Months until a work e-mail check expires',
+    ];
+
+    /** Pictures, each on a line of its own. */
+    public const BLOCKS = [
+        'photo' => 'Photo of an open book',
+        'sample_certificate' => 'Sample certificate with explanations',
+        'how_checks_work' => 'The four steps of a check',
+    ];
+
+    public const DISCLAIMER = 'Membership confirms registration with this network. It does not independently certify academic qualifications, professional licensing, institutional accreditation or research quality.';
+
+    /** @return array<string, string> the built-in text */
+    public static function builtIn(string $page): array
+    {
+        if ($page === 'home') {
+            return array_map(fn (array $field) => $field[2], self::HOME);
+        }
+        $parts = explode("\n===\n", (string) file_get_contents(dirname(__DIR__)."/resources/pages/{$page}.md"), 2);
+
+        return ['facts' => count($parts) === 2 ? trim($parts[0]) : '', 'body' => trim($parts[count($parts) - 1])];
+    }
+
+    /** @return array<string, string> */
+    public static function values(): array
+    {
+        $brand = (string) brand('name');
+        $formal = (string) brand('formal_name');
+
+        return [
+            'brand' => $brand,
+            'id_label' => id_label(),
+            'contact_email' => (string) settings('contact.public_email'),
+            'formal_name' => $formal === '' ? '' : "The formal name of {$brand} is {$formal}.",
+            'disclaimer' => self::DISCLAIMER,
+            'ai_training' => settings('seo.allow_ai_training')
+                ? 'Companies that train AI models may collect the pages that search engines may list.'
+                : 'We ask companies that train AI models not to collect any page. This relies on them respecting our request.',
+            'evidence_days' => (string) settings('verification.evidence_retention_days'),
+            'work_email_months' => (string) settings('verification.work_email_valid_months'),
+        ];
+    }
+}

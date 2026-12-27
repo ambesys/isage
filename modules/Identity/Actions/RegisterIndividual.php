@@ -12,6 +12,7 @@ use Modules\Identity\Models\AcademicRole;
 use Modules\Identity\Models\User;
 use Modules\Identity\Models\UserConsent;
 use Modules\Identity\Rules\PasswordRules;
+use Modules\Platform\Pages\PageTexts;
 use Modules\Platform\Services\Audit;
 use Modules\Platform\Services\BotProtection;
 use Symfony\Component\Intl\Countries;
@@ -27,6 +28,7 @@ class RegisterIndividual implements CreatesNewUsers
     public function __construct(
         private readonly BotProtection $bots,
         private readonly Audit $audit,
+        private readonly PageTexts $pages,
     ) {}
 
     /**
@@ -77,9 +79,8 @@ class RegisterIndividual implements CreatesNewUsers
 
             $user->preferences()->create([]);
 
-            $versions = config('platform.policy_versions');
-            UserConsent::record($user->id, 'terms', true, $versions['terms'] ?? null);
-            UserConsent::record($user->id, 'privacy', true, $versions['privacy'] ?? null);
+            UserConsent::record($user->id, 'terms', true, $this->pages->policyVersion('terms'));
+            UserConsent::record($user->id, 'privacy', true, $this->pages->policyVersion('privacy'));
             UserConsent::record($user->id, 'age_attestation', true, (string) settings('policy.min_age'));
 
             $this->audit->record('user.registered', $user, ['roles' => $data['roles']], $user->id);

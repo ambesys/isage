@@ -11,11 +11,13 @@ use Modules\Admin\Http\Controllers\MembershipsController;
 use Modules\Admin\Http\Controllers\MergeOrganizationsController;
 use Modules\Admin\Http\Controllers\ModerationController;
 use Modules\Admin\Http\Controllers\OrganizationsController;
+use Modules\Admin\Http\Controllers\PagesController;
 use Modules\Admin\Http\Controllers\PublicationReportsController;
 use Modules\Admin\Http\Controllers\RorUpdatesController;
 use Modules\Admin\Http\Controllers\SeoController;
 use Modules\Admin\Http\Controllers\SettingsController;
 use Modules\Admin\Http\Controllers\VerificationController;
+use Modules\Platform\Pages\PageCatalog;
 
 // Prefix /admin, name admin.* — see Modules\Shared\ModuleServiceProvider.
 Route::middleware(['auth', 'verified', 'staff'])->group(function () {
@@ -99,6 +101,18 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
         Route::post('/{verification}/reject', [VerificationController::class, 'reject'])->name('reject');
         Route::post('/{verification}/request-info', [VerificationController::class, 'requestInfo'])->name('request-info');
         Route::post('/{verification}/escalate', [VerificationController::class, 'escalate'])->name('escalate');
+    });
+
+    Route::middleware('can:settings.general')->prefix('/pages')->name('pages.')->group(function () {
+        Route::get('/', [PagesController::class, 'index'])->name('index');
+        Route::prefix('/{page}')->whereIn('page', array_keys(PageCatalog::PAGES))->group(function () {
+            Route::get('/', [PagesController::class, 'edit'])->name('edit');
+            Route::put('/', [PagesController::class, 'update'])->name('update');
+            Route::delete('/', [PagesController::class, 'discard'])->name('discard');
+            Route::get('/preview', [PagesController::class, 'preview'])->name('preview');
+            Route::post('/publish', [PagesController::class, 'publish'])->name('publish');
+            Route::post('/restore/{version}', [PagesController::class, 'restore'])->whereNumber('version')->name('restore');
+        });
     });
 
     Route::get('/settings', [SettingsController::class, 'edit'])->middleware('can:settings.general')->name('settings.edit');

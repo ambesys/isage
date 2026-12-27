@@ -17,6 +17,9 @@
             <article class="card sm:p-10">
                 <nav aria-label="Breadcrumb" class="text-sm text-ink-subtle"><a href="{{ url('/') }}" class="underline">Home</a> / {{ $page['title'] }}</nav>
                 <h1 class="mt-3 text-4xl font-semibold">{{ $page['title'] }}</h1>
+                @if (! empty($page['preview']))
+                    <p role="note" class="mt-6 max-w-reading rounded-md border-l-4 border-brand bg-paper-alt px-4 py-3 text-sm">Preview for staff: {{ $page['preview'] }}.</p>
+                @endif
                 @if (! empty($page['draft']))
                     <p role="note" class="mt-6 max-w-reading rounded-md border-l-4 border-warn bg-paper-alt px-4 py-3 text-sm text-warn">
                         Draft pending legal review. This text describes how the platform is designed to work and will be finalised before public launch.
@@ -25,6 +28,9 @@
                 <div class="mt-8 max-w-reading space-y-5 leading-relaxed text-ink-muted [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-brand [&_li]:ml-5 [&_li]:list-disc [&_a]:text-brand [&_a]:underline">
                     {!! $body !!}
                 </div>
+                @if (! empty($page['version']))
+                    <p class="mt-10 text-sm text-ink-subtle">Version {{ $page['version'] }}</p>
+                @endif
             </article>
             <x-slot:aside>
                 @if (count($contents) > 1)
