@@ -52,7 +52,7 @@ it('renders the brand from the database, the QR SVG and the mandatory disclaimer
     $html = view('membership::certificate.pdf', [
         'brandName' => brand('name'), 'tagline' => 'A tagline', 'formalName' => '', 'website' => 'example.test', 'contact' => 'hello@example.test', 'art' => 'x', 'rule' => 'x', 'primary' => '#18284A', 'accent' => '#B8954A', 'goldText' => '#866a2e', 'signerName' => '', 'signerTitle' => '', 'logo' => null, 'seal' => null, 'name' => 'X', 'nameSize' => 26, 'nameLines' => ['X'], 'idLabel' => id_label(), 'memberId' => 'N',
         'issued' => 'today', 'certificateId' => $certificate->displayId(),
-        'body' => 'b', 'disclaimer' => strtr(CertificateTemplate::activeFor(HolderType::Individual)->disclaimer_text, ['{brand}' => brand('name'), '{verify_url}' => 'u']),
+        'body' => 'b', 'disclaimer' => strtr(CertificateTemplate::activeFor(HolderType::Individual)->disclaimer_text, ['{brand}' => brand('name'), '{verify_page}' => 'u']),
         'qr' => 'data:image/svg+xml;base64,x',
     ])->render();
 
@@ -371,23 +371,27 @@ it('leaves titles out of a member\'s certificate, but never changes the name of 
     expect(CertificateName::forMembership($membership))->toBe('Dr. Example College');
 });
 
-it('says each fact once: the sentence has the category, the table has the ID, date and code', function () {
+it('says each fact once', function () {
     [$data] = printedCertificate('Ada Lovelace');
 
     expect(preg_replace('/\s+/', ' ', $data['body']))->toBe('is a registered member of '.brand('name').' in the category of <span class="category">Independent researcher</span>,<br /> and part of its worldwide community of scholars.');
     $html = view('membership::certificate.pdf', $data)->render();
-    expect($html)->toContain('This is to certify that')->toContain('Verification code')->not->toContain('Certificate ID')->not->toContain('>Category<')
+    expect($html)->toContain('This is to certify that')->toContain('Scan to verify')->not->toContain('Certificate ID')->not->toContain('<table class="meta"')
         ->and(substr_count($html, 'Ada Lovelace'))->toBe(1)
-        ->and(substr_count($html, 'Independent researcher'))->toBe(1);
+        ->and(substr_count($html, 'Independent researcher'))->toBe(1)
+        ->and(substr_count($html, $data['memberId']))->toBe(1)
+        ->and(substr_count($html, 'Issued '.$data['issued']))->toBe(1)
+        ->and(substr_count($html, '3GR0-H7KT-M54M-ZVPX'))->toBe(2) // under the QR code, and in the title of the document
+        ->and($data['disclaimer'])->toEndWith('Check the current status at '.preg_replace('#^https?://#', '', config('app.url')).'/verify.');
 });
 
 it('prints a typed name and title on the signature line, or no signature line at all', function () {
     [$data] = printedCertificate('Ada Lovelace');
-    expect(view('membership::certificate.pdf', $data)->render())->not->toContain('class="signature"')->not->toContain('Authorized signatory');
+    expect(view('membership::certificate.pdf', $data)->render())->not->toContain('class="who')->not->toContain('Authorized signatory')->toContain('Issued ');
 
     settings()->set(['membership.signer_name' => 'Grace <Example>', 'membership.signer_title' => 'President']);
     [$data, $pages] = printedCertificate('Ada Lovelace');
-    expect(view('membership::certificate.pdf', $data)->render())->toContain('Grace &lt;Example&gt;')->toContain('President')->toContain('class="signature"')
+    expect(view('membership::certificate.pdf', $data)->render())->toContain('Grace &lt;Example&gt;')->toContain('President')->toContain('Issued ')
         ->and($pages)->toBe(1);
 });
 
@@ -399,10 +403,12 @@ it('updates the standard wording, leaves wording that staff changed, and keeps e
     $migration->down();
     $user = issuedMember(); // with a certificate in the old wording
     $before = membershipOf($user)->currentCertificate()->firstOrFail();
-    expect($texts()['individual'])->toContain('{member_name}')->and($texts()['organization'])->toContain('{member_name}');
+    expect($texts()['individual'])->toContain('{member_name}')->and($texts()['organization'])->toContain('{member_name}')
+        ->and(DB::table('certificate_templates')->where('disclaimer_text', 'like', '%{verify_url}.')->count())->toBe(2);
     DB::table('certificate_templates')->where('holder_type', 'organization')->update(['body_text' => 'Our own wording for {member_name}.']);
     $migration->up();
-    expect($texts()['individual'])->toBe($new['individual'])->and($texts()['organization'])->toBe('Our own wording for {member_name}.');
+    expect($texts()['individual'])->toBe($new['individual'])->and($texts()['organization'])->toBe('Our own wording for {member_name}.')
+        ->and(DB::table('certificate_templates')->where('disclaimer_text', 'like', '%{verify_page}.')->count())->toBe(2);
 
     $this->travel(3)->days();
     $this->actingAs($user)->get("/app/membership/certificates/{$before->ulid}/download")->assertOk();

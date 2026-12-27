@@ -72,7 +72,7 @@ class CertificateRenderer
     private function printed(Membership $membership, CertificateTemplate $template, array $certificate): array
     {
         $memberId = (string) $membership->displayId();
-        $verifyUrl = self::verifyUrl($certificate['public_id']);
+        $website = (string) preg_replace('#^https?://#', '', rtrim((string) config('app.url'), '/'));
 
         $replace = [
             '{brand}' => (string) brand('name'),
@@ -81,14 +81,15 @@ class CertificateRenderer
             '{member_id}' => $memberId,
             '{category}' => $certificate['category'],
             '{issue_date}' => $certificate['issued_at']->format('j F Y'),
-            '{verify_url}' => $verifyUrl,
+            '{verify_url}' => self::verifyUrl($certificate['public_id']),
+            '{verify_page}' => $website.'/verify',
         ];
 
         return [
             'brandName' => (string) brand('name'),
             'tagline' => (string) brand('tagline'),
             'formalName' => (string) brand('formal_name'),
-            'website' => preg_replace('#^https?://#', '', rtrim((string) config('app.url'), '/')),
+            'website' => $website,
             'contact' => (string) settings('contact.public_email'),
             'primary' => (string) brand('primary_color'),
             'accent' => (string) brand('accent_color'),

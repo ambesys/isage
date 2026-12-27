@@ -12,7 +12,7 @@ use Modules\Membership\Models\CertificateTemplate;
  */
 class CertificateTemplatesSeeder extends Seeder
 {
-    public const DISCLAIMER = 'Membership confirms registration with {brand} only. It is not an academic degree, licence, accreditation, ranking or endorsement, and it does not confirm the holder\'s expertise, employment or the quality of their work. Membership is free. Profile details are self-reported unless a specific item is marked as verified. Check the current status at {verify_url}.';
+    public const DISCLAIMER = 'Membership confirms registration with {brand} only. It is not an academic degree, licence, accreditation, ranking or endorsement, and it does not confirm the holder\'s expertise, employment or the quality of their work. Membership is free. Profile details are self-reported unless a specific item is marked as verified. Check the current status at {verify_page}.';
 
     public function run(): void
     {
