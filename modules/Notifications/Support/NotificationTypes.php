@@ -34,6 +34,7 @@ final class NotificationTypes
         'collaboration_answer' => ['label' => 'Answers to replies you sent', 'group' => 'Network', 'mail' => true, 'in_app' => true, 'required' => false],
         'collaboration_queue' => ['label' => 'Collaboration requests to check (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
         'server_alert' => ['label' => 'Server problems: disk space, backups, failed jobs (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
+        'contact_message' => ['label' => 'Messages from the contact form (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
         'data_import' => ['label' => 'Data imports and organization updates (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
     ];
 

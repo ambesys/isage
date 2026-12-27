@@ -2,6 +2,7 @@
 
 namespace Modules\Verification\Services;
 
+use Illuminate\Support\Facades\DB;
 use Modules\Shared\Contracts\PersonalDataContributor;
 use Modules\Verification\Actions\MemberClaimActions;
 use Modules\Verification\Models\VerificationClaim;
@@ -46,6 +47,7 @@ class VerificationPersonalData implements PersonalDataContributor
 
     public function anonymise(int $userId): void
     {
+        DB::table('verification_email_codes')->where('user_id', $userId)->delete();
         foreach (VerificationRequest::query()->where('requester_user_id', $userId)->get() as $request) {
             if ($request->status->isOpen()) {
                 MemberClaimActions::close($request, 'withdrawn', null, true, $this->store);
@@ -55,7 +57,8 @@ class VerificationPersonalData implements PersonalDataContributor
                 foreach ($claim->evidence()->whereNull('purged_at')->get() as $evidence) {
                     $this->store->purge($evidence);
                 }
-                $claim->evidence()->update(['note' => null]);
+                $claim->evidence()->update(['note' => null, 'url' => null, 'original_name_enc' => null]);
+                $claim->reviews()->update(['public_reason' => null, 'internal_note' => null]); // free text that may name the member
                 $claim->forceFill(['claim_summary' => 'Removed (account deleted)', 'scope_note' => null])->save();
             }
 

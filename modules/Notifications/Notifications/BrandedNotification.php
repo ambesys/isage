@@ -7,6 +7,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Modules\Identity\Models\User;
+use Modules\Notifications\Services\EmailTemplates;
 use Modules\Notifications\Services\NotificationPreferences;
 
 /**
@@ -63,15 +65,8 @@ abstract class BrandedNotification extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $brand = (string) brand('name');
-        $mail = (new MailMessage)
-            ->subject($this->title().' · '.$brand)
-            ->greeting($this->title())
-            ->salutation('— '.$brand);
-
-        foreach ($this->lines() as $line) {
-            $mail->line($line);
-        }
+        // Staff may change the words around the message in Admin → E-mails.
+        $mail = app(EmailTemplates::class)->compose($this->type(), $this->title(), $this->lines(), $notifiable instanceof User ? $notifiable->name : null);
 
         if ($this->actionText() && $this->actionUrl()) {
             $mail->action($this->actionText(), $this->actionUrl());

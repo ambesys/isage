@@ -5,6 +5,7 @@ namespace Modules\Search\Sitemaps;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Seo\OrganizationSeo;
 use Modules\Platform\Http\Controllers\PageController;
+use Modules\Platform\Pages\PageTexts;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Seo\ProfileSeo;
 use Modules\Publications\Models\Publication;
@@ -39,15 +40,15 @@ class SitemapSources
     private function pages(): iterable
     {
         yield [url('/'), null];
-        foreach (array_keys(PageController::PAGES) as $slug) {
+        foreach (PageController::indexable(app(PageTexts::class)) as $slug) {
             yield [url($slug), null];
         }
         yield [route('contact'), null];
 
-        // An empty directory is "noindex".
+        // An empty directory is "noindex", and a closed one does not exist.
         foreach (array_keys(OrganizationDirectoryController::DIRECTORIES) as $directory) {
             $types = array_map(strval(...), array_keys(OrganizationDirectoryController::types($directory)));
-            if (Organization::query()->public()->whereHas('type', fn ($q) => $q->whereIn('code', $types))->exists()) {
+            if (page_exists('/'.$directory) && Organization::query()->public()->whereHas('type', fn ($q) => $q->whereIn('code', $types))->exists()) {
                 yield [route('directory.'.$directory), null];
             }
         }

@@ -19,6 +19,7 @@
                     <li>• Control over who sees each section of your profile</li>
                     <li>• A permanent {{ id_label() }} and a certificate anyone can check</li>
                 </ul>
+                <p class="mt-4 text-sm text-ink-muted">No institution? You are welcome. See <a href="{{ url('/independent-scholars') }}" class="font-semibold text-brand underline">how independent scholars can verify</a>.</p>
                 @if (settings('registration.open'))
                     <a href="{{ route('register') }}" class="btn-primary mt-6 self-start px-6 py-3">Join as an individual</a>
                 @endif

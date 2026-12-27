@@ -5,7 +5,7 @@
     <section class="border-b border-line bg-paper-alt">
         <div class="container-page grid items-center gap-12 py-16 sm:py-20 lg:grid-cols-[3fr_2fr]">
             <div>
-            <p class="eyebrow">Free academic membership</p>
+            <p class="eyebrow">{{ $text['hero_label'] }}</p>
             <h1 class="mt-3 max-w-3xl text-4xl font-semibold sm:text-5xl">{{ brand('tagline') }}</h1>
             <p class="mt-5 max-w-2xl text-lg text-ink-muted">{{ brand('description') }}</p>
 
@@ -50,25 +50,25 @@
             <div class="card">
                 <x-icon name="microscope" class="mb-3 size-8 text-brand" />
                 <h3 class="text-lg font-semibold">Researchers</h3>
-                <p class="mt-2 text-sm text-ink-muted">Research scholars, doctoral and postdoctoral researchers, scientists and independent researchers.</p>
+                <p class="mt-2 text-sm text-ink-muted">{{ $text['researchers'] }}</p>
             </div>
             <div class="card">
                 <x-icon name="school" class="mb-3 size-8 text-brand" />
                 <h3 class="text-lg font-semibold">Educators</h3>
-                <p class="mt-2 text-sm text-ink-muted">Professors, lecturers, teachers, faculty, supervisors, mentors and academic librarians.</p>
+                <p class="mt-2 text-sm text-ink-muted">{{ $text['educators'] }}</p>
             </div>
             <div class="card">
                 <x-icon name="building-bank" class="mb-3 size-8 text-brand" />
                 <h3 class="text-lg font-semibold">Institutions</h3>
-                <p class="mt-2 text-sm text-ink-muted">Universities, colleges, schools, research institutes, laboratories and academic societies.</p>
+                <p class="mt-2 text-sm text-ink-muted">{{ $text['institutions'] }}</p>
             </div>
             <div class="card">
                 <x-icon name="books" class="mb-3 size-8 text-brand" />
                 <h3 class="text-lg font-semibold">Journals &amp; publishers</h3>
-                <p class="mt-2 text-sm text-ink-muted">Academic journals and publishers, each treated equally, with no preferred or promoted publisher.</p>
+                <p class="mt-2 text-sm text-ink-muted">{{ $text['journals'] }}</p>
             </div>
         </div>
-        <p class="mt-6 text-sm text-ink-muted">One account can hold several roles. A professor can also be a supervisor, editor and peer reviewer.</p>
+        <p class="mt-6 text-sm text-ink-muted">{{ $text['roles_note'] }}</p>
     </section>
 
     {{-- How membership works (PRD 4.2) --}}
@@ -88,7 +88,7 @@
     <section class="container-page grid gap-10 py-16 lg:grid-cols-2">
         <div aria-labelledby="verify">
             <h2 id="verify" class="text-2xl font-semibold">Verification you can check</h2>
-            <p class="mt-4 text-ink-muted">Verification is evidence-based and specific to each claim. A badge shows exactly what was confirmed, such as an affiliation or a degree, how it was confirmed and when. One check never implies the rest of a profile is verified, and self-reported details are labelled as such.</p>
+            <p class="mt-4 text-ink-muted">{{ $text['verification'] }}</p>
             <p class="mt-4 text-sm text-ink-subtle">Membership confirms registration with this network. It does not certify academic qualifications, professional licensing, institutional accreditation or research quality.</p>
             <figure class="card mt-6">
                 <figcaption class="eyebrow">Example profile</figcaption>
@@ -107,11 +107,9 @@
         <div aria-labelledby="never">
             <h2 id="never" class="text-2xl font-semibold">What we never do</h2>
             <ul class="mt-4 space-y-2 text-ink-muted">
-                <li>• Charge for membership, profiles or verification badges.</li>
-                <li>• Sell impact factors, rankings or "indexing" to journals.</li>
-                <li>• Show invented statistics, metrics or testimonials.</li>
-                <li>• Give paying organizations or any publisher preferential visibility.</li>
-                <li>• Publish your e-mail, phone number, messages or verification documents.</li>
+                @foreach (array_filter(array_map('trim', explode("\n", $text['never']))) as $item)
+                    <li>• {{ $item }}</li>
+                @endforeach
             </ul>
         </div>
     </section>
@@ -121,7 +119,7 @@
         <div class="container-page flex flex-col items-start gap-4 py-10 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <h2 class="text-xl font-semibold">Join {{ brand('name') }}</h2>
-                <p class="mt-1 text-sm text-ink-muted">Free core membership, now and in the future.</p>
+                <p class="mt-1 text-sm text-ink-muted">{{ $text['join_text'] }}</p>
             </div>
             <a href="{{ url('/join') }}" class="btn-primary px-6 py-3">Join free</a>
         </div>

@@ -1,7 +1,7 @@
 <x-mail::message>
 {{-- Greeting --}}
 @if (! empty($greeting))
-# {{ $greeting }}
+# {{ \Modules\Notifications\Support\MailText::plain($greeting) }}
 @else
 @if ($level === 'error')
 # @lang('Whoops!')
@@ -12,7 +12,7 @@
 
 {{-- Intro Lines --}}
 @foreach ($introLines as $line)
-{{ $line }}
+{{ \Modules\Notifications\Support\MailText::plain($line) }}
 
 @endforeach
 
@@ -25,19 +25,19 @@
     };
 ?>
 <x-mail::button :url="$actionUrl" :color="$color">
-{{ $actionText }}
+{{ \Modules\Notifications\Support\MailText::plain($actionText) }}
 </x-mail::button>
 @endisset
 
 {{-- Outro Lines --}}
 @foreach ($outroLines as $line)
-{{ $line }}
+{{ \Modules\Notifications\Support\MailText::plain($line) }}
 
 @endforeach
 
 {{-- Salutation --}}
 @if (! empty($salutation))
-{{ $salutation }}
+{{ \Modules\Notifications\Support\MailText::plain($salutation) }}
 @else
 @lang('Regards,')<br>
 {{ brand('name') }}
@@ -50,7 +50,7 @@
     "If you're having trouble clicking the \":actionText\" button, copy and paste the URL below\n".
     'into your web browser:',
     [
-        'actionText' => $actionText,
+        'actionText' => \Modules\Notifications\Support\MailText::plain($actionText),
     ]
 ) <span class="break-all">[{{ $displayableActionUrl }}]({{ $actionUrl }})</span>
 </x-slot:subcopy>

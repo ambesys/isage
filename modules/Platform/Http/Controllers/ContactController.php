@@ -6,6 +6,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Modules\Platform\Events\ContactMessageReceived;
 use Modules\Platform\Models\SupportTicket;
 use Modules\Platform\Services\BotProtection;
 
@@ -34,7 +35,7 @@ class ContactController
             return redirect()->route('contact')->with('success', 'Thank you. Your message has been received.');
         }
 
-        SupportTicket::query()->create($data + ['user_id' => $request->user()?->id, 'status' => 'open']);
+        ContactMessageReceived::dispatch(SupportTicket::query()->create($data + ['user_id' => $request->user()?->id, 'status' => 'open']));
 
         return redirect()->route('contact')->with('success', 'Thank you. Your message has been received and we will reply by e-mail.');
     }

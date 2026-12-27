@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import DirectoryLink from '../../../components/DirectoryLink.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import NetworkTabs from '../../../components/NetworkTabs.vue';
 import Pagination from '../../../components/Pagination.vue';
@@ -65,7 +66,7 @@ const remove = (p) => confirm(p.replies ? `Delete "${p.title}" and its replies? 
             <Pagination :links="props.sent.links" />
         </section>
         <template #aside>
-            <InfoCard title="Looking for someone else's request?"><p><a href="/collaborations" class="text-brand underline">Search all collaboration requests</a>.</p></InfoCard>
+            <InfoCard title="Looking for someone else's request?"><p><DirectoryLink to="/collaborations">Search all collaboration requests</DirectoryLink>.</p></InfoCard>
             <InfoCard title="Your first request"><p>Our staff check it before it appears. Later ones appear straight away.</p></InfoCard>
         </template>
     </AppLayout>

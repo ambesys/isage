@@ -4,12 +4,16 @@ import AdminLayout from '../../layouts/AdminLayout.vue';
 import BrandImages from '../../components/BrandImages.vue';
 import Field from '../../components/Field.vue';
 
-const props = defineProps({ groups: Object, assets: Object, uploaded: Array, canBrand: Boolean });
+const props = defineProps({ groups: Object, assets: Object, uploaded: Array, secrets: Object, canBrand: Boolean });
 const values = {};
 Object.values(props.groups).flat().forEach((s) => (values[s.key] = s.value));
 const form = useForm({ values });
-const groupTitles = { brand: 'Brand identity', social: 'Social links', contact: 'Contact', email: 'E-mail sender', membership: 'Membership', verification: 'Verification', privacy: 'Privacy', seo: 'Search engines', registration: 'Sign-ups', policy: 'Policy', home: 'Homepage' };
-const inputType = { int: 'number', email: 'email', url: 'url', color: 'text', bool: 'checkbox', text: 'textarea' };
+const groupTitles = { brand: 'Brand identity', social: 'Social links', announcement: 'Announcement', contact: 'Contact', email: 'E-mail sender', membership: 'Membership', verification: 'Verification', privacy: 'Privacy', seo: 'Search engines', registration: 'Sign-ups', features: 'Services', directories: 'Lists that are open', search: 'Directories and topics', policy: 'Policy', home: 'Homepage' };
+const inputType = { int: 'number', email: 'email', url: 'url', color: 'text', bool: 'checkbox', text: 'textarea', date: 'date' };
+const groupHelp = {
+    announcement: 'One message at the top of every page, for visitors and members. It appears and disappears by itself on the dates you choose.',
+    directories: 'A closed list shows "not found" and disappears from menus and sitemaps. Single pages, the site search and the member list of an organization still work.',
+};
 </script>
 
 <template>
@@ -17,13 +21,22 @@ const inputType = { int: 'number', email: 'email', url: 'url', color: 'text', bo
         <form class="space-y-6" @submit.prevent="form.put('/admin/settings', { preserveScroll: true })">
             <section v-for="(rows, group) in groups" :key="group" class="form-card space-y-4">
                 <h2 class="text-xl font-semibold">{{ groupTitles[group] ?? group }}</h2>
+                <p v-if="groupHelp[group]" class="text-sm text-ink-muted">{{ groupHelp[group] }}</p>
                 <div v-for="s in rows" :key="s.key" class="flex items-end gap-3">
-                    <div class="flex-1"><Field v-model="form.values[s.key]" :type="inputType[s.type] ?? 'text'" :label="s.label" :error="form.errors[`values.${s.key}`] || form.errors[s.key]" /></div>
+                    <div class="flex-1"><Field v-model="form.values[s.key]" :type="inputType[s.type] ?? 'text'" :label="s.label" :help="s.missingKeys ? 'Not active: the keys are not in the server settings (.env) yet.' : null" :error="form.errors[`values.${s.key}`] || form.errors[s.key]" /></div>
                     <span v-if="s.type === 'color'" class="mb-1 h-9 w-9 rounded border border-line" :style="{ background: form.values[s.key] }" aria-hidden="true" />
                 </div>
             </section>
             <button class="btn-primary" :disabled="form.processing">Save settings</button>
         </form>
+
+        <section v-if="Object.keys(secrets).length" class="form-card mt-6">
+            <h2 class="text-xl font-semibold">Keys and passwords</h2>
+            <p class="mt-1 text-sm text-ink-muted">They are kept in the server settings (.env) and cannot be seen or changed here.</p>
+            <dl class="mt-3 divide-y divide-line text-sm">
+                <div v-for="(isSet, name) in secrets" :key="name" class="flex justify-between gap-4 py-2"><dt>{{ name }}</dt><dd :class="isSet ? 'font-semibold' : 'text-ink-muted'">{{ isSet ? 'Set' : 'Not set' }}</dd></div>
+            </dl>
+        </section>
 
         <BrandImages v-if="canBrand" :assets="assets" :uploaded="uploaded" />
     </AdminLayout>

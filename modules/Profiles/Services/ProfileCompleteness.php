@@ -3,6 +3,7 @@
 namespace Modules\Profiles\Services;
 
 use Illuminate\Support\Facades\DB;
+use Modules\Identity\Models\User;
 use Modules\Profiles\Models\AcademicQualification;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\OrganizationAffiliation;
@@ -19,12 +20,15 @@ class ProfileCompleteness
     {
         $userId = $profile->user_id;
 
+        // "Independent" is a complete answer: nobody needs an institution (PRD, independent scholars).
+        $independent = User::query()->whereKey($userId)->whereHas('academicRoles', fn ($q) => $q->where('code', 'independent_researcher'))->exists();
+
         $items = [
             ['key' => 'headline', 'label' => 'Add a professional headline', 'done' => filled($profile->headline), 'weight' => 15],
             ['key' => 'bio', 'label' => 'Write a short bio (100+ characters)', 'done' => mb_strlen((string) $profile->bio) >= 100, 'weight' => 15],
             ['key' => 'photo', 'label' => 'Upload a profile photo', 'done' => $profile->photo_media_id !== null, 'weight' => 10],
             ['key' => 'country', 'label' => 'Add your country', 'done' => filled($profile->country_code), 'weight' => 10],
-            ['key' => 'affiliation', 'label' => 'Add your current affiliation or experience', 'done' => OrganizationAffiliation::query()->where('user_id', $userId)->exists() || ProfessionalExperience::query()->where('user_id', $userId)->exists(), 'weight' => 20],
+            ['key' => 'affiliation', 'label' => 'Add your current affiliation or experience', 'done' => $independent || OrganizationAffiliation::query()->where('user_id', $userId)->exists() || ProfessionalExperience::query()->where('user_id', $userId)->exists(), 'weight' => 20],
             ['key' => 'interests', 'label' => 'Add research interests', 'done' => DB::table('profile_research_interests')->where('user_id', $userId)->exists(), 'weight' => 15],
             ['key' => 'qualification', 'label' => 'Add an academic qualification', 'done' => AcademicQualification::query()->where('user_id', $userId)->exists(), 'weight' => 15],
         ];

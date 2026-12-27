@@ -9,6 +9,9 @@ use Modules\Shared\Contracts\PersonalDataContributor;
 
 class NotificationsPersonalData implements PersonalDataContributor
 {
+    /** Notices that can name another member. */
+    private const NAMING = ['new_follower', 'connection_request', 'connection_accepted', 'organization_update'];
+
     public function key(): string
     {
         return 'notifications';
@@ -35,5 +38,17 @@ class NotificationsPersonalData implements PersonalDataContributor
     {
         DB::table('notifications')->where('notifiable_type', (new User)->getMorphClass())->where('notifiable_id', $userId)->delete();
         NotificationPreference::query()->where('user_id', $userId)->delete();
+
+        // Notices to other members that name this one.
+        $names = array_filter(array_unique([User::query()->whereKey($userId)->value('name'), DB::table('individual_profiles')->where('user_id', $userId)->value('display_name')]));
+        foreach ($names as $name) {
+            DB::table('notifications')->whereIn('data->type', self::NAMING)->select(['id', 'data'])->lazyById(500)
+                ->filter(function (object $n) use ($name): bool {
+                    $data = json_decode($n->data, true);
+
+                    return in_array($data['title'], [$name.' follows you', $name.' would like to connect', 'You and '.$name.' are now connected'], true)
+                        || str_starts_with((string) $data['body'], $name.' accepted an invitation');
+                })->each(fn (object $n) => DB::table('notifications')->where('id', $n->id)->delete());
+        }
     }
 }

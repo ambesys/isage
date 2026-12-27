@@ -3,6 +3,9 @@
         <div>
             <x-brand.logo size="sm" variant="dark" />
             <p class="mt-3 text-white/85">{{ brand('tagline') }}</p>
+            @if (filled(brand('formal_name')))
+                <p class="mt-3 text-white/85">{{ brand('formal_name') }}</p>
+            @endif
             @if (filled(brand('footer_text')))
                 <p class="mt-3 whitespace-pre-line text-white/85">{{ brand('footer_text') }}</p>
             @endif
@@ -29,16 +32,20 @@
             <ul class="mt-3 space-y-2">
                 <li><a href="{{ url('/membership') }}" class="text-white/85 hover:text-white hover:underline">How membership works</a></li>
                 <li><a href="{{ url('/verification-policy') }}" class="text-white/85 hover:text-white hover:underline">How we verify</a></li>
+                <li><a href="{{ url('/independent-scholars') }}" class="text-white/85 hover:text-white hover:underline">Independent scholars</a></li>
                 <li><a href="{{ url('/verify') }}" class="text-white/85 hover:text-white hover:underline">Verify a certificate</a></li>
             </ul>
         </nav>
         <nav aria-label="Policies">
             <p class="eyebrow text-white/70">About</p>
             <ul class="mt-3 space-y-2">
-                <li><a href="{{ url('/about') }}" class="text-white/85 hover:text-white hover:underline">About &amp; governance</a></li>
+                <li><a href="{{ url('/about') }}" class="text-white/85 hover:text-white hover:underline">About</a></li>
+                <li><a href="{{ url('/leadership') }}" class="text-white/85 hover:text-white hover:underline">Leadership</a></li>
+                <li><a href="{{ url('/conflict-of-interest') }}" class="text-white/85 hover:text-white hover:underline">Conflict of interest</a></li>
                 <li><a href="{{ url('/privacy') }}" class="text-white/85 hover:text-white hover:underline">Privacy</a></li>
                 <li><a href="{{ url('/terms') }}" class="text-white/85 hover:text-white hover:underline">Terms</a></li>
                 <li><a href="{{ url('/community-guidelines') }}" class="text-white/85 hover:text-white hover:underline">Community guidelines</a></li>
+                <li><a href="{{ url('/accessibility') }}" class="text-white/85 hover:text-white hover:underline">Accessibility</a></li>
                 <li><a href="{{ url('/credits') }}" class="text-white/85 hover:text-white hover:underline">Data sources &amp; credits</a></li>
                 <li><a href="mailto:{{ settings('contact.public_email') }}" class="text-white/85 hover:text-white hover:underline">{{ settings('contact.public_email') }}</a></li>
             </ul>

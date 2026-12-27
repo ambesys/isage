@@ -32,9 +32,8 @@ return [
     // Free per day: about 1,000 searches without a key and 10,000 with a free one (checked 2026-12-25).
     'openalex' => ['enabled' => (bool) env('OPENALEX_ENABLED', true), 'url' => 'https://api.openalex.org', 'per_minute' => 60, 'per_day' => (int) env('OPENALEX_PER_DAY', 900), 'key' => env('OPENALEX_API_KEY')],
     // Members prove their ORCID iD by signing in at ORCID. Off until the platform has
-    // ORCID membership (D8). How to switch it on: docs/INTEGRATION_SPECIFICATION.md.
+    // ORCID membership (D8). The switch is in Admin → Settings: docs/INTEGRATION_SPECIFICATION.md.
     'orcid' => [
-        'enabled' => (bool) env('ORCID_ENABLED', false),
         'environment' => env('ORCID_ENVIRONMENT', 'sandbox'), // sandbox | production
         'client_id' => env('ORCID_CLIENT_ID'),
         'client_secret' => env('ORCID_CLIENT_SECRET'),

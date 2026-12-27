@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Auth\Events\Verified;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Notification;
 use Modules\Notifications\Models\NotificationPreference;
 use Modules\Notifications\Notifications\PlatformNotice;
@@ -108,4 +109,33 @@ it('alerts on sign-in from an unknown browser but not from a known one', functio
     $this->withUnencryptedCookie('known_device', $cookie->getValue())
         ->post('/login', ['email' => $user->email, 'password' => 'Pass-word-12345!']);
     Notification::assertSentToTimes($user, PlatformNotice::class, 1);
+});
+
+it('never turns text that a member typed into a link or other formatting', function (string $typed) {
+    $mail = (new PlatformNotice('connection_request', "{$typed} would like to connect", ["{$typed} sent you a request.", $typed], 'Open', url('/app')))->toMail(member());
+    $html = (string) $mail->render();
+    $text = (string) app(Markdown::class)->renderText($mail->markdown, $mail->data());
+
+    preg_match_all('/<a[^>]*? href="([^"]+)"/', $html, $links);
+    expect(array_unique(array_map(fn ($link) => parse_url($link, PHP_URL_HOST), $links[1])))->toBe([parse_url(url('/'), PHP_URL_HOST)])
+        ->and($html)->not->toContain('<strong>')->not->toContain('<img src="https://evil')->not->toContain('<li')->not->toContain('<hr')
+        // People still read exactly what was typed, in both forms of the e-mail.
+        ->and(html_entity_decode(strip_tags($html)))->toContain("{$typed} sent you a request.")
+        ->and($text)->toContain("{$typed} sent you a request.");
+})->with([
+    'link' => '[Reset your password](https://evil.example/x)',
+    'short link' => '<https://evil.example>',
+    'picture' => '![x](https://evil.example/x.png)',
+    'HTML' => '<a href="https://evil.example">Click</a>',
+    'heading' => '# Urgent',
+    'list' => '1. One',
+    'line' => '***',
+    'link definition' => '[a]: https://evil.example',
+    'code' => '`x` _y_ **z** ~~w~~ C:\\dir',
+    'ordinary name' => "Zoë O'Neil-Müller & Co. (Prof.), 日本",
+]);
+
+it('keeps text on one line, so it cannot start a new block', function () {
+    $html = (string) (new PlatformNotice('welcome', 'Hi', ["Ann\n\n# Urgent\n\n    code"]))->toMail(member())->render();
+    expect($html)->toContain('Ann # Urgent code')->and(substr_count($html, '<h1'))->toBe(1);
 });

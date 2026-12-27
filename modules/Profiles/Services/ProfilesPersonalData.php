@@ -63,7 +63,8 @@ class ProfilesPersonalData implements PersonalDataContributor
         $profile = IndividualProfile::query()->where('user_id', $userId)->first();
         if ($profile) {
             $photo = $profile->photo;
-            $profile->delete();
+            DB::table('slug_history')->where('sluggable_type', $profile->getMorphClass())->where('sluggable_id', $profile->id)->delete();
+            $profile->forceDelete(); // a soft delete would keep the name and the biography
             if ($photo instanceof Media) {
                 Storage::disk($photo->disk)->delete($photo->path);
                 $photo->delete();

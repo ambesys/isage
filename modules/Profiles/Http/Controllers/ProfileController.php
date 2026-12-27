@@ -138,7 +138,7 @@ class ProfileController
             $old = $profile->username;
             $slugs->remember($profile, $old);
             $profile->update(['username' => $data['username']]);
-            $audit->record('profile.username_changed', $profile, ['from' => $old, 'to' => $data['username']]);
+            $audit->record('profile.username_changed', $profile); // no names in the audit log
         });
 
         return back()->with('success', 'Username changed. Your old profile address now redirects to the new one.');
