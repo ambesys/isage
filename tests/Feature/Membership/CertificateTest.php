@@ -14,6 +14,7 @@ use Modules\Membership\Models\CertificateTemplate;
 use Modules\Membership\Models\MembershipCertificate;
 use Modules\Membership\Services\CertificateName;
 use Modules\Membership\Services\CertificateRenderer;
+use Modules\Membership\Services\LatestCertificate;
 use Modules\Membership\Services\MembershipPresenter;
 use Modules\Notifications\Notifications\PlatformNotice;
 use Modules\Shared\Enums\PublicIdKind;
@@ -183,46 +184,78 @@ it('creates a 7-day signed share link that stops working when the certificate is
     $this->get(URL::temporarySignedRoute('certificates.shared', now()->addDay(), ['certificate' => $certificate->public_id]))->assertNotFound();
 });
 
-it('offers an update only when the certificate is out of date', function () {
+it('always opens the latest certificate, with the same ID and issue date', function () {
     $user = issuedMember(['name' => 'Before Name']);
     $membership = membershipOf($user);
-    $offered = fn () => $this->actingAs($user)->get('/app/membership')->assertOk()->inertiaProps('membership.can_update_certificate');
-    $rebuild = fn () => $this->actingAs($user)->post("/app/membership/{$membership->ulid}/rebuild");
+    $first = $membership->currentCertificate()->firstOrFail();
+    $download = fn () => $this->actingAs($user)->get("/app/membership/certificates/{$first->ulid}/download")->assertOk()->streamedContent();
+    Notification::fake();
 
-    // Up to date: not offered, refused, and it does not use up the limit.
-    expect($offered())->toBeFalse();
-    $rebuild()->assertSessionHasErrors('certificate');
-    expect(RateLimiter::attempts(MembershipPresenter::regenerateKey($membership)))->toBe(0);
+    // Nothing has changed: the same file, however often it is opened and through whichever address.
+    $download();
+    $this->actingAs($user)->get("http://other.example/app/membership/certificates/{$first->ulid}/download");
+    expect($first->fresh()->revision)->toBe(1);
 
-    // Another name.
+    // Another name: also on the page, before anyone downloads.
     $user->forceFill(['name' => 'After Name'])->save();
-    expect($offered())->toBeTrue();
-    $rebuild()->assertSessionHasNoErrors();
-    expect($offered())->toBeFalse()
-        ->and($membership->currentCertificate()->firstOrFail()->name_on_certificate)->toBe('After Name');
+    expect($this->actingAs($user)->get('/app/membership')->inertiaProps('membership.certificate.name'))->toBe('After Name');
+    $pdf = $download();
+    expect($first->fresh())
+        ->revision->toBe(2)
+        ->name_on_certificate->toBe('After Name')
+        ->public_id->toBe($first->public_id)
+        ->pdf_sha256->toBe(hash('sha256', $pdf))
+        ->and($first->fresh()->issued_at->equalTo($first->issued_at))->toBeTrue();
 
-    // A newer design.
-    CertificateTemplate::activeFor(HolderType::Individual)->increment('version');
-    expect($offered())->toBeTrue();
+    // Other brand colours, opened through a share link by someone without an account.
+    settings()->set(['brand.primary_color' => '#123456']);
+    auth()->logout();
+    $url = URL::temporarySignedRoute('certificates.shared', now()->addDay(), ['certificate' => $first->public_id]);
+    $this->get($url)->assertOk();
+    $this->get($url)->assertOk();
+    expect($first->fresh()->revision)->toBe(3);
 
-    // No certificate for a revoked membership, however old its design.
-    app(ChangeMembershipStatus::class)->handle($membership->refresh(), MembershipStatus::Revoked, 'test');
-    expect($offered())->toBeFalse();
+    // No message each time, and the limit for replacements is untouched.
+    Notification::assertNothingSent();
+    expect(RateLimiter::attempts(MembershipPresenter::regenerateKey($membership)))->toBe(0);
 });
 
-it('rate-limits member-requested rebuilds and replacements together', function () {
+it('opens the previous PDF when a new one cannot be made', function () {
+    $user = issuedMember(['name' => 'Before Name']);
+    $certificate = membershipOf($user)->currentCertificate()->firstOrFail();
+    $user->forceFill(['name' => 'After Name'])->save();
+    $this->partialMock(CertificateRenderer::class, fn ($mock) => $mock->shouldReceive('render')->andThrow(new RuntimeException('no PDF')));
+
+    $this->actingAs($user)->get("/app/membership/certificates/{$certificate->ulid}/download")->assertOk();
+    expect($certificate->fresh())->revision->toBe(1)->name_on_certificate->toBe('Before Name');
+});
+
+it('leaves the certificate of a suspended member as it was', function () {
+    $user = issuedMember(['name' => 'Before Name']);
+    $certificate = membershipOf($user)->currentCertificate()->firstOrFail();
+    app(ChangeMembershipStatus::class)->handle(membershipOf($user), MembershipStatus::Suspended, 'test');
+    $user->forceFill(['name' => 'After Name'])->save();
+
+    expect(app(LatestCertificate::class)->open($certificate->fresh())->revision)->toBe(1);
+});
+
+it('limits replacements, and prepares a certificate only when there is none', function () {
     settings()->set(['membership.certificate_regenerations_per_30_days' => 2]);
     $user = issuedMember();
     $membership = membershipOf($user);
+    $post = fn (string $action) => $this->actingAs($user)->post("/app/membership/{$membership->ulid}/{$action}");
 
-    $user->forceFill(['name' => 'Second Name'])->save();
-    $this->actingAs($user)->post("/app/membership/{$membership->ulid}/rebuild")->assertSessionHasNoErrors();
-    $this->actingAs($user)->post("/app/membership/{$membership->ulid}/replace")->assertSessionHasNoErrors();
-    $user->forceFill(['name' => 'Third Name'])->save();
-    $this->actingAs($user)->post("/app/membership/{$membership->ulid}/rebuild")
-        ->assertSessionHasErrors(['certificate' => 'You have reached the limit of 2 new certificates in 30 days. Please try again later.']);
+    $post('prepare')->assertSessionHasErrors(['certificate' => 'You already have a certificate.']);
+    $post('replace')->assertSessionHasNoErrors();
+    $post('replace')->assertSessionHasNoErrors();
+    $post('replace')->assertSessionHasErrors(['certificate' => 'You have reached the limit of 2 new certificates in 30 days. Please try again later.']);
+    expect(MembershipCertificate::query()->where('membership_id', $membership->id)->count())->toBe(3);
 
-    expect(MembershipCertificate::query()->where('membership_id', $membership->id)->count())->toBe(2);
+    RateLimiter::clear(MembershipPresenter::regenerateKey($membership));
+    MembershipCertificate::query()->delete();
+    $post('replace')->assertSessionHasErrors(['certificate' => 'There is no certificate to replace yet.']);
+    $post('prepare')->assertSessionHasNoErrors();
+    expect($membership->currentCertificate()->exists())->toBeTrue();
 });
 
 it('does not let another member change someone else\'s membership', function () {

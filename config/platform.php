@@ -55,7 +55,7 @@ return [
         'email.from_address' => ['type' => 'email', 'default' => 'no-reply@example.invalid', 'public' => false, 'label' => 'E-mail sender address (must be authorised with the mail provider)'],
 
         // Membership
-        'membership.certificate_regenerations_per_30_days' => ['type' => 'int', 'default' => 3, 'public' => false, 'label' => 'Certificate rebuilds and replacements a member may request per 30 days', 'min' => 1, 'max' => 20],
+        'membership.certificate_regenerations_per_30_days' => ['type' => 'int', 'default' => 3, 'public' => false, 'label' => 'Certificate replacements a member may request per 30 days', 'min' => 1, 'max' => 20],
 
         // Verification
         'verification.evidence_retention_days' => ['type' => 'int', 'default' => 90, 'public' => false, 'label' => 'Delete verification documents this many days after the final decision', 'min' => 7, 'max' => 730],

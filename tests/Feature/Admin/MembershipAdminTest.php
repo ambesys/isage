@@ -80,10 +80,11 @@ it('versions certificate templates and enforces the disclaimer and wording rules
     expect($template->fresh()->version)->toBe(2);
 
     $member = issuedMember();
-    // The member's certificate (made with v2 now) is current; an older one would be flagged as outdated.
-    $this->actingAs($member)->get('/app/membership')->assertInertia(fn ($p) => $p->where('membership.can_update_certificate', false));
-    $template->fresh()->forceFill(['version' => 3])->save();
-    $this->actingAs($member)->get('/app/membership')->assertInertia(fn ($p) => $p->where('membership.can_update_certificate', true));
+    // A certificate made before the change is made again when the member opens it.
+    $certificate = membershipOf($member)->currentCertificate()->firstOrFail();
+    $template->fresh()->forceFill(['version' => 3, 'body_text' => '{member_name} belongs to {brand}.'])->save();
+    $this->actingAs($member)->get("/app/membership/certificates/{$certificate->ulid}/download")->assertOk();
+    expect($certificate->fresh())->template_version->toBe(3)->revision->toBe(2);
 });
 
 it('previews a template as a PDF', function () {

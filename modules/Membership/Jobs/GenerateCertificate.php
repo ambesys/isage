@@ -34,6 +34,9 @@ class GenerateCertificate implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
+    /** Someone opened a certificate that was out of date: no message, and nothing to do if another request was faster. */
+    public const OPENED = 'opened_out_of_date';
+
     public int $tries = 3;
 
     /** @var array<int, int> */
@@ -67,6 +70,10 @@ class GenerateCertificate implements ShouldQueue
             Membership::query()->whereKey($membership->id)->lockForUpdate()->first();
             $current = $membership->certificates()->where('status', CertificateStatus::Valid)->first();
 
+            if ($this->reason === self::OPENED && (! $current || $current->design_hash === $renderer->designHash($membership, $template, $current->printed($name)))) {
+                return null;
+            }
+
             if ($current && ! $this->replace) {
                 $action = 'certificate.rebuilt';
                 $certificate = $current;
@@ -94,25 +101,29 @@ class GenerateCertificate implements ShouldQueue
                 ]);
             }
 
-            $pdf = $renderer->render($membership, $template, [
-                'public_id' => $certificate->public_id, 'name' => $name,
-                'category' => $certificate->category_on_certificate, 'issued_at' => $certificate->issued_at,
-            ]);
+            $pdf = $renderer->render($membership, $template, $certificate->printed($name));
 
             $path = "certificates/{$certificate->ulid}-{$certificate->revision}.pdf";
             Storage::disk('private_documents')->put($path, $pdf);
 
-            $certificate->forceFill(['pdf_path' => $path, 'pdf_sha256' => hash('sha256', $pdf), 'generated_at' => now()])->save();
+            $certificate->forceFill(['pdf_path' => $path, 'pdf_sha256' => hash('sha256', $pdf),
+                'design_hash' => $renderer->designHash($membership, $template, $certificate->printed($name)), 'generated_at' => now()])->save();
 
             $audit->record($action, $certificate, ['membership_id' => $membership->id, 'reason' => $this->reason], $this->actorUserId, $this->actorUserId ? null : 'system');
 
             return $certificate;
         }, attempts: 3);
 
+        if (! $certificate) {
+            return;
+        }
+
         if ($oldPath && $oldPath !== $certificate->pdf_path) {
             Storage::disk('private_documents')->delete($oldPath);
         }
 
-        $notifier->certificateReady($membership, $certificate);
+        if ($this->reason !== self::OPENED) {
+            $notifier->certificateReady($membership, $certificate);
+        }
     }
 }

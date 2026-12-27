@@ -87,7 +87,7 @@ Every transition goes through `ChangeMembershipStatus` (transaction + `membershi
    - the **mandatory disclaimer** (PRD 4.5)
 5. DomPDF → `private_documents/certificates/{ulid}-{revision}.pdf`, store SHA-256.
 6. The member downloads through an authorised controller (stream, not a public URL). An optional public "share" link is a signed 7-day URL.
-7. Rebuild triggers: name change, template change (for both, the member is offered "Update my certificate"; a rebuild that would change nothing is refused), branding change (`membership:regenerate-certificates`). Members can rebuild or replace 3 times per 30 days in total. All are audited (`certificate.generated`, `.rebuilt`, `.replaced`).
+7. A download, share link or data export first compares `design_hash` with what the PDF would show now (name, brand, colours, logo, template, layout). If it differs, the certificate is rebuilt on the spot, without a message to the member (`LatestCertificate`). If that fails, the previous PDF is served. Members can replace a certificate 3 times per 30 days. All are audited (`certificate.generated`, `.rebuilt`, `.replaced`).
 
 Certificate wording rule: "Member of {brand}". Never "certified", "accredited" or "qualified".
 
