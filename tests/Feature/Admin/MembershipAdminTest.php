@@ -81,9 +81,9 @@ it('versions certificate templates and enforces the disclaimer and wording rules
 
     $member = issuedMember();
     // The member's certificate (made with v2 now) is current; an older one would be flagged as outdated.
-    $this->actingAs($member)->get('/app/membership')->assertInertia(fn ($p) => $p->where('membership.certificate.outdated', false));
+    $this->actingAs($member)->get('/app/membership')->assertInertia(fn ($p) => $p->where('membership.can_update_certificate', false));
     $template->fresh()->forceFill(['version' => 3])->save();
-    $this->actingAs($member)->get('/app/membership')->assertInertia(fn ($p) => $p->where('membership.certificate.outdated', true));
+    $this->actingAs($member)->get('/app/membership')->assertInertia(fn ($p) => $p->where('membership.can_update_certificate', true));
 });
 
 it('previews a template as a PDF', function () {

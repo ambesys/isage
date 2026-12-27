@@ -7,8 +7,11 @@
 | 0 Architecture & foundation | Complete (approved) | 2026-11-27 |
 | 1 Core platform | Complete (approved) | 2026-11-28 |
 | 2 Membership & verification | **Complete, awaiting owner review** | 2026-11-28 |
-| 3 Scholarly identity | In progress (story 1a) | 2026-12-25 |
-| 4–7 | Not started | — |
+| 3 Scholarly identity | Built | 2026-12-25 |
+| 4 Search & SEO | Built | 2026-12-25 |
+| 5a Networking core | Built | 2026-12-26 |
+| Launch hardening | In progress | 2026-12-26 |
+| 5b, 5c, 6, 7 | Not started, after launch | — |
 
 ---
 
@@ -122,9 +125,9 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 | 2 | Reports and moderation: report button, staff queue, one appeal | Merged |
 | 3 | Following members, institutions and journals | Merged |
 | 4 | Connections; the "connections only" setting starts working | Merged |
-| 5 | My network: requests, connections, following, blocked, notification choices | In review |
-| 6 | Collaboration requests | In review |
-| 7 | Replying to a collaboration request | In review |
+| 5 | My network: requests, connections, following, blocked, notification choices | Merged |
+| 6 | Collaboration requests | Merged |
+| 7 | Replying to a collaboration request | Merged |
 
 - **Decisions:** connection requests carry a reason from a list, never free text (members can be 16 or 17). Posting or answering a collaboration request needs a confirmation of being 18 or over. Follower and connection counts are shown only to the member. Staff check a member's first collaboration post. Groups, questions and messages come after launch (D10).
 - **Story 1:** a block works both ways for signed-in members: no profile, no search results or member lists, no name on publication pages as a member, no related members. New ways of showing members must go through `ViewerContext::for`, `Search::find` or `BlockChecker`. The blocked member is not told, and staff do not see blocks.
@@ -146,6 +149,23 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 7:** a member replies once to a request with a message, and confirms being 18 or over. The author accepts or declines at `/app/network/collaborations/{ulid}/replies`. After a yes, both see each other's account e-mail address in iSage; both are told this before. The address is never in a notification. The one who replied is told about a no, without a reason.
 - **Story 7, safety:** only someone whose profile the author can see may reply. The address disappears when either profile is no longer visible to the other. A block deletes the replies between the two. The author can report a reply; the report keeps a copy. While staff have returned a request, its author cannot accept replies.
 - **Rate limits:** each route now counts on its own (`ThrottlePerRoute`). Before, all unnamed limits of a member shared one count, so following ten pages could stop them from reporting someone.
+
+## Launch hardening stories (approved 2026-12-26)
+
+Built in this order. The numbers are those of the list the owner approved.
+
+| Order | Story | What it covers | Status |
+|---|---|---|---|
+| – | Membership page | "Update my certificate" only when needed; "Replace with a new ID" as a link | In review |
+| 1st | 1 Privacy clean-up | Delete old IP addresses and consent hashes on time; the privacy page matches the code | Next |
+| 2nd | 2 Safe uploads | Scan uploads for viruses and unsafe PDFs | |
+| 3rd | 3 Admin controls | ORCID, Turnstile and directory switches, announcement banner, formal name, secrets status | |
+| 4th | Journal list | Local copy of journal names and ISSNs, for suggestions and checks only (PRD Part 20) | |
+| 5th | 7 Backups and server | Off-server backups, tested restore, log limits, updates, SPF/DKIM/DMARC, disk alert at 80%, 50 GB volume | |
+| 6th | 4 Pages and e-mails | Drafts, preview and version history | |
+| 7th | 5 Trust pages | Leadership (names from the owner, placeholders until then), criteria, conflict of interest, accessibility, independent scholars | |
+| 8th | 6 Statistics | A simple staff dashboard | |
+| 9th | 8 Final checks | Security review, load test, full tests; reports, moderation, account deletion and data export confirmed complete, or they block the launch; production setup | |
 
 ## Brand colours (owner, 2026-12-26)
 

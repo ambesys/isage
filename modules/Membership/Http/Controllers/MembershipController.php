@@ -95,7 +95,7 @@ class MembershipController
     {
         $this->queueCertificate($request, $membership, replace: false);
 
-        return back()->with('success', 'Your certificate is being rebuilt. Its ID, issue date and QR code stay the same.');
+        return back()->with('success', 'Your certificate is being updated. Its ID, issue date and QR code stay the same.');
     }
 
     /** New certificate ID; every copy of the old one shows "replaced". */
@@ -110,6 +110,10 @@ class MembershipController
     {
         $this->authorizeManage($request->user(), $membership);
         abort_unless($membership->status === MembershipStatus::Active, 404);
+
+        if (! $replace && ! MembershipPresenter::canUpdate($membership)) {
+            throw ValidationException::withMessages(['certificate' => 'Your certificate is already up to date.']);
+        }
 
         $this->consumeRegeneration($membership);
         GenerateCertificate::dispatch($membership->id, 'member_request', $request->user()->id, $replace);

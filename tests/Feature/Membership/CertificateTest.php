@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Modules\Membership\Actions\ChangeMembershipStatus;
@@ -13,6 +14,7 @@ use Modules\Membership\Models\CertificateTemplate;
 use Modules\Membership\Models\MembershipCertificate;
 use Modules\Membership\Services\CertificateName;
 use Modules\Membership\Services\CertificateRenderer;
+use Modules\Membership\Services\MembershipPresenter;
 use Modules\Notifications\Notifications\PlatformNotice;
 use Modules\Shared\Enums\PublicIdKind;
 use Modules\Shared\Support\PublicId;
@@ -181,14 +183,44 @@ it('creates a 7-day signed share link that stops working when the certificate is
     $this->get(URL::temporarySignedRoute('certificates.shared', now()->addDay(), ['certificate' => $certificate->public_id]))->assertNotFound();
 });
 
+it('offers an update only when the certificate is out of date', function () {
+    $user = issuedMember(['name' => 'Before Name']);
+    $membership = membershipOf($user);
+    $offered = fn () => $this->actingAs($user)->get('/app/membership')->assertOk()->inertiaProps('membership.can_update_certificate');
+    $rebuild = fn () => $this->actingAs($user)->post("/app/membership/{$membership->ulid}/rebuild");
+
+    // Up to date: not offered, refused, and it does not use up the limit.
+    expect($offered())->toBeFalse();
+    $rebuild()->assertSessionHasErrors('certificate');
+    expect(RateLimiter::attempts(MembershipPresenter::regenerateKey($membership)))->toBe(0);
+
+    // Another name.
+    $user->forceFill(['name' => 'After Name'])->save();
+    expect($offered())->toBeTrue();
+    $rebuild()->assertSessionHasNoErrors();
+    expect($offered())->toBeFalse()
+        ->and($membership->currentCertificate()->firstOrFail()->name_on_certificate)->toBe('After Name');
+
+    // A newer design.
+    CertificateTemplate::activeFor(HolderType::Individual)->increment('version');
+    expect($offered())->toBeTrue();
+
+    // No certificate for a revoked membership, however old its design.
+    app(ChangeMembershipStatus::class)->handle($membership->refresh(), MembershipStatus::Revoked, 'test');
+    expect($offered())->toBeFalse();
+});
+
 it('rate-limits member-requested rebuilds and replacements together', function () {
     settings()->set(['membership.certificate_regenerations_per_30_days' => 2]);
     $user = issuedMember();
     $membership = membershipOf($user);
 
+    $user->forceFill(['name' => 'Second Name'])->save();
     $this->actingAs($user)->post("/app/membership/{$membership->ulid}/rebuild")->assertSessionHasNoErrors();
     $this->actingAs($user)->post("/app/membership/{$membership->ulid}/replace")->assertSessionHasNoErrors();
-    $this->actingAs($user)->post("/app/membership/{$membership->ulid}/rebuild")->assertSessionHasErrors('certificate');
+    $user->forceFill(['name' => 'Third Name'])->save();
+    $this->actingAs($user)->post("/app/membership/{$membership->ulid}/rebuild")
+        ->assertSessionHasErrors(['certificate' => 'You have reached the limit of 2 new certificates in 30 days. Please try again later.']);
 
     expect(MembershipCertificate::query()->where('membership_id', $membership->id)->count())->toBe(2);
 });
