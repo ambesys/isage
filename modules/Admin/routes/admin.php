@@ -5,21 +5,27 @@ use Modules\Admin\Http\Controllers\AuditController;
 use Modules\Admin\Http\Controllers\CollaborationsController;
 use Modules\Admin\Http\Controllers\DashboardController;
 use Modules\Admin\Http\Controllers\EmailDomainsController;
+use Modules\Admin\Http\Controllers\EmailTemplatesController;
 use Modules\Admin\Http\Controllers\IdentifiersController;
 use Modules\Admin\Http\Controllers\MembersController;
 use Modules\Admin\Http\Controllers\MembershipsController;
 use Modules\Admin\Http\Controllers\MergeOrganizationsController;
 use Modules\Admin\Http\Controllers\ModerationController;
 use Modules\Admin\Http\Controllers\OrganizationsController;
+use Modules\Admin\Http\Controllers\PagesController;
 use Modules\Admin\Http\Controllers\PublicationReportsController;
 use Modules\Admin\Http\Controllers\RorUpdatesController;
 use Modules\Admin\Http\Controllers\SeoController;
 use Modules\Admin\Http\Controllers\SettingsController;
+use Modules\Admin\Http\Controllers\StatisticsController;
 use Modules\Admin\Http\Controllers\VerificationController;
+use Modules\Platform\Pages\PageCatalog;
 
 // Prefix /admin, name admin.* — see Modules\Shared\ModuleServiceProvider.
 Route::middleware(['auth', 'verified', 'staff'])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('/statistics', [StatisticsController::class, 'index'])->middleware('can:reports.view')->name('statistics');
+    Route::get('/statistics/export', [StatisticsController::class, 'export'])->middleware(['can:reports.view', 'can:reports.export_csv', 'throttle:10,1'])->name('statistics.export');
 
     Route::middleware('can:members.view')->group(function () {
         Route::get('/members', [MembersController::class, 'index'])->name('members.index');
@@ -99,6 +105,28 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
         Route::post('/{verification}/reject', [VerificationController::class, 'reject'])->name('reject');
         Route::post('/{verification}/request-info', [VerificationController::class, 'requestInfo'])->name('request-info');
         Route::post('/{verification}/escalate', [VerificationController::class, 'escalate'])->name('escalate');
+    });
+
+    Route::middleware('can:settings.general')->prefix('/pages')->name('pages.')->group(function () {
+        Route::get('/', [PagesController::class, 'index'])->name('index');
+        Route::prefix('/{page}')->whereIn('page', array_keys(PageCatalog::PAGES))->group(function () {
+            Route::get('/', [PagesController::class, 'edit'])->name('edit');
+            Route::put('/', [PagesController::class, 'update'])->name('update');
+            Route::delete('/', [PagesController::class, 'discard'])->name('discard');
+            Route::get('/preview', [PagesController::class, 'preview'])->name('preview');
+            Route::post('/publish', [PagesController::class, 'publish'])->name('publish');
+            Route::post('/restore/{version}', [PagesController::class, 'restore'])->whereNumber('version')->name('restore');
+        });
+    });
+
+    Route::middleware('can:settings.general')->prefix('/emails')->name('emails.')->group(function () {
+        Route::get('/', [EmailTemplatesController::class, 'index'])->name('index');
+        Route::prefix('/{type}')->whereIn('type', array_keys(EmailTemplatesController::types()))->group(function () {
+            Route::get('/', [EmailTemplatesController::class, 'edit'])->name('edit');
+            Route::put('/', [EmailTemplatesController::class, 'update'])->name('update');
+            Route::delete('/', [EmailTemplatesController::class, 'reset'])->name('reset');
+            Route::post('/preview', [EmailTemplatesController::class, 'preview'])->middleware('throttle:60,1')->name('preview');
+        });
     });
 
     Route::get('/settings', [SettingsController::class, 'edit'])->middleware('can:settings.general')->name('settings.edit');

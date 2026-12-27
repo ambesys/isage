@@ -65,7 +65,7 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 10, no DOI:** at `/app/publications/manual` a member types the details. The record belongs to that member alone and says so. A DOI typed there is refused, so registry details are always preferred. The member can edit it until staff confirm the authorship; an edit ends an open check.
 - **Story 10, reports:** staff can hide a typed record with wrong details. The member can correct it and ask for a check.
 - **Story 10, left out:** co-authors listing the same typed record (each types their own), ISBN lookup, and joining a typed record to a DOI that appears later (remove it and add the DOI).
-- **Story 11:** members can prove an ORCID iD by signing in at ORCID. Off (`ORCID_ENABLED=false`) until ORCID membership. Only the iD is kept, never the access token. The checklist for switching it on is in `INTEGRATION_SPECIFICATION.md`. Tested with made-up answers only: a test with ORCID's sandbox needs a client ID.
+- **Story 11:** members can prove an ORCID iD by signing in at ORCID. Off (switch in Admin → Settings) until ORCID membership. Only the iD is kept, never the access token. The checklist for switching it on is in `INTEGRATION_SPECIFICATION.md`. Tested with made-up answers only: a test with ORCID's sandbox needs a client ID.
 - **Story 11, authorship (open decision):** a proven iD does not confirm authorship automatically. Publishers sometimes record a wrong iD, so staff still decide.
 - **Story 8, left out:** correcting details by hand (they come from the registry), changing the author list after import, and confirmation by a co-author.
 - **App shell:** wireframes and the four recommendations are confirmed. **Part 1:** width tokens, one top bar for the public site, member area and admin, phone tab bar, two-column public pages. **Part 2:** member home (three columns), one card per section on profiles and organization pages, member forms at 640 px beside a supporting panel.
@@ -167,6 +167,47 @@ Built in this order. The numbers are those of the list the owner approved.
 | 7th | 5 Trust pages | Leadership (names from the owner, placeholders until then), criteria, conflict of interest, accessibility, independent scholars | |
 | 8th | 6 Statistics | A simple staff dashboard | |
 | 9th | 8 Final checks | Security review, load test, full tests; reports, moderation, account deletion and data export confirmed complete, or they block the launch; production setup | |
+
+## Admin controls (launch hardening story 3)
+
+All in Admin → Settings & branding, and every change is in the audit log.
+
+- **Services:** switches for Turnstile and ORCID. Neither can be switched on until its keys are in `.env`; ORCID also needs the date of the terms review. `ORCID_ENABLED` is no longer used. The hidden form field and the rate limits stay on without Turnstile.
+- **Lists that are open:** one switch per directory (`directories.*`). A closed one answers 404 and is left out of menus, links and sitemaps. Single pages, the site search and an organization's member list still work. New directories need the `directory.open` middleware and a setting; a test checks both.
+- **Announcement:** plain text with an optional https link and first and last day (UTC), on public pages and in the member area.
+- **Formal name:** footer, About, terms and privacy. The owner sets it.
+- **Keys and passwords:** shows only "Set" or "Not set".
+
+## Editable pages (launch hardening story 4, part 1)
+
+- **Admin → Pages:** draft, preview, publish and history for the home page, About, Membership, How we verify, Privacy, Terms and Community guidelines. The credits page stays in code, because licences depend on it.
+- **Built-in texts** are Markdown files in `modules/Platform/resources/pages/`. They are shown until staff publish their own text. Changing such a file later does not change a page that staff already published.
+- **Safe text only** (`PageRenderer`): headings, lists, bold, links and fixed placeholders. HTML, pictures and unusual links are refused when saving and removed again when shown.
+- **Required text:** the membership disclaimer on Membership and Terms; the contact address and the AI training sentence on Privacy.
+- **Consents:** a published Terms or Privacy text has its own version, such as `2027-02-03-v1`, stored with each new consent. Existing members are not told or asked again automatically; decide before launch whether they should be.
+
+## E-mail texts (launch hardening story 4, part 2)
+
+- **Admin → E-mails:** subject and surrounding words for each type of e-mail, with a preview and a reset. The message, its heading and its button come from the code and always stay, because one type covers several messages.
+- **Not editable:** the e-mails that confirm an address and reset a password. They are sent by the framework, not as a notification type.
+- **Security:** everything a member typed is shown as plain text in e-mails (`MailText`), so a name cannot become a link.
+
+## Trust pages (launch hardening story 5)
+
+- **New pages, all editable in Admin → Pages:** `/leadership`, `/conflict-of-interest`, `/accessibility` and `/independent-scholars`. They are linked from the footer, and the last one also from joining, membership, verification and the verification policy.
+- **Leadership is a placeholder.** It says that the names are not published yet, and it stays out of search engines and the sitemap until staff publish the real text. Names need written consent.
+- **The conflict of interest policy is a draft for legal review.** The disclosure itself is not in the code, because application code never names a publisher. Staff add it in Admin → Pages. This stays a launch blocker.
+- **Membership page:** says "no fees" and lists the criteria for the one level that exists. The criteria match the registration code.
+- **About page:** no longer says that the network is not part of any commercial group. The owner still has to decide the legal entity.
+- **Independent researchers** no longer lose points in the completeness score for having no institution.
+
+## Statistics (launch hardening story 6)
+
+- **Admin → Statistics** (`reports.view`): new accounts by week, ten totals with the change over 30 days, and how many newer members came back. Test accounts are left out.
+- **`statistics:record`** keeps the totals once a day in `statistics_daily`. They are totals only, never about one person, so deleting an account does not change them.
+- **CSV export** (`reports.export_csv`) is recorded in the audit log.
+- **Left out on purpose:** complete profiles, because the completeness score is only for the member; search terms, because searches are not recorded; ORCID, groups, Q&A and events, because they are not switched on or not built.
+- Nothing is sent to an analytics company, and no cookie is added.
 
 ## Account deletion and data export, checked (launch hardening story 8)
 

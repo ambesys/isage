@@ -12,7 +12,7 @@
             <section aria-labelledby="works">
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 id="works" class="text-xl font-semibold">Publications</h2>
-                    @if ($works->total() > 0)<a href="{{ route('directory.publications', ['subject' => $subject->slug]) }}" class="text-sm text-brand underline">{{ $works->hasMorePages() ? 'See all '.number_format($works->total()) : 'Search these' }}</a>@endif
+                    @if ($works->total() > 0 && page_exists('/publications'))<a href="{{ route('directory.publications', ['subject' => $subject->slug]) }}" class="text-sm text-brand underline">{{ $works->hasMorePages() ? 'See all '.number_format($works->total()) : 'Search these' }}</a>@endif
                 </div>
                 <div class="mt-4">
                     @if ($publications->isEmpty())
@@ -33,7 +33,7 @@
                                 <li class="break-words"><a href="{{ $person['url'] }}" class="font-semibold text-brand underline">{{ $person['name'] }}</a>@if ($line = implode(' · ', array_filter([$person['role'], $person['work']])))<br>{{ $line }}@endif</li>
                             @endforeach
                         </ul>
-                        <p class="mt-4 text-sm">All {{ number_format($members->total()) }}: <a href="{{ route('directory.researchers', ['subject' => $subject->slug]) }}" class="text-brand underline">researchers</a>, <a href="{{ route('directory.educators', ['subject' => $subject->slug]) }}" class="text-brand underline">educators</a></p>
+                        <p class="mt-4 text-sm">All {{ number_format($members->total()) }}: <x-directory-link :to="'/researchers?subject='.$subject->slug">researchers</x-directory-link>, <x-directory-link :to="'/educators?subject='.$subject->slug">educators</x-directory-link></p>
                     @endif
                 </section>
                 @if ($narrower->isNotEmpty())

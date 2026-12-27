@@ -1514,13 +1514,13 @@ Added 2026-12-24.
 
 | Addition | Requirements |
 |---|---|
-| Editable info pages and home page | Draft, preview, publish and version history. Restricted formatting, sanitised on the server. The membership disclaimer cannot be removed. Publishing new terms or privacy text also sets a new `policy_versions` value, so consents stay tied to the text that was accepted. |
-| Email templates | Subject and body per notification type, with a fixed list of placeholders, preview and reset to default. Security and data-request emails can be reworded but not switched off, and their action link cannot be removed. |
-| Feature switches | Registration open/closed (**done**, 2026-12-25), ORCID, Turnstile. Minimum age already exists as a setting. ORCID and Turnstile cannot be switched on until their keys are set, and ORCID also needs membership (D8). The honeypot and rate limits stay on when Turnstile is off. Every change is audited. |
-| Announcements banner | One site-wide banner with text, an optional link, and start and end dates. Plain text only. |
-| Directory visibility | Choose which public directories are open. A closed directory returns 404 and is left out of menus and sitemaps. |
-| Formal name | Its own setting, used on legal pages and in the footer. The footer text setting stays for anything else. |
-| Secrets status | Secrets stay in `.env`. Admin shows only "set" or "not set" for each one: never the value, its length or part of it, and no way to edit it. |
+| Editable info pages and home page (**done**, 2026-12-26) | Draft, preview, publish and version history. Restricted formatting, sanitised on the server. The membership disclaimer cannot be removed. Publishing new terms or privacy text also sets a new `policy_versions` value, so consents stay tied to the text that was accepted. |
+| Email templates (**done**, 2026-12-26) | Subject and body per notification type, with a fixed list of placeholders, preview and reset to default. Security and data-request emails can be reworded but not switched off, and their action link cannot be removed. |
+| Feature switches (**done**) | Registration open/closed, ORCID, Turnstile. Minimum age already exists as a setting. ORCID and Turnstile cannot be switched on until their keys are set, and ORCID also needs membership (D8). The honeypot and rate limits stay on when Turnstile is off. Every change is audited. |
+| Announcements banner (**done**) | One site-wide banner with text, an optional link, and start and end dates. Plain text only. |
+| Directory visibility (**done**) | Choose which public directories are open. A closed directory returns 404 and is left out of menus and sitemaps. |
+| Formal name (**done**) | Its own setting, used on legal pages and in the footer. The footer text setting stays for anything else. |
+| Secrets status (**done**) | Secrets stay in `.env`. Admin shows only "set" or "not set" for each one: never the value, its length or part of it, and no way to edit it. |
 
 ---
 
@@ -2260,7 +2260,7 @@ Added 2026-12-26. Researchers without an institution are a main audience, not an
 
 Added 2026-12-24. The platform must not launch until all of these are done:
 
-- **Decide the legal entity** that operates the platform. It is the data controller, and the owner of the terms and privacy policy. Then correct the About page, which says the network is not part of any commercial group.
+- **Decide the legal entity** that operates the platform. It is the data controller, and the owner of the terms and privacy policy. Then name the entity on the About and Leadership pages.
 - **Publish a conflict-of-interest policy.** It must disclose the owner's link to IORO Publications and that both sites share a server. It must also state that IORO gets no preferential treatment.
 - **Set up SPF, DKIM and DMARC for @isage.org** and check that they pass, before any mail is sent from the platform. Until then, isage.society@gmail.com is a contact address only, never the sender.
 - **IP and consent-hash deletion jobs built and tested before production; privacy page wording must match the code.** Added 2026-12-25. See 14.2.

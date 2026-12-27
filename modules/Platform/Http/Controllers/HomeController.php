@@ -5,10 +5,21 @@ namespace Modules\Platform\Http\Controllers;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Modules\Platform\Models\PageVersion;
+use Modules\Platform\Pages\PageRenderer;
+use Modules\Platform\Pages\PageTexts;
 
 class HomeController
 {
+    public function __construct(private PageTexts $texts, private PageRenderer $renderer) {}
+
     public function __invoke(): View
+    {
+        return $this->render($this->texts->live('home'));
+    }
+
+    /** Also used for previews. */
+    public function render(?PageVersion $version): View
     {
         // Real counts only. A statistic is shown only once it reaches the
         // admin-configured threshold — the homepage never shows invented numbers.
@@ -26,7 +37,7 @@ class HomeController
             'Countries represented' => $stats['members'] >= $threshold && $stats['countries'] > 0 ? $stats['countries'] : null,
         ]);
 
-        return view('public.home', ['stats' => $visibleStats, 'jsonLd' => [
+        return view('public.home', ['stats' => $visibleStats, 'text' => array_map($this->renderer->plain(...), $this->texts->content('home', $version)), 'jsonLd' => [
             [
                 '@type' => 'Organization', '@id' => url('/').'#organization', 'name' => brand('name'), 'url' => url('/'), 'description' => brand('description'),
                 'logo' => settings()->assetUrl('logo_light'), 'sameAs' => array_values(array_filter(settings()->group('social'))),
