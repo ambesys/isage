@@ -233,6 +233,8 @@ All in Admin → Settings & branding, and every change is in the audit log.
 
 "Sign in with ORCID" and "Start with ORCID" are built and use the ORCID switch in Admin → Settings. Only a proven iD opens an account, two-factor sign-in still follows, and new members still fill in the sign-up form. Rules: `INTEGRATION_SPECIFICATION.md`.
 
+**How iDs are shown (2026-12-27):** a proven iD has ORCID's official icon and its full address; a typed one has the full address and "(unauthenticated)". Still open: ORCID also asks for its separate "unauthenticated" icon there. The owner has to download it from ORCID's brand library, because that means accepting ORCID's terms.
+
 ## Launch check
 
 - **Admin → Dashboard → Before launch**, and `php artisan launch:check` on the server: what is ready and what is missing, as far as the application can see it. Below it is a list that only the owner can confirm. The panel disappears once search engines may show the site.

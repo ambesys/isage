@@ -146,12 +146,14 @@
                         <ul class="mt-3 space-y-2 text-sm">
                             @foreach ($section['items'] as $item)
                                 <li>
-                                    @if (! empty($item['url']))
+                                    @if (! empty($item['orcid']))
+                                        <x-orcid-id :value="$item['orcid']['value']" :authenticated="$item['orcid']['authenticated']" />
+                                    @elseif (! empty($item['url']))
                                         <a href="{{ $item['url'] }}" rel="nofollow ugc noopener" target="_blank" class="text-brand underline">{{ $item['title'] }}</a>
                                     @else
                                         <span class="text-ink-subtle">{{ $item['subtitle'] }}:</span> {{ $item['title'] }}
                                     @endif
-                                    @if ($item['meta'])<span class="text-xs text-ink-subtle"> ({{ $item['meta'] }})</span>@endif
+                                    @if ($item['meta'] && empty($item['orcid']))<span class="text-xs text-ink-subtle"> ({{ $item['meta'] }})</span>@endif
                                 </li>
                             @endforeach
                         </ul>
