@@ -1,30 +1,17 @@
 <script setup>
-// Vue counterpart of <x-brand.logo>: uploaded logo, or a monogram placeholder.
+// Vue counterpart of <x-brand.logo>: the symbol, with the platform name beside it as normal text.
 import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 
 const props = defineProps({ dark: { type: Boolean, default: false } }); // on the brand colour
 const page = usePage();
-const settings = computed(() => page.props.platform.settings);
-const darkLogo = computed(() => (props.dark ? page.props.platform.assets?.logo_dark : null) ?? null);
-const logo = computed(() => darkLogo.value ?? page.props.platform.assets?.logo_light ?? null);
-const initials = computed(() =>
-    String(settings.value.brand?.short_name ?? '')
-        .replace(/[^\p{L}\p{N}]/gu, '')
-        .slice(0, 2)
-        .toUpperCase(),
-);
+const assets = computed(() => page.props.platform.assets ?? {});
+const darkLogo = computed(() => (props.dark ? assets.value.logo_dark : null) ?? null);
 </script>
 
 <template>
-    <img v-if="logo" :src="logo" :alt="settings.brand.name" class="h-9 w-auto" :class="{ 'rounded bg-paper p-1': props.dark && !darkLogo }" />
-    <span v-else class="inline-flex items-center gap-2">
-        <span
-            aria-hidden="true"
-            class="inline-flex h-9 w-9 items-center justify-center rounded-md font-serif text-sm font-bold"
-            :class="props.dark ? 'bg-paper-alt text-brand' : 'bg-brand text-white'"
-            >{{ initials }}</span
-        >
-        <span class="font-serif text-lg font-semibold" :class="props.dark ? 'text-white' : 'text-ink'">{{ settings.brand.name }}</span>
+    <span class="inline-flex items-center gap-2.5">
+        <img :src="darkLogo ?? assets.logo_light" alt="" class="h-9 w-auto max-w-40" :class="{ 'rounded bg-paper p-1': props.dark && !darkLogo }" />
+        <span class="font-serif text-2xl font-semibold leading-none" :class="props.dark ? 'text-white' : 'text-ink'">{{ page.props.platform.settings.brand.name }}</span>
     </span>
 </template>

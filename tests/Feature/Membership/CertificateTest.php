@@ -17,6 +17,7 @@ use Modules\Membership\Services\CertificateRenderer;
 use Modules\Membership\Services\LatestCertificate;
 use Modules\Membership\Services\MembershipPresenter;
 use Modules\Notifications\Notifications\PlatformNotice;
+use Modules\Platform\Services\BrandImages;
 use Modules\Shared\Enums\PublicIdKind;
 use Modules\Shared\Support\PublicId;
 
@@ -45,7 +46,7 @@ it('renders the brand from the database, the QR SVG and the mandatory disclaimer
     $certificate = membershipOf($user)->currentCertificate()->firstOrFail();
 
     $html = view('membership::certificate.pdf', [
-        'brandName' => brand('name'), 'primary' => '#18284A', 'accent' => '#B8954A', 'logo' => null, 'name' => 'X', 'idLabel' => id_label(), 'memberId' => 'N',
+        'brandName' => brand('name'), 'primary' => '#18284A', 'accent' => '#B8954A', 'logo' => null, 'seal' => null, 'name' => 'X', 'idLabel' => id_label(), 'memberId' => 'N',
         'category' => 'C', 'holderLabel' => 'Member', 'issued' => 'today', 'certificateId' => $certificate->displayId(), 'statusAtIssue' => 'Active',
         'body' => 'b', 'disclaimer' => strtr(CertificateTemplate::activeFor(HolderType::Individual)->disclaimer_text, ['{brand}' => brand('name'), '{verify_url}' => 'u']),
         'verifyUrl' => 'u', 'qr' => 'data:image/svg+xml;base64,x',
@@ -224,7 +225,9 @@ it('opens the previous PDF when a new one cannot be made', function () {
     $user = issuedMember(['name' => 'Before Name']);
     $certificate = membershipOf($user)->currentCertificate()->firstOrFail();
     $user->forceFill(['name' => 'After Name'])->save();
-    $this->partialMock(CertificateRenderer::class, fn ($mock) => $mock->shouldReceive('render')->andThrow(new RuntimeException('no PDF')));
+    $renderer = Mockery::mock(CertificateRenderer::class, [app(BrandImages::class)])->makePartial();
+    $renderer->shouldReceive('render')->andThrow(new RuntimeException('no PDF'));
+    $this->instance(CertificateRenderer::class, $renderer);
 
     $this->actingAs($user)->get("/app/membership/certificates/{$certificate->ulid}/download")->assertOk();
     expect($certificate->fresh())->revision->toBe(1)->name_on_certificate->toBe('Before Name');

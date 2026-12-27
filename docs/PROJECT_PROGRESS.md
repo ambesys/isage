@@ -156,9 +156,10 @@ Built in this order. The numbers are those of the list the owner approved.
 
 | Order | Story | What it covers | Status |
 |---|---|---|---|
-| – | Membership page | Certificates are always the latest when opened; "Replace with a new ID" as a link | In review |
-| 1st | 1 Privacy clean-up | Delete old IP addresses and consent hashes on time; the privacy page matches the code | Next |
-| 2nd | 2 Safe uploads | Scan uploads for viruses and unsafe PDFs | |
+| – | Membership page | Certificates are always the latest when opened; "Replace with a new ID" as a link | Merged |
+| 1st | 1 Privacy clean-up | Delete old IP addresses and consent hashes on time; the privacy page matches the code | Merged |
+| – | Brand images | Logo, icons, sharing image and certificate seal; logo upload in Admin | In review |
+| 2nd | 2 Safe uploads | Scan uploads for viruses and unsafe PDFs | Next |
 | 3rd | 3 Admin controls | ORCID, Turnstile and directory switches, announcement banner, formal name, secrets status | |
 | 4th | Journal list | Local copy of journal names and ISSNs, for suggestions and checks only (PRD Part 20) | |
 | 5th | 7 Backups and server | Off-server backups, tested restore, log limits, updates, SPF/DKIM/DMARC, disk alert at 80%, 50 GB volume | |
@@ -166,6 +167,15 @@ Built in this order. The numbers are those of the list the owner approved.
 | 7th | 5 Trust pages | Leadership (names from the owner, placeholders until then), criteria, conflict of interest, accessibility, independent scholars | |
 | 8th | 6 Statistics | A simple staff dashboard | |
 | 9th | 8 Final checks | Security review, load test, full tests; reports, moderation, account deletion and data export confirmed complete, or they block the launch; production setup | |
+
+## Brand images (owner, 2026-12-26)
+
+- **Built in:** `public/brand/` holds the symbol, its white version, icons, the sharing image and the gold and navy certificate seal. They are listed in `config/platform.php` and used until something is uploaded in Admin → Settings & branding.
+- **Header, footer and e-mails** show the symbol with the platform name beside it as normal text.
+- **One logo, all versions:** the settings screen makes the white version and the icons in the browser, because PHP on the server cannot draw an SVG. A logo with its own background gets no white version; the screen says so. A new logo replaces all versions of the old one.
+- **SVG uploads** are rebuilt from a short list of drawing elements (`SvgCleaner`). Scripts, links and outside files never reach the stored file. Wrapped pictures, live text and style sheets are refused with an explanation. Only brand images may be SVG.
+- **The seal** says "The Global Society of Scholars" and "Est. 2026" (the founding year, chosen by the owner) only, so that it does not suggest a degree or accreditation. Its text is part of the drawing: a new tagline needs a new seal and sharing image.
+- **Certificate layout:** QR code on the left without a background, a thin line, the details, and the seal on the right. The space around the QR code must stay empty so that it scans.
 
 ## Brand colours (owner, 2026-12-26)
 

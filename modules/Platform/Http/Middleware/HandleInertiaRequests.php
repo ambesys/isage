@@ -27,7 +27,7 @@ class HandleInertiaRequests extends Middleware
             'platform' => fn () => [
                 // Nested for ergonomic Vue access: settings.brand.name
                 'settings' => Arr::undot($this->settings->public()),
-                'assets' => $this->settings->get('__assets', []),
+                'assets' => $this->settings->assets(),
             ],
             'auth' => fn () => $user ? [
                 'name' => $user->name,

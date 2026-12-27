@@ -29,7 +29,7 @@ class ImageUploader
         return ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:'.implode(',', self::ALLOWED_MIME), 'max:'.self::MAX_KB, 'dimensions:min_width=64,min_height=64,max_width=8000,max_height=8000'];
     }
 
-    public function store(UploadedFile $file, string $folder, ?int $ownerUserId, int $maxEdge = 1200, ?string $altText = null): Media
+    public function store(UploadedFile $file, string $folder, ?int $ownerUserId, int $maxEdge = 1200, ?string $altText = null, string $format = 'webp'): Media
     {
         $mime = $file->getMimeType();
         if (! in_array($mime, self::ALLOWED_MIME, true)) {
@@ -52,21 +52,28 @@ class ImageUploader
         imagecopyresampled($canvas, $source, 0, 0, 0, 0, $newW, $newH, $width, $height);
 
         ob_start();
-        imagewebp($canvas, null, 85);
+        // PNG for images that mail apps, phones and social sites must be able to open.
+        $format === 'png' ? imagepng($canvas, null, 9) : imagewebp($canvas, null, 85);
         $bytes = (string) ob_get_clean();
         imagedestroy($source);
         imagedestroy($canvas);
 
-        $path = trim($folder, '/').'/'.Str::lower((string) Str::ulid()).'.webp';
+        return $this->storeBytes($bytes, $format, 'image/'.$format, $folder, $ownerUserId, $altText, $newW, $newH);
+    }
+
+    /** For bytes this application has already re-encoded or cleaned, never for a raw upload. */
+    public function storeBytes(string $bytes, string $extension, string $mime, string $folder, ?int $ownerUserId, ?string $altText = null, ?int $width = null, ?int $height = null): Media
+    {
+        $path = trim($folder, '/').'/'.Str::lower((string) Str::ulid()).'.'.$extension;
         Storage::disk('public')->put($path, $bytes);
 
         return Media::query()->create([
             'disk' => 'public',
             'path' => $path,
-            'mime' => 'image/webp',
+            'mime' => $mime,
             'size' => strlen($bytes),
-            'width' => $newW,
-            'height' => $newH,
+            'width' => $width,
+            'height' => $height,
             'sha256' => hash('sha256', $bytes),
             'owner_user_id' => $ownerUserId,
             'alt_text' => $altText,

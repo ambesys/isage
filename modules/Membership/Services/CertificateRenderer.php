@@ -2,18 +2,19 @@
 
 namespace Modules\Membership\Services;
 
+use BaconQrCode\Renderer\Color\Alpha;
+use BaconQrCode\Renderer\Color\Rgb;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
+use BaconQrCode\Renderer\RendererStyle\Fill;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\CarbonInterface;
-use Illuminate\Support\Facades\Storage;
 use Modules\Membership\Models\CertificateTemplate;
 use Modules\Membership\Models\Membership;
-use Modules\Platform\Models\BrandAsset;
+use Modules\Platform\Services\BrandImages;
 use Modules\Shared\Support\PublicId;
-use Throwable;
 
 /**
  * Renders a certificate PDF. Brand name, colours and logo are read from the
@@ -21,6 +22,8 @@ use Throwable;
  */
 class CertificateRenderer
 {
+    public function __construct(private BrandImages $images) {}
+
     /**
      * Canonical form: uppercase, no dashes. Works for people, organizations and credentials.
      * Always the site's own address, also when a page was opened through another one.
@@ -73,7 +76,8 @@ class CertificateRenderer
             'brandName' => (string) brand('name'),
             'primary' => (string) brand('primary_color'),
             'accent' => (string) brand('accent_color'),
-            'logo' => $this->logoDataUri(),
+            'logo' => $this->images->dataUri('logo_light'),
+            'seal' => $this->images->dataUri('certificate_seal'),
             'name' => $certificate['name'],
             'idLabel' => id_label(),
             'memberId' => $memberId,
@@ -90,22 +94,9 @@ class CertificateRenderer
 
     public function qrSvg(string $data): string
     {
-        $renderer = new ImageRenderer(new RendererStyle(240, 1), new SvgImageBackEnd);
+        // No background: the paper shows through. The empty space around the code comes from the page layout.
+        $renderer = new ImageRenderer(new RendererStyle(240, 0, null, null, Fill::uniformColor(new Alpha(0, new Rgb(255, 255, 255)), new Rgb(0, 0, 0))), new SvgImageBackEnd);
 
         return (new Writer($renderer))->writeString($data);
-    }
-
-    private function logoDataUri(): ?string
-    {
-        try {
-            $asset = BrandAsset::query()->where('kind', 'logo_light')->first();
-            if (! $asset || ! in_array($asset->mime, ['image/png', 'image/jpeg', 'image/webp'], true)) {
-                return null;
-            }
-
-            return 'data:'.$asset->mime.';base64,'.base64_encode((string) Storage::disk($asset->disk)->get($asset->path));
-        } catch (Throwable) {
-            return null;
-        }
     }
 }

@@ -55,4 +55,4 @@ To be added per phase: form fields, badges (membership, verification-per-claim),
 
 ## Brand assets
 
-Uploaded in Admin → Branding (Phase 1 UI). Stored in `brand_assets`: `logo_light`, `logo_dark`, `mark`, `favicon`, `og_default`, `certificate_seal`. Until a logo is uploaded, a **monogram** is generated from `brand.short_name`.
+Uploaded in Admin → Branding (Phase 1 UI). Stored in `brand_assets`: `logo_light`, `logo_dark`, `mark`, `favicon`, `og_default`, `certificate_seal`. Until one is uploaded, the built-in file from `public/brand/` is used (`brand_files` in `config/platform.php`). The platform name beside the symbol is normal text in `--font-serif`.
