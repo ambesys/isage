@@ -123,7 +123,7 @@ Cross-module seams added in Phase 2:
 - Profile sections are driven by the `ProfileSections` schema: one generic editor and endpoint, `/app/profile/{section}`.
 - Image uploads are re-encoded to WebP with GD (EXIF stripped); SVG is refused.
 - Audit log is append-only and stores IDs and diffs, never names or emails.
-- Every page is `noindex` unless production **and** setting `seo.allow_indexing`. Profiles also need the member's opt-in. `/verify` also needs `seo.index_verify_pages`.
+- Every page is `noindex` unless production **and** setting `seo.allow_indexing`. Profiles also need the member's opt-in. `/verify` pages of organizations also need `seo.index_verify_pages`; those of people and certificates are never indexed.
 - Notifications: modules send `new PlatformNotice($type, $title, $lines, $actionText, $url)`. Types live in `NotificationTypes`; required types can't be switched off.
 - Membership status only changes through `ChangeMembershipStatus`. Numbers are only allocated inside a transaction (`MembershipNumberAllocator` refuses otherwise).
 - Private files (certificates, evidence, exports) go on the `private_documents` disk. They are streamed by controllers or short-lived signed URLs, never served directly.

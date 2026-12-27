@@ -38,8 +38,9 @@ class VerifyController
         }
 
         $result = $lookup->lookup($id, 'web', $request);
-        // Credential pages show the printed name, so they are never indexed.
-        $indexable = $result['found'] && $result['kind'] !== PublicIdKind::Credential->value
+        // Only an organization's page can be indexed. People choose that on their profile,
+        // and certificate pages show the printed name.
+        $indexable = $result['found'] && $result['kind'] === PublicIdKind::Organization->value
             && settings('seo.index_verify_pages') && site_indexable();
 
         $response = response()->view('membership::verify.result', ['result' => $result, 'robots' => $indexable ? null : 'noindex,nofollow']);

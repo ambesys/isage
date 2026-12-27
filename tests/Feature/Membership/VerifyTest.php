@@ -216,3 +216,20 @@ it('shows organization names publicly', function () {
 
     $this->get("/verify/{$membership->public_id}")->assertSee('Institute of Public Things');
 });
+
+it('lets search engines show verify pages of organizations only, never of people or certificates', function () {
+    app()->detectEnvironment(fn () => 'production');
+    $person = membershipOf(issuedMember());
+    $organization = app(IssueMembership::class)->forOrganization(organization());
+    $pages = ['person' => $person->public_id, 'certificate' => $person->certificates()->firstOrFail()->public_id, 'organization' => $organization->public_id];
+
+    foreach ([[true, false], [false, true], [true, true]] as [$site, $verify]) {
+        settings()->set(['seo.allow_indexing' => $site, 'seo.index_verify_pages' => $verify]);
+        foreach ($pages as $kind => $id) {
+            $response = $this->get("/verify/{$id}")->assertOk();
+            $kind === 'organization' && $site && $verify
+                ? $response->assertHeaderMissing('X-Robots-Tag')->assertSee('content="index,follow"', false)
+                : $response->assertHeader('X-Robots-Tag', 'noindex, nofollow')->assertSee('content="noindex,nofollow"', false);
+        }
+    }
+});
