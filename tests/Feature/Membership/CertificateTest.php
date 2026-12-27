@@ -374,7 +374,7 @@ it('leaves titles out of a member\'s certificate, but never changes the name of 
 it('says each fact once', function () {
     [$data] = printedCertificate('Ada Lovelace');
 
-    expect(preg_replace('/\s+/', ' ', $data['body']))->toBe('is a registered member of '.brand('name').' in the category of <span class="category">Independent Researcher</span>,<br /> and part of its worldwide community of scholars.');
+    expect(preg_replace('/\s+/', ' ', $data['body']))->toBe('is a registered member of '.brand('name').' in the category<br /> <span class="category">Independent Researcher</span><br /> and part of its worldwide community of scholars.');
     $html = view('membership::certificate.pdf', $data)->render();
     expect($html)->toContain('This is to certify that')->toContain('Scan to verify')->not->toContain('Certificate ID')->not->toContain('<table class="meta"')
         ->and(substr_count($html, 'Ada Lovelace'))->toBe(1)

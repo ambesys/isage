@@ -298,7 +298,7 @@ Measured on 2026-12-27 on a development computer, with 20,000 made-up members, 2
 - Text uses Source Serif 4, which is stored with the application. The PDF engine only reads that folder.
 - Name: 39 pt (text is 12.5 pt), shrinks for long names, then two lines of 26 pt or less, never below 11 pt (`CertificateNameFit`). Tests hold every certificate to one page.
 - Plain name only: titles and degrees are left out (`CertificateName::plain`). Printing a verified title is not built, because no verification claim covers a title.
-- No details table: the ID and issue date are under the name, the category in the sentence (medium weight, title case), and the verification code (called "Certificate ID" before; same value) under the QR code.
+- No details table: the category has its own line in the sentence (medium weight, title case), the ID and issue date are below the sentence, and the verification code (called "Certificate ID" before; same value) under the QR code.
 - Signature line: typed name and title from Admin → Settings, no image. Until a name is set, the right side stays empty.
 - The standard wording is changed by a migration. Wording that staff changed stays.
 - Existing certificates change the next time somebody opens them. Verification code, date and QR code stay the same.

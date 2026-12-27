@@ -584,10 +584,10 @@ Certificate should have a professional, minimalist academic design.
 Design rules (owner, 2026-12-27):
 
 - Always one page. Logo and brand name centred at the top, the tagline in gold below. Bottom row: QR code with the verification code below it, seal in the centre, and the signatory on the right. Without a signatory the right side stays empty. Plain navy band with a thick gold line inside it, 9 mm from the edge of the page so that home printers cut nothing off, and a watermark too pale to compete with the text.
-- Wording: "This is to certify that" in small gold capitals, the name, then "is a registered member of {brand} in the category of {category}, and part of its worldwide community of scholars." on two lines, with the category in medium weight.
+- Wording: "This is to certify that" in small gold capitals, the name, then "is a registered member of {brand} in the category", the category on its own line (medium weight, a bit larger), and "and part of its worldwide community of scholars."
 - Short names are about three times the size of the text. Long names shrink, then use two lines, never more, and never below 11 pt. A name that still does not fit ends with "…"; the verification page shows it in full.
 - The plain name only. Titles and degrees (Dr., Prof., PhD) are left out, because no title is verified today. Names of organizations are never changed.
-- No details table. The ID and the issue date are in small grey letters under the name. Categories are printed in title case. Nothing is said twice, and the disclaimer ends with the address of the verification page, without the code.
+- No details table. The ID and the issue date are in small grey letters under the sentence. Categories are printed in title case. Nothing is said twice, and the disclaimer ends with the address of the verification page, without the code.
 - The disclaimer is never smaller than 7 pt.
 - Names in scripts the PDF engine cannot draw (Chinese, Arabic, Devanagari and others) are printed in the Latin version the member gives.
 
