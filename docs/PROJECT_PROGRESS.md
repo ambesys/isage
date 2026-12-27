@@ -174,7 +174,7 @@ Built in this order. The numbers are those of the list the owner approved.
 - **Header, footer and e-mails** show the symbol with the platform name beside it as normal text.
 - **One logo, all versions:** the settings screen makes the white version and the icons in the browser, because PHP on the server cannot draw an SVG. A logo with its own background gets no white version; the screen says so. A new logo replaces all versions of the old one.
 - **SVG uploads** are rebuilt from a short list of drawing elements (`SvgCleaner`). Scripts, links and outside files never reach the stored file. Wrapped pictures, live text and style sheets are refused with an explanation. Only brand images may be SVG.
-- **The seal** says "The Global Society of Scholars" and "Membership" only, so that it does not suggest a degree or accreditation. Its text is part of the drawing: a new tagline needs a new seal and sharing image.
+- **The seal** says "The Global Society of Scholars" and "Est. 2026" (the founding year, chosen by the owner) only, so that it does not suggest a degree or accreditation. Its text is part of the drawing: a new tagline needs a new seal and sharing image.
 - **Certificate layout:** QR code on the left without a background, a thin line, the details, and the seal on the right. The space around the QR code must stay empty so that it scans.
 
 ## Brand colours (owner, 2026-12-26)
