@@ -158,15 +158,15 @@ Built in this order. The numbers are those of the list the owner approved.
 |---|---|---|---|
 | – | Membership page | Certificates are always the latest when opened; "Replace with a new ID" as a link | Merged |
 | 1st | 1 Privacy clean-up | Delete old IP addresses and consent hashes on time; the privacy page matches the code | Merged |
-| – | Brand images | Logo, icons, sharing image and certificate seal; logo upload in Admin | In review |
+| – | Brand images | Logo, icons, sharing image and certificate seal; logo upload in Admin | Merged |
 | 2nd | 2 Safe uploads | Scan uploads for viruses and unsafe PDFs | In review. The virus scanner still has to be installed on the server |
-| 3rd | 3 Admin controls | ORCID, Turnstile and directory switches, announcement banner, formal name, secrets status | |
-| 4th | Journal list | Local copy of journal names and ISSNs, for suggestions and checks only (PRD Part 20) | |
-| 5th | 7 Backups and server | Off-server backups, tested restore, log limits, updates, SPF/DKIM/DMARC, disk alert at 80%, 50 GB volume | |
-| 6th | 4 Pages and e-mails | Drafts, preview and version history | |
-| 7th | 5 Trust pages | Leadership (names from the owner, placeholders until then), criteria, conflict of interest, accessibility, independent scholars | |
-| 8th | 6 Statistics | A simple staff dashboard | |
-| 9th | 8 Final checks | Security review, load test, full tests; reports, moderation, account deletion and data export confirmed complete, or they block the launch; production setup | |
+| 3rd | 3 Admin controls | ORCID, Turnstile and directory switches, announcement banner, formal name, secrets status | In review |
+| 4th | Journal list | Local copy of journal names and ISSNs, for suggestions and checks only (PRD Part 20) | In review |
+| 5th | 7 Backups and server | Off-server backups, tested restore, log limits, updates, SPF/DKIM/DMARC, disk alert at 80%, 50 GB volume | In review. Backups, the tested restore and the 50 GB volume still have to be set up on the server |
+| 6th | 4 Pages and e-mails | Drafts, preview and version history | In review |
+| 7th | 5 Trust pages | Leadership (names from the owner, placeholders until then), criteria, conflict of interest, accessibility, independent scholars | In review. Leadership names, the conflict of interest details and the legal review are open |
+| 8th | 6 Statistics | A simple staff dashboard | In review |
+| 9th | 8 Final checks | Security review, load test, full tests; reports, moderation, account deletion and data export confirmed complete, or they block the launch; production setup | In progress. Account deletion and data export are checked; the defects found are fixed |
 
 ## Backups and server (launch hardening story 7)
 
