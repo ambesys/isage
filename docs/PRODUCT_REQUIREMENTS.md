@@ -2247,6 +2247,44 @@ Added 2026-12-25.
 
 **Not planned:** SheerID, ID.me, ipify, OpenCorporates and Google address lookup.
 
+## Backlog: map, tools, card and badge
+
+Added 2026-12-27 by the owner. For after launch.
+
+**Members worldwide.** A map with counts by country and nothing finer: no pins, cities or names. It counts members with at least one verified claim. A country with fewer than about 10 is not shown, and neither is a total from which its number could be worked out.
+
+**Free tools**, for everyone, without an account:
+
+- **UGC API score calculator** (India). Works in the browser; nothing is sent or stored. Every result says "Working sheet, not an official score" and names the regulation and its date. Check before building, and once a year, which regulation is in force, and withdraw the tool if it no longer applies.
+- **h-index calculator**, from numbers the visitor types or pastes. It is never stored, shown on a profile or used to sort people.
+- **Citation generator**, from a DOI or typed details.
+
+**Directory:** browse by subject, with icons.
+
+**Affiliations confirmed by an organization.** Built: the member asks, an owner or administrator of the organization confirms or declines, nobody confirms their own, it lasts 12 months, it is free, and each decision is in the claim's history. To add:
+
+- The member sees which representative decided, and when. Representatives are told this before they decide. The public sees only the organization's name.
+- The member can dispute a decision. Staff decide, and both sides are told.
+- Declined requests also go in the audit log. Today only confirmations do.
+
+**Badge for other websites.** An SVG that links to `/verify/{iSage ID}`.
+
+- **Wording is open.** "Verified on iSage" conflicts with the rule that a badge names what was checked and is never a general "verified". Proposal: "iSage member" with "Check status".
+- It never states a status itself, because a copied image cannot change. The linked page shows the current one.
+- Offered as a file to copy, so that iSage does not learn who visits the other website. No script.
+
+**iSage membership card.** A PDF to download, in card size and on A4.
+
+- **Shows:** name, a photo if the member adds one, iSage ID, membership level, member since, verified affiliations only, issue date, and a QR code to `/verify/{iSage ID}`.
+- **Small print:** "Photo provided by the member. iSage does not verify legal identity."
+- Never called an ID card or proof of identity, on the card or anywhere else. It must not look like an official or government document.
+- A suspended member cannot download it. A card saved earlier cannot be withdrawn, so the verify page always shows the current status.
+- Always made new from current data, like certificates. An affiliation that has expired or was revoked is left out.
+
+**Search engines and `/verify` (decision needed):** pages for people are `noindex` by default today, and certificate pages always are. One switch, off, could open the pages of people and organizations together (`seo.index_verify_pages`). Proposal: people's pages stay `noindex` for good, and the switch applies to organizations only. A member who wants to be found has the profile page, which has its own consent.
+
+**Not planned:** plagiarism checking, paid placements, hidden flags on members.
+
 ## Backlog: independent scholars
 
 Added 2026-12-26. Researchers without an institution are a main audience, not an exception. They often have no institutional e-mail address.
