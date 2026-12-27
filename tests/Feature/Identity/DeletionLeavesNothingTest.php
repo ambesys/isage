@@ -14,7 +14,7 @@ use Modules\Profiles\Support\ProfileSections;
 function leftovers(string $marker): array
 {
     $found = [];
-    foreach (Schema::getTableListing(schemaQualified: false) as $table) {
+    foreach (Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false) as $table) {
         foreach (DB::table($table)->get() as $row) {
             foreach ((array) $row as $column => $value) {
                 if (is_string($value) && stripos($value, $marker) !== false) {
