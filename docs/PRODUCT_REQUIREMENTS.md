@@ -492,7 +492,7 @@ Sign-in rules (added 2026-12-25):
 
 - Members sign in with their email address, never with an iSage ID, because IDs are printed on certificates.
 - A code sent by email may be added later as an option. It never replaces two-factor sign-in for staff.
-- Google and LinkedIn sign-in are backlog. ORCID sign-in waits for ORCID membership (D8).
+- Google and LinkedIn sign-in are backlog. ORCID sign-in is built (owner, 2026-12-27) and uses the same switch as connecting an iD. Using it on the public site still depends on ORCID's terms (D8).
 
 Country pre-fill (added 2026-12-25): the country field starts with Cloudflare's guess (`CF-IPCountry`), and the person can change it. An unknown country (`XX`) or Tor (`T1`) leaves it blank. Only the country the person submits is stored, never the guess.
 

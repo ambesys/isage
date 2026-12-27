@@ -107,7 +107,7 @@ return [
 
         // Services that need keys in .env. "needs" must be filled before staff can switch one on.
         'features.turnstile' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Cloudflare Turnstile check on forms', 'needs' => ['services.turnstile.site_key', 'services.turnstile.secret']],
-        'features.orcid' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Members can connect their ORCID iD', 'needs' => ['integrations.orcid.client_id', 'integrations.orcid.client_secret', 'integrations.orcid.terms_reviewed_on']],
+        'features.orcid' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Members can connect their ORCID iD, and sign in with it', 'needs' => ['integrations.orcid.client_id', 'integrations.orcid.client_secret', 'integrations.orcid.terms_reviewed_on']],
 
         // Lists of people, organizations and content. The key is the first part of the address.
         'directories.researchers' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Researchers'],

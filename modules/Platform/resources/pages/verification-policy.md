@@ -11,7 +11,7 @@ Verification is **claim-specific**. We never use a single "verified" badge to su
 ## What can be verified
 
 - **Registered.** E-mail confirmed and membership active. This says nothing about academic claims.
-- **Identity linked.** Control of an ORCID iD, proven by signing in to ORCID. Planned, and enabled only once the applicable ORCID terms have been met.
+- **Identity linked.** Control of an ORCID iD, proven by signing in to ORCID, where this is switched on.
 - **Affiliation confirmed.** Confirmed through a work e-mail address at the institution, by an authorised representative of the institution, or by staff review of evidence.
 - **Credentials reviewed.** A degree or appointment reviewed by staff from documents you provide. Documents are stored privately, seen only by authorised reviewers and deleted after review.
 - **Authorship confirmed.** Staff checked that a member is an author of one publication. A matching name is never enough. Only one member can be confirmed for each author.

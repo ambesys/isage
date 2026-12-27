@@ -44,6 +44,10 @@ When a member adds a publication, we store its public details from Crossref or D
 
 When you look up a journal, a company or a publication, our server sends the number or name you typed to Crossref, DataCite, OpenAlex or GLEIF. It does not send your name, account or IP address. If you ask us to find your publications, we send the ORCID iD on your profile to OpenAlex.
 
+## ORCID
+
+If you connect your ORCID iD or sign in with it, you sign in at ORCID, not here. ORCID then tells us your iD. We keep only the iD and the date you proved it. We do not keep your ORCID name or any access to your record, and we never see your ORCID password. You can disconnect it at any time under Profile → Identifiers.
+
 ## Search engines
 
 Your profile is excluded from search engines unless you opt in under Settings → Privacy. If you do, they see only what visitors see. A page about a publication may be listed only if one of its authors is confirmed and every member shown on it opted in.

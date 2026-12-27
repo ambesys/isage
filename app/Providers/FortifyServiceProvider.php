@@ -15,6 +15,8 @@ use Laravel\Fortify\Fortify;
 use Laravel\Fortify\Http\Responses\SuccessfulPasswordResetLinkRequestResponse;
 use Modules\Identity\Actions\RegisterIndividual;
 use Modules\Identity\Models\AcademicRole;
+use Modules\Integrations\Orcid\OrcidClient;
+use Modules\Profiles\Actions\OrcidSignIn;
 use Modules\Shared\Support\ClientNetwork;
 use Symfony\Component\Intl\Countries;
 
@@ -34,11 +36,13 @@ class FortifyServiceProvider extends ServiceProvider
         // The same answer for an unknown address, so nobody can find out who has an account.
         $this->app->bind(FailedPasswordResetLinkRequestResponse::class, fn () => new SuccessfulPasswordResetLinkRequestResponse('passwords.sent'));
 
-        Fortify::loginView(fn () => view('auth.login'));
+        Fortify::loginView(fn () => view('auth.login', ['orcid' => app(OrcidClient::class)->isEnabled()]));
         Fortify::registerView(fn (Request $request) => view('auth.register', [
             'roleGroups' => AcademicRole::groupedOptions(),
             'countries' => Countries::getNames(),
             'suggestedCountry' => $this->suggestedCountry($request),
+            'orcid' => app(OrcidClient::class)->isEnabled(),
+            'provenOrcid' => app(OrcidSignIn::class)->proven($request),
         ]));
         Fortify::requestPasswordResetLinkView(fn () => view('auth.forgot-password'));
         Fortify::resetPasswordView(fn (Request $request) => view('auth.reset-password', ['request' => $request]));

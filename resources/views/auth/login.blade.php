@@ -9,6 +9,12 @@
         <button type="submit" class="btn-primary w-full py-2.5">Sign in</button>
         <p class="text-center text-sm"><a href="{{ route('password.request') }}" class="text-brand underline">Forgot your password?</a></p>
     </form>
+    @if ($orcid)
+        <div class="mt-6 border-t border-line pt-6">
+            <a href="{{ route('login.orcid') }}" rel="nofollow" class="btn-secondary w-full py-2.5">Sign in with ORCID</a>
+            <p class="mt-2 text-sm text-ink-muted">Works once your ORCID iD is connected to your account.</p>
+        </div>
+    @endif
 @endsection
 @section('aside')
     @if (settings('registration.open'))
