@@ -3,6 +3,7 @@
 namespace Modules\Admin;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Modules\Admin\Console\CheckLaunch;
 use Modules\Admin\Console\CheckServer;
 use Modules\Admin\Console\RecordStatistics;
 use Modules\Admin\Console\SeedTestData;
@@ -18,7 +19,7 @@ class AdminServiceProvider extends ModuleServiceProvider
     protected function bootModule(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([CheckServer::class, RecordStatistics::class, SeedTestData::class]);
+            $this->commands([CheckLaunch::class, CheckServer::class, RecordStatistics::class, SeedTestData::class]);
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
