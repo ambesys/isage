@@ -492,7 +492,7 @@ Sign-in rules (added 2026-12-25):
 
 - Members sign in with their email address, never with an iSage ID, because IDs are printed on certificates.
 - A code sent by email may be added later as an option. It never replaces two-factor sign-in for staff.
-- Google and LinkedIn sign-in are backlog. ORCID sign-in waits for ORCID membership (D8).
+- Google and LinkedIn sign-in are backlog. ORCID sign-in is built (owner, 2026-12-27) and uses the same switch as connecting an iD. Using it on the public site still depends on ORCID's terms (D8).
 
 Country pre-fill (added 2026-12-25): the country field starts with Cloudflare's guess (`CF-IPCountry`), and the person can change it. An unknown country (`XX`) or Tor (`T1`) leaves it blank. Only the country the person submits is stored, never the guess.
 
@@ -2295,6 +2295,15 @@ Added 2026-12-27 by the owner. For after launch.
 **Search engines and `/verify`** (2026-12-27): pages of people and certificates are never indexed. The switch `seo.index_verify_pages`, off by default, applies to organizations only. A member who wants to be found has the profile page, which has its own consent.
 
 **Not planned:** plagiarism checking, paid placements, hidden flags on members.
+
+## Backlog: taking part
+
+Added 2026-12-27, from a look at how other free societies work.
+
+- **"Get involved" page (candidate for before launch):** real ways to help, such as reviewing verifications, proposing a group or organizing an event. Each says what it involves, how much time it takes and who answers. It lists only what is open now.
+- **Groups by subject (Phase 5b):** free to join, each with a named lead who agreed to be shown. A group opens only when it has a lead.
+- **Quick facts:** counts of verified members, countries and organizations, taken from the database and shown with their date. Hidden until the numbers are worth showing. No "largest" or similar claims.
+- **A role for Senior Members (Phase 7):** they can be invited to committees and to review. The criteria for the level stay public and exact; an invitation alone is never the criterion.
 
 ## Backlog: independent scholars
 

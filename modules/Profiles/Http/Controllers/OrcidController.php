@@ -11,24 +11,39 @@ use Inertia\Inertia;
 use Modules\Integrations\Orcid\OrcidClient;
 use Modules\Integrations\Orcid\OrcidUnavailable;
 use Modules\Profiles\Actions\OrcidConnection;
+use Modules\Profiles\Actions\OrcidSignIn;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Connect and disconnect an ORCID iD. Not reachable while ORCID is off (D8). */
+/** Connect and disconnect an ORCID iD, and sign in or start a new account with one. Not reachable while ORCID is off (D8). */
 class OrcidController
 {
     private const STATE = 'orcid.state';
 
     private const MINUTES = 10;
 
-    public function __construct(private readonly OrcidClient $orcid, private readonly OrcidConnection $connection) {}
+    public function __construct(private readonly OrcidClient $orcid, private readonly OrcidConnection $connection, private readonly OrcidSignIn $signIn) {}
 
     public function start(Request $request): Response
     {
         abort_unless($this->orcid->isEnabled(), 404);
-        $state = Str::random(40);
-        $request->session()->put(self::STATE, ['value' => $state, 'user' => $request->user()->id, 'until' => now()->addMinutes(self::MINUTES)->timestamp]);
 
-        return Inertia::location($this->orcid->signInUrl($state, route('app.orcid.callback')));
+        return Inertia::location($this->away($request));
+    }
+
+    /** From the sign-in and sign-up pages. A link, because our security policy does not let forms lead to other sites. */
+    public function signIn(Request $request): RedirectResponse
+    {
+        abort_unless($this->orcid->isEnabled(), 404);
+
+        return redirect()->away($this->away($request));
+    }
+
+    private function away(Request $request): string
+    {
+        $state = Str::random(40);
+        $request->session()->put(self::STATE, ['value' => $state, 'user' => $request->user()?->id, 'until' => now()->addMinutes(self::MINUTES)->timestamp]);
+
+        return $this->orcid->signInUrl($state, route('app.orcid.callback'));
     }
 
     public function callback(Request $request): RedirectResponse
@@ -37,7 +52,7 @@ class OrcidController
         $expected = $request->session()->pull(self::STATE);
         $state = $request->query('state');
         // Without this check, someone could connect their own iD to another member's account.
-        if (! is_array($expected) || ! is_string($state) || ! hash_equals($expected['value'], $state) || $expected['user'] !== $request->user()->id || $expected['until'] < now()->timestamp) {
+        if (! is_array($expected) || ! is_string($state) || ! hash_equals($expected['value'], $state) || $expected['user'] !== $request->user()?->id || $expected['until'] < now()->timestamp) {
             return $this->back('error', 'This sign-in at ORCID is no longer valid. Please start again.');
         }
 
@@ -47,7 +62,11 @@ class OrcidController
         }
 
         try {
-            $this->connection->connect($request->user(), $this->orcid->identify($code, route('app.orcid.callback')));
+            $orcid = $this->orcid->identify($code, route('app.orcid.callback'));
+            if ($request->user() === null) {
+                return $this->signIn->handle($request, $orcid);
+            }
+            $this->connection->connect($request->user(), $orcid);
         } catch (OrcidUnavailable $e) {
             Log::warning('ORCID sign-in failed: '.$e->getMessage());
 
@@ -70,6 +89,6 @@ class OrcidController
 
     private function back(string $kind, string $message): RedirectResponse
     {
-        return redirect()->route('app.profile.section', 'links')->with($kind, $message);
+        return (auth()->check() ? redirect()->route('app.profile.section', 'links') : redirect()->route('login'))->with($kind, $message);
     }
 }
