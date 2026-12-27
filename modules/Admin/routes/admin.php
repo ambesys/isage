@@ -5,6 +5,7 @@ use Modules\Admin\Http\Controllers\AuditController;
 use Modules\Admin\Http\Controllers\CollaborationsController;
 use Modules\Admin\Http\Controllers\DashboardController;
 use Modules\Admin\Http\Controllers\EmailDomainsController;
+use Modules\Admin\Http\Controllers\EmailTemplatesController;
 use Modules\Admin\Http\Controllers\IdentifiersController;
 use Modules\Admin\Http\Controllers\MembersController;
 use Modules\Admin\Http\Controllers\MembershipsController;
@@ -112,6 +113,16 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
             Route::get('/preview', [PagesController::class, 'preview'])->name('preview');
             Route::post('/publish', [PagesController::class, 'publish'])->name('publish');
             Route::post('/restore/{version}', [PagesController::class, 'restore'])->whereNumber('version')->name('restore');
+        });
+    });
+
+    Route::middleware('can:settings.general')->prefix('/emails')->name('emails.')->group(function () {
+        Route::get('/', [EmailTemplatesController::class, 'index'])->name('index');
+        Route::prefix('/{type}')->whereIn('type', array_keys(EmailTemplatesController::types()))->group(function () {
+            Route::get('/', [EmailTemplatesController::class, 'edit'])->name('edit');
+            Route::put('/', [EmailTemplatesController::class, 'update'])->name('update');
+            Route::delete('/', [EmailTemplatesController::class, 'reset'])->name('reset');
+            Route::post('/preview', [EmailTemplatesController::class, 'preview'])->middleware('throttle:60,1')->name('preview');
         });
     });
 

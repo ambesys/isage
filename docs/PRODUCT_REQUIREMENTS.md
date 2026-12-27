@@ -1515,7 +1515,7 @@ Added 2026-12-24.
 | Addition | Requirements |
 |---|---|
 | Editable info pages and home page (**done**, 2026-12-26) | Draft, preview, publish and version history. Restricted formatting, sanitised on the server. The membership disclaimer cannot be removed. Publishing new terms or privacy text also sets a new `policy_versions` value, so consents stay tied to the text that was accepted. |
-| Email templates | Subject and body per notification type, with a fixed list of placeholders, preview and reset to default. Security and data-request emails can be reworded but not switched off, and their action link cannot be removed. |
+| Email templates (**done**, 2026-12-26) | Subject and body per notification type, with a fixed list of placeholders, preview and reset to default. Security and data-request emails can be reworded but not switched off, and their action link cannot be removed. |
 | Feature switches (**done**) | Registration open/closed, ORCID, Turnstile. Minimum age already exists as a setting. ORCID and Turnstile cannot be switched on until their keys are set, and ORCID also needs membership (D8). The honeypot and rate limits stay on when Turnstile is off. Every change is audited. |
 | Announcements banner (**done**) | One site-wide banner with text, an optional link, and start and end dates. Plain text only. |
 | Directory visibility (**done**) | Choose which public directories are open. A closed directory returns 404 and is left out of menus and sitemaps. |

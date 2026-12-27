@@ -599,6 +599,7 @@ audit_log_ips            audit_log_id PK, ip_hash, created_at IX   -- Phase 3: m
                          deleted after 90 days while audit_logs stays append-only
 platform_settings        key UQ, group, type, value (text), is_public, updated_by, timestamps
 page_versions            page, version (0 = draft) UQ together, content (json), legal_draft, note, revision, edited_by, published_at, timestamps
+email_templates          type UQ, subject, body, updated_by, timestamps (only types that staff changed)
 brand_assets             kind UQ (logo_light, logo_dark, mark, favicon, og_default, certificate_seal), media_id, timestamps
 seo_metadata             seoable_type, seoable_id, title?, description?, canonical_override?, og_title?, og_description?,
                          og_image_media_id?, robots? (index,follow|noindex,…), schema_overrides json?, UQ(seoable_type, seoable_id)

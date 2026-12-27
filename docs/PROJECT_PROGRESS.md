@@ -186,6 +186,12 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **Required text:** the membership disclaimer on Membership and Terms; the contact address and the AI training sentence on Privacy.
 - **Consents:** a published Terms or Privacy text has its own version, such as `2027-02-03-v1`, stored with each new consent. Existing members are not told or asked again automatically; decide before launch whether they should be.
 
+## E-mail texts (launch hardening story 4, part 2)
+
+- **Admin → E-mails:** subject and surrounding words for each type of e-mail, with a preview and a reset. The message, its heading and its button come from the code and always stay, because one type covers several messages.
+- **Not editable:** the e-mails that confirm an address and reset a password. They are sent by the framework, not as a notification type.
+- **Security:** everything a member typed is shown as plain text in e-mails (`MailText`), so a name cannot become a link.
+
 ## Brand images (owner, 2026-12-26)
 
 - **Built in:** `public/brand/` holds the symbol, its white version, icons, the sharing image and the gold and navy certificate seal. They are listed in `config/platform.php` and used until something is uploaded in Admin → Settings & branding.
