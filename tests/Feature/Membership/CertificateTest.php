@@ -374,11 +374,11 @@ it('leaves titles out of a member\'s certificate, but never changes the name of 
 it('says each fact once', function () {
     [$data] = printedCertificate('Ada Lovelace');
 
-    expect(preg_replace('/\s+/', ' ', $data['body']))->toBe('is a registered member of '.brand('name').' in the category of <span class="category">Independent researcher</span>,<br /> and part of its worldwide community of scholars.');
+    expect(preg_replace('/\s+/', ' ', $data['body']))->toBe('is a registered member of '.brand('name').' in the category of <span class="category">Independent Researcher</span>,<br /> and part of its worldwide community of scholars.');
     $html = view('membership::certificate.pdf', $data)->render();
     expect($html)->toContain('This is to certify that')->toContain('Scan to verify')->not->toContain('Certificate ID')->not->toContain('<table class="meta"')
         ->and(substr_count($html, 'Ada Lovelace'))->toBe(1)
-        ->and(substr_count($html, 'Independent researcher'))->toBe(1)
+        ->and(substr_count($html, 'Independent Researcher'))->toBe(1)
         ->and(substr_count($html, $data['memberId']))->toBe(1)
         ->and(substr_count($html, 'Issued '.$data['issued']))->toBe(1)
         ->and(substr_count($html, '3GR0-H7KT-M54M-ZVPX'))->toBe(2) // under the QR code, and in the title of the document
@@ -387,11 +387,11 @@ it('says each fact once', function () {
 
 it('prints a typed name and title on the signature line, or no signature line at all', function () {
     [$data] = printedCertificate('Ada Lovelace');
-    expect(view('membership::certificate.pdf', $data)->render())->not->toContain('class="who')->not->toContain('Authorized signatory')->toContain('Issued ');
+    expect(view('membership::certificate.pdf', $data)->render())->not->toContain('class="who')->not->toContain('class="signature"')->not->toContain('Authorized signatory');
 
     settings()->set(['membership.signer_name' => 'Grace <Example>', 'membership.signer_title' => 'President']);
     [$data, $pages] = printedCertificate('Ada Lovelace');
-    expect(view('membership::certificate.pdf', $data)->render())->toContain('Grace &lt;Example&gt;')->toContain('President')->toContain('Issued ')
+    expect(view('membership::certificate.pdf', $data)->render())->toContain('Grace &lt;Example&gt;')->toContain('President')
         ->and($pages)->toBe(1);
 });
 
@@ -441,3 +441,10 @@ it('escapes the wording, and prints the category in the medium weight', function
     expect($data['body'])->toBe('&lt;b&gt;x&lt;/b&gt; member of A &amp; B, <span class="category">Publishing &amp; &lt;Review&gt;</span>')
         ->and($pdf)->toContain('SourceSerif4-Medium');
 });
+
+it('prints categories in title case', function (string $stored, string $printed) {
+    expect(CertificateRenderer::titleCase($stored))->toBe($printed);
+})->with([
+    ['Independent researcher', 'Independent Researcher'], ['publishing & review', 'Publishing & Review'], ['Academic Society or Association', 'Academic Society or Association'],
+    ['student (part-time)', 'Student (Part-Time)'], ['R&D company', 'R&D Company'], ['of counsel', 'Of Counsel'], ["master's student", "Master's Student"], ['élève', 'Élève'],
+]);

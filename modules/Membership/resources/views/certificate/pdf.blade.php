@@ -33,10 +33,9 @@
     .proof .code { margin-top: 1mm; font-size: 9pt; letter-spacing: 0.4pt; color: #14171f; }
     .seal { position: absolute; left: 131.5mm; top: 133mm; width: 34mm; }
     .seal img { width: 34mm; height: auto; }
-    .signature { position: absolute; left: 221mm; top: {{ $signerName === '' ? '148mm' : '140mm' }}; width: 56mm; text-align: center; line-height: 0.9; }
+    .signature { position: absolute; left: 221mm; top: 143mm; width: 56mm; text-align: center; line-height: 0.9; }
     .signature .who { height: 8mm; font-size: {{ mb_strlen($signerName) > 24 ? 10 : 14 }}pt; color: #14171f; }
-    .signature .role { border-top: 0.75pt solid {{ $accent }}; padding: 2mm 0 2.5mm; font-size: 9.5pt; color: #4a4f5c; }
-    .signature .issued { font-size: 9.5pt; color: #14171f; }
+    .signature .role { border-top: 0.75pt solid {{ $accent }}; padding-top: 2mm; font-size: 9.5pt; color: #4a4f5c; }
     .footrule { position: absolute; left: 88.5mm; width: 120mm; top: 180.5mm; border-top: 0.5pt solid {{ $accent }}; }
     /* Still 7 pt when a printer shrinks the page a little to fit. */
     .disclaimer { position: absolute; left: 22mm; right: 22mm; top: 182.5mm; font-size: 7.5pt; line-height: 0.85; color: #4a4f5c; text-align: center; }
@@ -56,7 +55,7 @@
     <div class="rule"><img src="{{ $rule }}" alt="" style="width: 110mm; height: 4mm; margin: 0 auto;"></div>
     <div class="label">This is to certify that</div>
     <div class="name display">@foreach ($nameLines as $line){{ $line }}@if (! $loop->last)<br>@endif @endforeach</div>
-    <div class="id">{{ $idLabel }}&nbsp; {{ $memberId }}</div>
+    <div class="id">{{ $idLabel }} {{ $memberId }}&nbsp; · &nbsp;Issued {{ $issued }}</div>
     <div class="body">{!! $body !!}</div>
 </div>
 <div class="proof">
@@ -65,13 +64,12 @@
     <div class="code">{{ $certificateId }}</div>
 </div>
 @if ($seal)<div class="seal"><img src="{{ $seal }}" alt=""></div>@endif
+@if ($signerName !== '')
 <div class="signature">
-    @if ($signerName !== '')
-        <div class="who display">{{ $signerName }}</div>
-        <div class="role">{{ $signerTitle ?: 'Authorized signatory' }}</div>
-    @endif
-    <div class="issued">Issued {{ $issued }}</div>
+    <div class="who display">{{ $signerName }}</div>
+    <div class="role">{{ $signerTitle ?: 'Authorized signatory' }}</div>
 </div>
+@endif
 <div class="contact">
     @foreach (array_filter([$formalName, $website, $contact]) as $line)@if (! $loop->first)<span class="dot">&nbsp;&nbsp;·&nbsp;&nbsp;</span>@endif{{ $line }}@endforeach
 </div>
