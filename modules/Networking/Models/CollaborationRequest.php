@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Modules\Identity\Models\User;
@@ -81,6 +82,12 @@ class CollaborationRequest extends Model
     public function subjects(): BelongsToMany
     {
         return $this->belongsToMany(SubjectArea::class, 'collaboration_request_subjects')->orderByPivot('sort_order');
+    }
+
+    /** @return HasMany<CollaborationReply, $this> without the withdrawn ones */
+    public function replies(): HasMany
+    {
+        return $this->hasMany(CollaborationReply::class)->where('status', '!=', 'withdrawn');
     }
 
     /** @param Builder<$this> $query */

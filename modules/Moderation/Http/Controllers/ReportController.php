@@ -45,7 +45,7 @@ class ReportController
         return redirect('/app')->with('success', 'Thank you. Our staff will look at it and tell you when they are done.');
     }
 
-    /** @return array{title: string, text: string, id: string}|null */
+    /** @return array{kind: string, title: string, text: string, url: string, id: string}|null */
     private function post(Request $request, IndividualProfile $profile): ?array
     {
         $id = $request->input('post');

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Networking\Http\Controllers\BlockController;
 use Modules\Networking\Http\Controllers\CollaborationController;
+use Modules\Networking\Http\Controllers\CollaborationReplyController;
 use Modules\Networking\Http\Controllers\ConnectionController;
 use Modules\Networking\Http\Controllers\FollowController;
 use Modules\Networking\Http\Controllers\NetworkNotificationsController;
@@ -26,6 +27,14 @@ Route::middleware(['auth', 'verified', 'account.active'])->prefix('/network')->n
     Route::prefix('/collaborations')->name('collaborations')->group(function () {
         Route::get('/', [CollaborationController::class, 'index']);
         Route::get('/new', [CollaborationController::class, 'create'])->name('.create');
+        Route::get('/{ulid}/replies', [CollaborationReplyController::class, 'index'])->name('.replies');
+        Route::get('/{ulid}/reply', [CollaborationReplyController::class, 'create'])->name('.reply');
+        Route::post('/{ulid}/reply', [CollaborationReplyController::class, 'store'])->middleware('throttle:10,1440')->name('.reply.store');
+        Route::middleware('throttle:60,60')->group(function () {
+            Route::post('/replies/{ulid}/accept', [CollaborationReplyController::class, 'accept'])->name('.replies.accept');
+            Route::post('/replies/{ulid}/decline', [CollaborationReplyController::class, 'decline'])->name('.replies.decline');
+            Route::delete('/replies/{ulid}', [CollaborationReplyController::class, 'destroy'])->name('.replies.withdraw');
+        });
         Route::get('/{ulid}/edit', [CollaborationController::class, 'edit'])->name('.edit');
         Route::middleware('throttle:20,1440')->group(function () {
             Route::post('/', [CollaborationController::class, 'store'])->name('.store');

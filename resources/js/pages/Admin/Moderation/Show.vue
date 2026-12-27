@@ -57,10 +57,10 @@ const decideAppeal = (accept) => appeal.transform((d) => ({ ...d, accept })).pos
                             <p class="font-semibold">{{ r.reason }}</p>
                             <p class="mt-2 max-w-reading whitespace-pre-line">{{ r.details }}</p>
                             <p class="mt-1 text-xs text-ink-subtle">Sent by {{ r.from }} on {{ r.on }}</p>
-                            <details v-if="r.saw.post" class="mt-3" open><summary class="cursor-pointer text-brand underline">Reported collaboration request</summary>
-                                <p class="mt-2 font-semibold">{{ r.saw.post.title }}</p>
+                            <details v-if="r.saw.post" class="mt-3" open><summary class="cursor-pointer text-brand underline">Reported {{ r.saw.post.kind }}</summary>
+                                <p class="mt-2 font-semibold"><template v-if="r.saw.post.kind === 'reply'">To: </template>{{ r.saw.post.title }}</p>
                                 <p class="mt-1 max-w-reading whitespace-pre-line text-ink-muted">{{ r.saw.post.text }}</p>
-                                <p class="mt-2 text-sm">To take it offline, open <a href="/admin/collaborations?show=open" class="text-brand underline">Collaboration requests</a>.</p>
+                                <p v-if="r.saw.post.kind !== 'reply'" class="mt-2 text-sm">To take it offline, open <a href="/admin/collaborations?show=open" class="text-brand underline">Collaboration requests</a>.</p>
                             </details>
                             <details class="mt-3"><summary class="cursor-pointer text-brand underline">Profile at that time</summary>
                                 <p class="mt-2 font-semibold">{{ r.saw.name }}</p><p v-if="r.saw.headline">{{ r.saw.headline }}</p>

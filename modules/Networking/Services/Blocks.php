@@ -3,6 +3,7 @@
 namespace Modules\Networking\Services;
 
 use Illuminate\Support\Facades\DB;
+use Modules\Networking\Models\CollaborationReply;
 use Modules\Profiles\Contracts\BlockChecker;
 
 /** Who blocked whom. The blocked member is never told, and staff do not see it. */
@@ -34,6 +35,7 @@ class Blocks implements BlockChecker
             DB::table('blocks')->insertOrIgnore(['blocker_id' => $blockerId, 'blocked_id' => $blockedId, 'created_at' => now()]);
             $this->follows->separate($blockerId, $blockedId);
             $this->connections->separate($blockerId, $blockedId);
+            CollaborationReply::query()->between($blockerId, $blockedId)->delete();
         });
         $this->known = [];
     }

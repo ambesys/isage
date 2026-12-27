@@ -13,7 +13,7 @@ use Modules\Identity\Models\User;
  * @property int|null $reporter_id
  * @property string $reason
  * @property string $details
- * @property array{name: string, headline: string|null, about: string|null, post?: array{title: string, text: string}} $snapshot
+ * @property array{name: string, headline: string|null, about: string|null, post?: array{kind: string, title: string, text: string}} $snapshot
  * @property Carbon $created_at
  * @property-read User|null $reporter
  */

@@ -11,12 +11,12 @@ const form = useForm({ reason: null, details: '', post: props.post?.id });
 <template>
     <AppLayout :title="`Report ${props.name}`">
         <form class="form-card space-y-5" @submit.prevent="form.post(`/app/report/${props.username}`)">
-            <p v-if="props.post">You are reporting this collaboration request: <strong>{{ props.post.title }}</strong></p>
+            <p v-if="props.post"><template v-if="props.post.kind === 'reply'">You are reporting their reply to:</template><template v-else>You are reporting this {{ props.post.kind }}:</template> <strong>{{ props.post.title }}</strong></p>
             <Field v-model="form.reason" type="select" label="What is wrong?" :options="reasons" placeholder="Choose a reason" required :error="form.errors.reason" />
             <Field v-model="form.details" type="textarea" label="What should we know?" required :maxlength="2000" :error="form.errors.details" help="Say what you saw and where. A link helps." />
             <div class="flex flex-wrap gap-3">
                 <button class="btn-primary" :disabled="form.processing">Send report</button>
-                <a :href="blocked ? '/app/network/blocked' : props.post ? `/collaborations/${props.post.id}` : `/profile/${props.username}`" class="btn-secondary">Cancel</a>
+                <a :href="blocked ? '/app/network/blocked' : props.post ? props.post.url : `/profile/${props.username}`" class="btn-secondary">Cancel</a>
             </div>
         </form>
         <template #aside>
