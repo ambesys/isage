@@ -118,6 +118,7 @@ class MembershipController
         GenerateCertificate::dispatch($membership->id, 'member_request', $request->user()->id, $replace);
     }
 
+    /** Shown in the browser (the page opens it in a new window), where it can be saved or printed. */
     public function download(Request $request, MembershipCertificate $certificate, LatestCertificate $latest): StreamedResponse
     {
         $this->authorizeView($request->user(), $certificate->membership);
@@ -125,7 +126,7 @@ class MembershipController
         $certificate = $latest->open($certificate);
         abort_unless($certificate->pdf_path !== null, 404);
 
-        return Storage::disk('private_documents')->download($certificate->pdf_path, MembershipPresenter::downloadName($certificate), [
+        return Storage::disk('private_documents')->response($certificate->pdf_path, MembershipPresenter::downloadName($certificate), [
             'Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store',
         ]);
     }
