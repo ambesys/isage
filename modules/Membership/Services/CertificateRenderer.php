@@ -79,7 +79,7 @@ class CertificateRenderer
             '{member_name}' => $certificate['name'],
             '{id_label}' => id_label(),
             '{member_id}' => $memberId,
-            '{category}' => $certificate['category'],
+            '{category}' => self::titleCase($certificate['category']),
             '{issue_date}' => $certificate['issued_at']->format('j F Y'),
             '{verify_url}' => self::verifyUrl($certificate['public_id']),
             '{verify_page}' => $website.'/verify',
@@ -105,9 +105,17 @@ class CertificateRenderer
             'issued' => $certificate['issued_at']->format('j F Y'),
             'certificateId' => PublicId::display($certificate['public_id']),
             // HTML: everything is escaped, and only the category gets a tag.
-            'body' => nl2br(strtr(e($template->body_text), ['{category}' => '<span class="category">'.e($certificate['category']).'</span>'] + array_map(e(...), $replace))),
+            'body' => nl2br(strtr(e($template->body_text), ['{category}' => '<span class="category">'.e(self::titleCase($certificate['category'])).'</span>'] + array_map(e(...), $replace))),
             'disclaimer' => strtr($template->disclaimer_text, $replace),
         ];
+    }
+
+    /** Capital letters as in a title: "Independent Researcher", "Academic Society or Association". Other letters stay as they are. */
+    public static function titleCase(string $text): string
+    {
+        return (string) preg_replace_callback('/(?<![\p{L}\p{N}\'’])\p{Ll}[\p{L}\p{N}\'’]*/u',
+            fn (array $m) => $m[0][1] > 0 && in_array($m[0][0], ['a', 'an', 'and', 'at', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'with'], true) ? $m[0][0] : mb_strtoupper(mb_substr($m[0][0], 0, 1)).mb_substr($m[0][0], 1),
+            $text, flags: PREG_OFFSET_CAPTURE);
     }
 
     private function dataUri(string $svg): string
