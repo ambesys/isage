@@ -7,11 +7,12 @@
     @vite(['resources/css/app.css', 'resources/js/public.js'])
     <x-layout.brand-style />
 </head>
-<body class="flex min-h-screen flex-col">
+<body class="flex min-h-screen flex-col pb-[calc(3.75rem+env(safe-area-inset-bottom))] lg:pb-0 print:pb-0">
     <x-layout.header />
     <main id="main" @class(['flex-1', 'bg-paper-alt' => $tinted ?? false])>
         @yield('content')
     </main>
     <x-layout.footer />
+    <x-layout.tab-bar />
 </body>
 </html>
