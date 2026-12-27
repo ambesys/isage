@@ -1506,7 +1506,7 @@ Require a formal claim and approval process.
 
 Added 2026-12-24.
 
-**Done:** favicon and social share image uploads, footer text and social links in Admin → Settings & branding.
+**Done:** footer text and social links in Admin → Settings & branding. Brand images: logo symbol, white symbol, browser tab icon, app and e-mail icon, social sharing image and certificate seal, each with a preview before saving. The first upload of a logo also makes its white version and icons.
 
 **Not needed any more (2026-12-26):** a "regenerate all certificates" button. Certificates update when they are opened. `php artisan membership:regenerate-certificates` still updates all of them at once.
 

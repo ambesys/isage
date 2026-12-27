@@ -10,6 +10,7 @@ use Inertia\Response;
 use Modules\Identity\Models\User;
 use Modules\Platform\Models\BrandAsset;
 use Modules\Platform\Services\Audit;
+use Modules\Platform\Services\BrandImages;
 use Modules\Platform\Services\ImageUploader;
 use Modules\Platform\Services\Settings;
 
@@ -38,8 +39,9 @@ class SettingsController
 
         return Inertia::render('Admin/Settings', [
             'groups' => $groups,
-            'assets' => $settings->get('__assets', []),
-            'assetKinds' => $user->can('settings.brand') ? ['logo_light' => 'Logo (light backgrounds)', 'favicon' => 'Favicon', 'og_default' => 'Default social sharing image'] : [],
+            'assets' => $settings->assets(),
+            'uploaded' => array_keys($settings->uploadedAssets()),
+            'canBrand' => $user->can('settings.brand'),
         ]);
     }
 
@@ -57,40 +59,34 @@ class SettingsController
         return back()->with('success', 'Settings saved.');
     }
 
-    public function uploadAsset(Request $request, ImageUploader $uploader, Settings $settings, Audit $audit): RedirectResponse
+    /** One image, or a new logo together with the versions made from it on the settings screen. */
+    public function uploadAsset(Request $request, BrandImages $images, Audit $audit): RedirectResponse
     {
         abort_unless($request->user()->can('settings.brand'), 403);
-        $data = $request->validate([
-            'kind' => ['required', Rule::in(['logo_light', 'favicon', 'og_default'])],
-            'file' => ImageUploader::rules(),
-        ]);
+        $kind = $request->validate(['kind' => ['required', Rule::in(BrandAsset::KINDS)]])['kind'];
 
-        $edge = ['logo_light' => 600, 'favicon' => 256, 'og_default' => 1200][$data['kind']];
-        $media = $uploader->store($request->file('file'), 'brand', $request->user()->id, $edge, (string) brand('name'));
+        $rules = ['file' => BrandImages::rules($kind, $request->file('file'))];
+        if ($kind === 'logo_light') {
+            $rules['versions'] = ['sometimes', 'array:'.implode(',', BrandAsset::MADE_FROM_LOGO)];
+            foreach (array_keys((array) $request->file('versions')) as $version) {
+                $rules["versions.{$version}"] = ImageUploader::rules();
+            }
+        }
+        $data = $request->validate($rules);
 
-        BrandAsset::query()->updateOrCreate(['kind' => $data['kind']], [
-            'media_id' => $media->id,
-            'disk' => $media->disk,
-            'path' => $media->path,
-            'mime' => $media->mime,
-            'alt_text' => (string) brand('name'),
-            'updated_by' => $request->user()->id,
-        ]);
+        $saved = $images->save([$kind => $data['file']] + ($data['versions'] ?? []), $request->user()->id);
+        $audit->record('settings.brand_asset_uploaded', null, ['kind' => $kind, 'versions' => array_keys($data['versions'] ?? []), 'media' => $saved[$kind]->ulid], $request->user()->id, 'admin');
 
-        $settings->flush();
-        $audit->record('settings.brand_asset_uploaded', null, ['kind' => $data['kind'], 'media' => $media->ulid], $request->user()->id, 'admin');
-
-        return back()->with('success', 'Image uploaded.');
+        return back()->with('success', 'Image saved.');
     }
 
-    public function removeAsset(Request $request, string $kind, Settings $settings, Audit $audit): RedirectResponse
+    public function removeAsset(Request $request, string $kind, BrandImages $images, Audit $audit): RedirectResponse
     {
-        abort_unless($request->user()->can('settings.brand'), 403);
-        BrandAsset::query()->where('kind', $kind)->delete();
-        $settings->flush();
+        abort_unless($request->user()->can('settings.brand') && in_array($kind, BrandAsset::KINDS, true), 403);
+        $images->remove($kind);
         $audit->record('settings.brand_asset_removed', null, ['kind' => $kind], $request->user()->id, 'admin');
 
-        return back()->with('success', 'Image removed. The placeholder is shown again.');
+        return back()->with('success', 'Image removed. The built-in one is shown again.');
     }
 
     private function canEdit(User $user, string $key): bool

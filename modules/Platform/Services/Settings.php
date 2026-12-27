@@ -166,12 +166,29 @@ class Settings
         $this->cache->forget(self::OLD_CACHE_KEY);
     }
 
-    /** Uploaded brand asset URL, or null when none has been uploaded yet. */
+    /** @return array<string, string> uploaded brand images only, by kind */
+    public function uploadedAssets(): array
+    {
+        return $this->get('__assets', []);
+    }
+
+    /** @return array<string, string> uploaded brand images, with the built-in ones for the rest */
+    public function assets(): array
+    {
+        $uploaded = $this->uploadedAssets();
+        $builtIn = array_filter((array) config('platform.brand_files'));
+
+        // Never mix versions of two different logos.
+        if (isset($uploaded['logo_light'])) {
+            $builtIn = array_diff_key($builtIn, array_flip(BrandAsset::MADE_FROM_LOGO));
+        }
+
+        return $uploaded + array_map(fn (string $file) => asset($file), $builtIn);
+    }
+
     public function assetUrl(string $kind): ?string
     {
-        $assets = $this->get('__assets', []);
-
-        return $assets[$kind] ?? null;
+        return $this->assets()[$kind] ?? null;
     }
 
     /** Returns an error message, or null when the value is valid. */
