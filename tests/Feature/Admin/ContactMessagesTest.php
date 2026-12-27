@@ -67,3 +67,16 @@ test('closed messages are deleted after a year, open ones stay', function () {
     $this->artisan('support:purge')->assertSuccessful();
     expect(SupportTicket::query()->orderBy('id')->pluck('id')->all())->toBe($keep);
 });
+
+it('lets anyone report a problem with an organization page through the contact form', function () {
+    $organization = organization();
+    $page = '/organization/'.$organization->slug;
+
+    $this->get($page)->assertOk()->assertSee(route('contact', ['page' => $page]));
+    $this->get('/contact?page='.urlencode($page))->assertOk()
+        ->assertSee('value="Problem with the page '.$page.'"', false)->assertSee('value="report" selected', false);
+});
+
+it('ignores anything that is not a plain page address', function (string $page) {
+    $this->get('/contact?page='.urlencode($page))->assertOk()->assertDontSee('Problem with the page');
+})->with(['https://example.org/x', '//example.org', '/a b "quoted"', '/x?y=<b>']);

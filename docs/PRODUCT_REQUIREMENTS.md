@@ -2270,7 +2270,7 @@ Added 2026-12-24. The platform must not launch until all of these are done:
   - "free, no fees", in plain words;
   - a source for every factual claim, or the claim is removed.
 
-- **Reports and moderation, account deletion and data export are confirmed complete.** Added 2026-12-26. Checked in the last hardening story; anything missing blocks the launch.
+- **Reports and moderation, account deletion and data export are confirmed complete.** Added 2026-12-26. Checked in the last hardening story; anything missing blocks the launch. **Checked 2026-12-27:** profiles, collaboration requests and replies, and publications can be reported by members; organization and journal pages by anyone, through the contact form. Staff can warn, hide, suspend and handle one appeal, and every decision is in the audit log. Deletion and export are described in `PROJECT_PROGRESS.md`.
 
 ## Phase 6–7 additions — Recognition, chapters and learning
 

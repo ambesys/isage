@@ -17,11 +17,11 @@
                     <label for="f-category" class="block text-sm font-medium">Topic</label>
                     <select id="f-category" name="category" class="block w-full rounded-md border border-line bg-paper px-3 py-2 text-sm">
                         @foreach ($categories as $key => $label)
-                            <option value="{{ $key }}" @selected(old('category') === $key)>{{ $label }}</option>
+                            <option value="{{ $key }}" @selected(old('category', $page ? 'report' : null) === $key)>{{ $label }}</option>
                         @endforeach
                     </select>
                 </div>
-                <x-form.field name="subject" label="Subject" required />
+                <x-form.field name="subject" label="Subject" required :value="$page ? 'Problem with the page '.$page : null" />
                 <x-form.field name="body" label="Message" type="textarea" required />
                 <x-form.bot-protection />
                 <button type="submit" class="btn-primary px-6">Send message</button>

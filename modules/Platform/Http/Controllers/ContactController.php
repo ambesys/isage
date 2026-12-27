@@ -12,9 +12,14 @@ use Modules\Platform\Services\BotProtection;
 
 class ContactController
 {
-    public function show(BotProtection $bots): View
+    public function show(Request $request, BotProtection $bots): View
     {
+        // "Report a problem with this page" links here with the address of the page. Only a plain path of this site is used.
+        $page = $request->query('page');
+        $page = is_string($page) && preg_match('#^/[a-z0-9][a-zA-Z0-9/_-]{0,150}$#', $page) ? $page : null;
+
         return view('platform::contact', [
+            'page' => $page,
             'categories' => SupportTicket::CATEGORIES,
             'turnstileSiteKey' => $bots->enabled() ? $bots->siteKey() : null,
         ]);

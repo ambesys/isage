@@ -107,6 +107,7 @@
                     <a href="{{ route('app.organizations.claim', ['organization' => $organization->ulid]) }}" rel="nofollow" class="btn-secondary mt-4">Claim this page</a>
                 </section>
             @endif
+            <p class="text-sm"><a href="{{ route('contact', ['page' => '/'.request()->path()]) }}" rel="nofollow" class="text-ink-muted underline">Report a problem with this page</a></p>
             <p class="text-xs text-ink-subtle">Listing an organization does not mean endorsement, accreditation or a quality rating.</p>
         </aside>
         </div>
