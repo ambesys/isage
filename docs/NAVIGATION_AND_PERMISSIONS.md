@@ -97,7 +97,7 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 /admin/content               Groups, Q&A, discussions, events, opportunities approvals
 /admin/seo                   SEO dashboard, metadata overrides, redirects, sitemap runs, robots rules
 /admin/integrations          Provider status, flags, sync jobs/logs, terms-review record
-/admin/leads                 People we may invite: list, import, remove (leads.manage: Super Administrator only)
+/admin/leads                 People we may invite: list, import, invite, remove (leads.manage: Super Administrator only)
 /admin/messages              Messages from the contact form (support.tickets)
 /admin/statistics            Totals and CSV export (permission-gated, exports logged)
 /admin/settings              Branding (name, logo, colours), contact, email display,

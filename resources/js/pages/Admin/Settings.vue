@@ -8,7 +8,7 @@ const props = defineProps({ groups: Object, assets: Object, uploaded: Array, sec
 const values = {};
 Object.values(props.groups).flat().forEach((s) => (values[s.key] = s.value));
 const form = useForm({ values });
-const groupTitles = { brand: 'Brand identity', social: 'Social links', announcement: 'Announcement', contact: 'Contact', email: 'E-mail sender', membership: 'Membership', verification: 'Verification', privacy: 'Privacy', seo: 'Search engines', registration: 'Sign-ups', features: 'Services', directories: 'Lists that are open', search: 'Directories and topics', policy: 'Policy', home: 'Homepage' };
+const groupTitles = { brand: 'Brand identity', social: 'Social links', announcement: 'Announcement', contact: 'Contact', email: 'E-mail sender', membership: 'Membership', verification: 'Verification', privacy: 'Privacy', seo: 'Search engines', registration: 'Sign-ups', invitations: 'Invitations', features: 'Services', directories: 'Lists that are open', search: 'Directories and topics', policy: 'Policy', home: 'Homepage' };
 const inputType = { int: 'number', email: 'email', url: 'url', color: 'text', bool: 'checkbox', text: 'textarea', date: 'date' };
 const groupHelp = {
     announcement: 'One message at the top of every page, for visitors and members. It appears and disappears by itself on the dates you choose.',

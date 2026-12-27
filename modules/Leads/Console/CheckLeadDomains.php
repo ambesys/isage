@@ -19,7 +19,8 @@ class CheckLeadDomains extends Command
             ->distinct()->orderBy('email_domain')->limit((int) $this->option('limit'))->pluck('email_domain');
 
         foreach ($due as $domain) {
-            Lead::query()->where('email_domain', $domain)->update(['domain_check' => $domains->receivesMail($domain) ? 'ok' : 'no_mail', 'domain_checked_at' => now()]);
+            // Not a change to the lead itself, so its place in the list stays.
+            Lead::query()->where('email_domain', $domain)->toBase()->update(['domain_check' => $domains->receivesMail($domain) ? 'ok' : 'no_mail', 'domain_checked_at' => now()]);
         }
         $this->info("Checked {$due->count()} domains.");
 

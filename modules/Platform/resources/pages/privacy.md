@@ -46,7 +46,7 @@ When you look up a journal, a company or a publication, our server sends the num
 
 ## People we may invite
 
-We keep a list of people we may invite to join: e-mail address, name, affiliation, country and where we got them. They come from people who asked to hear from us and from existing contacts. We do not buy addresses or collect them from web pages. Only our Super Administrators see the list, and we delete each entry after 12 months. Use the [contact form](/contact) to ask what we hold, or to be removed. We then keep only a keyed one-way code made from the address, so that you are not added again. We also keep that code if you came from this list, joined and later deleted your account.
+We keep a list of people we may invite to join: e-mail address, name, affiliation, country and where we got them. They come from people who asked to hear from us and from existing contacts. We do not buy addresses or collect them from web pages. Only our Super Administrators see the list, and we delete each entry after 12 months. If we invite you, we record how often and when. We send at most three invitations, never to someone who has an account. Each one has a link that stops them and deletes your entry. The link to join contains a code, so that we also stop if you sign up with another address. You can also use the [contact form](/contact) to ask what we hold, or to be removed. We then keep only a keyed one-way code made from the address, so that you are not added again. We also keep that code if you came from this list, joined and later deleted your account.
 
 ## Signing in with Google
 

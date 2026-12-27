@@ -10,8 +10,14 @@ class Suppressions
     /** @param list<string> $emails */
     public function add(array $emails): void
     {
-        foreach (array_chunk($emails, 500) as $chunk) {
-            DB::table('lead_suppressions')->insertOrIgnore(array_map(fn (string $e) => ['email_hash' => $this->hash($e), 'created_at' => now()], $chunk));
+        $this->addHashes(array_map($this->hash(...), $emails));
+    }
+
+    /** @param list<string> $hashes */
+    public function addHashes(array $hashes): void
+    {
+        foreach (array_chunk($hashes, 500) as $chunk) {
+            DB::table('lead_suppressions')->insertOrIgnore(array_map(fn (string $h) => ['email_hash' => $h, 'created_at' => now()], $chunk));
         }
     }
 
@@ -27,7 +33,7 @@ class Suppressions
         return array_map('strval', array_keys(array_intersect($hashes, $found)));
     }
 
-    private function hash(string $email): string
+    public function hash(string $email): string
     {
         return hash_hmac('sha256', 'lead|'.mb_strtolower(trim($email)), (string) config('app.key'));
     }

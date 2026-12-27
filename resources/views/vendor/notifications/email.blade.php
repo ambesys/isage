@@ -43,6 +43,12 @@
 {{ brand('name') }}
 @endif
 
+{{-- Only in invitations: people without an account have no settings page --}}
+@isset($stopUrl)
+
+[Stop invitations]({{ $stopUrl }})
+@endisset
+
 {{-- Subcopy --}}
 @isset($actionText)
 <x-slot:subcopy>
