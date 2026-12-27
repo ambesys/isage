@@ -34,7 +34,7 @@
 @endphp
 <header class="bar-dark sticky top-0 z-40 bg-brand text-white">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-paper focus:text-ink focus:px-3 focus:py-2">Skip to content</a>
-    <div class="container-page flex h-16 items-center justify-between gap-6">
+    <div class="container-page flex h-16 items-center justify-between gap-2 sm:gap-6">
         <a href="{{ url('/') }}" class="shrink-0" aria-label="{{ brand('name') }} home">
             <x-brand.logo variant="dark" />
         </a>
@@ -57,7 +57,7 @@
             @endforeach
         </nav>
 
-        <div class="flex items-center gap-2 sm:gap-4">
+        <div class="flex items-center gap-1.5 sm:gap-4">
             {{-- The search page has a larger box of its own. --}}
             @if (page_exists('/search') && ! request()->is('search'))
                 <button type="button" popovertarget="site-search" class="search-toggle flex size-9 items-center justify-center rounded-full border border-white/40 hover:bg-white/10">
@@ -91,7 +91,7 @@
             @else
                 <a href="{{ route('login') }}" @class(['text-sm font-medium text-white/85 hover:text-white', 'hidden sm:inline' => settings('registration.open')])>Sign in</a>
                 @if (settings('registration.open'))
-                    <a href="{{ route('join') }}" class="btn-light">Join free</a>
+                    <a href="{{ route('join') }}" class="btn-light whitespace-nowrap max-sm:px-3">Join free</a>
                 @endif
             @endauth
 

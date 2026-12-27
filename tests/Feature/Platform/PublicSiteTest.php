@@ -73,7 +73,7 @@ it('sends mail from the DB-configured sender', function () {
 it('links only to pages that exist', function () {
     foreach (['/', '/about', '/membership', '/verify', '/login'] as $page) {
         preg_match_all('#(?:href|action)="'.preg_quote(url('/'), '#').'(/[^"\\#?]*)?["\\#?]#', $this->get($page)->assertOk()->getContent(), $found);
-        $paths = array_filter(array_unique($found[1]), fn ($path) => $path !== '' && ! preg_match('#^/(build|storage)/|^/logout$#', $path));
+        $paths = array_filter(array_unique($found[1]), fn ($path) => $path !== '' && ! preg_match('#^/(build|storage|brand)/|^/logout$#', $path));
 
         expect($paths)->not->toBeEmpty()
             ->and(array_values(array_filter($paths, fn ($path) => ! page_exists($path))))->toBe([]);

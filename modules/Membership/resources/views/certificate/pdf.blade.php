@@ -24,11 +24,15 @@
     .label { font-size: 9pt; text-transform: uppercase; letter-spacing: 1pt; color: #555; }
     .name { font-size: {{ $nameSize }}; font-weight: bold; margin: 2mm 0 3mm; }
     .body { margin: 0 6mm; font-size: {{ $longName ? '9pt' : '11.5pt' }}; line-height: {{ $longName ? '1.35' : '1.5' }}; }
-    table.meta { position: absolute; left: 28mm; top: 130mm; border-collapse: collapse; font-size: 9.5pt; }
+    table.meta { position: absolute; left: 73mm; top: 127.5mm; border-collapse: collapse; font-size: 9.5pt; }
     table.meta td { padding: 0.8mm 4mm 0.8mm 0; vertical-align: top; }
     table.meta td.k { color: #555; }
-    .qr { position: absolute; right: 28mm; top: 127mm; width: 36mm; text-align: center; font-size: 7pt; color: #555; }
+    .qr { position: absolute; left: 28mm; top: 127.5mm; width: 34mm; text-align: center; font-size: 7pt; color: #555; }
     .qr img { width: 34mm; height: 34mm; }
+    /* Keeps at least four modules of empty space beside the QR code, so it scans. */
+    .divider { position: absolute; left: 67.5mm; top: 127.5mm; height: 38mm; border-left: 0.75pt solid {{ $accent }}; }
+    .seal { position: absolute; right: 28mm; top: 127mm; width: 38mm; }
+    .seal img { width: 38mm; height: auto; }
     .disclaimer { position: absolute; left: 28mm; right: 28mm; top: 173mm; font-size: 7.5pt; color: #444; line-height: 1.35; border-top: 0.5pt solid {{ $accent }}; padding-top: 2mm; }
 </style>
 </head>
@@ -44,6 +48,8 @@
     <div class="name">{{ $name }}</div>
     <div class="body">{!! nl2br(e($body)) !!}</div>
 </div>
+<div class="qr"><img src="{{ $qr }}" alt="QR code linking to the verification page"><br>Scan to verify</div>
+<div class="divider"></div>
 <table class="meta">
     <tr><td class="k">{{ $idLabel }}</td><td><strong>{{ $memberId }}</strong></td></tr>
     <tr><td class="k">Category</td><td>{{ $category }}</td></tr>
@@ -52,7 +58,7 @@
     <tr><td class="k">Certificate ID</td><td>{{ $certificateId }}</td></tr>
     <tr><td class="k">Verify</td><td>{{ $verifyUrl }}</td></tr>
 </table>
-<div class="qr"><img src="{{ $qr }}" alt="QR code linking to the verification page"><br>Scan to verify</div>
+@if ($seal)<div class="seal"><img src="{{ $seal }}" alt=""></div>@endif
 <div class="disclaimer">{{ $disclaimer }}</div>
 </body>
 </html>

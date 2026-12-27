@@ -11,3 +11,6 @@
 @if ($favicon = settings()->assetUrl('favicon'))
 <link rel="icon" href="{{ $favicon }}">
 @endif
+@if ($touchIcon = settings()->assetUrl('mark'))
+<link rel="apple-touch-icon" href="{{ $touchIcon }}">
+@endif

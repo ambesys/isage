@@ -192,7 +192,7 @@ Requirement: name, logo, domain-facing text, email display settings and all iden
 | `brand.name` | `Academic Network (Placeholder)` | titles, header, footer, emails, PDF, schema.org `WebSite`/`Organization` |
 | `brand.short_name` | `ACNET` | compact header, PWA manifest, the "{short name} ID" label |
 | `brand.tagline` | `An independent international academic network` | homepage hero, meta defaults |
-| `brand.logo_*` | Generic SVG monogram | header, certificate, emails, OG fallback |
+| `brand_files` | Built-in files in `public/brand/` | header, footer, certificate, emails, icons, OG fallback |
 | `brand.primary_color` / `accent_color` | Neutral academic blue / slate | runtime CSS variables (validated for WCAG contrast before save) |
 | `contact.public_email` | `contact@example.invalid` | footer, contact page |
 | `contact.integration_contact_email` | `api-contact@example.invalid` | Crossref/OpenAlex `mailto` (polite pool) |

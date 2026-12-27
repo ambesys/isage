@@ -27,6 +27,17 @@ return [
 
     // Copy of the brand name for the 500 and 503 pages, which cannot use the database.
     'offline_brand_file' => storage_path('framework/brand-name.txt'),
+
+    // Built-in brand images (in public/), used until others are uploaded in Admin → Settings & branding.
+    'brand_files' => [
+        'logo_light' => 'brand/symbol.svg',
+        'logo_dark' => 'brand/symbol-white.svg',
+        'mark' => 'brand/mark.png',
+        'favicon' => 'brand/favicon.svg',
+        'og_default' => 'brand/share.png',
+        'certificate_seal' => 'brand/seal.svg',
+    ],
+
     'settings' => [
         // Brand identity
         'brand.name' => ['type' => 'string', 'default' => 'Academic Network (Placeholder)', 'public' => true, 'label' => 'Platform name'],

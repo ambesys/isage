@@ -18,6 +18,9 @@ class BrandAsset extends Model
 {
     public const KINDS = ['logo_light', 'logo_dark', 'mark', 'favicon', 'og_default', 'certificate_seal'];
 
+    /** Versions of the logo. They are replaced or removed together with it. */
+    public const MADE_FROM_LOGO = ['logo_dark', 'mark', 'favicon'];
+
     protected $fillable = ['kind', 'disk', 'path', 'mime', 'alt_text', 'updated_by'];
 
     public function url(): string
