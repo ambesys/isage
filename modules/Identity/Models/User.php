@@ -14,6 +14,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Modules\Identity\Enums\AccountStatus;
+use Modules\Identity\Notifications\ResetPasswordLink;
 use Modules\Shared\Concerns\HasPublicUlid;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -67,6 +68,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function preferences(): HasOne
     {
         return $this->hasOne(UserPreference::class)->withDefault();
+    }
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new ResetPasswordLink($token));
     }
 
     public function isActive(): bool

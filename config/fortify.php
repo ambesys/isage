@@ -2,7 +2,7 @@
 
 use Laravel\Fortify\Features;
 use Modules\Identity\Http\Middleware\RequireOpenRegistration;
-use Modules\Identity\Http\Middleware\ThrottleRegistration;
+use Modules\Identity\Http\Middleware\ThrottleAccountForms;
 
 return [
 
@@ -103,8 +103,8 @@ return [
     |
     */
 
-    // ThrottleRegistration caps sign-ups per IP (Fortify's register route has no limiter of its own).
-    'middleware' => ['web', RequireOpenRegistration::class, ThrottleRegistration::class],
+    // ThrottleAccountForms caps sign-ups per IP (Fortify's register route has no limiter of its own).
+    'middleware' => ['web', RequireOpenRegistration::class, ThrottleAccountForms::class],
 
     /*
     |--------------------------------------------------------------------------

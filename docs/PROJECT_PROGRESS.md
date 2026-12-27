@@ -215,6 +215,13 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **Left out on purpose:** complete profiles, because the completeness score is only for the member; search terms, because searches are not recorded; ORCID, groups, Q&A and events, because they are not switched on or not built.
 - Nothing is sent to an analytics company, and no cookie is added.
 
+## Security review (launch hardening story 8)
+
+- **Security headers:** `SecurityHeaders` adds them to every answer, error pages included. The browser runs only scripts that are files of this site (and Turnstile when it is on). Never add an inline script or an `onclick` attribute to a page; a test looks for them.
+- **Password reset:** the answer is the same for every address, and the e-mail goes out through the queue, so the time taken says nothing either. The waiting job is encrypted because it holds a working link.
+- **Limits:** reset links, reset attempts and sign-ins are limited per visitor as well as per account (numbers in `SECURITY_PLAN.md`).
+- **Uploaded images:** the web server tells the browser never to run anything inside them. This is in `deploy/nginx/nginx.conf`, which a normal deploy does not install.
+
 ## Contact messages (defect found in story 8)
 
 - **Defect:** the contact form stored messages, but no staff page showed them. The dashboard only counted them.
