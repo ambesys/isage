@@ -5,6 +5,7 @@
 <li>Decisions can be appealed</li>
 @endsection
 @section('body')
+@if (filled(brand('formal_name')))<p>The formal name of {{ brand('name') }} is <strong>{{ brand('formal_name') }}</strong>.</p>@endif
 <h2>Using the network</h2>
 <p>You must meet the minimum age shown at registration and give accurate information about yourself. One person, one account. Organization profiles may be managed only by people authorised to represent the organization.</p>
 <h2>Your content</h2>

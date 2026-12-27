@@ -6,6 +6,7 @@
 @endsection
 @section('body')
 <p>{{ brand('name') }} is an international network that connects researchers, educators, academic institutions, journals and publishers in one place. It is free to join.</p>
+@if (filled(brand('formal_name')))<p>The formal name of {{ brand('name') }} is <strong>{{ brand('formal_name') }}</strong>.</p>@endif
 <picture>
     <source type="image/avif" srcset="{{ asset('images/about-open-book-640.avif') }} 640w, {{ asset('images/about-open-book-1200.avif') }} 1200w" sizes="(min-width: 48rem) 45rem, 100vw">
     <img src="{{ asset('images/about-open-book-1200.webp') }}" srcset="{{ asset('images/about-open-book-640.webp') }} 640w, {{ asset('images/about-open-book-1200.webp') }} 1200w" sizes="(min-width: 48rem) 45rem, 100vw" width="1200" height="600" alt="An old book lying open in front of bookshelves" class="h-auto w-full rounded-[var(--radius-card)]">

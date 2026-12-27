@@ -33,6 +33,7 @@ class SettingsController
                 'label' => $def['label'] ?? $key,
                 'type' => $def['type'],
                 'value' => $values[$key],
+                'missingKeys' => $settings->isMissingKeys($key),
             ])
             ->groupBy(fn ($row) => strtok($row['key'], '.'))
             ->map->values();
@@ -41,6 +42,7 @@ class SettingsController
             'groups' => $groups,
             'assets' => $settings->assets(),
             'uploaded' => array_keys($settings->uploadedAssets()),
+            'secrets' => $user->can('settings.general') ? $settings->secrets() : [],
             'canBrand' => $user->can('settings.brand'),
         ]);
     }

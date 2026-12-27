@@ -124,7 +124,14 @@ class Settings
         foreach ($values as $key => $value) {
             if ($message = $this->validate($key, $value)) {
                 $errors[$key] = $message;
+            } elseif (filter_var($value, FILTER_VALIDATE_BOOL) && ! $this->get($key) && $this->isMissingKeys($key)) {
+                $errors[$key] = 'The keys for this are not in the server settings (.env) yet.';
             }
+        }
+
+        [$from, $until] = array_map(fn (string $key) => (string) (array_key_exists($key, $values) ? $values[$key] : $this->get($key)), ['announcement.starts_on', 'announcement.ends_on']);
+        if (array_intersect_key($values, ['announcement.starts_on' => 1, 'announcement.ends_on' => 1]) !== [] && $from !== '' && $until !== '' && $until < $from) {
+            $errors['announcement.ends_on'] ??= 'Must not be before the first day.';
         }
 
         if ($errors !== []) {
@@ -191,6 +198,43 @@ class Settings
         return $this->assets()[$kind] ?? null;
     }
 
+    /** Whether a setting needs keys from .env that are not all there. Without them it does nothing. */
+    public function isMissingKeys(string $key): bool
+    {
+        return ! self::filled($this->definitions()[$key]['needs'] ?? []);
+    }
+
+    /** @return array<string, bool> name => set. Never the value, or anything about it. */
+    public function secrets(): array
+    {
+        return array_map(self::filled(...), (array) config('platform.secrets'));
+    }
+
+    /** @param array<int, string> $configKeys */
+    private static function filled(array $configKeys): bool
+    {
+        return collect($configKeys)->every(fn (string $key) => filled(config($key)));
+    }
+
+    /** @return array{text: string, url: string|null, link: string}|null the announcement, if there is one today */
+    public function announcement(): ?array
+    {
+        ['text' => $text, 'link_url' => $url, 'link_text' => $link, 'starts_on' => $from, 'ends_on' => $until] = array_map(strval(...), $this->group('announcement'));
+        $today = now('UTC')->toDateString();
+
+        if ($text === '' || ($from !== '' && $today < $from) || ($until !== '' && $today > $until)) {
+            return null;
+        }
+
+        return ['text' => $text, 'url' => $url ?: null, 'link' => $link ?: 'Read more'];
+    }
+
+    /** Whether a list such as "researchers" is open. Anything that is not a list is always open. */
+    public function directoryOpen(string $path): bool
+    {
+        return $this->get('directories.'.strtok(trim($path, '/'), '/')) !== false;
+    }
+
     /** Returns an error message, or null when the value is valid. */
     public function validate(string $key, mixed $value): ?string
     {
@@ -221,6 +265,8 @@ class Settings
                 ? null : 'Must be a valid http(s) URL.',
             SettingType::Color => is_string($value) && ColorContrast::isHex($value)
                 ? null : 'Must be a hex colour like #18284A.',
+            SettingType::Date => is_string($value) && ($date = date_create_immutable_from_format('!Y-m-d', $value)) && $date->format('Y-m-d') === $value
+                ? null : 'Must be a date.',
         };
 
         if ($error !== null) {
