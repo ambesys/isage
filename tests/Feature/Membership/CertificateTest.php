@@ -94,6 +94,19 @@ it('rebuilds every valid certificate from the command without changing IDs or re
         ->and($b->certificates()->value('revision'))->toBe(1);
 });
 
+it('tells members about a new certificate, not about a new PDF of the same one', function () {
+    $membership = membershipOf($user = issuedMember());
+    $notices = fn () => $user->notifications()->get()->filter(fn ($n) => ($n->data['type'] ?? null) === 'certificate_ready')->count();
+    expect($notices())->toBe(1);
+
+    GenerateCertificate::dispatchSync($membership->id, 'branding_change');
+    GenerateCertificate::dispatchSync($membership->id, 'name_change');
+    expect($notices())->toBe(1);
+
+    GenerateCertificate::dispatchSync($membership->id, 'test', replace: true);
+    expect($notices())->toBe(2);
+});
+
 it('keeps the previous PDF when a rebuild fails', function () {
     $membership = membershipOf(issuedMember());
     $before = $membership->currentCertificate()->firstOrFail();
