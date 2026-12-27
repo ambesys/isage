@@ -7,6 +7,7 @@ use Illuminate\Auth\Events\Verified;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Enums\AccountStatus;
 use Modules\Identity\Events\IndividualRegistered;
@@ -35,7 +36,7 @@ class GoogleSignIn
             return $this->finish->handle($request, $user);
         }
 
-        $owner = $person->email === '' ? null : User::query()->where('email', $person->email)->first();
+        $owner = $this->ownerOf($person);
         if ($owner !== null) {
             // Both sides must have proved the address. Otherwise somebody could open an account with
             // another person's address, wait until they come with Google, and then share it with them.
@@ -48,11 +49,31 @@ class GoogleSignIn
         }
 
         if (! settings('registration.open')) {
-            return redirect()->route('login')->with('error', 'No account uses this Google account. If you have an account, sign in with your password and connect Google under Settings → Security. New sign-ups are closed at the moment.');
+            return redirect()->route('login')->with('error', 'No account here uses '.($person->email ?: 'this Google account').'. If you have an account with another address, sign in with your password and connect Google under Settings → Security. New sign-ups are closed at the moment.');
         }
         $request->session()->put(self::PROVEN, ['person' => get_object_vars($person), 'until' => now()->addMinutes(self::MINUTES)->timestamp]);
 
         return redirect()->route('register');
+    }
+
+    private function ownerOf(GooglePerson $person): ?User
+    {
+        if ($person->email === '') {
+            return null;
+        }
+        $exact = User::query()->where('email', $person->email)->first();
+        if ($exact !== null || ! $person->ownsEmail || ! GooglePerson::isGmail($person->email)) {
+            return $exact;
+        }
+
+        // Gmail ignores dots: a.name@gmail.com and aname@gmail.com are one mailbox with one owner.
+        // The first letter keeps the search inside the index on the address.
+        $name = str_replace('.', '', Str::before($person->email, '@'));
+        $same = User::query()->where('email', 'like', substr($name, 0, 1).'%')
+            ->whereRaw("replace(email, '.', '') in (?, ?)", [$name.'@gmailcom', $name.'@googlemailcom'])
+            ->orderBy('id')->get();
+
+        return $same->first(fn (User $user) => $user->hasVerifiedEmail()) ?? $same->first();
     }
 
     /** @throws ValidationException */
