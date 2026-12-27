@@ -2247,6 +2247,17 @@ Added 2026-12-25.
 
 **Not planned:** SheerID, ID.me, ipify, OpenCorporates and Google address lookup.
 
+## Leads
+
+Added 2026-12-27. Built: the list, the import and removal. Nothing is sent.
+
+- A lead is a person we may invite. It is never a member, a profile or a public page.
+- Staff add leads from a CSV file, pasted text or one at a time, and say where they come from and why we may contact them. Bought addresses and addresses collected from web pages are not allowed.
+- Other systems hand over a file. The platform never connects to another site's database.
+- **First large import (owner, 2026-12-27): parked until the public site is live.** A one-time job makes the file from the owner's other contact lists (accounts, authors, subscribers). It takes only addresses that were e-mailed before, did not bounce or complain, and are still active. Addresses that were never e-mailed are left out.
+- Before any invitation is sent: a lawyer checks the basis for each source, a sending service that allows invitations, an unsubscribe link, automatic removal after a bounce or complaint, and a slow start.
+- Later: members refer someone (`referrer_id` is ready). The referrer confirms that the person agreed.
+
 ## Backlog: map, tools, card and badge
 
 Added 2026-12-27 by the owner. For after launch.
