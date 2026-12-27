@@ -13,7 +13,7 @@ x-php: &php
   cap_drop: [ALL]
   read_only: true
   tmpfs: ["/tmp:mode=1777,size=128m"]
-  networks: [data, web]
+  networks: [data, web, scan]
   volumes:
     - { type: bind, source: /var/www/isage.org, target: /var/www/isage.org, bind: { create_host_path: false } }
     - { type: bind, source: /srv/isage.org/run, target: /run/isage, bind: { create_host_path: false } }
@@ -74,6 +74,19 @@ services:
     command: php /var/www/isage.org/current/artisan schedule:work
     profiles: [released]
 
+  # Scans uploaded documents. Needs about 1.3 GB, and up to 2.4 GB for a moment when it loads new definitions.
+  # Only the PHP containers reach it; it reaches the internet for definitions, never the database.
+  clamav:
+    <<: *common
+    image: clamav/clamav-debian:1.5
+    networks: [scan, updates]
+    mem_limit: 3g
+    cpus: 1
+    cpu_shares: 256
+    volumes:
+      - { type: bind, source: /srv/isage.org/clamav, target: /var/lib/clamav, bind: { create_host_path: false } }
+    profiles: [scanner]
+
   web:
     <<: *common
     image: nginx:1.28-alpine
@@ -114,6 +127,8 @@ services:
 networks:
   data: { internal: true }
   offsite: {}
+  scan: { internal: true }
+  updates: {}
   web: { ipam: { config: [{ subnet: 172.30.81.0/24, gateway: 172.30.81.1 }] } }
 
 secrets:

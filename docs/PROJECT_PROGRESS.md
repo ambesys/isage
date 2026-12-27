@@ -159,7 +159,7 @@ Built in this order. The numbers are those of the list the owner approved.
 | – | Membership page | Certificates are always the latest when opened; "Replace with a new ID" as a link | Merged |
 | 1st | 1 Privacy clean-up | Delete old IP addresses and consent hashes on time; the privacy page matches the code | Merged |
 | – | Brand images | Logo, icons, sharing image and certificate seal; logo upload in Admin | In review |
-| 2nd | 2 Safe uploads | Scan uploads for viruses and unsafe PDFs | Next |
+| 2nd | 2 Safe uploads | Scan uploads for viruses and unsafe PDFs | In review. The virus scanner still has to be installed on the server |
 | 3rd | 3 Admin controls | ORCID, Turnstile and directory switches, announcement banner, formal name, secrets status | |
 | 4th | Journal list | Local copy of journal names and ISSNs, for suggestions and checks only (PRD Part 20) | |
 | 5th | 7 Backups and server | Off-server backups, tested restore, log limits, updates, SPF/DKIM/DMARC, disk alert at 80%, 50 GB volume | |
@@ -537,7 +537,8 @@ The certificate PDF was rendered and inspected visually once, and its QR code de
 - Deletion: staff accounts refused; membership numbers never reused.
 
 ### Known limitations
-- PDF active-content scanning is pattern-based (no `qpdf`/ClamAV). Compressed object streams could hide content; reviewers open PDFs in a sandbox-free iframe (`nosniff`, no-referrer). Recommend ClamAV/qpdf on the server before launch.
+- Uploaded PDFs are checked for active content, including inside compressed object streams (`PdfCheck`). Files that are locked or cannot be read are refused. It is not a full PDF parser, so the virus scanner is the second check. Reviewers open PDFs in the browser's own viewer (`nosniff`, no-referrer).
+- **Virus scanner (launch blocker):** the code is ready but off until `CLAMAV_ADDRESS` is set. Steps: `deploy/README.md`. Once on, files the scanner cannot check wait and staff cannot open them; `verification:scan-evidence` retries every ten minutes and also scans older files.
 - PDF evidence carries an on-screen watermark overlay only; images are watermarked in the file itself.
 - Representative confirmation and work-e-mail approvals expire after 12 months; nothing reminds the organization to reconfirm (the member gets the 30-day warning).
 - Organization suspension does not yet suspend the organization's membership (no event exists for it).

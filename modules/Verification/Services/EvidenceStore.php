@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Modules\Platform\Enums\ScanResult;
+use Modules\Platform\Services\VirusScanner;
 use Modules\Verification\Models\VerificationClaim;
 use Modules\Verification\Models\VerificationEvidence;
 
@@ -14,7 +16,8 @@ use Modules\Verification\Models\VerificationEvidence;
  * Private, encrypted evidence storage (docs/SECURITY_PLAN.md "Uploads"/"File storage").
  * - PDF, JPEG or PNG only, at most 10 MB, type sniffed from the content.
  * - Images are re-encoded with GD (strips EXIF and appended payloads).
- * - PDFs with active content (JavaScript, launch actions, embedded files, forms) are refused.
+ * - PDFs with active content (JavaScript, launch actions, embedded files, forms) are refused (PdfCheck).
+ * - Every file is scanned for viruses when a scanner is set up (VirusScanner).
  * - Bytes are encrypted with the application key before they reach the disk;
  *   original file names are stored encrypted too.
  */
@@ -24,9 +27,12 @@ class EvidenceStore
 
     public const MAX_BYTES = 10 * 1024 * 1024;
 
+    /** Stored, but staff cannot open it until the virus scanner has answered. */
+    public const WAITING = 'waiting';
+
     private const MIMES = ['application/pdf' => 'pdf', 'image/jpeg' => 'jpg', 'image/png' => 'png'];
 
-    private const ACTIVE_PDF_CONTENT = '#/(JavaScript|JS|Launch|EmbeddedFile|EmbeddedFiles|OpenAction|AA|RichMedia|XFA|SubmitForm|ImportData|GoToR)\b#';
+    public function __construct(private readonly PdfCheck $pdf, private readonly VirusScanner $scanner) {}
 
     public function store(VerificationClaim $claim, UploadedFile $file, int $uploadedBy): VerificationEvidence
     {
@@ -37,6 +43,8 @@ class EvidenceStore
 
         $bytes = (string) file_get_contents($file->getRealPath());
         $bytes = $mime === 'application/pdf' ? $this->checkPdf($bytes) : $this->reencodeImage($bytes, $mime);
+
+        $scan = $this->scan($bytes);
 
         $ulid = (string) Str::ulid();
         $path = "evidence/{$claim->ulid}/{$ulid}.bin";
@@ -51,6 +59,8 @@ class EvidenceStore
             'mime' => $mime,
             'size' => strlen($bytes),
             'sha256' => hash('sha256', $bytes),
+            'scan_status' => $scan,
+            'scanned_at' => $scan === ScanResult::Clean->value ? now() : null,
             'uploaded_by' => $uploadedBy,
         ]);
     }
@@ -74,17 +84,26 @@ class EvidenceStore
 
     private function checkPdf(string $bytes): string
     {
-        if (! str_starts_with($bytes, '%PDF-')) {
-            throw ValidationException::withMessages(['files' => 'This file is not a valid PDF.']);
-        }
-
-        // Decode #xx escapes in PDF names (e.g. /J#61vaScript) before scanning.
-        $normalised = (string) preg_replace_callback('/#([0-9A-Fa-f]{2})/', fn (array $m) => chr((int) hexdec($m[1])), $bytes);
-        if (preg_match(self::ACTIVE_PDF_CONTENT, $normalised)) {
-            throw ValidationException::withMessages(['files' => 'PDFs with scripts, forms, attachments or automatic actions cannot be accepted. Please print the document to a new PDF and try again.']);
+        if ($problem = $this->pdf->problem($bytes)) {
+            throw ValidationException::withMessages(['files' => $problem]);
         }
 
         return $bytes;
+    }
+
+    /** @return string|null what to store. An infected file is refused; the scanner logs it */
+    private function scan(string $bytes): ?string
+    {
+        $result = $this->scanner->scan($bytes);
+        if ($result === ScanResult::Infected) {
+            throw ValidationException::withMessages(['files' => 'Our virus scanner found a problem in this file, so it was not saved. Please check your device and try a clean copy.']);
+        }
+
+        return match ($result) {
+            ScanResult::Clean => ScanResult::Clean->value,
+            ScanResult::Unavailable => self::WAITING,
+            default => null,
+        };
     }
 
     private function reencodeImage(string $bytes, string $mime): string
