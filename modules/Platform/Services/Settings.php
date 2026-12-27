@@ -14,11 +14,15 @@ use Modules\Platform\Models\PlatformSetting;
  * Read/write access to DB-driven platform settings (brand, contact, policy…).
  *
  * Values are resolved as: DB value → definition default (config/platform.php).
- * The resolved array is cached as one entry and flushed on every write.
+ * Only the stored values are cached, as one entry that every write flushes. The
+ * defaults come from the running release, so a new setting works straight away.
  */
 class Settings
 {
-    public const CACHE_KEY = 'platform.settings.v2';
+    public const CACHE_KEY = 'platform.settings.v3';
+
+    /** Read by releases before v3. Flushed too, so going back to one shows current values. */
+    private const OLD_CACHE_KEY = 'platform.settings.v2';
 
     /** @var array<string, mixed>|null per-request memo */
     private ?array $resolved = null;
@@ -51,15 +55,16 @@ class Settings
         $cached = $this->cache->get(self::CACHE_KEY);
 
         if (is_array($cached)) {
-            return $this->resolved = $cached;
+            return $this->resolved = $cached + $this->defaults();
         }
 
-        [$values, $fromDatabase] = $this->load();
+        $stored = $this->load();
+        $values = ($stored ?? []) + $this->defaults();
 
         // Only cache once the DB was actually readable; during the very first
         // migration the table does not exist yet and we fall back to defaults.
-        if ($fromDatabase) {
-            $this->cache->forever(self::CACHE_KEY, $values);
+        if ($stored !== null) {
+            $this->cache->forever(self::CACHE_KEY, $stored);
             $this->rememberBrandOffline((string) ($values['brand.name'] ?? ''));
         }
 
@@ -158,6 +163,7 @@ class Settings
     {
         $this->resolved = null;
         $this->cache->forget(self::CACHE_KEY);
+        $this->cache->forget(self::OLD_CACHE_KEY);
     }
 
     /** Uploaded brand asset URL, or null when none has been uploaded yet. */
@@ -234,30 +240,29 @@ class Settings
         return null;
     }
 
-    /** @return array{0: array<string, mixed>, 1: bool} */
-    private function load(): array
+    /** @return array<string, mixed> */
+    private function defaults(): array
     {
-        $values = [];
-        foreach ($this->definitions() as $key => $definition) {
-            $values[$key] = $definition['default'] ?? null;
-        }
-        $values['__assets'] = [];
+        return array_map(fn (array $definition) => $definition['default'] ?? null, $this->definitions()) + ['__assets' => []];
+    }
 
+    /** @return array<string, mixed>|null the stored values only; null when the database cannot be read */
+    private function load(): ?array
+    {
         try {
-            $rows = PlatformSetting::query()->get(['key', 'type', 'value']);
-            foreach ($rows as $row) {
-                if (array_key_exists($row->key, $values)) {
+            $values = [];
+            foreach (PlatformSetting::query()->get(['key', 'type', 'value']) as $row) {
+                if ($this->has($row->key)) {
                     $values[$row->key] = SettingType::from($row->type)->cast($row->value);
                 }
             }
-
             $values['__assets'] = BrandAsset::query()->get()
                 ->mapWithKeys(fn (BrandAsset $asset) => [$asset->kind => $asset->url()])
                 ->all();
-        } catch (QueryException) {
-            return [$values, false];
-        }
 
-        return [$values, true];
+            return $values;
+        } catch (QueryException) {
+            return null;
+        }
     }
 }
