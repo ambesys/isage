@@ -492,7 +492,12 @@ Sign-in rules (added 2026-12-25):
 
 - Members sign in with their email address, never with an iSage ID, because IDs are printed on certificates.
 - A code sent by email may be added later as an option. It never replaces two-factor sign-in for staff.
-- Google and LinkedIn sign-in are backlog. ORCID sign-in is built (owner, 2026-12-27) and uses the same switch as connecting an iD. Using it on the public site still depends on ORCID's terms (D8).
+- **Google sign-in is built** (owner, 2026-12-27) and has its own switch. Google always asks which account to use. LinkedIn is backlog.
+  - It replaces the password and nothing else: two-factor codes are still asked for, and every account keeps a password.
+  - An existing account opens only if the member connected Google, or if both sides proved the same address (Gmail or Google Workspace, and confirmed here). Otherwise the member signs in once and connects it under Settings → Security.
+  - New people still fill in the sign-up form, for the roles, the age and the terms. A Gmail or Workspace address needs no second confirmation.
+  - Only Google's account number is stored: no address, picture or access token.
+- ORCID sign-in is built (owner, 2026-12-27) and uses the same switch as connecting an iD. Using it on the public site still depends on ORCID's terms (D8).
 
 Country pre-fill (added 2026-12-25): the country field starts with Cloudflare's guess (`CF-IPCountry`), and the person can change it. An unknown country (`XX`) or Tor (`T1`) leaves it blank. Only the country the person submits is stored, never the guess.
 

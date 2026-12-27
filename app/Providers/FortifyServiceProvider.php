@@ -13,7 +13,9 @@ use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Fortify;
 use Laravel\Fortify\Http\Responses\SuccessfulPasswordResetLinkRequestResponse;
+use Modules\Identity\Actions\GoogleSignIn;
 use Modules\Identity\Actions\RegisterIndividual;
+use Modules\Identity\Google\GoogleClient;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Identity\Models\User;
 use Modules\Integrations\Orcid\OrcidClient;
@@ -37,11 +39,13 @@ class FortifyServiceProvider extends ServiceProvider
         // The same answer for an unknown address, so nobody can find out who has an account.
         $this->app->bind(FailedPasswordResetLinkRequestResponse::class, fn () => new SuccessfulPasswordResetLinkRequestResponse('passwords.sent'));
 
-        Fortify::loginView(fn () => view('auth.login', ['orcid' => app(OrcidClient::class)->isEnabled()]));
+        Fortify::loginView(fn () => view('auth.login', ['google' => app(GoogleClient::class)->isEnabled(), 'orcid' => app(OrcidClient::class)->isEnabled()]));
         Fortify::registerView(fn (Request $request) => view('auth.register', [
             'roleGroups' => AcademicRole::groupedOptions(),
             'countries' => Countries::getNames(),
             'suggestedCountry' => $this->suggestedCountry($request),
+            'google' => app(GoogleClient::class)->isEnabled(),
+            'provenGoogle' => app(GoogleSignIn::class)->proven($request),
             'orcid' => app(OrcidClient::class)->isEnabled(),
             'provenOrcid' => app(OrcidSignIn::class)->proven($request),
         ]));
@@ -49,7 +53,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::resetPasswordView(fn (Request $request) => view('auth.reset-password', ['request' => $request]));
         Fortify::verifyEmailView(fn () => view('auth.verify-email'));
         Fortify::twoFactorChallengeView(fn (Request $request) => view('auth.two-factor-challenge', [
-            // Only after a correct password or a proven ORCID iD.
+            // Only after a correct password or a sign-in at Google or ORCID.
             'account' => User::query()->find($request->session()->get('login.id')),
         ]));
         Fortify::confirmPasswordView(fn () => view('auth.confirm-password'));

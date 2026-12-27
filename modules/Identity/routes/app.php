@@ -2,11 +2,14 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Identity\Http\Controllers\DataController;
+use Modules\Identity\Http\Controllers\GoogleController;
 use Modules\Identity\Http\Controllers\SettingsController;
 
 Route::middleware(['auth', 'verified', 'account.active'])->prefix('/settings')->name('settings.')->group(function () {
     Route::get('/security', [SettingsController::class, 'security'])->middleware('password.confirm')->name('security');
     Route::put('/password', [SettingsController::class, 'updatePassword'])->middleware('throttle:6,1')->name('password');
+    Route::post('/google', [GoogleController::class, 'connect'])->middleware(['password.confirm', 'throttle:10,1'])->name('google.connect');
+    Route::delete('/google', [GoogleController::class, 'destroy'])->middleware('password.confirm')->name('google.disconnect');
     Route::get('/privacy', [SettingsController::class, 'privacy'])->name('privacy');
     Route::put('/privacy', [SettingsController::class, 'updatePrivacy'])->name('privacy.update');
 });

@@ -48,6 +48,10 @@ When you look up a journal, a company or a publication, our server sends the num
 
 We keep a list of people we may invite to join: e-mail address, name, affiliation, country and where we got them. They come from people who asked to hear from us and from existing contacts. We do not buy addresses or collect them from web pages. Only our Super Administrators see the list, and we delete each entry after 12 months. Use the [contact form](/contact) to ask what we hold, or to be removed. We then keep only a keyed one-way code made from the address, so that you are not added again. We also keep that code if you came from this list, joined and later deleted your account.
 
+## Signing in with Google
+
+If you use Google to sign in or sign up, you do that at Google, not here. Google then tells us your name, your e-mail address, whether it is confirmed, and a number that stands for your Google account. We keep only that number and the date. Your name and address fill in the sign-up form, and you can change them. We get no access to your mail, contacts or files, and we never see your Google password. Google learns that you use this site. You can disconnect it at any time under Settings → Security.
+
 ## ORCID
 
 If you connect your ORCID iD or sign in with it, you sign in at ORCID, not here. ORCID then tells us your iD. We keep only the iD and the date you proved it. We do not keep your ORCID name or any access to your record, and we never see your ORCID password. You can disconnect it at any time under Profile → Identifiers.

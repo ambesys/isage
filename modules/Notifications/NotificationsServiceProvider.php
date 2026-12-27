@@ -12,6 +12,7 @@ use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
 use Laravel\Fortify\Events\TwoFactorAuthenticationDisabled;
 use Modules\Identity\Events\DataRequestUpdated;
 use Modules\Identity\Events\PasswordChanged;
+use Modules\Identity\Events\SignInAccountChanged;
 use Modules\Identity\Models\User;
 use Modules\Notifications\Listeners\SendAccountNotifications;
 use Modules\Notifications\Listeners\TellStaffAboutContactMessage;
@@ -39,6 +40,7 @@ class NotificationsServiceProvider extends ModuleServiceProvider
         Event::listen(PasswordChanged::class, [SendAccountNotifications::class, 'passwordChanged']);
         Event::listen(TwoFactorAuthenticationConfirmed::class, [SendAccountNotifications::class, 'twoFactorEnabled']);
         Event::listen(TwoFactorAuthenticationDisabled::class, [SendAccountNotifications::class, 'twoFactorDisabled']);
+        Event::listen(SignInAccountChanged::class, [SendAccountNotifications::class, 'signInAccountChanged']);
         Event::listen(DataRequestUpdated::class, [SendAccountNotifications::class, 'dataRequest']);
         Event::listen(ContactMessageReceived::class, TellStaffAboutContactMessage::class);
 

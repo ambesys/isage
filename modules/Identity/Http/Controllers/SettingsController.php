@@ -7,13 +7,15 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Identity\Actions\GoogleSignIn;
 use Modules\Identity\Events\PasswordChanged;
+use Modules\Identity\Google\GoogleClient;
 use Modules\Identity\Models\UserConsent;
 use Modules\Platform\Services\Audit;
 
 class SettingsController
 {
-    public function security(Request $request): Response
+    public function security(Request $request, GoogleClient $google, GoogleSignIn $googleSignIn): Response
     {
         $user = $request->user();
 
@@ -23,6 +25,7 @@ class SettingsController
                 'confirmed' => $user->hasConfirmedTwoFactor(),
                 'required' => $user->can('admin.access'),
             ],
+            'google' => ['enabled' => $google->isEnabled(), 'connected_at' => $googleSignIn->accountOf($user)?->created_at->isoFormat('D MMMM YYYY')],
             'status' => session('status'),
             'csrf' => csrf_token(),
         ]);

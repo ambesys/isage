@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use Modules\Identity\Enums\AccountStatus;
 use Modules\Identity\Models\AccountDeletionRequest;
 use Modules\Identity\Models\DataExportRequest;
+use Modules\Identity\Models\SignInAccount;
 use Modules\Identity\Models\User;
 use Modules\Identity\Models\UserConsent;
 use Modules\Shared\Contracts\PersonalDataContributor;
@@ -38,6 +39,7 @@ class IdentityPersonalData implements PersonalDataContributor
             'created_at' => $user->created_at->toIso8601String(),
             'last_login_at' => $user->last_login_at?->toIso8601String(),
             'two_factor_enabled' => $user->hasConfirmedTwoFactor(),
+            'sign_in_accounts' => SignInAccount::query()->where('user_id', $userId)->get()->map(fn (SignInAccount $a) => ['company' => $a->provider, 'account_number' => $a->subject, 'connected_at' => $a->created_at->toIso8601String()])->all(),
             'academic_roles' => $user->academicRoles->map(fn ($r) => ['role' => $r->name, 'primary' => $r->id === $primaryId])->all(),
             'preferences' => $user->preferences->only(['indexing_opt_in', 'show_in_directories', 'open_to_review', 'open_to_expert_requests', 'accepts_connection_requests', 'messaging_policy']),
             'consents' => UserConsent::query()->where('user_id', $userId)->orderBy('id')->get(['consent_type', 'document_version', 'granted', 'created_at'])->toArray(),
@@ -54,6 +56,7 @@ class IdentityPersonalData implements PersonalDataContributor
     {
         $user = User::query()->findOrFail($userId);
 
+        SignInAccount::query()->where('user_id', $userId)->delete();
         $user->academicRoles()->detach();
         $user->preferences()->delete();
         $user->syncRoles([]);

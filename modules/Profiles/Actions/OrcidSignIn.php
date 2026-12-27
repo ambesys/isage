@@ -4,8 +4,8 @@ namespace Modules\Profiles\Actions;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
+use Modules\Identity\Actions\FinishSignIn;
 use Modules\Identity\Enums\AccountStatus;
 use Modules\Identity\Events\IndividualRegistered;
 use Modules\Integrations\Models\LinkedIdentifier;
@@ -24,7 +24,7 @@ class OrcidSignIn
 
     private const MINUTES = 60;
 
-    public function __construct(private readonly OrcidClient $orcid, private readonly OrcidConnection $connection) {}
+    public function __construct(private readonly OrcidClient $orcid, private readonly OrcidConnection $connection, private readonly FinishSignIn $finish) {}
 
     public function handle(Request $request, string $orcid): RedirectResponse
     {
@@ -40,17 +40,7 @@ class OrcidSignIn
             return redirect()->route('register');
         }
 
-        if ($user->hasConfirmedTwoFactor()) {
-            // The same hand-over as Fortify's own after a correct password.
-            $request->session()->put(['login.id' => $user->getKey(), 'login.remember' => false]);
-
-            return redirect()->route('two-factor.login');
-        }
-
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return redirect()->intended('/app');
+        return $this->finish->handle($request, $user);
     }
 
     /** The iD this visitor proved, for the sign-up form. */

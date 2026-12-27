@@ -3,12 +3,15 @@
 namespace Modules\Identity;
 
 use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Modules\Identity\Actions\GoogleSignIn;
 use Modules\Identity\Console\GrantStaffRole;
 use Modules\Identity\Console\ProcessDataRequests;
 use Modules\Identity\Console\PurgeAccountIpHashes;
+use Modules\Identity\Events\IndividualRegistered;
 use Modules\Identity\Http\Middleware\EnsureAccountActive;
 use Modules\Identity\Http\Middleware\EnsureStaff;
 use Modules\Identity\Models\User;
@@ -35,6 +38,9 @@ class IdentityServiceProvider extends ModuleServiceProvider
                 $event->user->forceFill(['last_login_at' => now()])->saveQuietly();
             }
         });
+
+        Event::listen(IndividualRegistered::class, [GoogleSignIn::class, 'connectNewMember']);
+        Event::listen(Registered::class, [GoogleSignIn::class, 'announceVerified']);
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('accounts:process-data-requests')->hourly()->withoutOverlapping();
