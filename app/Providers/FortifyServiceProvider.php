@@ -15,6 +15,7 @@ use Laravel\Fortify\Fortify;
 use Laravel\Fortify\Http\Responses\SuccessfulPasswordResetLinkRequestResponse;
 use Modules\Identity\Actions\RegisterIndividual;
 use Modules\Identity\Models\AcademicRole;
+use Modules\Identity\Models\User;
 use Modules\Integrations\Orcid\OrcidClient;
 use Modules\Profiles\Actions\OrcidSignIn;
 use Modules\Shared\Support\ClientNetwork;
@@ -47,7 +48,10 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::requestPasswordResetLinkView(fn () => view('auth.forgot-password'));
         Fortify::resetPasswordView(fn (Request $request) => view('auth.reset-password', ['request' => $request]));
         Fortify::verifyEmailView(fn () => view('auth.verify-email'));
-        Fortify::twoFactorChallengeView(fn () => view('auth.two-factor-challenge'));
+        Fortify::twoFactorChallengeView(fn (Request $request) => view('auth.two-factor-challenge', [
+            // Only after a correct password or a proven ORCID iD.
+            'account' => User::query()->find($request->session()->get('login.id')),
+        ]));
         Fortify::confirmPasswordView(fn () => view('auth.confirm-password'));
 
         RateLimiter::for('login', function (Request $request) {
