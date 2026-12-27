@@ -4,8 +4,11 @@ namespace Modules\Identity\Services;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Identity\Enums\AccountStatus;
+use Modules\Identity\Models\AccountDeletionRequest;
+use Modules\Identity\Models\DataExportRequest;
 use Modules\Identity\Models\User;
 use Modules\Identity\Models\UserConsent;
 use Modules\Shared\Contracts\PersonalDataContributor;
@@ -55,6 +58,16 @@ class IdentityPersonalData implements PersonalDataContributor
         $user->preferences()->delete();
         $user->syncRoles([]);
         DB::table('sessions')->where('user_id', $userId)->delete();
+        DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+        AccountDeletionRequest::query()->where('user_id', $userId)->update(['reason' => null]);
+
+        // A finished export holds a copy of everything.
+        foreach (DataExportRequest::query()->where('user_id', $userId)->get() as $export) {
+            if ($export->file_path) {
+                Storage::disk('private_documents')->delete($export->file_path);
+            }
+            $export->delete();
+        }
 
         $user->forceFill([
             'name' => 'Former member',
@@ -65,6 +78,9 @@ class IdentityPersonalData implements PersonalDataContributor
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
             'registration_ip_hash' => null,
+            'last_login_at' => null,
+            'locale' => config('app.locale'),
+            'timezone' => 'UTC',
             'status' => AccountStatus::Anonymized,
             'anonymized_at' => now(),
         ])->save();

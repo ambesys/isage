@@ -17,6 +17,8 @@ Verification is **claim-specific**. We never use a single "verified" badge to su
 - **Authorship confirmed.** Staff checked that a member is an author of one publication. A matching name is never enough. Only one member can be confirmed for each author.
 - **Organization verified.** The organization exists, and the person managing its profile is authorised to represent it.
 
+No institution? See [how independent scholars can verify](/independent-scholars).
+
 ## How a badge reads
 
 Every badge appears next to the exact item it confirms and states the method and date, for example "Email at example.edu confirmed, March 2026". A work e-mail badge confirms the address only, never a role or job title. Anything not marked as verified is self-reported.

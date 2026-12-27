@@ -14,7 +14,9 @@ use Modules\Identity\Events\DataRequestUpdated;
 use Modules\Identity\Events\PasswordChanged;
 use Modules\Identity\Models\User;
 use Modules\Notifications\Listeners\SendAccountNotifications;
+use Modules\Notifications\Listeners\TellStaffAboutContactMessage;
 use Modules\Notifications\Services\NotificationsPersonalData;
+use Modules\Platform\Events\ContactMessageReceived;
 use Modules\Shared\ModuleServiceProvider;
 
 class NotificationsServiceProvider extends ModuleServiceProvider
@@ -38,6 +40,7 @@ class NotificationsServiceProvider extends ModuleServiceProvider
         Event::listen(TwoFactorAuthenticationConfirmed::class, [SendAccountNotifications::class, 'twoFactorEnabled']);
         Event::listen(TwoFactorAuthenticationDisabled::class, [SendAccountNotifications::class, 'twoFactorDisabled']);
         Event::listen(DataRequestUpdated::class, [SendAccountNotifications::class, 'dataRequest']);
+        Event::listen(ContactMessageReceived::class, TellStaffAboutContactMessage::class);
 
         // Unread badge for the member-area menu.
         Inertia::share('unreadNotifications', function () {

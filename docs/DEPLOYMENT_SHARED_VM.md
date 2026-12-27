@@ -659,42 +659,63 @@ Then run the checklist in section 6, and enter the brand in Admin → Settings &
 
 ## 5. Backups
 
-**Not set up yet. Required before real members join.** Staging holds test data only. One manual database dump from 2026-12-25 is in `/srv/isage.org/backups`, on the same disk, so it does not protect against losing the VM. The plan for off-server backups:
+**The scripts are ready, but not installed yet. Required before real members join.** Until then the only copies are the ones made before each deploy, which are on the same disk as the database.
 
-Separate from IORO's: own bucket, own access key limited to that bucket, own encryption key. Use a bucket in another region or provider. Oracle's free Object Storage allowance is 10–20 GB depending on account type, shared across the tenancy.
+| | Hourly | Nightly (02:50 UTC) |
+|---|---|---|
+| **Database** | Everything except lists that can be loaded or rebuilt again (ROR records, journal list, search index) | Everything |
+| **Files** | – | `public` and `private_documents`: photos, logos, certificates, evidence |
 
-`/usr/local/sbin/isage-backup` (root, mode 700). It needs `age` and `rclone`, which are not on the VM yet: `sudo apt-get install age rclone`, then set up the bucket with `sudo rclone config`. Keep the private `age` key **off** the VM.
+- **Encrypted first:** each copy is encrypted with a public `age` key before it leaves the server. The private key is never stored on the server, so someone who breaks in cannot read old backups.
+- **Checked:** an incomplete dump is not uploaded, and the size of every uploaded copy is compared.
+- **Separate from IORO:** own bucket, own access key limited to that bucket, own encryption key. The tools run in a container, so nothing is installed on the shared server. The scripts name only iSage's folders.
+- **Alerts:** `server:check` runs every 15 minutes in the app. It tells staff when a disk passes 80%, when the newest database copy is over 3 hours old or the file copy over 26 hours, and when background jobs fail. The admin dashboard shows the same.
+- **Not in the backup:** `.env` and the server's own secrets. Keep a sealed copy in the password manager. Without the same `APP_KEY`, encrypted evidence and other encrypted fields cannot be read after a restore.
+
+### 5.1 Set up
+
+**Owner, first:**
+
+1. Create a private bucket at a provider or region other than this server's, with a rule that deletes objects after 35 days. If the provider offers it, turn on object lock or versioning so that a stolen key cannot delete backups.
+2. Create an access key for that bucket only.
+3. On your own computer, run `age-keygen`. Save the **private** key (`AGE-SECRET-KEY-…`) in the password manager. Only the **public** key (`age1…`) goes on the server.
+
+**On the server,** from a copy of `deploy/`:
 
 ```bash
-#!/usr/bin/env bash
-set -euo pipefail
-umask 077
-T=$(date -u +%Y%m%dT%H%M%SZ); W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
-AGE_KEY=age1...            # public key only
-DEST=isage-backup:isage-backups
-
-docker exec isage-mysql-1 sh -c 'MYSQL_PWD=$(cat /run/secrets/mysql_root) mysqldump -uroot --single-transaction --routines --triggers --set-gtid-purged=OFF isage' \
-  | gzip | age -r "$AGE_KEY" > "$W/db-$T.sql.gz.age"
-rclone copy "$W/db-$T.sql.gz.age" "$DEST/db/"
-
-if [ "${1:-}" = full ]; then
-  tar -C /var/www/isage.org/shared/storage/app -cz public private_documents | age -r "$AGE_KEY" > "$W/files-$T.tgz.age"
-  rclone copy "$W/files-$T.tgz.age" "$DEST/files/"
-fi
+D=/srv/isage.org/deploy
+sudo install -d -m 700 $D/backup && sudo install -m 600 backup/Dockerfile $D/backup/Dockerfile
+sudo install -o root -g root -m 644 compose.yml $D/compose.yml
+sudo install -d -o isage -g isage -m 700 /srv/isage.org/backups/outgoing
+sudo install -o root -g root -m 700 host/isage-backup host/isage-restore-test /usr/local/sbin/
+sudo install -o root -g root -m 600 /dev/null $D/secrets/backup.conf
+sudo install -o isage -g isage -m 400 /dev/null $D/secrets/rclone.conf
+sudo nano $D/secrets/backup.conf      # DEST=offsite:bucket-name and RECIPIENT=age1...
+sudo nano $D/secrets/rclone.conf      # the [offsite] section, see https://rclone.org/s3/
+sudo isage-dc build --pull backup
+sudo isage-backup full                # must end with "Backup finished"
+sudo isage-restore-test               # asks for the private key
+sudo install -o root -g root -m 644 host/cron-isage-backup /etc/cron.d/isage-backup
+sudo isage-check
 ```
 
-`/etc/cron.d/isage-backup`:
+Then set `BACKUPS_EXPECTED=true` in iSage's `.env` and release again. The new `compose.yml` also gives MySQL's slow query log a fixed name, which restarts MySQL at the next `isage-dc up`: do it at a quiet time.
 
-```cron
-20 * * * * root /usr/local/sbin/isage-backup
-50 2 * * * root /usr/local/sbin/isage-backup full
-```
+### 5.2 Restore
 
-- Hourly database dumps meet the 1-hour RPO while the database is small. Move to binlog shipping when a dump takes more than a few minutes.
-- Set a bucket lifecycle rule to delete objects after 35 days, and alert when the newest object is over 2 hours old.
-- The backup reads only iSage's database and `/var/www/isage.org/shared/storage/app`. It never touches IORO's paths.
-- `.env` is not in the backup. Keep a sealed copy in the password manager.
-- Before launch, and monthly after that, restore into a scratch database and open an encrypted evidence file with the saved `APP_KEY`.
+**Test it before launch, and once a month:** `sudo isage-restore-test`. It downloads the newest nightly copy, restores it into a temporary MySQL without a network, compares row counts with the live database and files with the live ones, and removes everything again. The live database is only read. It cannot run by itself, because it needs the private key.
+
+**After losing the server:** set up a new one with section 3, put back the saved `.env`, download and decrypt the newest copies with `rclone copy` and `age -d -i <key file>`, load the database, and unpack the files into `shared/storage/app`. After an hourly copy, also run `ror:sync`, `journals:sync` and `search:rebuild`. Rehearsed on a Mac on 2026-12-26 with made-up data; not yet on the server.
+
+### 5.3 Logs
+
+| Log | Limit |
+|---|---|
+| Containers | 3 files of 10 MB each |
+| iSage's application log | 14 days |
+| Main Nginx, iSage's site | 30 days |
+| MySQL slow queries | Emptied by the nightly backup when over 20 MB |
+| MySQL binary log | 3 days |
 
 ## 6. Isolation checklist
 

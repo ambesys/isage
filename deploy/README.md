@@ -12,6 +12,9 @@ No secrets are in this folder. `setup.sh` creates them on the server, in `/srv/i
 | `host/isage-dc` | `/usr/local/sbin/isage-dc`: Docker Compose for iSage |
 | `host/isage-release` | `/usr/local/sbin/isage-release`: activate an uploaded release |
 | `host/isage-check` | `/usr/local/sbin/isage-check`: isolation checks, read-only |
+| `backup/` | `/srv/isage.org/deploy/backup/`: image with the encryption and upload tools |
+| `host/isage-backup`, `host/isage-restore-test` | `/usr/local/sbin/`: off-server backup, and proof that it can be restored |
+| `host/cron-isage-backup` | `/etc/cron.d/isage-backup` |
 | `host/isage-receive` | `/usr/local/sbin/isage-receive`: entry point for automatic deploys |
 | `host/nginx-staging.isage.org.conf` | `/etc/nginx/sites-available/staging.isage.org` |
 | `host/logrotate-isage-nginx` | `/etc/logrotate.d/isage-nginx` |
@@ -59,6 +62,34 @@ sudo isage-release <release that matches the backup>
 ```
 
 Tables added after the backup stay in place. If the next deploy then fails because a table already exists, remove that table first.
+
+**Off-server backups** are set up with `docs/DEPLOYMENT_SHARED_VM.md` section 5. By hand: `sudo isage-backup full`. Results: `journalctl -t isage-backup`.
+
+## Virus scanner
+
+ClamAV scans documents that members upload as evidence. It is off until these steps are done. A normal deploy does not change `compose.yml` on the server.
+
+It normally uses about 1.3 GB of memory, and up to 2.4 GB for a moment when new virus definitions load. Check `free -h` first. It is limited to 3 GB, so it cannot take memory from the rest of the server beyond that.
+
+```bash
+sudo install -d -o root -g root -m 755 /srv/isage.org/clamav
+sudo cp -p /srv/isage.org/deploy/compose.yml /srv/isage.org/deploy/compose.yml.before-clamav
+sudo install -o root -g root -m 644 compose.yml /srv/isage.org/deploy/compose.yml
+sudo isage-dc --profile released --profile scanner config --quiet && echo ok
+sudo isage-dc --profile released --profile scanner up -d
+sudo isage-dc --profile scanner ps clamav          # wait for "healthy"; the first start downloads the definitions
+```
+
+Then add `CLAMAV_ADDRESS=tcp://clamav:3310` to `/var/www/isage.org/shared/.env`, and activate the current release again so that it is read: `sudo isage-release <current release name>`.
+
+Check it, then scan the documents that were uploaded before:
+
+```bash
+sudo isage-dc exec -T -e HOME=/tmp app php /var/www/isage.org/current/artisan verification:scan-evidence
+sudo isage-check
+```
+
+If the scanner stops, uploads still work, but staff cannot open new documents until they have been scanned. The scan is retried every ten minutes. To switch it off, empty `CLAMAV_ADDRESS`, activate the release again, and run `sudo isage-dc --profile scanner stop clamav`. Documents that are still waiting stay closed until a scanner is on again.
 
 ## Automatic deploys
 

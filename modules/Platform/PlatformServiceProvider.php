@@ -6,6 +6,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
 use Modules\Platform\Console\PurgeAuditIpHashes;
+use Modules\Platform\Console\PurgeContactMessages;
 use Modules\Platform\Console\PurgeMissingPages;
 use Modules\Platform\Events\SettingsUpdated;
 use Modules\Platform\Http\Middleware\EnsureDirectoryOpen;
@@ -13,6 +14,7 @@ use Modules\Platform\Http\Middleware\HandleInertiaRequests;
 use Modules\Platform\Listeners\ApplyBrandedSender;
 use Modules\Platform\Listeners\SkipTestAddresses;
 use Modules\Platform\Services\Audit;
+use Modules\Platform\Services\PlatformPersonalData;
 use Modules\Platform\Services\Settings;
 use Modules\Shared\ModuleServiceProvider;
 
@@ -25,6 +27,8 @@ class PlatformServiceProvider extends ModuleServiceProvider
 
     public function register(): void
     {
+        $this->app->tag([PlatformPersonalData::class], 'personal-data');
+
         // Scoped, not singleton: queue workers run for a long time and must re-read the
         // settings for each job, or certificates and emails keep an old brand.
         $this->app->scoped(Settings::class, fn ($app) => new Settings($app['cache.store']));
@@ -45,10 +49,11 @@ class PlatformServiceProvider extends ModuleServiceProvider
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('audit:purge-ip-hashes')->daily()->withoutOverlapping();
             $schedule->command('seo:purge-missing-pages')->dailyAt('03:40');
+            $schedule->command('support:purge')->dailyAt('03:42');
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PurgeAuditIpHashes::class, PurgeMissingPages::class]);
+            $this->commands([PurgeAuditIpHashes::class, PurgeContactMessages::class, PurgeMissingPages::class]);
         }
     }
 }

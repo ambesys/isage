@@ -1,5 +1,5 @@
 Free to join
-Independent of any publisher or university
+Verification is never sold
 Every journal and publisher is treated equally
 
 ===
@@ -19,11 +19,17 @@ Every journal and publisher is treated equally
 
 ## Independence
 
-The network is an independent organization. It is not part of any publisher, university or commercial group. No organization receives preferential placement, membership status or search ranking. Publishers and journals can take part only as ordinary, separately verified organizations, and all are treated equally.
+{brand} is run separately from any publisher or university, and it speaks for none of them. No organization receives preferential placement, membership status or search ranking. Publishers and journals can take part only as ordinary, separately verified organizations, and all are treated equally.
+
+The people who run the network may have other roles. The [conflict of interest policy](/conflict-of-interest) says how we deal with them.
+
+## Who is responsible
+
+The [leadership page](/leadership) names the people responsible for {brand}. Names are published only with written consent.
 
 ## Principles
 
-- Core membership is free and will remain free.
+- Membership is free, with no fees. Profiles, certificates and verification are free too.
 - Membership is not an academic qualification, and verification is never sold.
 - We do not invent metrics, rankings, impact factors or statistics.
 - Members control their own data and who sees it.

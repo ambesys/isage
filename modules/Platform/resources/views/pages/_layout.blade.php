@@ -1,4 +1,4 @@
-@extends('layouts.public', ['title' => $page['title'], 'description' => $page['description'], 'tinted' => true, 'jsonLd' => [\Modules\Shared\Support\JsonLd::breadcrumbs(['Home' => url('/'), $page['title'] => url()->current()])]])
+@extends('layouts.public', ['title' => $page['title'], 'description' => $page['description'], 'robots' => $page['robots'] ?? null, 'tinted' => true, 'jsonLd' => [\Modules\Shared\Support\JsonLd::breadcrumbs(['Home' => url('/'), $page['title'] => url()->current()])]])
 
 @php
     // "On this page" is built from the page's own headings, so the two cannot differ.
@@ -25,7 +25,7 @@
                         Draft pending legal review. This text describes how the platform is designed to work and will be finalised before public launch.
                     </p>
                 @endif
-                <div class="mt-8 max-w-reading space-y-5 leading-relaxed text-ink-muted [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-brand [&_li]:ml-5 [&_li]:list-disc [&_a]:text-brand [&_a]:underline">
+                <div class="mt-8 max-w-reading space-y-5 leading-relaxed text-ink-muted [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-brand [&_li]:ml-5 [&_li]:list-disc [&_ol>li]:list-decimal [&_h3]:mt-8 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-ink [&_a]:text-brand [&_a]:underline">
                     {!! $body !!}
                 </div>
                 @if (! empty($page['version']))
@@ -56,7 +56,7 @@
                         <a href="{{ url('/verify') }}" class="btn-primary mt-4">Verify</a>
                     </section>
                 @endif
-                @if (in_array($page['slug'], ['about', 'membership'], true) && auth()->guest() && settings('registration.open'))
+                @if (in_array($page['slug'], ['about', 'membership', 'independent-scholars'], true) && auth()->guest() && settings('registration.open'))
                     <section class="card">
                         <h2 class="text-xl font-semibold">Join {{ brand('name') }}</h2>
                         <p class="mt-1 text-sm text-ink-muted">Core membership is free.</p>

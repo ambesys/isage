@@ -11,6 +11,8 @@ const can = (p) => perms.value.includes('*') || perms.value.includes(p);
 
 const nav = computed(() => [
     { label: 'Dashboard', href: '/admin', show: true },
+    { label: 'Statistics', href: '/admin/statistics', show: can('reports.view') },
+    { label: 'Contact messages', href: '/admin/messages', show: can('support.tickets') },
     { label: 'Members', href: '/admin/members', show: can('members.view') },
     { label: 'Memberships', href: '/admin/memberships', show: can('members.view') },
     { label: 'Verification', href: '/admin/verification', show: can('verification.view_queue') },
@@ -21,6 +23,7 @@ const nav = computed(() => [
     { label: 'Certificate templates', href: '/admin/certificate-templates', show: can('memberships.configure') },
     { label: 'Search engines', href: '/admin/seo', show: can('seo.manage') },
     { label: 'Pages', href: '/admin/pages', show: can('settings.general') },
+    { label: 'E-mails', href: '/admin/emails', show: can('settings.general') },
     { label: 'Settings & branding', href: '/admin/settings', show: can('settings.general') },
     { label: 'Audit log', href: '/admin/audit', show: can('audit.view') },
 ].filter((i) => i.show));

@@ -6,14 +6,20 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Modules\Platform\Events\ContactMessageReceived;
 use Modules\Platform\Models\SupportTicket;
 use Modules\Platform\Services\BotProtection;
 
 class ContactController
 {
-    public function show(BotProtection $bots): View
+    public function show(Request $request, BotProtection $bots): View
     {
+        // "Report a problem with this page" links here with the address of the page. Only a plain path of this site is used.
+        $page = $request->query('page');
+        $page = is_string($page) && preg_match('#^/[a-z0-9][a-zA-Z0-9/_-]{0,150}$#', $page) ? $page : null;
+
         return view('platform::contact', [
+            'page' => $page,
             'categories' => SupportTicket::CATEGORIES,
             'turnstileSiteKey' => $bots->enabled() ? $bots->siteKey() : null,
         ]);
@@ -34,7 +40,7 @@ class ContactController
             return redirect()->route('contact')->with('success', 'Thank you. Your message has been received.');
         }
 
-        SupportTicket::query()->create($data + ['user_id' => $request->user()?->id, 'status' => 'open']);
+        ContactMessageReceived::dispatch(SupportTicket::query()->create($data + ['user_id' => $request->user()?->id, 'status' => 'open']));
 
         return redirect()->route('contact')->with('success', 'Thank you. Your message has been received and we will reply by e-mail.');
     }

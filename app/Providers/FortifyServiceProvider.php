@@ -10,7 +10,9 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
+use Laravel\Fortify\Contracts\FailedPasswordResetLinkRequestResponse;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Http\Responses\SuccessfulPasswordResetLinkRequestResponse;
 use Modules\Identity\Actions\RegisterIndividual;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Shared\Support\ClientNetwork;
@@ -29,6 +31,9 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::redirectUserForTwoFactorAuthenticationUsing(RedirectIfTwoFactorAuthenticatable::class);
 
+        // The same answer for an unknown address, so nobody can find out who has an account.
+        $this->app->bind(FailedPasswordResetLinkRequestResponse::class, fn () => new SuccessfulPasswordResetLinkRequestResponse('passwords.sent'));
+
         Fortify::loginView(fn () => view('auth.login'));
         Fortify::registerView(fn (Request $request) => view('auth.register', [
             'roleGroups' => AcademicRole::groupedOptions(),
@@ -44,7 +49,11 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower((string) $request->input(Fortify::username())).'|'.ClientNetwork::key($request->ip()));
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return [
+                Limit::perMinute(5)->by($throttleKey),
+                // One visitor trying many accounts. Generous, because a university can share one address.
+                Limit::perMinute(30)->by('login|'.ClientNetwork::key($request->ip())),
+            ];
         });
 
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by($request->session()->get('login.id')));

@@ -158,15 +158,21 @@ Built in this order. The numbers are those of the list the owner approved.
 |---|---|---|---|
 | – | Membership page | Certificates are always the latest when opened; "Replace with a new ID" as a link | Merged |
 | 1st | 1 Privacy clean-up | Delete old IP addresses and consent hashes on time; the privacy page matches the code | Merged |
-| – | Brand images | Logo, icons, sharing image and certificate seal; logo upload in Admin | In review |
-| 2nd | 2 Safe uploads | Scan uploads for viruses and unsafe PDFs | Next |
-| 3rd | 3 Admin controls | ORCID, Turnstile and directory switches, announcement banner, formal name, secrets status | |
-| 4th | Journal list | Local copy of journal names and ISSNs, for suggestions and checks only (PRD Part 20) | |
-| 5th | 7 Backups and server | Off-server backups, tested restore, log limits, updates, SPF/DKIM/DMARC, disk alert at 80%, 50 GB volume | |
-| 6th | 4 Pages and e-mails | Drafts, preview and version history | |
-| 7th | 5 Trust pages | Leadership (names from the owner, placeholders until then), criteria, conflict of interest, accessibility, independent scholars | |
-| 8th | 6 Statistics | A simple staff dashboard | |
-| 9th | 8 Final checks | Security review, load test, full tests; reports, moderation, account deletion and data export confirmed complete, or they block the launch; production setup | |
+| – | Brand images | Logo, icons, sharing image and certificate seal; logo upload in Admin | Merged |
+| 2nd | 2 Safe uploads | Scan uploads for viruses and unsafe PDFs | In review. The virus scanner still has to be installed on the server |
+| 3rd | 3 Admin controls | ORCID, Turnstile and directory switches, announcement banner, formal name, secrets status | In review |
+| 4th | Journal list | Local copy of journal names and ISSNs, for suggestions and checks only (PRD Part 20) | In review |
+| 5th | 7 Backups and server | Off-server backups, tested restore, log limits, updates, SPF/DKIM/DMARC, disk alert at 80%, 50 GB volume | In review. Backups, the tested restore and the 50 GB volume still have to be set up on the server |
+| 6th | 4 Pages and e-mails | Drafts, preview and version history | In review |
+| 7th | 5 Trust pages | Leadership (names from the owner, placeholders until then), criteria, conflict of interest, accessibility, independent scholars | In review. Leadership names, the conflict of interest details and the legal review are open |
+| 8th | 6 Statistics | A simple staff dashboard | In review |
+| 9th | 8 Final checks | Security review, load test, full tests; reports, moderation, account deletion and data export confirmed complete, or they block the launch; production setup | In progress. Account deletion and data export are checked; the defects found are fixed |
+
+## Backups and server (launch hardening story 7)
+
+- **In the app:** `server:check` every 15 minutes, with a daily notice to staff who hold `system.health`, and a "Server" panel on the admin dashboard. Disk alert at 80%.
+- **For the server, not installed yet:** `isage-backup` (hourly and nightly, encrypted, off the server) and `isage-restore-test`. Steps: `DEPLOYMENT_SHARED_VM.md` section 5.
+- **Needs the owner:** a bucket, its access key, the encryption key pair, and the 50 GB volume.
 
 ## Admin controls (launch hardening story 3)
 
@@ -185,6 +191,70 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **Safe text only** (`PageRenderer`): headings, lists, bold, links and fixed placeholders. HTML, pictures and unusual links are refused when saving and removed again when shown.
 - **Required text:** the membership disclaimer on Membership and Terms; the contact address and the AI training sentence on Privacy.
 - **Consents:** a published Terms or Privacy text has its own version, such as `2027-02-03-v1`, stored with each new consent. Existing members are not told or asked again automatically; decide before launch whether they should be.
+
+## E-mail texts (launch hardening story 4, part 2)
+
+- **Admin → E-mails:** subject and surrounding words for each type of e-mail, with a preview and a reset. The message, its heading and its button come from the code and always stay, because one type covers several messages.
+- **Not editable:** the e-mails that confirm an address and reset a password. They are sent by the framework, not as a notification type.
+- **Security:** everything a member typed is shown as plain text in e-mails (`MailText`), so a name cannot become a link.
+
+## Trust pages (launch hardening story 5)
+
+- **New pages, all editable in Admin → Pages:** `/leadership`, `/conflict-of-interest`, `/accessibility` and `/independent-scholars`. They are linked from the footer, and the last one also from joining, membership, verification and the verification policy.
+- **Leadership is a placeholder.** It says that the names are not published yet, and it stays out of search engines and the sitemap until staff publish the real text. Names need written consent.
+- **The conflict of interest policy is a draft for legal review.** The disclosure itself is not in the code, because application code never names a publisher. Staff add it in Admin → Pages. This stays a launch blocker.
+- **Membership page:** says "no fees" and lists the criteria for the one level that exists. The criteria match the registration code.
+- **About page:** no longer says that the network is not part of any commercial group. The owner still has to decide the legal entity.
+- **Independent researchers** no longer lose points in the completeness score for having no institution.
+
+## Statistics (launch hardening story 6)
+
+- **Admin → Statistics** (`reports.view`): new accounts by week, ten totals with the change over 30 days, and how many newer members came back. Test accounts are left out.
+- **`statistics:record`** keeps the totals once a day in `statistics_daily`. They are totals only, never about one person, so deleting an account does not change them.
+- **CSV export** (`reports.export_csv`) is recorded in the audit log.
+- **Left out on purpose:** complete profiles, because the completeness score is only for the member; search terms, because searches are not recorded; ORCID, groups, Q&A and events, because they are not switched on or not built.
+- Nothing is sent to an analytics company, and no cookie is added.
+
+## Security review (launch hardening story 8)
+
+- **Security headers:** `SecurityHeaders` adds them to every answer, error pages included. The browser runs only scripts that are files of this site (and Turnstile when it is on). Never add an inline script or an `onclick` attribute to a page; a test looks for them.
+- **Password reset:** the answer is the same for every address, and the e-mail goes out through the queue, so the time taken says nothing either. The waiting job is encrypted because it holds a working link.
+- **Limits:** reset links, reset attempts and sign-ins are limited per visitor as well as per account (numbers in `SECURITY_PLAN.md`).
+- **Uploaded images:** the web server tells the browser never to run anything inside them. This is in `deploy/nginx/nginx.conf`, which a normal deploy does not install.
+
+## Load test (launch hardening story 8)
+
+Measured on 2026-12-27 on a development computer, with 20,000 made-up members, 20,000 publications and 500 organizations in MySQL. Each time is for one request, handled inside the application, without the network.
+
+| Page | Time | Database queries |
+|---|---|---|
+| Home | 0.01 s | 2 |
+| Members, publications, organizations | up to 0.2 s | 7 to 20 |
+| Site search | 0.4 to 0.5 s | 29 |
+| Profile of a member with 2,000 publications | 0.2 s | 66 |
+| Organization with 6,700 members | 0.2 s | 18 |
+| Staff dashboard and statistics | up to 0.2 s | 16 |
+
+- **Fixed:** the publications list asked the database 129 times for one page, now 12.
+- **UTC:** the application now tells MySQL to use UTC. Dates stay the same on a server that already runs in UTC.
+- **Search index:** building it again takes about 40 ms for each member or publication, so about 15 minutes for 20,000.
+- **Not measured:** many visitors at the same moment on the real server. Do that before the public launch, at a quiet time, because the server is shared.
+
+## Contact messages (defect found in story 8)
+
+- **Defect:** the contact form stored messages, but no staff page showed them. The dashboard only counted them.
+- **Admin → Contact messages** (`support.tickets`): open and closed messages, the sender, and "Answer by e-mail", which opens the staff member's own mail app. Closing and reopening are recorded in the audit log.
+- **Notice to staff** for each new message, without the sender or the text.
+- **Closed messages are deleted after 12 months** (`support:purge`). The privacy page says so. The period is a proposal for the owner and legal review.
+
+## Account deletion and data export, checked (launch hardening story 8)
+
+- **Defects found and fixed.** After a deletion these stayed in the database: the profile itself (it was only hidden), old usernames, contact form messages, finished exports until they expired, position and staff reasons in organization requests, staff notes on verification requests, invitations to the address, and notices to other members that name the person.
+- **Migration:** it removes the same leftovers of accounts that were deleted earlier.
+- **`DeletionLeavesNothingTest`** fills the tables with a marker, deletes the account and searches every column of the database for it. Encrypted columns cannot be searched, so their rows are checked by hand in the same test file. A new table with member data needs a line there.
+- **Audit log:** a username change no longer records the usernames.
+- **Export:** now also contains the messages a member sent with the contact form.
+- **Side effect:** the username of a deleted account can be chosen again.
 
 ## Brand images (owner, 2026-12-26)
 
@@ -494,7 +564,8 @@ The certificate PDF was rendered and inspected visually once, and its QR code de
 - Deletion: staff accounts refused; membership numbers never reused.
 
 ### Known limitations
-- PDF active-content scanning is pattern-based (no `qpdf`/ClamAV). Compressed object streams could hide content; reviewers open PDFs in a sandbox-free iframe (`nosniff`, no-referrer). Recommend ClamAV/qpdf on the server before launch.
+- Uploaded PDFs are checked for active content, including inside compressed object streams (`PdfCheck`). Files that are locked or cannot be read are refused. It is not a full PDF parser, so the virus scanner is the second check. Reviewers open PDFs in the browser's own viewer (`nosniff`, no-referrer).
+- **Virus scanner (launch blocker):** the code is ready but off until `CLAMAV_ADDRESS` is set. Steps: `deploy/README.md`. Once on, files the scanner cannot check wait and staff cannot open them; `verification:scan-evidence` retries every ten minutes and also scans older files.
 - PDF evidence carries an on-screen watermark overlay only; images are watermarked in the file itself.
 - Representative confirmation and work-e-mail approvals expire after 12 months; nothing reminds the organization to reconfirm (the member gets the 30-day warning).
 - Organization suspension does not yet suspend the organization's membership (no event exists for it).

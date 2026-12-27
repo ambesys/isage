@@ -40,4 +40,10 @@ return [
         'secret' => env('TURNSTILE_SECRET_KEY'),
     ],
 
+    // Virus scanner for uploaded documents, e.g. tcp://clamav:3310. Blank = off.
+    'clamav' => [
+        'address' => env('CLAMAV_ADDRESS'),
+        'timeout' => (int) env('CLAMAV_TIMEOUT', 30),
+    ],
+
 ];

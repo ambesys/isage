@@ -121,7 +121,8 @@ class VerificationController
                     'size_kb' => $e->size ? (int) ceil($e->size / 1024) : null,
                     'sha256' => $e->sha256,
                     'purged' => $e->purged_at !== null,
-                    'viewable' => $canEvidence && $conflict === null && $e->file_path !== null,
+                    'viewable' => $canEvidence && $conflict === null && $e->canBeOpened(),
+                    'scan' => $e->isFile() ? ($e->scan_status ?? 'none') : null,
                 ])->values(),
                 'reviews' => $c->reviews->map(fn ($r) => [
                     'decision' => $r->decision, 'reason_code' => $r->reason_code, 'public' => $r->public_reason,
@@ -294,7 +295,7 @@ class VerificationController
         $verification = $evidence->claim->request;
         abort_unless(ConflictOfInterest::canViewEvidence($user, $verification), 403);
         abort_if($this->coi->reason($user, $verification) !== null, 403);
-        abort_if($evidence->file_path === null || $evidence->purged_at !== null, 404);
+        abort_unless($evidence->canBeOpened(), 404);
     }
 
     private function watermark(string $bytes, string $reviewer): string

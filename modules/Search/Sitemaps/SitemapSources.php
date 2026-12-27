@@ -5,6 +5,7 @@ namespace Modules\Search\Sitemaps;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Seo\OrganizationSeo;
 use Modules\Platform\Http\Controllers\PageController;
+use Modules\Platform\Pages\PageTexts;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Seo\ProfileSeo;
 use Modules\Publications\Models\Publication;
@@ -39,7 +40,7 @@ class SitemapSources
     private function pages(): iterable
     {
         yield [url('/'), null];
-        foreach (array_keys(PageController::PAGES) as $slug) {
+        foreach (PageController::indexable(app(PageTexts::class)) as $slug) {
             yield [url($slug), null];
         }
         yield [route('contact'), null];

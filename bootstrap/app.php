@@ -4,6 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Modules\Platform\Http\Middleware\SecurityHeaders;
 use Modules\Platform\Http\Middleware\ThrottlePerRoute;
 use Modules\Platform\Services\MissingPages;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -15,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(SecurityHeaders::class);
         $middleware->alias(['throttle' => ThrottlePerRoute::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

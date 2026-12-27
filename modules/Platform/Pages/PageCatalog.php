@@ -11,6 +11,10 @@ class PageCatalog
         'about' => ['title' => 'About'],
         'membership' => ['title' => 'Membership', 'required' => ['disclaimer']],
         'verification-policy' => ['title' => 'How we verify'],
+        'independent-scholars' => ['title' => 'How independent scholars can verify'],
+        'leadership' => ['title' => 'Leadership'],
+        'conflict-of-interest' => ['title' => 'Conflict of interest policy', 'legal' => true],
+        'accessibility' => ['title' => 'Accessibility'],
         'privacy' => ['title' => 'Privacy policy', 'required' => ['contact_email', 'ai_training'], 'legal' => true, 'policy' => true],
         'terms' => ['title' => 'Terms of service', 'required' => ['disclaimer'], 'legal' => true, 'policy' => true],
         'community-guidelines' => ['title' => 'Community guidelines', 'legal' => true],
@@ -37,6 +41,7 @@ class PageCatalog
         'formal_name' => 'Sentence with the formal name, if one is set',
         'disclaimer' => 'What membership does not mean (fixed wording)',
         'ai_training' => 'Our request to AI companies, according to the setting',
+        'min_age' => 'Minimum age to register',
         'evidence_days' => 'Days until documents are deleted',
         'work_email_months' => 'Months until a work e-mail check expires',
     ];
@@ -76,6 +81,7 @@ class PageCatalog
             'ai_training' => settings('seo.allow_ai_training')
                 ? 'Companies that train AI models may collect the pages that search engines may list.'
                 : 'We ask companies that train AI models not to collect any page. This relies on them respecting our request.',
+            'min_age' => (string) settings('policy.min_age'),
             'evidence_days' => (string) settings('verification.evidence_retention_days'),
             'work_email_months' => (string) settings('verification.work_email_valid_months'),
         ];

@@ -3,8 +3,21 @@
 namespace Modules\Platform\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Modules\Shared\Concerns\HasPublicUlid;
 
+/**
+ * @property string $name
+ * @property string $email
+ * @property string $category
+ * @property string $subject
+ * @property string $body
+ * @property string $status
+ * @property int|null $user_id
+ * @property Carbon $created_at
+ * @property Carbon|null $closed_at
+ * @property int|null $closed_by
+ */
 class SupportTicket extends Model
 {
     use HasPublicUlid;
@@ -22,6 +35,6 @@ class SupportTicket extends Model
 
     protected function casts(): array
     {
-        return ['email' => 'encrypted'];
+        return ['email' => 'encrypted', 'closed_at' => 'datetime'];
     }
 }
