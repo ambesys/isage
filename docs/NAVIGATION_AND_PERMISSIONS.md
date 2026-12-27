@@ -86,7 +86,7 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 
 ```
 /admin                       Dashboard (PRD 11.2 metrics, all DB-driven)
-/admin/members               Search, view, suspend/restore, roles, membership actions
+/admin/members               Search, view, suspend/restore, roles, membership actions; tick several members for one action (deletion: Super Administrator only)
 /admin/memberships           Lifecycle, certificates (rebuild, replace), templates, revocations
 /admin/organizations         List, merge duplicates, representatives, claims queue
 /admin/verification          Queue (filter by kind/age/assignee), claim review screen, reason codes

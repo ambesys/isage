@@ -48,12 +48,15 @@ class MembersController
                 'status' => $u->status->value,
                 'verified' => $u->email_verified_at !== null,
                 'joined' => $u->created_at->toDateString(),
+                'is_self' => $u->is($request->user()),
             ]);
 
         return Inertia::render('Admin/Members/Index', [
             'members' => $members,
             'filters' => ['q' => $q, 'status' => $status],
             'statuses' => array_column(AccountStatus::cases(), 'value'),
+            'actions' => BulkMembersController::actionsFor($request->user()),
+            'deletionDays' => (int) settings('privacy.deletion_cooling_off_days'),
         ]);
     }
 

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Admin\Http\Controllers\AuditController;
+use Modules\Admin\Http\Controllers\BulkMembersController;
 use Modules\Admin\Http\Controllers\CollaborationsController;
 use Modules\Admin\Http\Controllers\ContactMessagesController;
 use Modules\Admin\Http\Controllers\DashboardController;
@@ -30,6 +31,7 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
 
     Route::middleware('can:members.view')->group(function () {
         Route::get('/members', [MembersController::class, 'index'])->name('members.index');
+        Route::post('/members/bulk', BulkMembersController::class)->middleware('throttle:20,1')->name('members.bulk');
         Route::get('/members/{user}', [MembersController::class, 'show'])->name('members.show');
         Route::put('/members/{user}/status', [MembersController::class, 'updateStatus'])->name('members.status');
         Route::put('/members/{user}/staff-roles', [MembersController::class, 'updateStaffRoles'])->name('members.staff-roles');
