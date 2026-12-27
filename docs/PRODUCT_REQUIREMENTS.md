@@ -2309,6 +2309,19 @@ Rules for everything in this section:
 - Sponsors may fund a named award, clearly labelled, but have no part in judging.
 - These are awards given by the platform. They are separate from the self-reported awards in a member's profile.
 
+### Recognition lists and metrics-based awards
+
+Added 2026-12-27. Backlog, after launch. Nothing is planned: these rules apply only if the platform ever publishes a recognition list or an award based on metrics.
+
+- **Open data source:** the data comes from a source that anyone can check, and the source is named.
+- **Published methodology:** how the result is worked out is public.
+- **Dates:** the data cutoff date and the date of the next edition are shown.
+- **Score breakdown:** the parts of each score are visible, not only the total.
+- **Wording:** never "official", "world's top" or anything similar.
+- **Free and based on criteria:** no fee to be considered, listed or awarded, and no paid badges.
+
+The rule above still stands: there are no ranked lists of members. Publishing one would need a new decision by the owner first.
+
 ### Chapters
 
 - University and city chapters, each with a public page, local leads, members and events.
