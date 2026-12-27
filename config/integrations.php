@@ -25,6 +25,14 @@ return [
         'max_download_bytes' => 300 * 1024 * 1024,
     ],
 
+    // Names and ISSNs of all journals, one file that Crossref renews every day. Used for suggestions and ISSN checks only.
+    'journal_list' => [
+        'sync_enabled' => (bool) env('JOURNAL_LIST_SYNC_ENABLED', true),
+        'url' => 'https://ftp.crossref.org/titlelist/titleFile.csv',
+        'max_drop_percent' => 5,
+        'max_download_bytes' => 300 * 1024 * 1024,
+    ],
+
     // Looked up one at a time, when a person asks. per_minute is for the whole
     // site and stays below the provider's own limit.
     'crossref' => ['enabled' => (bool) env('CROSSREF_ENABLED', true), 'url' => 'https://api.crossref.org', 'per_minute' => 60],
