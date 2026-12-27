@@ -12,7 +12,7 @@
 <style>
     @page { margin: 0; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: "DejaVu Sans", sans-serif; color: #1a1a1a; font-size: 11pt; }
+    body { margin: 0; font-family: "DejaVu Sans", sans-serif; color: #1a1a1a; background: #f7f4ec; font-size: 11pt; }
     .frame { position: absolute; top: 14mm; left: 14mm; right: 14mm; bottom: 14mm; border: 2.5pt solid {{ $primary }}; padding: 12mm 16mm; }
     .inner { position: absolute; top: 17mm; left: 17mm; right: 17mm; bottom: 17mm; border: 0.75pt solid {{ $accent }}; }
     .content { position: absolute; top: {{ $logo ? '23mm' : '28mm' }}; left: 30mm; right: 30mm; text-align: center; }
@@ -29,7 +29,7 @@
     table.meta td.k { color: #555; }
     .qr { position: absolute; right: 28mm; top: 127mm; width: 36mm; text-align: center; font-size: 7pt; color: #555; }
     .qr img { width: 34mm; height: 34mm; }
-    .disclaimer { position: absolute; left: 28mm; right: 28mm; top: 173mm; font-size: 7.5pt; color: #444; line-height: 1.35; border-top: 0.5pt solid #bbb; padding-top: 2mm; }
+    .disclaimer { position: absolute; left: 28mm; right: 28mm; top: 173mm; font-size: 7.5pt; color: #444; line-height: 1.35; border-top: 0.5pt solid {{ $accent }}; padding-top: 2mm; }
 </style>
 </head>
 <body>

@@ -147,6 +147,13 @@ Each story is its own pull request; story 1 has two. No story ever creates a per
 - **Story 7, safety:** only someone whose profile the author can see may reply. The address disappears when either profile is no longer visible to the other. A block deletes the replies between the two. The author can report a reply; the report keeps a copy. While staff have returned a request, its author cannot accept replies.
 - **Rate limits:** each route now counts on its own (`ThrottlePerRoute`). Before, all unnamed limits of a member shared one count, so following ten pages could stop them from reporting someone.
 
+## Brand colours (owner, 2026-12-26)
+
+- **Palette:** ink navy, deep sage, soft sage, cream and muted gold. Values and uses are in `DESIGN_TOKENS.md`. Primary, secondary and accent can be changed in Admin → Settings & branding.
+- **Gold is never text and not the focus outline**, because its contrast on white is 2.8:1. The outline is navy on light areas and white on the navy bars.
+- **Sites that saved their colours before** keep the old ones until someone enters the new ones in Admin. Certificates change when they are rebuilt (`membership:regenerate-certificates`); IDs and dates stay the same.
+- **E-mails and the 500/503 pages** use fixed copies of the colours, because they cannot read the settings.
+
 ## CI minutes (owner, 2026-12-26)
 
 - **No tests on GitHub.** They took 13 to 21 minutes per run, and they already run locally before each push.

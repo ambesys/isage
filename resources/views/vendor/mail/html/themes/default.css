@@ -28,7 +28,7 @@ blockquote {
 }
 
 a {
-    color: #18181b;
+    color: #18284a;
 }
 
 a img {
@@ -38,7 +38,7 @@ a img {
 /* Typography */
 
 h1 {
-    color: #18181b;
+    color: #18284a;
     font-size: 18px;
     font-weight: bold;
     margin-top: 0;
@@ -80,7 +80,7 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #fafafa;
+    background-color: #f7f4ec;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -103,7 +103,7 @@ img {
 }
 
 .header a {
-    color: #18181b;
+    color: #18284a;
     font-size: 19px;
     font-weight: bold;
     text-decoration: none;
@@ -125,9 +125,9 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #fafafa;
-    border-bottom: 1px solid #fafafa;
-    border-top: 1px solid #fafafa;
+    background-color: #f7f4ec;
+    border-bottom: 1px solid #f7f4ec;
+    border-top: 1px solid #f7f4ec;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -239,20 +239,20 @@ img {
 
 .button-blue,
 .button-primary {
-    background-color: #18181b;
-    border-bottom: 8px solid #18181b;
-    border-left: 18px solid #18181b;
-    border-right: 18px solid #18181b;
-    border-top: 8px solid #18181b;
+    background-color: #18284a;
+    border-bottom: 8px solid #18284a;
+    border-left: 18px solid #18284a;
+    border-right: 18px solid #18284a;
+    border-top: 8px solid #18284a;
 }
 
 .button-green,
 .button-success {
-    background-color: #16a34a;
-    border-bottom: 8px solid #16a34a;
-    border-left: 18px solid #16a34a;
-    border-right: 18px solid #16a34a;
-    border-top: 8px solid #16a34a;
+    background-color: #4f6f5b;
+    border-bottom: 8px solid #4f6f5b;
+    border-left: 18px solid #4f6f5b;
+    border-right: 18px solid #4f6f5b;
+    border-top: 8px solid #4f6f5b;
 }
 
 .button-red,
@@ -267,12 +267,12 @@ img {
 /* Panels */
 
 .panel {
-    border-left: #18181b solid 4px;
+    border-left: #18284a solid 4px;
     margin: 21px 0;
 }
 
 .panel-content {
-    background-color: #fafafa;
+    background-color: #f7f4ec;
     color: #52525b;
     padding: 16px;
 }

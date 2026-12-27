@@ -2,7 +2,7 @@
 @props(['numbered' => false])
 @php($qr = \Modules\Platform\Support\SampleQr::make(url('/verify')))
 <svg {{ $attributes }} viewBox="0 0 480 340" role="img" aria-label="Sample membership certificate showing a name, {{ id_label() }}, certificate ID and QR code" font-family="var(--font-sans)">
-    <rect width="480" height="340" rx="6" fill="var(--color-paper)" stroke="var(--color-line)"/>
+    <rect width="480" height="340" rx="6" fill="var(--color-paper-alt)" stroke="var(--color-line)"/>
     <rect x="14" y="14" width="452" height="312" fill="none" stroke="var(--color-brand)" stroke-width="2.5"/>
     <rect x="20" y="20" width="440" height="300" fill="none" stroke="var(--color-accent)" stroke-width=".75"/>
     <g text-anchor="middle">
@@ -22,7 +22,7 @@
     </g>
     <g transform="translate(346 180) scale({{ round(84 / $qr['size'], 4) }})"><path d="{{ $qr['path'] }}" fill="var(--color-ink)" shape-rendering="crispEdges"/></g>
     <text x="388" y="279" font-size="9" text-anchor="middle" fill="var(--color-ink-muted)">Scan to verify</text>
-    <g transform="translate(44 272)"><rect width="74" height="24" rx="12" fill="var(--color-accent)"/><text x="37" y="16.5" font-size="11" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#fff">SAMPLE</text></g>
+    <g transform="translate(44 272)"><rect width="74" height="24" rx="12" fill="var(--color-accent)"/><text x="37" y="16.5" font-size="11" font-weight="700" letter-spacing="1" text-anchor="middle" fill="var(--color-brand)">SAMPLE</text></g>
     @if ($numbered)
         <g font-size="13" font-weight="700" text-anchor="middle">
             @foreach ([[32, 196], [32, 220], [32, 244], [444, 222]] as $i => [$x, $y])
