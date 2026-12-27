@@ -25,6 +25,7 @@ class LaunchReadiness
         'A backup has been restored as a test.',
         'E-mails pass SPF, DKIM and DMARC.',
         'The server has had its updates and enough disk space of its own.',
+        'The test site can be opened only through Cloudflare Access.',
         'A few real people have tried the site.',
     ];
 
