@@ -18,7 +18,8 @@ beforeEach(function () {
     $this->start = function (): string {
         $url = $this->get('/login/orcid')->assertRedirectContains('https://sandbox.orcid.org/oauth/authorize?')->headers->get('Location');
         parse_str((string) parse_url($url, PHP_URL_QUERY), $query);
-        expect($query['redirect_uri'])->toBe(route('app.orcid.callback'));
+        // ORCID must ask who is signing in, also when somebody is still signed in there.
+        expect($query)->toMatchArray(['redirect_uri' => route('app.orcid.callback'), 'scope' => 'openid', 'prompt' => 'login']);
 
         return $query['state'];
     };
@@ -50,7 +51,8 @@ it('still asks for the two-factor code', function () {
     ($this->comeBack)()->assertRedirect('/two-factor-challenge')->assertSessionHas('login.id', $user->id);
     $this->assertGuest();
     $this->get('/admin')->assertRedirect('/login');
-    $this->get('/two-factor-challenge')->assertOk();
+    $user->forceFill(['name' => 'A <b>Person</b>', 'email' => 'some.person@example.org'])->save();
+    $this->get('/two-factor-challenge')->assertOk()->assertSee('A <b>Person</b>')->assertSee('so•••n@example.org')->assertDontSee('some.person@example.org');
 });
 
 it('never opens an account through an iD that was only typed', function () {
@@ -103,7 +105,7 @@ it('forgets the proven iD after an hour, and creates the account without it if s
 
 it('creates nothing while sign-ups are closed', function () {
     settings()->set(['registration.open' => false]);
-    ($this->comeBack)()->assertRedirect('/login')->assertSessionHas('error', fn (string $e) => str_contains($e, 'sign-ups are closed'));
+    ($this->comeBack)()->assertRedirect('/login')->assertSessionHas('error', fn (string $e) => str_contains($e, 'sign-ups are closed') && str_contains($e, SIGN_IN_ORCID));
     expect(session('orcid.proven'))->toBeNull();
     $this->assertGuest();
 });
@@ -124,4 +126,17 @@ it('is not offered while ORCID is off, or to someone who is signed in', function
     $this->get('/login/orcid')->assertNotFound();
     $this->get('/login')->assertOk()->assertDontSee('ORCID');
     $this->get('/register')->assertOk()->assertDontSee('ORCID');
+});
+
+it('shows the way to a new account, or says that sign-ups are closed', function () {
+    foreach (['/login', '/forgot-password'] as $page) {
+        $this->get($page)->assertSee('href="'.route('register').'"', false)->assertDontSee('closed at the moment');
+    }
+    $this->get('/login')->assertSee('you can create one with it');
+
+    settings()->set(['registration.open' => false]);
+    foreach (['/login', '/forgot-password'] as $page) {
+        $this->get($page)->assertDontSee('href="'.route('register').'"', false)->assertSee('Sign-ups are closed at the moment');
+    }
+    $this->get('/login')->assertDontSee('you can create one with it')->assertSee('must already be connected');
 });

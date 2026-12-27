@@ -240,6 +240,7 @@ All in Admin → Settings & branding, and every change is in the audit log.
 "Sign in with ORCID" and "Start with ORCID" are built and use the ORCID switch in Admin → Settings. Only a proven iD opens an account, two-factor sign-in still follows, and new members still fill in the sign-up form. Rules: `INTEGRATION_SPECIFICATION.md`.
 
 **How iDs are shown (2026-12-27):** a proven iD has ORCID's official icon and its full address; a typed one has the full address and "(unauthenticated)". Still open: ORCID also asks for its separate "unauthenticated" icon there. The owner has to download it from ORCID's brand library, because that means accepting ORCID's terms.
+**Which account (2026-12-27):** ORCID now always asks who is signing in. The two-factor page shows the name and the masked e-mail address of the account, with a way to start again. The sign-in and password pages link to the sign-up form, or say that sign-ups are closed.
 
 ## Launch check
 
