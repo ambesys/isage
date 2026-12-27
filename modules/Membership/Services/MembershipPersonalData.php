@@ -11,7 +11,7 @@ use Modules\Shared\Contracts\PersonalDataContributor;
 
 class MembershipPersonalData implements PersonalDataContributor
 {
-    public function __construct(private readonly ChangeMembershipStatus $status) {}
+    public function __construct(private readonly ChangeMembershipStatus $status, private readonly LatestCertificate $latest) {}
 
     public function key(): string
     {
@@ -47,6 +47,7 @@ class MembershipPersonalData implements PersonalDataContributor
         $membership = Membership::query()->where('user_id', $userId)->first();
 
         return $membership?->certificates()->whereNotNull('pdf_path')->get()
+            ->map(fn (MembershipCertificate $c) => $this->latest->open($c))
             ->mapWithKeys(fn (MembershipCertificate $c) => ["certificates/{$c->public_id}.pdf" => ['private_documents', (string) $c->pdf_path]])
             ->all() ?? [];
     }

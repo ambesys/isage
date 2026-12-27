@@ -21,16 +21,40 @@ use Throwable;
  */
 class CertificateRenderer
 {
-    /** Canonical form: uppercase, no dashes. Works for people, organizations and credentials. */
+    /**
+     * Canonical form: uppercase, no dashes. Works for people, organizations and credentials.
+     * Always the site's own address, also when a page was opened through another one.
+     */
     public static function verifyUrl(string $publicId): string
     {
-        return url('/verify/'.$publicId);
+        return rtrim((string) config('app.url'), '/').'/verify/'.$publicId;
     }
 
     /**
      * @param  array{public_id: string, name: string, category: string, issued_at: CarbonInterface}  $certificate
      */
     public function render(Membership $membership, CertificateTemplate $template, array $certificate): string
+    {
+        return Pdf::loadView('membership::certificate.pdf', $this->printed($membership, $template, $certificate) + [
+            'qr' => 'data:image/svg+xml;base64,'.base64_encode($this->qrSvg(self::verifyUrl($certificate['public_id']))),
+        ])->setPaper('a4', 'landscape')->setOption(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'isFontSubsettingEnabled' => true])->output();
+    }
+
+    /**
+     * Changes when anything on the PDF would look different: text, brand, logo or layout.
+     *
+     * @param  array{public_id: string, name: string, category: string, issued_at: CarbonInterface}  $certificate
+     */
+    public function designHash(Membership $membership, CertificateTemplate $template, array $certificate): string
+    {
+        return hash('sha256', serialize($this->printed($membership, $template, $certificate)).hash_file('sha256', __DIR__.'/../resources/views/certificate/pdf.blade.php'));
+    }
+
+    /**
+     * @param  array{public_id: string, name: string, category: string, issued_at: CarbonInterface}  $certificate
+     * @return array<string, string|null>
+     */
+    private function printed(Membership $membership, CertificateTemplate $template, array $certificate): array
     {
         $memberId = (string) $membership->displayId();
         $verifyUrl = self::verifyUrl($certificate['public_id']);
@@ -45,7 +69,7 @@ class CertificateRenderer
             '{verify_url}' => $verifyUrl,
         ];
 
-        return Pdf::loadView('membership::certificate.pdf', [
+        return [
             'brandName' => (string) brand('name'),
             'primary' => (string) brand('primary_color'),
             'accent' => (string) brand('accent_color'),
@@ -61,8 +85,7 @@ class CertificateRenderer
             'body' => strtr($template->body_text, $replace),
             'disclaimer' => strtr($template->disclaimer_text, $replace),
             'verifyUrl' => $verifyUrl,
-            'qr' => 'data:image/svg+xml;base64,'.base64_encode($this->qrSvg($verifyUrl)),
-        ])->setPaper('a4', 'landscape')->setOption(['isRemoteEnabled' => false, 'isPhpEnabled' => false, 'isFontSubsettingEnabled' => true])->output();
+        ];
     }
 
     public function qrSvg(string $data): string

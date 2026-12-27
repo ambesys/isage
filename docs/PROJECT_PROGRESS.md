@@ -156,7 +156,7 @@ Built in this order. The numbers are those of the list the owner approved.
 
 | Order | Story | What it covers | Status |
 |---|---|---|---|
-| – | Membership page | "Update my certificate" only when needed; "Replace with a new ID" as a link | In review |
+| – | Membership page | Certificates are always the latest when opened; "Replace with a new ID" as a link | In review |
 | 1st | 1 Privacy clean-up | Delete old IP addresses and consent hashes on time; the privacy page matches the code | Next |
 | 2nd | 2 Safe uploads | Scan uploads for viruses and unsafe PDFs | |
 | 3rd | 3 Admin controls | ORCID, Turnstile and directory switches, announcement banner, formal name, secrets status | |
@@ -265,7 +265,6 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 
 ### Backlog
 
-- Admin: regenerate-all certificates button (rate-limited, audited). Acceptance: rebuilt PDFs keep the same certificate ID and issue date, so existing QR codes keep working. The command `membership:regenerate-certificates` now meets this; only the button is missing.
 - Independent scholars as a main audience: help page "How independent scholars can verify" (PRD, "Backlog: independent scholars").
 - Phase 7: small research and conference grants and named prizes, partner benefits, guides and online talks (PRD, Phase 6–7 additions). No journal of our own.
 - Models to study before designing the levels: IEEE (member, senior member and fellow, with published requirements), Sigma Xi (nomination and chapters), Advance HE (teaching recognition).

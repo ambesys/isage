@@ -16,7 +16,7 @@ const form = useForm({
 const regen = useForm({});
 const limitReached = computed(() => props.membership?.regenerations_left === 0);
 const save = () => form.put(`/app/membership/${m.value.ulid}`, { preserveScroll: true });
-const rebuild = () => regen.post(`/app/membership/${m.value.ulid}/rebuild`, { preserveScroll: true });
+const prepare = () => regen.post(`/app/membership/${m.value.ulid}/prepare`, { preserveScroll: true });
 const replace = () => {
     if (confirm('Replace this certificate with a new ID?\n\nThe link and QR code on every copy of the old certificate will show "replaced". You cannot undo this. You will need to download and share the new certificate.')) regen.post(`/app/membership/${m.value.ulid}/replace`, { preserveScroll: true });
 };
@@ -52,24 +52,24 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
                 </p>
                 <template v-if="m.certificate">
                     <p class="text-sm text-ink-muted">Certificate ID <span class="font-mono">{{ m.certificate.public_id }}</span>, issued {{ m.certificate.issued_at }} to <strong>{{ m.certificate.name }}</strong>.</p>
+                    <p class="text-sm text-ink-muted">Downloads and share links always give the latest version, with your current name.</p>
                     <div class="flex flex-wrap gap-2">
-                        <a v-if="m.certificate.ready" :href="`/app/membership/certificates/${m.certificate.ulid}/download`" class="btn-primary">Download PDF</a>
-                        <span v-else class="text-sm text-ink-muted">The PDF is being generated. Refresh in a minute.</span>
-                        <button v-if="manage && m.certificate.ready" type="button" class="btn-secondary" @click="share">Create 7-day share link</button>
+                        <a :href="`/app/membership/certificates/${m.certificate.ulid}/download`" class="btn-primary">Download PDF</a>
+                        <button v-if="manage" type="button" class="btn-secondary" @click="share">Create 7-day share link</button>
                     </div>
                     <p v-if="shareUrl" class="break-all rounded-md bg-paper-alt p-3 font-mono text-xs">{{ shareUrl }}</p>
                 </template>
                 <p v-else-if="m.status === 'active' && !m.needs_printable_name" class="text-sm text-ink-muted">Your certificate is being prepared.</p>
-                <div v-if="manage && m.can_update_certificate" class="space-y-2 border-t border-line pt-3">
-                    <p class="text-sm">{{ m.certificate ? 'Your name or the certificate design has changed since this certificate was made. Its ID, issue date and QR code will stay the same.' : 'Is it taking longer than a few minutes?' }}</p>
-                    <button type="button" class="btn-secondary" :disabled="regen.processing || limitReached" @click="rebuild">{{ m.certificate ? 'Update my certificate' : 'Prepare it again' }}</button>
+                <div v-if="manage && m.status === 'active' && !m.certificate && !m.needs_printable_name" class="space-y-2 border-t border-line pt-3">
+                    <p class="text-sm">Is it taking longer than a few minutes?</p>
+                    <button type="button" class="btn-secondary" :disabled="regen.processing || limitReached" @click="prepare">Prepare it again</button>
                 </div>
                 <div v-if="manage && m.status === 'active' && m.certificate" class="border-t border-line pt-3 text-sm text-ink-muted">
                     <p>Shared a copy you want to cancel?
                         <button type="button" class="text-brand underline disabled:cursor-not-allowed disabled:text-ink-subtle disabled:no-underline" :disabled="regen.processing || limitReached" @click="replace">Replace with a new ID</button>
                     </p>
                 </div>
-                <p v-if="manage && m.status === 'active' && limitReached && (m.certificate || m.can_update_certificate)" class="text-xs text-ink-subtle">You have used all your certificate updates and replacements for this 30-day period.</p>
+                <p v-if="manage && m.status === 'active' && limitReached && !m.needs_printable_name" class="text-xs text-ink-subtle">You have used all your certificate replacements for this 30-day period.</p>
                 <p v-if="regen.errors.certificate" role="alert" class="text-sm text-bad">{{ regen.errors.certificate }}</p>
             </section>
 
@@ -81,7 +81,7 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
                         <p class="-mt-3 text-sm text-ink-muted">Off by default. When off, people who look up your {{ idLabel }} only see that the membership is valid. People who scan the QR code or enter the ID of your certificate always see the name printed on it.</p>
                     </template>
                     <Field v-model="form.certificate_name_latin" label="Name on certificate in Latin letters (optional)" :maxlength="200" :error="form.errors.certificate_name_latin || form.errors.certificate"
-                        help="Only needed if the name uses a script such as Arabic, Devanagari, Chinese or Japanese. Changing it rebuilds your certificate." />
+                        help="Only needed if the name uses a script such as Arabic, Devanagari, Chinese or Japanese. Your certificate shows it the next time it is opened." />
                     <button class="btn-primary" :disabled="form.processing">Save</button>
                 </form>
             </section>

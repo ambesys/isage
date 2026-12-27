@@ -26,6 +26,7 @@ use Modules\Shared\Support\PublicId;
  * @property string|null $revoke_reason
  * @property string|null $pdf_path
  * @property string|null $pdf_sha256
+ * @property string|null $design_hash what the PDF looks like; see CertificateRenderer::designHash()
  * @property Carbon|null $generated_at
  * @property string $name_on_certificate
  * @property string $category_on_certificate
@@ -39,7 +40,7 @@ class MembershipCertificate extends Model
 
     protected $fillable = [
         'public_id', 'membership_id', 'certificate_template_id', 'template_version', 'revision', 'issued_at', 'status', 'revoked_at', 'revoke_reason',
-        'pdf_path', 'pdf_sha256', 'generated_at', 'name_on_certificate', 'category_on_certificate', 'roles_snapshot',
+        'pdf_path', 'pdf_sha256', 'design_hash', 'generated_at', 'name_on_certificate', 'category_on_certificate', 'roles_snapshot',
     ];
 
     protected function casts(): array
@@ -52,6 +53,12 @@ class MembershipCertificate extends Model
             'status' => CertificateStatus::class,
             'roles_snapshot' => 'array',
         ];
+    }
+
+    /** @return array{public_id: string, name: string, category: string, issued_at: Carbon} */
+    public function printed(string $name): array
+    {
+        return ['public_id' => $this->public_id, 'name' => $name, 'category' => $this->category_on_certificate, 'issued_at' => $this->issued_at];
     }
 
     public function displayId(): string

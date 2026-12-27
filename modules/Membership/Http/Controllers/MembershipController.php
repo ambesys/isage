@@ -17,6 +17,7 @@ use Modules\Membership\Jobs\GenerateCertificate;
 use Modules\Membership\Models\Membership;
 use Modules\Membership\Models\MembershipCertificate;
 use Modules\Membership\Services\CertificateName;
+use Modules\Membership\Services\LatestCertificate;
 use Modules\Membership\Services\MembershipPresenter;
 use Modules\Organizations\Enums\OrgRole;
 use Modules\Organizations\Models\Organization;
@@ -70,9 +71,6 @@ class MembershipController
         }
 
         $latinChanged = trim((string) $data['certificate_name_latin']) !== trim((string) $membership->certificate_name_latin);
-        if ($latinChanged && $membership->currentCertificate()->exists()) {
-            $this->consumeRegeneration($membership);
-        }
 
         $membership->forceFill([
             'public_name_on_verify' => (bool) $data['public_name_on_verify'],
@@ -83,19 +81,20 @@ class MembershipController
             'public_name_on_verify' => $membership->public_name_on_verify, 'certificate_name_changed' => $latinChanged,
         ]);
 
-        if ($latinChanged && $membership->status === MembershipStatus::Active) {
+        // The first certificate may have waited for this name. An existing one updates when it is opened.
+        if ($latinChanged && $membership->status === MembershipStatus::Active && ! $membership->currentCertificate()->exists()) {
             GenerateCertificate::dispatch($membership->id, 'name_change', $request->user()->id);
         }
 
-        return back()->with('success', 'Membership settings saved.'.($latinChanged ? ' Your certificate is being rebuilt with the new name.' : ''));
+        return back()->with('success', 'Membership settings saved.'.($latinChanged ? ' Your certificate will show the new name when you download it.' : ''));
     }
 
-    /** New PDF, same certificate ID and issue date. */
-    public function rebuild(Request $request, Membership $membership): RedirectResponse
+    /** Asks again for a first certificate that never arrived. */
+    public function prepare(Request $request, Membership $membership): RedirectResponse
     {
         $this->queueCertificate($request, $membership, replace: false);
 
-        return back()->with('success', 'Your certificate is being updated. Its ID, issue date and QR code stay the same.');
+        return back()->with('success', 'Your certificate is being prepared.');
     }
 
     /** New certificate ID; every copy of the old one shows "replaced". */
@@ -111,18 +110,20 @@ class MembershipController
         $this->authorizeManage($request->user(), $membership);
         abort_unless($membership->status === MembershipStatus::Active, 404);
 
-        if (! $replace && ! MembershipPresenter::canUpdate($membership)) {
-            throw ValidationException::withMessages(['certificate' => 'Your certificate is already up to date.']);
+        if ($replace !== $membership->currentCertificate()->exists()) {
+            throw ValidationException::withMessages(['certificate' => $replace ? 'There is no certificate to replace yet.' : 'You already have a certificate.']);
         }
 
         $this->consumeRegeneration($membership);
         GenerateCertificate::dispatch($membership->id, 'member_request', $request->user()->id, $replace);
     }
 
-    public function download(Request $request, MembershipCertificate $certificate): StreamedResponse
+    public function download(Request $request, MembershipCertificate $certificate, LatestCertificate $latest): StreamedResponse
     {
         $this->authorizeView($request->user(), $certificate->membership);
-        abort_unless($certificate->status === CertificateStatus::Valid && $certificate->pdf_path, 404);
+        abort_unless($certificate->status === CertificateStatus::Valid, 404);
+        $certificate = $latest->open($certificate);
+        abort_unless($certificate->pdf_path !== null, 404);
 
         return Storage::disk('private_documents')->download($certificate->pdf_path, MembershipPresenter::downloadName($certificate), [
             'Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store',

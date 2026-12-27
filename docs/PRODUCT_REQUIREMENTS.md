@@ -579,7 +579,7 @@ Support configurable templates.
 
 Two actions (2026-12-24, wording changed 2026-12-26):
 
-- **Rebuild:** new PDF with the current name and design. The certificate ID, issue date and printed category stay, so existing QR codes keep working. Members see it as "Update my certificate", and only when the name or the design has changed, or the PDF is missing.
+- **Always the latest:** downloading a certificate or opening its share link gives the current name, design, logo and colours. If any of them changed, a new PDF is made first. The certificate ID, issue date and printed category stay, so existing QR codes keep working. There is no button for it.
 - **Replace:** new certificate with a new ID, for cancelling copies already shared. Members see it as a small link, "Replace with a new ID". It asks first, and explains that old copies will show "replaced". The old ID then shows "replaced" only, without a link to the new one.
 
 ## 4.5 Certificate verification
@@ -1508,7 +1508,7 @@ Added 2026-12-24.
 
 **Done:** favicon and social share image uploads, footer text and social links in Admin → Settings & branding.
 
-**Backlog:** a "regenerate all certificates" button (see `PROJECT_PROGRESS.md`). Until then, use `php artisan membership:regenerate-certificates`.
+**Not needed any more (2026-12-26):** a "regenerate all certificates" button. Certificates update when they are opened. `php artisan membership:regenerate-certificates` still updates all of them at once.
 
 **Before launch (not yet built):**
 

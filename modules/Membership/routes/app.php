@@ -11,7 +11,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::middleware('account.active')->group(function () {
         Route::put('/membership/{membership}', [MembershipController::class, 'update'])->middleware('throttle:20,60')->name('membership.update');
-        Route::post('/membership/{membership}/rebuild', [MembershipController::class, 'rebuild'])->middleware('throttle:10,60')->name('membership.rebuild');
+        Route::post('/membership/{membership}/prepare', [MembershipController::class, 'prepare'])->middleware('throttle:10,60')->name('membership.prepare');
         Route::post('/membership/{membership}/replace', [MembershipController::class, 'replace'])->middleware('throttle:10,60')->name('membership.replace');
         Route::post('/membership/certificates/{certificate}/share', [MembershipController::class, 'share'])->middleware('throttle:10,60')->name('membership.certificates.share');
     });
