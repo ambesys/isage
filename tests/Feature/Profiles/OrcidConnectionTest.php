@@ -69,6 +69,7 @@ it('is on only when everything it needs is there', function (array $changes, boo
 
 it('proves an iD, replaces the typed one and keeps nothing else from ORCID', function () {
     ($this->type)($this->user, OTHER_ORCID);
+    ($this->public)($this->user)->assertSee('https://orcid.org/'.OTHER_ORCID)->assertSee('(unauthenticated)')->assertDontSee('ORCID-iD_icon-vector.svg');
     [$users, $profiles] = [User::query()->count(), IndividualProfile::query()->count()];
     ($this->connect)($this->user)->assertRedirect('/app/profile/links')->assertSessionHas('success');
 
@@ -79,7 +80,7 @@ it('proves an iD, replaces the typed one and keeps nothing else from ORCID', fun
         ->and(app(ClaimBadges::class)->summary($this->user->id))->toBe('Identity linked');
     Http::assertSent(fn (ClientRequest $r) => $r['code'] === 'abc' && $r['client_secret'] === 'test-secret' && $r['redirect_uri'] === route('app.orcid.callback'));
 
-    ($this->public)($this->user)->assertSee('ORCID iD authenticated · '.now()->format('M Y'))->assertSee('(Authenticated)');
+    ($this->public)($this->user)->assertSee('ORCID iD authenticated · '.now()->format('M Y'))->assertSee('images/orcid/ORCID-iD_icon-vector.svg')->assertSee('https://orcid.org/')->assertDontSee('(unauthenticated)');
     ($this->connect)($this->user); // again changes nothing
     expect(VerificationClaim::query()->count())->toBe(1);
 });
@@ -134,7 +135,7 @@ it('hides the same iD on other profiles until the proof ends', function () {
     $this->actingAs($this->user)->delete('/app/orcid', ['keep' => true])->assertSessionHas('success');
     expect(($this->linkOf)($this->user)->status)->toBe('self_reported')->and(($this->linkOf)($before)->status)->toBe('self_reported')->and(($this->linkOf)($after)->status)->toBe('self_reported')
         ->and(VerificationClaim::query()->sole()->status->value)->toBe('withdrawn');
-    ($this->public)($this->user)->assertSee('(Self-reported)')->assertDontSee('ORCID iD authenticated');
+    ($this->public)($this->user)->assertSee('(unauthenticated)')->assertDontSee('ORCID iD authenticated');
 });
 
 it('ends the proof whichever way the iD goes', function (Closure $end) {

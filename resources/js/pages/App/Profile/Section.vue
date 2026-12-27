@@ -44,7 +44,7 @@ const inputType = (t) => ({ month: 'month', year: 'number', url: 'url' })[t] ?? 
             <li v-for="item in items" :key="item.ulid" class="flex items-start justify-between gap-4 p-4">
                 <div class="min-w-0">
                     <p class="font-semibold">{{ item.summary.title }}</p>
-                    <p v-if="item.summary.subtitle" class="break-words text-sm text-ink-muted">{{ item.summary.subtitle }}</p>
+                    <p v-if="item.summary.subtitle" class="break-words text-sm text-ink-muted"><img v-if="item.summary.orcid?.authenticated" src="/images/orcid/ORCID-iD_icon-vector.svg" alt="ORCID iD" width="24" height="24" class="mr-1.5 inline-block size-6 align-middle">{{ item.summary.subtitle }}</p>
                     <p v-if="item.summary.meta" class="text-xs text-ink-subtle">{{ item.summary.meta }}</p>
                 </div>
                 <div class="flex shrink-0 gap-3 text-sm">
