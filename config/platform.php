@@ -112,6 +112,7 @@ return [
 
         // Services that need keys in .env. "needs" must be filled before staff can switch one on.
         'features.turnstile' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Cloudflare Turnstile check on forms', 'needs' => ['services.turnstile.site_key', 'services.turnstile.secret']],
+        'features.google' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'People can sign in and sign up with Google', 'needs' => ['integrations.google.client_id', 'integrations.google.client_secret']],
         'features.orcid' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Members can connect their ORCID iD, and sign in with it', 'needs' => ['integrations.orcid.client_id', 'integrations.orcid.client_secret', 'integrations.orcid.terms_reviewed_on']],
 
         // Lists of people, organizations and content. The key is the first part of the address.
@@ -149,6 +150,7 @@ return [
         'E-mail sending' => ['mail.mailers.smtp.username', 'mail.mailers.smtp.password'],
         'Invitation sending' => ['mail.mailers.invitations.username', 'mail.mailers.invitations.password'],
         'Cloudflare Turnstile keys' => ['services.turnstile.site_key', 'services.turnstile.secret'],
+        'Google sign-in keys' => ['integrations.google.client_id', 'integrations.google.client_secret'],
         'ORCID keys' => ['integrations.orcid.client_id', 'integrations.orcid.client_secret'],
         'OpenAlex key' => ['integrations.openalex.key'],
     ],

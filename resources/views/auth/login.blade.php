@@ -9,6 +9,12 @@
         <button type="submit" class="btn-primary w-full py-2.5">Sign in</button>
         <p class="text-center text-sm"><a href="{{ route('password.request') }}" class="text-brand underline">Forgot your password?</a></p>
     </form>
+    @if ($google)
+        <div class="mt-6 border-t border-line pt-6">
+            <x-auth.google-button text="Sign in with Google" />
+            <p class="mt-2 text-sm text-ink-muted">Google asks which account to use.@unless (settings('registration.open')) You need an account here already, because new sign-ups are closed at the moment.@endunless</p>
+        </div>
+    @endif
     @if ($orcid)
         <div class="mt-6 border-t border-line pt-6">
             <a href="{{ route('login.orcid') }}" rel="nofollow" class="btn-secondary w-full py-2.5">Sign in with ORCID</a>

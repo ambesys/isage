@@ -11,6 +11,7 @@ use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
 use Laravel\Fortify\Events\TwoFactorAuthenticationDisabled;
 use Modules\Identity\Events\DataRequestUpdated;
 use Modules\Identity\Events\PasswordChanged;
+use Modules\Identity\Events\SignInAccountChanged;
 use Modules\Identity\Models\User;
 use Modules\Notifications\Notifications\PlatformNotice;
 
@@ -78,6 +79,14 @@ class SendAccountNotifications
         if ($event->user instanceof User) {
             $this->securityAlert($event->user, 'Two-factor authentication turned off', 'Two-factor authentication was removed from your account.');
         }
+    }
+
+    public function signInAccountChanged(SignInAccountChanged $event): void
+    {
+        $company = ucfirst($event->provider);
+        $event->connected
+            ? $this->securityAlert($event->user, "{$company} sign-in was connected", "Your account can now be opened with a {$company} account.")
+            : $this->securityAlert($event->user, "{$company} sign-in was disconnected", "Your account can no longer be opened with {$company}.");
     }
 
     public function dataRequest(DataRequestUpdated $event): void

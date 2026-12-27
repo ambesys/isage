@@ -80,6 +80,7 @@ linked_identifiers                 -- Phase 3 (PRD 6.5). Replaces profile_links;
   -- The UNIQUE exclusive_key gives each ORCID, ROR, ISSN and LEI one owner (print and online ISSN share the key).
   -- ROR values are stored as full URLs (https://ror.org/…).
 
+sign_in_accounts                   -- user_id FK, provider (google), subject; UQ(provider, subject), UQ(provider, user_id). Only the account number is kept
 user_consents                      -- append-only
   id PK · user_id FK→users · consent_type varchar(48)   -- terms, privacy, marketing_email, orcid_import, indexing
   document_version varchar(32) · granted tinyint · ip_hash ? · user_agent_hash · created_at

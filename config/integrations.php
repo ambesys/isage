@@ -39,6 +39,12 @@ return [
     'datacite' => ['enabled' => (bool) env('DATACITE_ENABLED', true), 'url' => 'https://api.datacite.org', 'per_minute' => 60],
     // Free per day: about 1,000 searches without a key and 10,000 with a free one (checked 2026-12-25).
     'openalex' => ['enabled' => (bool) env('OPENALEX_ENABLED', true), 'url' => 'https://api.openalex.org', 'per_minute' => 60, 'per_day' => (int) env('OPENALEX_PER_DAY', 900), 'key' => env('OPENALEX_API_KEY')],
+    // Sign-in with Google. The switch is in Admin → Settings.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+    ],
+
     // Members prove their ORCID iD by signing in at ORCID. Off until the platform has
     // ORCID membership (D8). The switch is in Admin → Settings: docs/INTEGRATION_SPECIFICATION.md.
     'orcid' => [

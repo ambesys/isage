@@ -149,6 +149,12 @@ A match proves that the ISSN exists. It says nothing about who owns the journal 
 - **Geoapify:** address autocomplete for organizations. Recheck the storage and attribution terms first.
 - **IPinfo Lite:** flagging data-centre and VPN sign-ups. Build only if abuse appears.
 
+### Google sign-in
+- **OpenID Connect**, scopes `openid email profile` only, with state, nonce, PKCE and `prompt=select_account`. No access token is kept.
+- **Address to register at Google:** `{APP_URL}/login/google/callback`, one for each site. Use separate keys for staging and the public site.
+- **Keys:** `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`, then the switch in Admin → Settings.
+- **Before launch:** at Google, set the app name, logo, home page, privacy page and terms page, and publish the app. Until then only listed test users can sign in.
+
 ### Google Scholar
 - **Never scraped.** Members add a profile URL (`linked_identifiers.type = google_scholar`), shown as a link only.
 

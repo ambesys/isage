@@ -408,7 +408,7 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 - ORCID trusted affiliations, after ORCID membership (D8).
 - Address autocomplete for organizations (Geoapify; recheck its terms first).
 - Data-centre and VPN sign-up flagging with IPinfo Lite. Build only if abuse appears.
-- Google and LinkedIn sign-in.
+- LinkedIn sign-in.
 - Co-author network graph, opened on request.
 - Brochures.
 - Brand name on the 500 and 503 pages without using the database, for example from a small cached file updated whenever branding is saved.

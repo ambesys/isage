@@ -4,6 +4,18 @@
     Free membership. We only ask for the essentials now. You can complete your academic profile after verifying your e-mail.
 @endsection
 @section('form')
+    @if ($provenGoogle)
+        <div class="mb-8 rounded-md border border-line bg-paper-alt p-4 text-sm">
+            <p class="font-semibold">Google confirmed your address: {{ $provenGoogle->email }}</p>
+            <p class="mt-1">Check your details, choose your roles and set a password. After that you can sign in with Google or with your password.</p>
+            <p class="mt-1">Already a member with another address? <a href="{{ route('login') }}" class="text-brand underline">Sign in</a>, then connect Google under Settings → Security.</p>
+        </div>
+    @elseif ($google)
+        <div class="mb-8 border-b border-line pb-6">
+            <x-auth.google-button text="Sign up with Google" />
+            <p class="mt-2 text-sm text-ink-muted">Optional. It fills in your name and address, and you do not have to confirm a Gmail address again.</p>
+        </div>
+    @endif
     @if ($provenOrcid)
         <div class="mb-8 rounded-md border border-line bg-paper-alt p-4 text-sm">
             <p class="font-semibold">Your ORCID iD is confirmed: <span class="font-mono">{{ $provenOrcid }}</span></p>
@@ -22,8 +34,8 @@
         <fieldset class="space-y-5">
             <legend class="font-serif text-xl font-semibold">1. About you</legend>
             <div class="grid gap-5 sm:grid-cols-2">
-                <x-form.field name="given_name" label="Given name(s)" required autocomplete="given-name" />
-                <x-form.field name="family_name" label="Family name" autocomplete="family-name" help="Leave empty if you use a single name." />
+                <x-form.field name="given_name" label="Given name(s)" :value="$provenGoogle?->givenName" required autocomplete="given-name" />
+                <x-form.field name="family_name" label="Family name" :value="$provenGoogle?->familyName" autocomplete="family-name" help="Leave empty if you use a single name." />
             </div>
             <div class="space-y-1">
                 <label for="f-country_code" class="block text-sm font-medium">Country<span class="text-bad" aria-hidden="true"> *</span></label>
@@ -68,7 +80,7 @@
 
         <fieldset class="space-y-5">
             <legend class="font-serif text-xl font-semibold">3. Your account</legend>
-            <x-form.field name="email" label="E-mail" type="email" required autocomplete="email" help="Used to sign in. It is never shown on your public profile." />
+            <x-form.field name="email" label="E-mail" type="email" :value="$provenGoogle?->email" required autocomplete="email" help="Used to sign in. It is never shown on your public profile." />
             <div class="grid gap-5 sm:grid-cols-2">
                 <x-form.field name="password" label="Password" type="password" required autocomplete="new-password" help="At least 10 characters, with letters and numbers." />
                 <x-form.field name="password_confirmation" label="Confirm password" type="password" required autocomplete="new-password" />
