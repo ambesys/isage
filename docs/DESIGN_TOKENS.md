@@ -45,7 +45,7 @@ Brand colours are validated on save: they must be `#RRGGBB`. The primary and sec
 - **Two columns:** `<x-layout.columns>` gives a main column (2/3) and a sidebar (1/3) with useful content: contents, key facts, a next step. One column on phones.
 - **Content pages** build "On this page" from their own `<h2>` headings. Add a `facts` section for "Key facts".
 - **Top bar:** sticky and the same everywhere. Public pages use `<x-layout.header>` (no JavaScript needed); member and admin pages use `TopBar.vue`. Change both together.
-- **Phones:** the member area has a bottom tab bar. Settings are in the "Me" menu. Admin keeps its side menu.
+- **Phones:** public pages (`<x-layout.tab-bar>`) and the member area (`TopBar.vue`) have a bottom tab bar. Visitors get Home, Search, Verify, Membership and Sign in. Settings are in the "Me" menu. Admin keeps its side menu.
 
 ## Components (utilities)
 

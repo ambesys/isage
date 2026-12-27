@@ -59,6 +59,7 @@
         background-color: var(--color-paper);
         color: var(--color-ink);
         scroll-padding-top: 5rem; /* the top bar is sticky */
+        scroll-padding-bottom: 5rem; /* phones have a bar at the bottom */
         -webkit-font-smoothing: antialiased;
     }
 
