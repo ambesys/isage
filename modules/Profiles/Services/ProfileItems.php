@@ -220,8 +220,13 @@ class ProfileItems
             'memberships' => ['title' => $v('body_name'), 'subtitle' => $v('membership_role'), 'meta' => $v('since_year') ? 'Since '.$v('since_year') : null],
             'links' => [
                 'title' => $v('label') ?: (IdentifierTypes::person()->labels()[$v('type')] ?? $v('type')),
+                // Shown by the component <x-orcid-id>, following ORCID's own display rules.
+                'orcid' => $v('type') === 'orcid' ? ['value' => $v('value'), 'authenticated' => $v('status') === 'verified'] : null,
                 'subtitle' => $v('type') === 'orcid' ? IdentifierTypes::person()->url('orcid', $v('value')) : null,
-                'meta' => $v('status') === 'verified' ? 'Authenticated' : 'Self-reported', 'url' => IdentifierTypes::person()->url($v('type'), $v('value')),
+                'meta' => match (true) {
+                    $v('type') === 'orcid' => $v('status') === 'verified' ? 'Authenticated' : 'Unauthenticated: typed, not proven by signing in at ORCID',
+                    default => $v('status') === 'verified' ? 'Authenticated' : 'Self-reported',
+                }, 'url' => IdentifierTypes::person()->url($v('type'), $v('value')),
             ],
             'contact' => ['title' => $v('value'), 'subtitle' => ['email' => 'E-mail', 'phone' => 'Phone', 'office' => 'Office'][$v('type')] ?? $v('type'), 'meta' => null],
             default => ['title' => '', 'subtitle' => null, 'meta' => null],

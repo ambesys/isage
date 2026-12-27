@@ -46,3 +46,22 @@ test('an independent researcher needs no institution for a complete profile', fu
     $user->academicRoles()->attach(AcademicRole::query()->where('code', 'independent_researcher')->value('id'), ['is_primary' => true]);
     expect($step())->toBeTrue();
 });
+
+test('the page about getting involved promises nothing and leads to the right contact topic', function () {
+    $html = $this->get('/get-involved')->assertOk()->assertSee('We do not run a volunteer programme yet')->assertDontSee('{brand}')->getContent();
+    expect($this->get('/')->getContent())->toContain('href="'.url('get-involved').'"');
+
+    // Every link on the page leads somewhere.
+    preg_match_all('#<article.*?</article>#s', $html, $article);
+    preg_match_all('#href="([^"\#]+)"#', $article[0][0], $links);
+    expect(count($links[1]))->toBeGreaterThan(5);
+    foreach (array_unique($links[1]) as $link) {
+        $this->get(html_entity_decode($link))->assertOk();
+    }
+
+    expect($this->get('/contact?topic=help')->getContent())->toMatch('/<option value="help"\s+selected/');
+    foreach (['/contact?topic=nonsense', '/contact?topic[]=help'] as $odd) {
+        expect($this->get($odd)->assertOk()->getContent())->not->toContain(' selected');
+    }
+    $this->post('/contact', ['name' => 'V', 'email' => 'v@example.org', 'category' => 'help', 'subject' => 'Talks', 'body' => 'I could give a short online talk.'])->assertSessionHasNoErrors();
+});

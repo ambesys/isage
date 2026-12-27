@@ -214,6 +214,12 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **About page:** no longer says that the network is not part of any commercial group. The owner still has to decide the legal entity.
 - **Independent researchers** no longer lose points in the completeness score for having no institution.
 
+## Get involved page (2026-12-27)
+
+- `/get-involved` lists only what people can do today and is editable in Admin → Pages. It says plainly that there is no volunteer programme yet, and that helping gives no badge, level or faster check.
+- The contact form has a new topic, "Suggestion or offer to help". `/contact?topic=…` selects a topic; unknown values are ignored.
+- When reviewing volunteers, groups or events open, add them to the page in Admin.
+
 ## Statistics (launch hardening story 6)
 
 - **Admin → Statistics** (`reports.view`): new accounts by week, ten totals with the change over 30 days, and how many newer members came back. Test accounts are left out.
@@ -233,6 +239,7 @@ All in Admin → Settings & branding, and every change is in the audit log.
 
 "Sign in with ORCID" and "Start with ORCID" are built and use the ORCID switch in Admin → Settings. Only a proven iD opens an account, two-factor sign-in still follows, and new members still fill in the sign-up form. Rules: `INTEGRATION_SPECIFICATION.md`.
 
+**How iDs are shown (2026-12-27):** a proven iD has ORCID's official icon and its full address; a typed one has the full address and "(unauthenticated)". Still open: ORCID also asks for its separate "unauthenticated" icon there. The owner has to download it from ORCID's brand library, because that means accepting ORCID's terms.
 **Which account (2026-12-27):** ORCID now always asks who is signing in. The two-factor page shows the name and the masked e-mail address of the account, with a way to start again. The sign-in and password pages link to the sign-up form, or say that sign-ups are closed.
 
 ## Launch check
