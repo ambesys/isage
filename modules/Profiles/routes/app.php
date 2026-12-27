@@ -6,12 +6,14 @@ use Modules\Profiles\Http\Controllers\OrcidController;
 use Modules\Profiles\Http\Controllers\ProfileController;
 use Modules\Profiles\Http\Controllers\ProfileItemController;
 
+// Also the way back for people who are not signed in (OrcidController::signIn). One address, because each one must be registered at ORCID.
+Route::get('/orcid/callback', [OrcidController::class, 'callback'])->middleware('throttle:10,1')->name('orcid.callback');
+
 Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
 
     Route::prefix('/orcid')->name('orcid.')->group(function () {
         Route::post('/connect', [OrcidController::class, 'start'])->middleware('throttle:10,1')->name('connect');
-        Route::get('/callback', [OrcidController::class, 'callback'])->middleware('throttle:10,1')->name('callback');
         Route::delete('/', [OrcidController::class, 'destroy'])->name('disconnect');
     });
 

@@ -48,7 +48,7 @@ Upload the certificate, or a letter from the body that issued it.
 
 ## ORCID
 
-You can show your ORCID iD on your profile now, marked as self-reported. Proving it by signing in to ORCID is planned. Even then, an ORCID iD alone will not confirm that you wrote a publication.
+You can show your ORCID iD on your profile, marked as self-reported. Where connecting ORCID is switched on, you can prove it by signing in to ORCID. An ORCID iD alone does not confirm that you wrote a publication.
 
 ## What a badge does not say
 

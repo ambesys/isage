@@ -229,6 +229,10 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **Limits:** reset links, reset attempts and sign-ins are limited per visitor as well as per account (numbers in `SECURITY_PLAN.md`).
 - **Uploaded images:** the web server tells the browser never to run anything inside them. This is in `deploy/nginx/nginx.conf`, which a normal deploy does not install.
 
+## ORCID sign-in (owner, 2026-12-27)
+
+"Sign in with ORCID" and "Start with ORCID" are built and use the ORCID switch in Admin → Settings. Only a proven iD opens an account, two-factor sign-in still follows, and new members still fill in the sign-up form. Rules: `INTEGRATION_SPECIFICATION.md`.
+
 ## Launch check
 
 - **Admin → Dashboard → Before launch**, and `php artisan launch:check` on the server: what is ready and what is missing, as far as the application can see it. Below it is a list that only the owner can confirm. The panel disappears once search engines may show the site.

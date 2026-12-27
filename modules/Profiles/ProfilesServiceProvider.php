@@ -6,6 +6,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Modules\Identity\Events\IndividualRegistered;
 use Modules\Organizations\Events\OrganizationsMerged;
+use Modules\Profiles\Actions\OrcidSignIn;
 use Modules\Profiles\Console\PurgeProfileViews;
 use Modules\Profiles\Contracts\BlockChecker;
 use Modules\Profiles\Contracts\ClaimBadges;
@@ -47,6 +48,7 @@ class ProfilesServiceProvider extends ModuleServiceProvider
     protected function bootModule(): void
     {
         Event::listen(IndividualRegistered::class, CreateProfileForNewMember::class);
+        Event::listen(IndividualRegistered::class, [OrcidSignIn::class, 'connectNewMember']); // after the profile
         Event::listen(OrganizationsMerged::class, MoveProfileItemsToMergedOrganization::class);
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('profiles:purge-views')->dailyAt('03:35');
