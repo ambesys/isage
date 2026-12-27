@@ -1,4 +1,6 @@
-name: isage
+# Used by both sites. isage-dc and "isage-live dc" fill in the SITE_ values (host/isage-site.sh).
+# There are no defaults, so running this file directly fails instead of reaching the wrong site.
+name: ${SITE_PROJECT:?use isage-dc}
 
 x-common: &common
   restart: unless-stopped
@@ -8,15 +10,15 @@ x-common: &common
 
 x-php: &php
   <<: *common
-  image: isage-php:8.4
+  image: ${SITE_PROJECT}-php:8.4
   user: "${ISAGE_UID}:${ISAGE_GID}"
   cap_drop: [ALL]
   read_only: true
   tmpfs: ["/tmp:mode=1777,size=128m"]
   networks: [data, web, scan]
   volumes:
-    - { type: bind, source: /var/www/isage.org, target: /var/www/isage.org, bind: { create_host_path: false } }
-    - { type: bind, source: /srv/isage.org/run, target: /run/isage, bind: { create_host_path: false } }
+    - { type: bind, source: "${SITE_WWW:?}", target: /var/www/isage.org, bind: { create_host_path: false } }
+    - { type: bind, source: "${SITE_DATA:?}/run", target: /run/isage, bind: { create_host_path: false } }
 
 services:
   mysql:
@@ -27,15 +29,15 @@ services:
     cpus: 1
     environment:
       MYSQL_ROOT_PASSWORD_FILE: /run/secrets/mysql_root
-      MYSQL_DATABASE: isage
-      MYSQL_USER: isage
+      MYSQL_DATABASE: ${SITE_DB:?}
+      MYSQL_USER: ${SITE_DB:?}
       MYSQL_PASSWORD_FILE: /run/secrets/mysql_isage
     secrets: [mysql_root, mysql_isage]
     volumes:
-      - { type: bind, source: /srv/isage.org/mysql/data, target: /var/lib/mysql, bind: { create_host_path: false } }
+      - { type: bind, source: "${SITE_DATA:?}/mysql/data", target: /var/lib/mysql, bind: { create_host_path: false } }
     command: --innodb-buffer-pool-size=512M --max-connections=60 --binlog-expire-logs-seconds=259200 --slow-query-log=1 --slow-query-log-file=isage-slow.log --long-query-time=1
     healthcheck:
-      test: ["CMD-SHELL", "MYSQL_PWD=$$(cat /run/secrets/mysql_isage) mysql -h 127.0.0.1 -uisage isage -e 'select 1'"]
+      test: ["CMD-SHELL", "MYSQL_PWD=$$(cat /run/secrets/mysql_isage) mysql -h 127.0.0.1 -u${SITE_DB} ${SITE_DB} -e 'select 1'"]
       interval: 10s
       timeout: 5s
       retries: 30
@@ -49,8 +51,8 @@ services:
     mem_limit: 400m
     cpus: 0.5
     volumes:
-      - { type: bind, source: /srv/isage.org/redis, target: /data, bind: { create_host_path: false } }
-      - { type: bind, source: /srv/isage.org/deploy/secrets/redis.conf, target: /etc/redis.conf, read_only: true, bind: { create_host_path: false } }
+      - { type: bind, source: "${SITE_DATA:?}/redis", target: /data, bind: { create_host_path: false } }
+      - { type: bind, source: "${SITE_DATA:?}/deploy/secrets/redis.conf", target: /etc/redis.conf, read_only: true, bind: { create_host_path: false } }
     command: redis-server /etc/redis.conf
 
   app:
@@ -84,7 +86,7 @@ services:
     cpus: 1
     cpu_shares: 256
     volumes:
-      - { type: bind, source: /srv/isage.org/clamav, target: /var/lib/clamav, bind: { create_host_path: false } }
+      - { type: bind, source: "${SITE_DATA:?}/clamav", target: /var/lib/clamav, bind: { create_host_path: false } }
     profiles: [scanner]
 
   web:
@@ -95,21 +97,21 @@ services:
     read_only: true
     tmpfs: ["/tmp:mode=1777,size=64m"]
     networks: [web]
-    ports: ["127.0.0.1:8081:8081"]
+    ports: ["127.0.0.1:${SITE_PORT:?}:8081"]
     mem_limit: 200m
     cpus: 0.5
     entrypoint: ["nginx", "-c", "/etc/nginx/isage.conf", "-g", "daemon off;"]
     volumes:
-      - { type: bind, source: /var/www/isage.org, target: /var/www/isage.org, read_only: true, bind: { create_host_path: false } }
-      - { type: bind, source: /srv/isage.org/run, target: /run/isage, bind: { create_host_path: false } }
-      - { type: bind, source: /srv/isage.org/deploy/nginx/nginx.conf, target: /etc/nginx/isage.conf, read_only: true, bind: { create_host_path: false } }
+      - { type: bind, source: "${SITE_WWW:?}", target: /var/www/isage.org, read_only: true, bind: { create_host_path: false } }
+      - { type: bind, source: "${SITE_DATA:?}/run", target: /run/isage, bind: { create_host_path: false } }
+      - { type: bind, source: "${SITE_DATA:?}/deploy/nginx/nginx.conf", target: /etc/nginx/isage.conf, read_only: true, bind: { create_host_path: false } }
     profiles: [released]
 
   # Started only by isage-backup and isage-restore-test.
   backup:
     <<: *common
     restart: "no"
-    image: isage-backup
+    image: ${SITE_PROJECT}-backup
     build: ./backup
     user: "${ISAGE_UID}:${ISAGE_GID}"
     cap_drop: [ALL]
@@ -120,8 +122,8 @@ services:
     cpus: 0.5
     environment: { RCLONE_CONFIG: /run/rclone.conf }
     volumes:
-      - { type: bind, source: /srv/isage.org/backups/outgoing, target: /outgoing, bind: { create_host_path: false } }
-      - { type: bind, source: /srv/isage.org/deploy/secrets/rclone.conf, target: /run/rclone.conf, read_only: true, bind: { create_host_path: false } }
+      - { type: bind, source: "${SITE_DATA:?}/backups/outgoing", target: /outgoing, bind: { create_host_path: false } }
+      - { type: bind, source: "${SITE_DATA:?}/deploy/secrets/rclone.conf", target: /run/rclone.conf, read_only: true, bind: { create_host_path: false } }
     profiles: [backup]
 
 networks:
@@ -129,7 +131,7 @@ networks:
   offsite: {}
   scan: { internal: true }
   updates: {}
-  web: { ipam: { config: [{ subnet: 172.30.81.0/24, gateway: 172.30.81.1 }] } }
+  web: { ipam: { config: [{ subnet: "${SITE_NET:?}.0/24", gateway: "${SITE_NET}.1" }] } }
 
 secrets:
   mysql_root: { file: ./secrets/mysql_root }

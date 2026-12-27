@@ -174,6 +174,13 @@ Built in this order. The numbers are those of the list the owner approved.
 - **For the server, not installed yet:** `isage-backup` (hourly and nightly, encrypted, off the server) and `isage-restore-test`. Steps: `DEPLOYMENT_SHARED_VM.md` section 5.
 - **Needs the owner:** a bucket, its access key, the encryption key pair, and the 50 GB volume.
 
+## Public site prepared (owner, 2026-12-27)
+
+- **Decision:** production runs next to staging and shares nothing with it: own Linux user, folders, disk, containers, database user, Redis, queue, storage, keys and deploy login. Steps: `docs/DEPLOYMENT_PRODUCTION.md`. Nothing is installed yet.
+- **Deploys** to the public site start only by hand, and only with a version that staging already ran. **Off-server backups are required from the first release.**
+- **Journal list on staging:** first import on 2026-12-27: 142,608 journals in 31 seconds, 53.7 MB. 43,802 entries without a valid ISSN were left out. It is one file, downloaded with a contact address.
+- **ORCID on staging:** test keys are stored, and the switch is off. It needs the callback address `https://staging.isage.org/app/orcid/callback` at ORCID and the date on which the owner reviewed the terms.
+
 ## Admin controls (launch hardening story 3)
 
 All in Admin → Settings & branding, and every change is in the audit log.

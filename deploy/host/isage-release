@@ -1,20 +1,23 @@
 #!/usr/bin/env bash
 # Usage: isage-release <release name>. A release must not contain a storage folder.
+# Staging; for the public site: isage-live release <release name>
 # Backs up the database first (keeps 7), and removes old releases afterwards (keeps 5).
 set -euo pipefail
-B=/var/www/isage.org
-R=$B/releases/${1:?release name}
+. /usr/local/lib/isage-site.sh
+B=$SITE_WWW
+NAME=${1:?release name}
+R=$B/releases/$NAME
 S=$B/shared
-BACKUPS=/srv/isage.org/backups
+BACKUPS=$SITE_DATA/backups
 KEEP_BACKUPS=7
 KEEP_RELEASES=5
-as() { sudo -u isage -H "$@"; }
+as() { sudo -u "$SITE_USER" -H "$@"; }
 
 # Dumps the database, and stops the release unless the dump is complete.
 backup_database() {
   local file="$BACKUPS/pre-deploy-$(date -u +%Y%m%d%H%M%S).sql.gz" old
   install -d -o root -g root -m 700 "$BACKUPS"
-  (umask 077; isage-dc exec -T mysql sh -c 'MYSQL_PWD=$(cat /run/secrets/mysql_isage) mysqldump -h127.0.0.1 -uisage --single-transaction --no-tablespaces isage' < /dev/null | gzip > "$file.part") \
+  (umask 077; isage-dc exec -T mysql sh -c 'MYSQL_PWD=$(cat /run/secrets/mysql_isage) mysqldump -h127.0.0.1 "-u$1" --single-transaction --no-tablespaces "$1"' dump "$SITE_DB" < /dev/null | gzip > "$file.part") \
     || { rm -f -- "$file.part"; echo "database backup failed; nothing was released"; exit 1; }
   gzip -dc "$file.part" | tail -n 1 | grep -q '^-- Dump completed' \
     || { rm -f -- "$file.part"; echo "database backup is incomplete; nothing was released"; exit 1; }
@@ -37,28 +40,43 @@ remove_old_releases() {
     done
 }
 
-in_app() { isage-dc run --rm -T --no-deps -w "$R" -e HOME=/tmp app "$@"; }
+in_app() { isage-dc run --rm -T --no-deps -w "$SITE_INSIDE/releases/$NAME" -e HOME=/tmp app "$@"; }
 
-[ "$(stat -c '%U:%G %a' $S/.env)" = "isage:isage 640" ] || { echo ".env must be isage:isage, mode 640"; exit 1; }
+[ "$(stat -c '%U:%G %a' $S/.env)" = "$SITE_USER:$SITE_USER 640" ] || { echo ".env must be $SITE_USER:$SITE_USER, mode 640"; exit 1; }
 as test -f "$R/artisan" || { echo "no such release"; exit 1; }
 if as test -e "$R/storage" && ! as test -L "$R/storage"; then echo "release contains a storage folder"; exit 1; fi
 
-as ln -sfn $S/storage "$R/storage"
-as ln -sfn $S/.env "$R/.env"
+FIRST=no; as test -e "$B/current" || FIRST=yes
+if [ "$SITE_PROJECT" = isage-live ]; then
+  for f in "$SITE_DATA/deploy/secrets/backup.conf" "$SITE_DATA/deploy/secrets/rclone.conf" /etc/cron.d/isage-live-backup; do
+    [ -s "$f" ] || { echo "off-server backups are not set up ($f); nothing was released"; exit 1; }
+  done
+fi
+
+# Relative links: they lead to this site's own folder on the server and inside its containers.
+as ln -sfn ../../shared/storage "$R/storage"
+as ln -sfn ../../shared/.env "$R/.env"
 as mkdir -p "$R/bootstrap/cache"
 as chmod 700 "$R/bootstrap/cache"            # cached config contains secrets
 in_app composer install --no-dev -o --no-interaction --no-progress
 in_app php artisan storage:link --force
 backup_database
+# The public site is never changed without a fresh copy outside this server.
+if [ "$SITE_PROJECT" = isage-live ] && [ "$FIRST" = no ]; then
+  isage-backup wait || { echo "off-server backup failed; nothing was released"; exit 1; }
+fi
 in_app php artisan migrate --force
 for c in config route view event; do in_app php artisan $c:cache; done
 
-as ln -sfn "$R" $B/current.new
+as ln -sfn "releases/$NAME" $B/current.new
 as mv -T $B/current.new $B/current
 isage-dc --profile released up -d --no-build
 isage-dc kill -s USR2 app
 isage-dc --profile released restart worker scheduler
 sleep 4
-curl -fsS -o /dev/null -H 'Host: staging.isage.org' http://127.0.0.1:8081/up
+curl -fsS -o /dev/null -H "Host: $SITE_HOST" "http://127.0.0.1:$SITE_PORT/up"
 remove_old_releases || echo "warning: old releases were not removed"
-echo "Released $1"
+if [ "$SITE_PROJECT" = isage-live ] && [ "$FIRST" = yes ]; then
+  isage-backup full || { echo "Released, but the first off-server backup failed. Fix it before anybody joins."; exit 1; }
+fi
+echo "Released $NAME on $SITE_HOST"

@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Proves that the newest off-server backup can be restored. Usage: isage-restore-test
+# Proves that the newest off-server backup can be restored. Usage: isage-restore-test, or isage-live restore-test
 # Asks for the private age key, which is never stored on the server's disk.
 # Restores into a temporary MySQL without a network. The live database is only read.
 set -euo pipefail
 umask 077
-B=/srv/isage.org/backups
+. /usr/local/lib/isage-site.sh
+B=$SITE_DATA/backups
 OUT=$B/outgoing
-CONF=/srv/isage.org/deploy/secrets/backup.conf
-STORAGE=/var/www/isage.org/shared/storage/app
-NAME=isage-restore-test
+CONF=$SITE_DATA/deploy/secrets/backup.conf
+STORAGE=$SITE_WWW/shared/storage/app
+NAME=$SITE_PROJECT-restore-test
 DEST=$(sed -n 's/^DEST=//p' "$CONF"); [ -n "$DEST" ] || { echo "DEST is missing in $CONF"; exit 1; }
 
 W=$(mktemp -d "$B/.work.XXXXXX")
@@ -33,15 +34,15 @@ grep -q '^-- Dump completed' "$W/db.sql" || { echo "FAIL  the database copy is i
 fetch "files/$files" > "$W/files.tgz"
 
 docker rm -fv "$NAME" > /dev/null 2>&1 || true
-docker run -d --name "$NAME" --network none --memory 1g --cpus 1 -e MYSQL_ALLOW_EMPTY_PASSWORD=1 -e MYSQL_DATABASE=isage mysql:8.4 > /dev/null
+docker run -d --name "$NAME" --network none --memory 1g --cpus 1 -e MYSQL_ALLOW_EMPTY_PASSWORD=1 -e MYSQL_DATABASE="$SITE_DB" mysql:8.4 > /dev/null
 # The image first runs a temporary server that is not reachable over TCP.
-for i in $(seq 1 60); do docker exec "$NAME" mysql -h127.0.0.1 -uroot -e 'select 1' isage > /dev/null 2>&1 && break; sleep 2; done
-docker exec -i "$NAME" mysql -h127.0.0.1 -uroot isage < "$W/db.sql"
+for i in $(seq 1 60); do docker exec "$NAME" mysql -h127.0.0.1 -uroot -e 'select 1' "$SITE_DB" > /dev/null 2>&1 && break; sleep 2; done
+docker exec -i "$NAME" mysql -h127.0.0.1 -uroot "$SITE_DB" < "$W/db.sql"
 
 fails=0
-old() { docker exec "$NAME" mysql -h127.0.0.1 -uroot -N isage -e "$1" < /dev/null; }
-live() { isage-dc exec -T mysql sh -c 'MYSQL_PWD=$(cat /run/secrets/mysql_isage) exec mysql -h127.0.0.1 -uisage -N isage -e "$1"' q "$1" < /dev/null; }
-tables="select count(*) from information_schema.tables where table_schema='isage'"
+old() { docker exec "$NAME" mysql -h127.0.0.1 -uroot -N "$SITE_DB" -e "$1" < /dev/null; }
+live() { isage-dc exec -T mysql sh -c 'MYSQL_PWD=$(cat /run/secrets/mysql_isage) exec mysql -h127.0.0.1 "-u$1" -N "$1" -e "$2"' q "$SITE_DB" "$1" < /dev/null; }
+tables="select count(*) from information_schema.tables where table_schema='$SITE_DB'"
 echo; printf '%-28s %10s %10s\n' "" "backup" "live"
 printf '%-28s %10s %10s\n' tables "$(old "$tables")" "$(live "$tables")"
 for t in users memberships membership_certificates organizations audit_logs migrations; do
