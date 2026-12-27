@@ -50,26 +50,26 @@ onBeforeUnmount(() => { document.removeEventListener('click', onClick); document
 
 <template>
     <div ref="root" class="contents">
-        <header class="sticky top-0 z-40 border-b border-line bg-paper">
-            <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-paper focus:px-3 focus:py-2">Skip to content</a>
+        <header class="bar-dark sticky top-0 z-40 bg-brand text-white">
+            <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-paper focus:text-ink focus:px-3 focus:py-2">Skip to content</a>
             <div class="container-page flex h-16 items-center gap-4">
-                <a href="/" aria-label="Public site" class="shrink-0"><BrandMark /></a>
-                <span v-if="props.admin" class="eyebrow hidden sm:inline">Administration</span>
+                <a href="/" aria-label="Public site" class="shrink-0"><BrandMark dark /></a>
+                <span v-if="props.admin" class="eyebrow hidden text-white/85 sm:inline">Administration</span>
                 <nav aria-label="Primary" class="ml-auto hidden items-center gap-1 text-sm lg:flex">
-                    <Link v-for="i in main" :key="i.href" :href="i.href" class="rounded-md px-3 py-2 font-medium hover:bg-paper-alt hover:text-ink"
-                        :class="isActive(i.href) ? 'bg-paper-alt text-brand' : 'text-ink-muted'" :aria-current="isActive(i.href) ? 'page' : undefined">{{ i.label }}</Link>
+                    <Link v-for="i in main" :key="i.href" :href="i.href" class="rounded-md px-3 py-2 font-medium hover:bg-white/10 hover:text-white"
+                        :class="isActive(i.href) ? 'bg-white/15 text-white' : 'text-white/85'" :aria-current="isActive(i.href) ? 'page' : undefined">{{ i.label }}</Link>
                 </nav>
-                <button v-if="!props.admin" type="button" popovertarget="site-search" class="search-toggle ml-auto flex size-9 items-center justify-center rounded-full border border-line hover:bg-paper-alt lg:ml-0"><NavIcon name="search" class="size-5" /><span class="sr-only">Search</span></button>
-                <Link href="/app/notifications" class="relative hidden size-9 items-center justify-center rounded-full border border-line hover:bg-paper-alt lg:flex">
+                <button v-if="!props.admin" type="button" popovertarget="site-search" class="search-toggle ml-auto flex size-9 items-center justify-center rounded-full border border-white/40 hover:bg-white/10 lg:ml-0"><NavIcon name="search" class="size-5" /><span class="sr-only">Search</span></button>
+                <Link href="/app/notifications" class="relative hidden size-9 items-center justify-center rounded-full border border-white/40 hover:bg-white/10 lg:flex">
                     <NavIcon name="bell" class="size-5" /><span class="sr-only">Notifications</span>
-                    <span v-if="unread" class="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-brand px-1 text-center text-xs leading-5 text-white">{{ unread > 99 ? '99+' : unread }}<span class="sr-only"> unread</span></span>
+                    <span v-if="unread" class="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-paper-alt px-1 text-center text-xs font-semibold leading-5 text-brand">{{ unread > 99 ? '99+' : unread }}<span class="sr-only"> unread</span></span>
                 </Link>
                 <div class="relative lg:ml-0" :class="{ 'ml-auto': props.admin }">
                     <button ref="trigger" type="button" class="flex items-center gap-2 rounded-md p-1 text-sm font-semibold" aria-label="My account" aria-controls="me-menu" :aria-expanded="open" @click="open = !open">
-                        <span aria-hidden="true" class="flex size-9 items-center justify-center rounded-full bg-brand font-serif text-sm text-white">{{ initials }}</span>
+                        <span aria-hidden="true" class="flex size-9 items-center justify-center rounded-full bg-paper-alt font-serif text-sm text-brand">{{ initials }}</span>
                         <span aria-hidden="true" class="hidden lg:inline">Me ▾</span>
                     </button>
-                    <div v-show="open" id="me-menu" class="absolute right-0 z-30 mt-2 max-h-[calc(100dvh-9rem)] w-68 overflow-y-auto rounded-md border border-line bg-paper p-2 text-sm shadow-[var(--shadow-card)]">
+                    <div v-show="open" id="me-menu" class="absolute right-0 z-30 mt-2 max-h-[calc(100dvh-9rem)] w-68 overflow-y-auto rounded-md border border-line bg-paper p-2 text-sm text-ink shadow-[var(--shadow-card)]">
                         <p class="px-3 py-2 font-semibold">{{ auth?.name }}<span v-if="page.props.memberId" class="block font-mono text-xs text-ink-subtle">{{ page.props.memberId }}</span></p>
                         <hr class="border-line" />
                         <Link v-for="i in props.admin ? [...main, { label: 'Notifications', href: alerts.href }] : main.filter((m) => !m.icon)" :key="i.href" :href="i.href" class="block rounded px-3 py-2 hover:bg-paper-alt lg:hidden">{{ i.label }}</Link>

@@ -74,6 +74,7 @@ it('restricts brand settings to the brand permission', function () {
 it('rejects inaccessible brand colours', function () {
     $this->actingAs(staff('super_admin'))->put('/admin/settings', ['values' => ['brand.primary_color' => '#FFFF00']])
         ->assertSessionHasErrors('brand.primary_color');
+    $this->put('/admin/settings', ['values' => ['brand.accent_color' => '#C9A227']])->assertSessionHasNoErrors(); // lines only, so no contrast rule
 });
 
 it('shows the audit log only to staff with audit permission', function () {

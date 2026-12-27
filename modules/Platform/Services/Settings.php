@@ -197,7 +197,7 @@ class Settings
             SettingType::Url => filter_var($value, FILTER_VALIDATE_URL) !== false && preg_match('#^https?://#i', (string) $value)
                 ? null : 'Must be a valid http(s) URL.',
             SettingType::Color => is_string($value) && ColorContrast::isHex($value)
-                ? null : 'Must be a hex colour like #1F4E79.',
+                ? null : 'Must be a hex colour like #18284A.',
         };
 
         if ($error !== null) {

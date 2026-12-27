@@ -10,7 +10,7 @@
 | Design tokens
 |--------------------------------------------------------------------------
 | Documented in docs/DESIGN_TOKENS.md. Brand colours are runtime values:
-| the layouts override --color-brand / --color-accent from DB settings,
+| the layouts override --color-brand / -secondary / -accent from DB settings,
 | so the values below are only build-time fallbacks.
 | No web fonts are loaded (privacy, performance): system font stacks only.
 */
@@ -21,8 +21,14 @@
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
     /* Brand (runtime-overridable) */
-    --color-brand: #1f4e79;
-    --color-accent: #8a5a00;
+    --color-brand: #18284a;
+    --color-secondary: #4f6f5b;
+    /* Rules, seal rings and highlights only: too light for text on white */
+    --color-accent: #b8954a;
+
+    /* Soft sage: backgrounds and badges only, never text */
+    --color-sage-soft: #a9bfae;
+    --color-sage-tint: #eaefeb;
 
     /* Neutrals: ink (text) and paper (surfaces) */
     --color-ink: #1b1f24;
@@ -30,14 +36,14 @@
     --color-ink-subtle: #616975;
     /* paper and paper-alt are also the section tint pair (tests check text contrast on both) */
     --color-paper: #ffffff;
-    --color-paper-alt: #f6f7f9;
-    --color-line: #dde1e6;
+    --color-paper-alt: #f7f4ec;
+    --color-line: #dfdace;
 
     /* Status (verification / membership); all >= 4.5:1 on white */
-    --color-ok: #1e6b3a;
+    --color-ok: #4f6f5b;
     --color-warn: #8a5a00;
     --color-bad: #a1262a;
-    --color-info: #1f4e79;
+    --color-info: #18284a;
 
     /* Widths: every page uses one container; long text and forms are narrower inside it. */
     --container-shell: 87.5rem; /* 1,400 px */
@@ -60,13 +66,22 @@
     h2,
     h3 {
         font-family: var(--font-serif);
-        color: var(--color-ink);
+        color: var(--color-brand);
         text-wrap: balance;
     }
 
     :focus-visible {
-        outline: 3px solid var(--color-accent);
+        outline: 3px solid var(--color-brand);
         outline-offset: 2px;
+    }
+
+    /* The top bar and footer are dark; their menus and the search field are not. */
+    .bar-dark :focus-visible {
+        outline-color: var(--color-paper);
+    }
+
+    .bar-dark :is(.bg-paper, .search-bar) :focus-visible {
+        outline-color: var(--color-brand);
     }
 
     a {
@@ -107,7 +122,12 @@
 }
 
 @utility btn-secondary {
-    @apply btn border border-line bg-paper text-ink hover:bg-paper-alt;
+    @apply btn border border-secondary bg-paper text-secondary hover:bg-sage-tint;
+}
+
+/* On the dark top bar */
+@utility btn-light {
+    @apply btn bg-paper text-brand hover:bg-paper-alt;
 }
 
 @utility card {
@@ -149,7 +169,7 @@
 }
 
 @utility mark-ok {
-    @apply mark border-solid border-ok text-ok;
+    @apply mark border-solid border-ok bg-sage-tint text-ok;
 }
 
 /* Wide tables: keep columns readable and let the wrapper scroll on phones. */
@@ -227,6 +247,11 @@
     from {
         transform: scaleX(0);
     }
+}
+
+/* Outside the layers, so it also wins over the text-brand class. */
+a.text-brand:hover {
+    color: var(--color-secondary);
 }
 
 /* Search field that opens under the top bar (4rem and its 1px line). */

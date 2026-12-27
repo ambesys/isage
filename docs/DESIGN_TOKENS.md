@@ -10,17 +10,20 @@ Minimalist, academic and accessible. No decorative gradients, no animation beyon
 
 | Token | Default | Use | Runtime-overridable |
 |---|---|---|---|
-| `--color-brand` | `#1F4E79` | Primary actions, monogram, links in emphasis | **Yes**: `brand.primary_color` (DB) |
-| `--color-accent` | `#8A5A00` | Focus ring, highlights | **Yes**: `brand.accent_color` (DB) |
+| `--color-brand` | `#18284A` ink navy | Headings, top bar, footer, main buttons, monogram, links | **Yes**: `brand.primary_color` (DB) |
+| `--color-secondary` | `#4F6F5B` deep sage | Secondary buttons, links under the pointer | **Yes**: `brand.secondary_color` (DB) |
+| `--color-accent` | `#B8954A` muted gold | Thin lines, seal rings, award highlights. **Never text on white** (2.8:1) | **Yes**: `brand.accent_color` (DB) |
+| `--color-sage-soft` | `#A9BFAE` soft sage | Backgrounds and badges only, never text | no |
+| `--color-sage-tint` | `#EAEFEB` | Behind "checked" marks and secondary buttons under the pointer | no |
 | `--color-ink` | `#1B1F24` | Body text | no |
 | `--color-ink-muted` | `#4A5360` | Secondary text | no |
 | `--color-ink-subtle` | `#616975` | Captions, eyebrow labels | no |
 | `--color-paper` | `#FFFFFF` | Surfaces | no |
-| `--color-paper-alt` | `#F6F7F9` | Section backgrounds. With `paper` it is the section tint pair; a test checks text contrast on both | no |
-| `--color-line` | `#DDE1E6` | Borders, dividers | no |
-| `--color-ok / warn / bad / info` | `#1E6B3A / #8A5A00 / #A1262A / #1F4E79` | Membership & verification status | no |
+| `--color-paper-alt` | `#F7F4EC` cream | Section backgrounds and certificate paper. With `paper` it is the section tint pair; a test checks text contrast on both | no |
+| `--color-line` | `#DFDACE` | Borders, dividers | no |
+| `--color-ok / warn / bad / info` | `#4F6F5B / #8A5A00 / #A1262A / #18284A` | Membership & verification status | no |
 
-Brand colours are validated on save: they must be `#RRGGBB` with **≥ 4.5:1 contrast against white text** (WCAG AA), so an administrator can't pick an inaccessible colour. A unit test checks that every default meets this rule.
+Brand colours are validated on save: they must be `#RRGGBB`. The primary and secondary colours also need **≥ 4.5:1 contrast against white** (WCAG AA), so an administrator can't pick an inaccessible colour. The accent colour has no such rule, because it is never used for text. The focus outline is the primary colour on light areas and white on the top bar and footer (`bar-dark`). A unit test checks that every default meets this rule.
 
 ## Typography
 
