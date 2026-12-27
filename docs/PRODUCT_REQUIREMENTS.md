@@ -2260,7 +2260,7 @@ Added 2026-12-26. Researchers without an institution are a main audience, not an
 
 Added 2026-12-24. The platform must not launch until all of these are done:
 
-- **Decide the legal entity** that operates the platform. It is the data controller, and the owner of the terms and privacy policy. Then correct the About page, which says the network is not part of any commercial group.
+- **Decide the legal entity** that operates the platform. It is the data controller, and the owner of the terms and privacy policy. Then name the entity on the About and Leadership pages.
 - **Publish a conflict-of-interest policy.** It must disclose the owner's link to IORO Publications and that both sites share a server. It must also state that IORO gets no preferential treatment.
 - **Set up SPF, DKIM and DMARC for @isage.org** and check that they pass, before any mail is sent from the platform. Until then, isage.society@gmail.com is a contact address only, never the sender.
 - **IP and consent-hash deletion jobs built and tested before production; privacy page wording must match the code.** Added 2026-12-25. See 14.2.

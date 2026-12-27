@@ -192,6 +192,15 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **Not editable:** the e-mails that confirm an address and reset a password. They are sent by the framework, not as a notification type.
 - **Security:** everything a member typed is shown as plain text in e-mails (`MailText`), so a name cannot become a link.
 
+## Trust pages (launch hardening story 5)
+
+- **New pages, all editable in Admin → Pages:** `/leadership`, `/conflict-of-interest`, `/accessibility` and `/independent-scholars`. They are linked from the footer, and the last one also from joining, membership, verification and the verification policy.
+- **Leadership is a placeholder.** It says that the names are not published yet, and it stays out of search engines and the sitemap until staff publish the real text. Names need written consent.
+- **The conflict of interest policy is a draft for legal review.** The disclosure itself is not in the code, because application code never names a publisher. Staff add it in Admin → Pages. This stays a launch blocker.
+- **Membership page:** says "no fees" and lists the criteria for the one level that exists. The criteria match the registration code.
+- **About page:** no longer says that the network is not part of any commercial group. The owner still has to decide the legal entity.
+- **Independent researchers** no longer lose points in the completeness score for having no institution.
+
 ## Brand images (owner, 2026-12-26)
 
 - **Built in:** `public/brand/` holds the symbol, its white version, icons, the sharing image and the gold and navy certificate seal. They are listed in `config/platform.php` and used until something is uploaded in Admin → Settings & branding.
