@@ -28,7 +28,7 @@ it('notices when each thing is done', function () {
         expect(($this->ready)($page === 'leadership' ? 'Leadership page' : 'Conflict of interest page'))->toBeFalse();
         $texts->publish($page, $draft->revision, $owner->id);
     }
-    DB::table('crossref_journals')->insert(['title' => 'Journal of Tests']);
+    DB::table('crossref_journals')->insert(['id' => 1, 'title' => 'Journal of Tests']);
 
     foreach (['Formal name', 'Public contact e-mail', 'Second Super Administrator', 'Leadership page', 'Conflict of interest page', 'Journal list', 'No test accounts'] as $label) {
         expect(($this->ready)($label))->toBeTrue($label);
