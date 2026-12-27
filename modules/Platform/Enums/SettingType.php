@@ -11,6 +11,7 @@ enum SettingType: string
     case Email = 'email';
     case Url = 'url';
     case Color = 'color';
+    case Date = 'date';
 
     /** Convert a raw DB string into the typed PHP value. */
     public function cast(?string $raw): mixed

@@ -66,7 +66,7 @@ if (! function_exists('page_exists')) {
     function page_exists(string $path): bool
     {
         try {
-            return ! Route::getRoutes()->match(Request::create($path))->isFallback;
+            return ! Route::getRoutes()->match(Request::create($path))->isFallback && settings()->directoryOpen($path);
         } catch (HttpException) {
             return false;
         }
