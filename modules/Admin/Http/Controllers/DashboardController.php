@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Admin\Services\LaunchReadiness;
 use Modules\Admin\Services\ServerHealth;
 use Modules\Identity\Models\User;
 use Modules\Moderation\Models\ModerationCase;
@@ -21,7 +22,7 @@ use Modules\Publications\Models\PublicationReport;
  */
 class DashboardController
 {
-    public function __invoke(Request $request, ServerHealth $health): Response
+    public function __invoke(Request $request, ServerHealth $health, LaunchReadiness $launch): Response
     {
         $byGroup = DB::table('user_academic_roles')
             ->join('academic_roles', 'academic_roles.id', '=', 'user_academic_roles.academic_role_id')
@@ -45,6 +46,9 @@ class DashboardController
                 'support_open' => SupportTicket::query()->where('status', 'open')->count(),
             ],
             'server' => $request->user()?->can('system.health') ? $health->checks() : null,
+            // Until the site is open to search engines, it is not launched.
+            'launch' => $request->user()?->can('settings.general') && ! settings('seo.allow_indexing')
+                ? ['checks' => $launch->checks(), 'owner' => LaunchReadiness::OWNER_CONFIRMS, 'switches' => $launch->switches()] : null,
             'byRoleGroup' => $byGroup,
             'recentAudit' => AuditLog::query()->latest('id')->limit(10)->get(['action', 'actor_type', 'created_at'])
                 ->map(fn (AuditLog $a) => ['action' => $a->action, 'actor' => $a->actor_type, 'at' => $a->created_at->diffForHumans()]),

@@ -1,0 +1,84 @@
+<?php
+
+namespace Modules\Admin\Services;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Modules\Identity\Models\User;
+use Modules\Platform\Pages\PageTexts;
+
+/**
+ * What still has to be done before the public launch, as far as the application
+ * can see it. The list at the end is for the owner to confirm: nothing here can
+ * know whether a lawyer has read the terms.
+ */
+class LaunchReadiness
+{
+    /** Cloudflare's public test keys start like this. They let everyone through. */
+    private const TURNSTILE_TEST_KEY = '/^[123]x0{10}/';
+
+    public const OWNER_CONFIRMS = [
+        'The legal entity is decided and named on the About and Leadership pages.',
+        'A lawyer has read the terms, the privacy policy, the community guidelines and the conflict of interest policy.',
+        'The name and the logo have had a trademark check.',
+        'Everyone on the Leadership page has agreed in writing.',
+        'A backup has been restored as a test.',
+        'E-mails pass SPF, DKIM and DMARC.',
+        'The server has had its updates and enough disk space of its own.',
+        'A few real people have tried the site.',
+    ];
+
+    public function __construct(private readonly ServerHealth $health, private readonly PageTexts $pages) {}
+
+    /** @return array<int, array{label: string, ok: bool, todo: string, url: ?string}> */
+    public function checks(): array
+    {
+        $settings = '/admin/settings';
+        $backups = array_filter($this->health->checks(), fn (array $c) => str_starts_with($c['key'], 'backup:'));
+        $email = (string) settings('contact.public_email');
+        $admins = User::role('super_admin')->where('status', 'active')->whereNotNull('two_factor_confirmed_at')->count();
+
+        return [
+            $this->check('Formal name', filled(settings('brand.formal_name')), 'Enter the formal name for the footer and the legal pages.', $settings),
+            $this->check('Public contact e-mail', $email !== '' && ! Str::endsWith($email, ['.invalid', '.test', '.example']), 'Enter an address that somebody reads.', $settings),
+            $this->check('Leadership page', ! $this->says('leadership', 'are not published yet'), 'Publish the names and roles.', '/admin/pages/leadership'),
+            $this->check('Conflict of interest page', ! $this->says('conflict-of-interest', 'is not complete yet'), 'Publish the interests of the owner and the people who run the network.', '/admin/pages/conflict-of-interest'),
+            $this->check('Second Super Administrator', $admins >= 2, 'Give a second person this role, with two-step sign-in. One lost phone must not lock everybody out.', '/admin/members'),
+            $this->check('E-mail sending', config('mail.default') === 'smtp' && filled(config('mail.mailers.smtp.username')) && filled(config('mail.mailers.smtp.password')), 'Set up the mail service on the server.'),
+            $this->check('Bot check', $this->turnstileIsReal(), 'Use real Turnstile keys on the server, and switch it on in the settings.', $settings),
+            $this->check('Virus scanner', filled(config('services.clamav.address')), 'Install the scanner on the server.'),
+            $this->check('Off-server backups', $backups !== [] && ! in_array(false, array_column($backups, 'ok'), true), 'Set up the backups on the server.'),
+            $this->check('Institution list', DB::table('ror_records')->exists(), 'Import the ROR list on the server.'),
+            $this->check('Journal list', DB::table('crossref_journals')->exists(), 'Import the journal list on the server.'),
+            $this->check('Public site', app()->isProduction() && ! config('app.debug') && str_starts_with((string) config('app.url'), 'https://'), 'This is a test site. The public site still has to be set up.'),
+            $this->check('No test accounts', User::query()->where('is_demo', true)->doesntExist(), 'Test accounts must not be on the public site.', '/admin/members'),
+        ];
+    }
+
+    /** @return array<int, array{label: string, on: bool}> to switch on last */
+    public function switches(): array
+    {
+        return [
+            ['label' => 'New people can create an account', 'on' => (bool) settings('registration.open')],
+            ['label' => 'Search engines may show the site', 'on' => (bool) settings('seo.allow_indexing')],
+        ];
+    }
+
+    private function says(string $page, string $unfinished): bool
+    {
+        return str_contains(implode("\n", $this->pages->content($page)), $unfinished);
+    }
+
+    private function turnstileIsReal(): bool
+    {
+        $keys = [(string) config('services.turnstile.site_key'), (string) config('services.turnstile.secret')];
+
+        return (bool) settings('features.turnstile') && ! in_array('', $keys, true) && preg_grep(self::TURNSTILE_TEST_KEY, $keys) === [];
+    }
+
+    /** @return array{label: string, ok: bool, todo: string, url: ?string} */
+    private function check(string $label, bool $ok, string $todo, ?string $url = null): array
+    {
+        return ['label' => $label, 'ok' => $ok, 'todo' => $todo, 'url' => $url];
+    }
+}

@@ -222,6 +222,12 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **Limits:** reset links, reset attempts and sign-ins are limited per visitor as well as per account (numbers in `SECURITY_PLAN.md`).
 - **Uploaded images:** the web server tells the browser never to run anything inside them. This is in `deploy/nginx/nginx.conf`, which a normal deploy does not install.
 
+## Launch check
+
+- **Admin → Dashboard → Before launch**, and `php artisan launch:check` on the server: what is ready and what is missing, as far as the application can see it. Below it is a list that only the owner can confirm. The panel disappears once search engines may show the site.
+- When a launch blocker is added to the PRD, add it here too: `LaunchReadiness`.
+- **Cloudflare Web Analytics must stay off** for this domain. Cloudflare can add its script to pages by itself. The security policy blocks it, but the privacy page promises no tracking.
+
 ## Load test (launch hardening story 8)
 
 Measured on 2026-12-27 on a development computer, with 20,000 made-up members, 20,000 publications and 500 organizations in MySQL. Each time is for one request, handled inside the application, without the network.
