@@ -201,6 +201,14 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **About page:** no longer says that the network is not part of any commercial group. The owner still has to decide the legal entity.
 - **Independent researchers** no longer lose points in the completeness score for having no institution.
 
+## Statistics (launch hardening story 6)
+
+- **Admin → Statistics** (`reports.view`): new accounts by week, ten totals with the change over 30 days, and how many newer members came back. Test accounts are left out.
+- **`statistics:record`** keeps the totals once a day in `statistics_daily`. They are totals only, never about one person, so deleting an account does not change them.
+- **CSV export** (`reports.export_csv`) is recorded in the audit log.
+- **Left out on purpose:** complete profiles, because the completeness score is only for the member; search terms, because searches are not recorded; ORCID, groups, Q&A and events, because they are not switched on or not built.
+- Nothing is sent to an analytics company, and no cookie is added.
+
 ## Brand images (owner, 2026-12-26)
 
 - **Built in:** `public/brand/` holds the symbol, its white version, icons, the sharing image and the gold and navy certificate seal. They are listed in `config/platform.php` and used until something is uploaded in Admin → Settings & branding.

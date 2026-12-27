@@ -96,7 +96,7 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 /admin/content               Groups, Q&A, discussions, events, opportunities approvals
 /admin/seo                   SEO dashboard, metadata overrides, redirects, sitemap runs, robots rules
 /admin/integrations          Provider status, flags, sync jobs/logs, terms-review record
-/admin/reports               Analytics, CSV exports (permission-gated, logged)
+/admin/statistics            Totals and CSV export (permission-gated, exports logged)
 /admin/settings              Branding (name, logo, colours), contact, email display,
                              policies & versions, feature flags, reference data (roles, types, subjects, reserved slugs)
 /admin/staff                 Admin users, roles, permissions

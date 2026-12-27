@@ -17,12 +17,15 @@ use Modules\Admin\Http\Controllers\PublicationReportsController;
 use Modules\Admin\Http\Controllers\RorUpdatesController;
 use Modules\Admin\Http\Controllers\SeoController;
 use Modules\Admin\Http\Controllers\SettingsController;
+use Modules\Admin\Http\Controllers\StatisticsController;
 use Modules\Admin\Http\Controllers\VerificationController;
 use Modules\Platform\Pages\PageCatalog;
 
 // Prefix /admin, name admin.* — see Modules\Shared\ModuleServiceProvider.
 Route::middleware(['auth', 'verified', 'staff'])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
+    Route::get('/statistics', [StatisticsController::class, 'index'])->middleware('can:reports.view')->name('statistics');
+    Route::get('/statistics/export', [StatisticsController::class, 'export'])->middleware(['can:reports.view', 'can:reports.export_csv', 'throttle:10,1'])->name('statistics.export');
 
     Route::middleware('can:members.view')->group(function () {
         Route::get('/members', [MembersController::class, 'index'])->name('members.index');
