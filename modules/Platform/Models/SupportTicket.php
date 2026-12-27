@@ -13,7 +13,10 @@ use Modules\Shared\Concerns\HasPublicUlid;
  * @property string $subject
  * @property string $body
  * @property string $status
- * @property Carbon|null $created_at
+ * @property int|null $user_id
+ * @property Carbon $created_at
+ * @property Carbon|null $closed_at
+ * @property int|null $closed_by
  */
 class SupportTicket extends Model
 {
@@ -32,6 +35,6 @@ class SupportTicket extends Model
 
     protected function casts(): array
     {
-        return ['email' => 'encrypted'];
+        return ['email' => 'encrypted', 'closed_at' => 'datetime'];
     }
 }

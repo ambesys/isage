@@ -12,6 +12,7 @@ const can = (p) => perms.value.includes('*') || perms.value.includes(p);
 const nav = computed(() => [
     { label: 'Dashboard', href: '/admin', show: true },
     { label: 'Statistics', href: '/admin/statistics', show: can('reports.view') },
+    { label: 'Contact messages', href: '/admin/messages', show: can('support.tickets') },
     { label: 'Members', href: '/admin/members', show: can('members.view') },
     { label: 'Memberships', href: '/admin/memberships', show: can('members.view') },
     { label: 'Verification', href: '/admin/verification', show: can('verification.view_queue') },

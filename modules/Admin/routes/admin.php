@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Admin\Http\Controllers\AuditController;
 use Modules\Admin\Http\Controllers\CollaborationsController;
+use Modules\Admin\Http\Controllers\ContactMessagesController;
 use Modules\Admin\Http\Controllers\DashboardController;
 use Modules\Admin\Http\Controllers\EmailDomainsController;
 use Modules\Admin\Http\Controllers\EmailTemplatesController;
@@ -48,6 +49,12 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
         Route::put('/certificate-templates/{template}', [MembershipsController::class, 'updateTemplate'])->name('certificate-templates.update');
         Route::post('/certificate-templates/{template}/activate', [MembershipsController::class, 'activateTemplate'])->name('certificate-templates.activate');
         Route::get('/certificate-templates/{template}/preview', [MembershipsController::class, 'previewTemplate'])->name('certificate-templates.preview');
+    });
+
+    Route::middleware('can:support.tickets')->prefix('/messages')->name('messages.')->group(function () {
+        Route::get('/', [ContactMessagesController::class, 'index'])->name('index');
+        Route::get('/{ticket}', [ContactMessagesController::class, 'show'])->name('show');
+        Route::put('/{ticket}', [ContactMessagesController::class, 'update'])->name('update');
     });
 
     Route::middleware('can:publications.resolve_corrections')->group(function () {

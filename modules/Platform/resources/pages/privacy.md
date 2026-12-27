@@ -58,6 +58,8 @@ You can view and correct your data at any time. You can download your data and d
 
 Verification documents are deleted after review. Audit records keep only identifiers, never your name or e-mail, so they remain meaningful after an account is deleted.
 
+If you use the contact form, authorised staff read your message, your name and your e-mail address to answer you. We delete a message one year after it was closed, or when you delete the account you sent it from.
+
 Web server logs are deleted after 30 days. The one-way codes made from IP addresses are deleted after 90 days, including those in audit and consent records. When someone checks an ID on the verification page, we keep a record of that check for 90 days: the membership or certificate it matched, the result, and a one-way code made from the visitor's IP address. Backups can hold them for up to 35 days longer. The date and policy version of your consent are kept.
 
 ## Cookies

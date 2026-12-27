@@ -209,6 +209,13 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **Left out on purpose:** complete profiles, because the completeness score is only for the member; search terms, because searches are not recorded; ORCID, groups, Q&A and events, because they are not switched on or not built.
 - Nothing is sent to an analytics company, and no cookie is added.
 
+## Contact messages (defect found in story 8)
+
+- **Defect:** the contact form stored messages, but no staff page showed them. The dashboard only counted them.
+- **Admin → Contact messages** (`support.tickets`): open and closed messages, the sender, and "Answer by e-mail", which opens the staff member's own mail app. Closing and reopening are recorded in the audit log.
+- **Notice to staff** for each new message, without the sender or the text.
+- **Closed messages are deleted after 12 months** (`support:purge`). The privacy page says so. The period is a proposal for the owner and legal review.
+
 ## Account deletion and data export, checked (launch hardening story 8)
 
 - **Defects found and fixed.** After a deletion these stayed in the database: the profile itself (it was only hidden), old usernames, contact form messages, finished exports until they expired, position and staff reasons in organization requests, staff notes on verification requests, invitations to the address, and notices to other members that name the person.

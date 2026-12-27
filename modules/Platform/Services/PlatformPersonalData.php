@@ -18,7 +18,7 @@ class PlatformPersonalData implements PersonalDataContributor
         return ['messages' => SupportTicket::query()->where('user_id', $userId)->orderBy('id')->get()
             ->map(fn (SupportTicket $t) => [
                 'name' => $t->name, 'email' => $t->email, 'category' => SupportTicket::CATEGORIES[$t->category] ?? $t->category,
-                'subject' => $t->subject, 'message' => $t->body, 'status' => $t->status, 'sent_at' => $t->created_at?->toIso8601String(),
+                'subject' => $t->subject, 'message' => $t->body, 'status' => $t->status, 'sent_at' => $t->created_at->toIso8601String(),
             ])->all()];
     }
 
