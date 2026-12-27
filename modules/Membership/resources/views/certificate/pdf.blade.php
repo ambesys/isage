@@ -28,12 +28,12 @@
     .category { font-family: "certificate medium", "DejaVu Serif", "DejaVu Sans", serif; font-size: 16pt; line-height: 1.05; }
     .id { margin: 3.5mm 0 0; font-size: 9.5pt; line-height: 0.9; letter-spacing: 1.6pt; color: #5b606c; }
     /* Bottom row: three blocks, the outer two at the same distance from the middle. */
-    .proof { position: absolute; left: 20mm; top: 135mm; width: 56mm; text-align: center; font-size: 8pt; line-height: 0.9; color: #4a4f5c; }
+    .proof { position: absolute; left: 46mm; top: 135mm; width: 56mm; text-align: center; font-size: 8pt; line-height: 0.9; color: #4a4f5c; }
     .proof img { width: 26mm; height: 26mm; margin-bottom: 1mm; }
     .proof .code { margin-top: 1mm; font-size: 9pt; letter-spacing: 0.4pt; color: #14171f; }
     .seal { position: absolute; left: 132.5mm; top: 137mm; width: 32mm; }
     .seal img { width: 32mm; height: auto; }
-    .signature { position: absolute; left: 221mm; top: 145mm; width: 56mm; text-align: center; line-height: 0.9; }
+    .signature { position: absolute; left: 195mm; top: 145mm; width: 56mm; text-align: center; line-height: 0.9; }
     .signature .who { height: 8mm; font-size: {{ mb_strlen($signerName) > 24 ? 10 : 14 }}pt; color: #14171f; }
     .signature .role { border-top: 0.75pt solid {{ $accent }}; padding-top: 2mm; font-size: 9.5pt; color: #4a4f5c; }
     .footrule { position: absolute; left: 88.5mm; width: 120mm; top: 182mm; border-top: 0.5pt solid {{ $accent }}; }

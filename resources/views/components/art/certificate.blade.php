@@ -19,15 +19,15 @@
         <text x="240" y="178" font-size="12" font-weight="600" fill="var(--color-ink)">Researcher</text>
         <text x="240" y="190" fill="var(--color-ink)">and part of its worldwide community of scholars.</text>
         <text x="240" y="205" font-size="7.5" letter-spacing="1">{{ id_label() }} SAM-PLE-000 &#160;·&#160; Issued {{ now()->format('j F Y') }}</text>
-        <text x="86" y="288" font-size="8">Scan to verify</text>
-        <text x="86" y="299" font-size="7" font-family="var(--font-mono)" fill="var(--color-ink)">SAMP-LE00-0000-0000</text>
+        <text x="122" y="288" font-size="8">Scan to verify</text>
+        <text x="122" y="299" font-size="7" font-family="var(--font-mono)" fill="var(--color-ink)">SAMP-LE00-0000-0000</text>
     </g>
-    <g transform="translate(57 221) scale({{ round(58 / $qr['size'], 4) }})"><path d="{{ $qr['path'] }}" fill="var(--color-ink)" shape-rendering="crispEdges"/></g>
+    <g transform="translate(93 221) scale({{ round(58 / $qr['size'], 4) }})"><path d="{{ $qr['path'] }}" fill="var(--color-ink)" shape-rendering="crispEdges"/></g>
     <image href="{{ settings()->assetUrl('certificate_seal') }}" x="203" y="222" width="74" height="74"/>
-    <g transform="translate(357 247)"><rect width="74" height="24" rx="12" fill="var(--color-brand)"/><text x="37" y="16.5" font-size="11" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#fff">SAMPLE</text></g>
+    <g transform="translate(321 247)"><rect width="74" height="24" rx="12" fill="var(--color-brand)"/><text x="37" y="16.5" font-size="11" font-weight="700" letter-spacing="1" text-anchor="middle" fill="#fff">SAMPLE</text></g>
     @if ($numbered)
         <g font-size="11.5" font-weight="700" text-anchor="middle">
-            @foreach ([[106, 202], [194, 174], [34, 296], [57, 221]] as $i => [$x, $y])
+            @foreach ([[106, 202], [194, 174], [70, 296], [93, 221]] as $i => [$x, $y])
                 <circle cx="{{ $x }}" cy="{{ $y }}" r="8" fill="var(--color-brand)" stroke="var(--color-paper)" stroke-width="1.5"/><text x="{{ $x }}" y="{{ $y + 4 }}" fill="#fff">{{ $i + 1 }}</text>
             @endforeach
         </g>
