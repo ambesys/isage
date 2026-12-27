@@ -33,8 +33,11 @@ class OrcidClient
 
     public function signInUrl(string $state, string $returnTo): string
     {
+        // Without prompt=login, ORCID silently uses whoever is still signed in there, which on a
+        // shared computer can be someone else. ORCID supports it only with the scope "openid",
+        // which allows the same as "/authenticate".
         return $this->host().'/oauth/authorize?'.http_build_query([
-            'client_id' => config('integrations.orcid.client_id'), 'response_type' => 'code', 'scope' => '/authenticate', 'redirect_uri' => $returnTo, 'state' => $state,
+            'client_id' => config('integrations.orcid.client_id'), 'response_type' => 'code', 'scope' => 'openid', 'prompt' => 'login', 'redirect_uri' => $returnTo, 'state' => $state,
         ], '', '&', PHP_QUERY_RFC3986);
     }
 

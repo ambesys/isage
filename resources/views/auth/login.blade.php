@@ -12,9 +12,15 @@
     @if ($orcid)
         <div class="mt-6 border-t border-line pt-6">
             <a href="{{ route('login.orcid') }}" rel="nofollow" class="btn-secondary w-full py-2.5">Sign in with ORCID</a>
-            <p class="mt-2 text-sm text-ink-muted">Works once your ORCID iD is connected to your account.</p>
+            <p class="mt-2 text-sm text-ink-muted">ORCID asks you to sign in each time, so you can choose which iD to use.
+                @if (settings('registration.open'))
+                    If your iD has no account here yet, you can create one with it.
+                @else
+                    Your iD must already be connected to your account, because new sign-ups are closed at the moment.
+                @endif</p>
         </div>
     @endif
+    <x-auth.new-here class="mt-6 border-t border-line pt-6" />
 @endsection
 @section('aside')
     @if (settings('registration.open'))

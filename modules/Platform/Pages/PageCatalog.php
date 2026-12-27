@@ -12,6 +12,7 @@ class PageCatalog
         'membership' => ['title' => 'Membership', 'required' => ['disclaimer']],
         'verification-policy' => ['title' => 'How we verify'],
         'independent-scholars' => ['title' => 'How independent scholars can verify'],
+        'get-involved' => ['title' => 'Get involved'],
         'leadership' => ['title' => 'Leadership'],
         'conflict-of-interest' => ['title' => 'Conflict of interest policy', 'legal' => true],
         'accessibility' => ['title' => 'Accessibility'],

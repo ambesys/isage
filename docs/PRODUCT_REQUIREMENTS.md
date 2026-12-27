@@ -2300,7 +2300,7 @@ Added 2026-12-27 by the owner. For after launch.
 
 Added 2026-12-27, from a look at how other free societies work.
 
-- **"Get involved" page (candidate for before launch):** real ways to help, such as reviewing verifications, proposing a group or organizing an event. Each says what it involves, how much time it takes and who answers. It lists only what is open now.
+- **"Get involved" page (built 2026-12-27, `/get-involved`):** real ways to help, such as reviewing verifications, proposing a group or organizing an event. Each says what it involves, how much time it takes and who answers. It lists only what is open now.
 - **Groups by subject (Phase 5b):** free to join, each with a named lead who agreed to be shown. A group opens only when it has a lead.
 - **Quick facts:** counts of verified members, countries and organizations, taken from the database and shown with their date. Hidden until the numbers are worth showing. No "largest" or similar claims.
 - **A role for Senior Members (Phase 7):** they can be invited to committees and to review. The criteria for the level stay public and exact; an invitation alone is never the criterion.
