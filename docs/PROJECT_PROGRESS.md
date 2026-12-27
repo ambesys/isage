@@ -239,6 +239,7 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **SVG uploads** are rebuilt from a short list of drawing elements (`SvgCleaner`). Scripts, links and outside files never reach the stored file. Wrapped pictures, live text and style sheets are refused with an explanation. Only brand images may be SVG.
 - **The seal** says "The Global Society of Scholars" and "Est. 2026" (the founding year, chosen by the owner) only, so that it does not suggest a degree or accreditation. Its text is part of the drawing: a new tagline needs a new seal and sharing image.
 - **Certificate layout:** QR code on the left without a background, a thin line, the details, and the seal on the right. The space around the QR code must stay empty so that it scans.
+- **Certificate notice:** members are told about a new certificate only, not when the PDF of the same certificate is made again.
 
 ## Brand colours (owner, 2026-12-26)
 
