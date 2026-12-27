@@ -593,7 +593,7 @@ sudo install -d -o root -g adm -m 750 /var/log/nginx/isage
 
 Check it without changing anything: `sudo logrotate -d /etc/logrotate.d/isage-nginx`
 
-**Gap to close before launch:** the internal web server writes its errors, which can include visitor addresses, to Docker's log. That log is limited by size (30 MB), not by age, so the 30-day promise on the privacy page is not yet guaranteed for it.
+**The internal web server logs no visitor addresses.** Its log goes to Docker, which limits it by size and not by age, so `deploy/nginx/nginx.conf` only lets failures to start through (`emerg`). To investigate a failed request, use the main Nginx log and the app's own log. `isage-check` tests this.
 
 ### 3.9 Cloudflare rate-limit rule for /verify (free plan)
 
