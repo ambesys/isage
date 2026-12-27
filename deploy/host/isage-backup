@@ -1,24 +1,31 @@
 #!/usr/bin/env bash
-# Off-server backup of iSage. Usage: isage-backup [full]
+# Off-server backup of iSage. Usage: isage-backup [full|wait]. For the public site: isage-live backup
 #   isage-backup       the database, without lists that can be downloaded or rebuilt (hourly)
+#   isage-backup wait  the same, but waits for a backup that is already running (before a release)
 #   isage-backup full  the whole database and the members' files (nightly)
 # Everything is encrypted before it leaves the server, with a key that is not on the server.
 # Reads and writes iSage's own folders only.
 set -euo pipefail
 umask 077
-KIND=${1:-hourly}
-case "$KIND" in hourly|full) ;; *) echo "usage: isage-backup [full]"; exit 2;; esac
+. /usr/local/lib/isage-site.sh
+KIND=${1:-hourly}; WAIT=no
+[ "$KIND" != wait ] || { KIND=hourly; WAIT=yes; }
+case "$KIND" in hourly|full) ;; *) echo "usage: isage-backup [full|wait]"; exit 2;; esac
 
-B=/srv/isage.org/backups
+B=$SITE_DATA/backups
 OUT=$B/outgoing
-STORAGE=/var/www/isage.org/shared/storage/app
+STORAGE=$SITE_WWW/shared/storage/app
 STATUS=$STORAGE/backup-status
-CONF=/srv/isage.org/deploy/secrets/backup.conf     # DEST=remote:bucket and RECIPIENT=age1...
+CONF=$SITE_DATA/deploy/secrets/backup.conf     # DEST=remote:bucket and RECIPIENT=age1...
 REBUILDABLE="ror_records ror_records_staging ror_records_previous ror_records_swap crossref_journals crossref_journals_staging search_documents search_facets"
 
 # One at a time. A backup that is still running is not a failure.
 exec 9> "$B/.backup.lock"
-flock -n 9 || { echo "another backup is still running"; exit 0; }
+if [ "$WAIT" = yes ]; then
+  flock -w 600 9 || { echo "another backup did not finish"; exit 1; }
+else
+  flock -n 9 || { echo "another backup is still running"; exit 0; }
+fi
 
 DEST=$(sed -n 's/^DEST=//p' "$CONF"); RECIPIENT=$(sed -n 's/^RECIPIENT=//p' "$CONF")
 [ -n "$DEST" ] || { echo "DEST is missing in $CONF"; exit 1; }
@@ -30,7 +37,7 @@ trap 'rm -rf -- "$W"; rm -f -- "$OUT"/*' EXIT
 
 tool() { isage-dc run --rm -T --no-deps backup "$@"; }
 dump() {
-  isage-dc exec -T mysql sh -c 'MYSQL_PWD=$(cat /run/secrets/mysql_isage) exec mysqldump -h127.0.0.1 -uisage --single-transaction --no-tablespaces "$@" isage' dump "$@" < /dev/null
+  isage-dc exec -T mysql sh -c 'db=$1; shift; MYSQL_PWD=$(cat /run/secrets/mysql_isage) exec mysqldump -h127.0.0.1 "-u$db" --single-transaction --no-tablespaces "$@" "$db"' dump "$SITE_DB" "$@" < /dev/null
 }
 # send <file> <folder>: encrypt, upload, and make sure that the copy has the right size.
 send() {
@@ -40,14 +47,14 @@ send() {
   tool rclone check --one-way --size-only --include "/$name" /outgoing "$DEST/$2" < /dev/null
   rm -f -- "$OUT/$name"
 }
-# The time is written as the iSage user, inside iSage's own folder.
-done_with() { sudo -u isage mkdir -p "$STATUS"; date -u +%Y-%m-%dT%H:%M:%SZ | sudo -u isage tee "$STATUS/$1" > /dev/null; }
+# The time is written as the site's own user, inside its own folder.
+done_with() { sudo -u "$SITE_USER" mkdir -p "$STATUS"; date -u +%Y-%m-%dT%H:%M:%SZ | sudo -u "$SITE_USER" tee "$STATUS/$1" > /dev/null; }
 
 DB="$W/db-$KIND-$T.sql"
 if [ "$KIND" = full ]; then
   dump > "$DB"; parts=1
 else
-  skip=(); for t in $REBUILDABLE; do skip+=("--ignore-table=isage.$t"); done
+  skip=(); for t in $REBUILDABLE; do skip+=("--ignore-table=$SITE_DB.$t"); done
   { dump --no-data --skip-triggers; dump --no-create-info "${skip[@]}"; } > "$DB"; parts=2
 fi
 [ "$(grep -c '^-- Dump completed' "$DB")" = "$parts" ] || { echo "the database dump is incomplete; nothing was uploaded"; exit 1; }

@@ -2,7 +2,7 @@
 
 Amends D11 (2026-12-24): iSage runs on the same Oracle Cloud Always Free VM as ioro.org, isolated from it. The general release, monitoring and recovery rules in `DEPLOYMENT_GUIDE.md` still apply; where they differ, this file wins.
 
-**Status (2026-12-25): staging runs at https://staging.isage.org, built as described here. Cloudflare Access is off for now, so it is public (section 3.10).** Production (`isage.org`) is not set up. Three things differ from the first plan:
+**Status (2026-12-25): staging runs at https://staging.isage.org, built as described here. Cloudflare Access is off for now, so it is public (section 3.10).** Production (`isage.org`) is prepared but not set up: [`DEPLOYMENT_PRODUCTION.md`](DEPLOYMENT_PRODUCTION.md). Three things differ from the first plan:
 
 - iSage's PHP, MySQL, Redis and internal web server run in **containers**, so no package or library that IORO uses is changed (section 3.2).
 - iSage has a **15 GB** space on the VM's boot disk, not its own 50 GB volume. This was chosen for staging; its own volume is required before launch (section 3.0).
@@ -300,9 +300,9 @@ First install, from a copy of `deploy/` on the VM:
 
 ```bash
 sudo install -d -o root -g root -m 700 /srv/isage.org/deploy
-sudo cp -R compose.yml php nginx setup.sh /srv/isage.org/deploy/
+sudo cp -R compose.yml php nginx /srv/isage.org/deploy/
 sudo install -o root -g root -m 755 host/isage-dc host/isage-release host/isage-check /usr/local/sbin/
-sudo bash /srv/isage.org/deploy/setup.sh                # folders, passwords and .env; never overwrites
+sudo isage-setup                # folders, passwords and .env; never overwrites
 sudo install -d -m 755 /etc/systemd/system/docker.service.d
 printf '[Unit]\nRequiresMountsFor=/srv/isage.org /var/www/isage.org\n' | sudo tee /etc/systemd/system/docker.service.d/isage-mount.conf
 sudo systemctl daemon-reload
@@ -347,7 +347,7 @@ IORO's Redis has no password and shares one process, so a prefix alone is not is
 
 ### 3.5 `.env`
 
-The only copy on the server is `/var/www/isage.org/shared/.env`. `setup.sh` creates it for staging with new random values. Edit it with `sudo -u isage nano /var/www/isage.org/shared/.env`, and confirm it is still `isage:isage` and mode 640. Changes take effect after the config is cached again and the services restart:
+The only copy on the server is `/var/www/isage.org/shared/.env`. `isage-setup` creates it with new random values. Edit it with `sudo -u isage nano /var/www/isage.org/shared/.env`, and confirm it is still `isage:isage` and mode 640. Changes take effect after the config is cached again and the services restart:
 
 ```bash
 sudo isage-dc exec -T -e HOME=/tmp app php /var/www/isage.org/current/artisan config:cache
@@ -417,57 +417,7 @@ Only Cloudflare trusts this certificate, so every iSage DNS record must be **Pro
 
 **Staging** uses `deploy/host/nginx-staging.isage.org.conf`, installed as `/etc/nginx/sites-available/staging.isage.org`. It already includes everything in section 3.8 and a `noindex` header.
 
-**Production** (not set up yet): create `/etc/nginx/sites-available/isage.org` as below. There is no `root` here on purpose: the main Nginx never opens iSage's files. The internal Nginx also needs `isage.org` as its `server_name`.
-
-```nginx
-server {
-    listen 80;
-    server_name isage.org www.isage.org;
-    location ~ /\. { deny all; }
-    location / { return 301 https://isage.org$request_uri; }
-}
-
-server {
-    listen 443 ssl;
-    server_name www.isage.org;
-    ssl_certificate     /etc/ssl/isage/origin.pem;
-    ssl_certificate_key /etc/ssl/isage/origin.key;
-    ssl_protocols       TLSv1.2 TLSv1.3;
-    return 301 https://isage.org$request_uri;
-}
-
-server {
-    listen 443 ssl;
-    server_name isage.org;
-    client_max_body_size 12m;
-    access_log /var/log/nginx/isage/access.log;      # folder and 30-day rotation: section 3.8, step 6
-    error_log  /var/log/nginx/isage/error.log;
-
-    ssl_certificate     /etc/ssl/isage/origin.pem;
-    ssl_certificate_key /etc/ssl/isage/origin.key;
-    ssl_protocols       TLSv1.2 TLSv1.3;
-
-    location ~ /\. { deny all; }
-    location / {
-        proxy_pass http://127.0.0.1:8081;
-        proxy_set_header Host isage.org;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $remote_addr;
-        proxy_set_header X-Forwarded-Proto https;
-        proxy_read_timeout 60s;
-    }
-}
-```
-
-Add the visitor-address lines from section 3.8 to this file, then enable it:
-
-```bash
-sudo ln -s /etc/nginx/sites-available/isage.org /etc/nginx/sites-enabled/isage.org
-sudo nginx -t && sudo systemctl reload nginx
-curl -s -o /dev/null -w '%{http_code}\n' https://ioro.org    # still 200
-```
-
-Only now add the **Proxied** DNS records for isage.org and www.
+**Production** uses `deploy/host/nginx-isage.org.conf`, with its own certificate, logs and port. Steps: `DEPLOYMENT_PRODUCTION.md`, section 5.
 
 The main Nginx configuration from before iSage is saved in `/root/nginx-before-isage.tgz`.
 
@@ -507,7 +457,7 @@ geo $realip_remote_addr $isage_from_cloudflare {
 }
 ```
 
-If staging and production are both enabled, define `geo` in one of the two files only.
+Staging and production each define `geo` under their own name, so either file works without the other.
 
 **2.** Inside iSage's own HTTPS `server` block, never IORO's:
 
@@ -655,7 +605,9 @@ Then run the checklist in section 6, and enter the brand in Admin → Settings &
 
 **Rollback:** `sudo ls /var/www/isage.org/releases`, then `sudo isage-release <earlier release>`. Database changes are not undone.
 
-**Next change (own pull request):** back up the database before every deploy, keeping the last 7, and keep only the last 5 releases. Until then, neither happens automatically.
+**The database is backed up before every release.** The last 7 of these copies and the last 5 releases are kept.
+
+**The public site** is released only by hand: `deploy/README.md`, "Production deploys".
 
 ## 5. Backups
 

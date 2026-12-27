@@ -1,3 +1,4 @@
 #!/bin/sh
-# docker compose, for iSage only
-exec docker compose --project-directory /srv/isage.org/deploy "$@"
+# docker compose, for iSage only. Staging; for the public site: isage-live dc
+. /usr/local/lib/isage-site.sh
+exec docker compose --project-directory "$SITE_DATA/deploy" "$@"

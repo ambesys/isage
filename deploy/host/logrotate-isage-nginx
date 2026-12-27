@@ -1,4 +1,4 @@
-/var/log/nginx/isage/*.log {
+/var/log/nginx/isage/*.log /var/log/nginx/isage-live/*.log {
     daily
     rotate 29
     maxage 30
