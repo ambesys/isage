@@ -222,6 +222,24 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **Limits:** reset links, reset attempts and sign-ins are limited per visitor as well as per account (numbers in `SECURITY_PLAN.md`).
 - **Uploaded images:** the web server tells the browser never to run anything inside them. This is in `deploy/nginx/nginx.conf`, which a normal deploy does not install.
 
+## Load test (launch hardening story 8)
+
+Measured on 2026-12-27 on a development computer, with 20,000 made-up members, 20,000 publications and 500 organizations in MySQL. Each time is for one request, handled inside the application, without the network.
+
+| Page | Time | Database queries |
+|---|---|---|
+| Home | 0.01 s | 2 |
+| Members, publications, organizations | up to 0.2 s | 7 to 20 |
+| Site search | 0.4 to 0.5 s | 29 |
+| Profile of a member with 2,000 publications | 0.2 s | 66 |
+| Organization with 6,700 members | 0.2 s | 18 |
+| Staff dashboard and statistics | up to 0.2 s | 16 |
+
+- **Fixed:** the publications list asked the database 129 times for one page, now 12.
+- **UTC:** the application now tells MySQL to use UTC. Dates stay the same on a server that already runs in UTC.
+- **Search index:** building it again takes about 40 ms for each member or publication, so about 15 minutes for 20,000.
+- **Not measured:** many visitors at the same moment on the real server. Do that before the public launch, at a quiet time, because the server is shared.
+
 ## Contact messages (defect found in story 8)
 
 - **Defect:** the contact form stored messages, but no staff page showed them. The dashboard only counted them.
