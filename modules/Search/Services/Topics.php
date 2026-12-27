@@ -27,6 +27,11 @@ class Topics
         return isset($this->sizes()[$subject->slug]);
     }
 
+    public function any(): bool
+    {
+        return $this->sizes() !== [];
+    }
+
     /** @return Collection<int, SubjectArea> sorted by name, with the parents loaded */
     public function all(): Collection
     {

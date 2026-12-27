@@ -35,8 +35,7 @@ class SearchVisibility
         return match ($type) {
             EntityType::PERSON => $this->people($ids, $audience),
             EntityType::ORGANIZATION => Organization::query()->with('type')->public()->whereKey($ids)->get()->keyBy('id')->toBase(),
-            EntityType::PUBLICATION => Publication::query()->whereKey($ids)->get()
-                ->filter(fn (Publication $p) => $this->publications->visibleAs($p, Audience::viewer($audience))->isNotEmpty())->keyBy('id')->toBase(),
+            EntityType::PUBLICATION => $this->publicationsShown($ids, $audience),
             default => throw new \InvalidArgumentException("Unknown type [{$type}]."),
         };
     }
@@ -55,5 +54,18 @@ class SearchVisibility
         return IndividualProfile::query()->with(['user.preferences', 'user.academicRoles', 'sectionVisibility'])->whereIn('user_id', $active->keys())->get()
             ->filter(fn (IndividualProfile $p) => $p->user->preferences->show_in_directories && $this->profiles->canViewProfile(Audience::viewer($audience), $p))
             ->keyBy('user_id')->toBase();
+    }
+
+    /**
+     * Publications listed by at least one member whose list this audience may see.
+     *
+     * @param  array<int, int>  $ids
+     * @return Collection<int, Publication>
+     */
+    private function publicationsShown(array $ids, string $audience): Collection
+    {
+        $publications = Publication::query()->whereKey($ids)->get()->keyBy('id')->toBase();
+
+        return $publications->intersectByKeys($this->publications->visibleInEach($publications, Audience::viewer($audience)));
     }
 }

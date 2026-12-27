@@ -66,7 +66,7 @@ class PublicationDirectoryController
             'chosen' => $chosen,
             'filtered' => array_diff_key($chosen, ['sort' => 1]) !== [],
             'options' => array_filter($options, fn (array $o, string $key) => $key !== 'sort' || $o['values'] !== [], ARRAY_FILTER_USE_BOTH),
-            'hasTopics' => $topics->all()->isNotEmpty(),
+            'hasTopics' => $topics->any(),
         ]);
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Modules\Identity\Models\User;
 use Modules\Integrations\Models\SubjectArea;
@@ -109,4 +110,25 @@ it('leaves out a member who left the directories', function () {
     Cache::flush();
 
     ($this->see)("/topics/{$this->topic->slug}", ['First work', 'No members list this subject yet'], [$profile->publicUrl()]);
+});
+
+it('needs no more questions to the database for a longer list', function () {
+    $count = function (): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->get('/publications')->assertOk();
+        DB::disableQueryLog();
+
+        return count(DB::getQueryLog());
+    };
+    ($this->work)($this->ada, 'Work one');
+    auth()->logout();
+    $this->get('/publications'); // fills the cache of the filters
+    $few = $count();
+    foreach (range(2, 8) as $i) {
+        ($this->work)($this->ada, "Work number {$i}");
+    }
+    auth()->logout();
+    $this->get('/publications')->assertSee('Work number 8');
+    expect($count())->toBeLessThanOrEqual($few + 1);
 });
