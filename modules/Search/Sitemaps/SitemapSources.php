@@ -44,10 +44,10 @@ class SitemapSources
         }
         yield [route('contact'), null];
 
-        // An empty directory is "noindex".
+        // An empty directory is "noindex", and a closed one does not exist.
         foreach (array_keys(OrganizationDirectoryController::DIRECTORIES) as $directory) {
             $types = array_map(strval(...), array_keys(OrganizationDirectoryController::types($directory)));
-            if (Organization::query()->public()->whereHas('type', fn ($q) => $q->whereIn('code', $types))->exists()) {
+            if (page_exists('/'.$directory) && Organization::query()->public()->whereHas('type', fn ($q) => $q->whereIn('code', $types))->exists()) {
                 yield [route('directory.'.$directory), null];
             }
         }

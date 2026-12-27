@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { Head, usePage } from '@inertiajs/vue3';
 import FlashMessages from '../components/FlashMessages.vue';
+import Announcement from '../components/Announcement.vue';
 import TopBar from '../components/TopBar.vue';
 
 defineProps({ title: { type: String, required: true } });
@@ -14,6 +15,7 @@ const brandName = computed(() => page.props.platform.settings.brand.name);
     <Head :title="`${title} · ${brandName}`" />
     <div class="min-h-screen bg-paper-alt">
         <TopBar />
+        <Announcement />
         <div v-if="auth && auth.pending_deletion" role="alert" class="border-b border-warn bg-paper">
             <p class="container-page py-3 text-sm text-warn">Your account is scheduled for deletion. You can still cancel this on the <a href="/app/settings/data" class="underline">Your data</a> page.</p>
         </div>

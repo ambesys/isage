@@ -29,6 +29,8 @@ class HandleInertiaRequests extends Middleware
                 'settings' => Arr::undot($this->settings->public()),
                 'assets' => $this->settings->assets(),
             ],
+            'announcement' => fn () => $this->settings->announcement(),
+            'closedDirectories' => fn () => array_keys(array_filter($this->settings->group('directories'), fn ($open) => ! $open)),
             'auth' => fn () => $user ? [
                 'name' => $user->name,
                 'ulid' => $user->ulid,

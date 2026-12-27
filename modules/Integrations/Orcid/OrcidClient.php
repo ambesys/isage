@@ -16,7 +16,7 @@ class OrcidClient
     private const HOSTS = ['sandbox' => 'https://sandbox.orcid.org', 'production' => 'https://orcid.org'];
 
     /**
-     * Needs the switch and both keys. Real iDs also need the date on which the
+     * Needs the switch in Admin → Settings and both keys. Real iDs also need the date on which the
      * ORCID terms were reviewed. Sandbox iDs prove nothing, so the live site
      * never accepts them.
      */
@@ -24,7 +24,7 @@ class OrcidClient
     {
         $config = config('integrations.orcid');
 
-        return $config['enabled'] && filled($config['client_id']) && filled($config['client_secret']) && match ($config['environment']) {
+        return settings('features.orcid') && filled($config['client_id']) && filled($config['client_secret']) && match ($config['environment']) {
             'sandbox' => ! app()->isProduction(),
             'production' => filled($config['terms_reviewed_on']),
             default => false,

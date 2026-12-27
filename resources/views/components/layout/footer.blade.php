@@ -3,6 +3,9 @@
         <div>
             <x-brand.logo size="sm" variant="dark" />
             <p class="mt-3 text-white/85">{{ brand('tagline') }}</p>
+            @if (filled(brand('formal_name')))
+                <p class="mt-3 text-white/85">{{ brand('formal_name') }}</p>
+            @endif
             @if (filled(brand('footer_text')))
                 <p class="mt-3 whitespace-pre-line text-white/85">{{ brand('footer_text') }}</p>
             @endif

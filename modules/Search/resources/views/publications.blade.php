@@ -8,7 +8,7 @@
                 <h1 class="text-3xl font-semibold sm:text-4xl">{{ $title }}</h1>
                 <p class="mt-2 max-w-reading text-ink-muted">{{ $intro }}</p>
             </div>
-            @if ($hasTopics)<a href="{{ route('topics.index') }}" class="btn-secondary">Browse by topic</a>@endif
+            @if ($hasTopics && page_exists('/topics'))<a href="{{ route('topics.index') }}" class="btn-secondary">Browse by topic</a>@endif
         </header>
 
         @include('partials.directory-filters', ['noun' => 'publication', 'textLabel' => 'Title, author, journal or DOI', 'nobody' => 'Nothing matches this search', 'empty' => 'Publications appear here when members add them to a public profile.'])
