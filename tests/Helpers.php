@@ -136,8 +136,12 @@ function fakePdf(string $body = 'Appointment letter', string $name = 'letter.pdf
 function commitForSearch(): void
 {
     if (DB::getDriverName() === 'mysql') {
-        DB::commit();
-        DB::beginTransaction();
+        if (DB::getPdo()->inTransaction()) {
+            DB::commit();
+            DB::beginTransaction();
+        } else {
+            DB::getPdo()->beginTransaction(); // swapping tables has already committed everything
+        }
         RefreshDatabaseState::$migrated = false;
     }
 }
