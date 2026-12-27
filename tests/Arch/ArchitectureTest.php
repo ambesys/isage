@@ -27,7 +27,7 @@ $allowed = [
     'Moderation' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Profiles'],
     'Networking' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations', 'Profiles', 'Moderation'],
     'Search' => ['Shared', 'Platform', 'Identity', 'Integrations', 'Organizations', 'Profiles', 'Publications', 'Membership'],
-    'Leads' => ['Shared', 'Platform', 'Identity', 'Verification'],
+    'Leads' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Verification'],
     'Admin' => ['Shared', 'Platform', 'Identity', 'Notifications', 'Integrations', 'Organizations', 'Profiles', 'Publications', 'Moderation', 'Networking', 'Membership', 'Verification', 'Search', 'Leads'],
 ];
 

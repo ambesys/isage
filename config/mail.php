@@ -49,6 +49,18 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        // Invitations to people without an account. A separate service, because services
+        // for account e-mails do not allow them. Not set: invitations cannot be switched on.
+        'invitations' => [
+            'transport' => 'smtp',
+            'host' => env('INVITATION_MAIL_HOST'),
+            'port' => env('INVITATION_MAIL_PORT', 587),
+            'username' => env('INVITATION_MAIL_USERNAME'),
+            'password' => env('INVITATION_MAIL_PASSWORD'),
+            'timeout' => 20,
+            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

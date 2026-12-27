@@ -12,7 +12,9 @@ class MarkLeadAsJoined
     public function handle(Verified $event): void
     {
         if ($event->user instanceof User) {
-            Lead::query()->where('email', mb_strtolower($event->user->email))->where('status', 'new')->update(['status' => 'joined', 'joined_at' => now()]);
+            $user = $event->user;
+            Lead::query()->where(fn ($q) => $q->where('email', mb_strtolower($user->email))->orWhere('user_id', $user->id))->where('status', 'new')
+                ->update(['status' => 'joined', 'joined_at' => now(), 'invite_queued_at' => null]);
         }
     }
 }

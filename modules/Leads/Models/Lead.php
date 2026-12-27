@@ -20,6 +20,11 @@ use Modules\Identity\Models\User;
  * @property string $status
  * @property string|null $domain_check
  * @property Carbon|null $joined_at
+ * @property int $invites_sent
+ * @property Carbon|null $last_invited_at
+ * @property Carbon|null $invite_queued_at
+ * @property Carbon|null $invite_failed_at
+ * @property int|null $user_id
  * @property Carbon $created_at
  * @property-read LeadImport|null $import
  * @property-read User|null $addedBy
@@ -33,7 +38,7 @@ class Lead extends Model
 
     protected function casts(): array
     {
-        return ['joined_at' => 'datetime', 'domain_checked_at' => 'datetime'];
+        return ['joined_at' => 'datetime', 'domain_checked_at' => 'datetime', 'last_invited_at' => 'datetime', 'invite_queued_at' => 'datetime', 'invite_failed_at' => 'datetime'];
     }
 
     /** @return list<string> */

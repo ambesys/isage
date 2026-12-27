@@ -20,9 +20,9 @@ class LeadImporter
     public function __construct(private readonly Suppressions $suppressions, private readonly Audit $audit) {}
 
     /** @param iterable<int, array<string, string>> $rows */
-    public function import(iterable $rows, string $label, string $method, string $basis, User $staff, ?int $referrerId = null): LeadImport
+    public function import(iterable $rows, string $label, string $method, string $basis, User $staff, ?int $referrerId = null, ?string $reason = null): LeadImport
     {
-        $import = LeadImport::query()->create(['label' => $label, 'method' => $method, 'basis' => $basis, 'counts' => [], 'added_by' => $staff->id]);
+        $import = LeadImport::query()->create(['label' => $label, 'method' => $method, 'basis' => $basis, 'reason' => $reason, 'counts' => [], 'added_by' => $staff->id]);
         $counts = ['added' => 0];
         $seen = [];
 

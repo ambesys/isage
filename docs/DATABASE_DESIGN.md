@@ -616,9 +616,10 @@ seo_audits               run_at, check, entity_type, entity_id?, url, severity, 
 support_tickets          ulid, user_id?, email_enc?, subject, body, category, status, assigned_to?, timestamps
 data_export_requests     ulid, user_id, status, file_path?, expires_at?, timestamps
 account_deletion_requests ulid, user_id, reason?, status (requested|cooling_off|processing|completed|cancelled), status_before (the account returns to it when cancelled), scheduled_for, completed_at?
-lead_imports             ulid, label, method (file|text|single), basis (asked|contact|personal), counts json, added_by?, timestamps
+lead_imports             ulid, label, method (file|text|single), basis (asked|contact|personal), reason? (shown in the invitation), counts json, added_by?, timestamps
 leads                    ulid, email UQ, email_domain, name?, affiliation?, country_code?, status (new|joined), domain_check? (ok|no_mail), lead_import_id?,
-                         added_by? FK→users, referrer_id? FK→users (member referrals, later), joined_at?, timestamps. Deleted after 12 months
+                         added_by? FK→users, referrer_id? FK→users (member referrals, later), joined_at?, invites_sent, last_invited_at?, invite_queued_at?, invite_failed_at?,
+                         user_id? FK→users (account made through the invitation link), timestamps. Deleted after 12 months
 lead_suppressions        email_hash PK (keyed), created_at   -- never add this address again
 email_domain_blocklist   domain UQ, kind (freemail|disposable)
 reserved_slugs           slug UQ, reason
