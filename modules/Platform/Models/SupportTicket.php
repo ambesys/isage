@@ -28,6 +28,7 @@ class SupportTicket extends Model
         'verification' => 'Verification',
         'organization' => 'Organization profile',
         'privacy' => 'Privacy or data request',
+        'help' => 'Suggestion or offer to help',
         'report' => 'Report a problem or impersonation',
     ];
 

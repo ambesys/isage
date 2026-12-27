@@ -7,7 +7,7 @@ use Modules\Platform\Services\BotProtection;
 
 it('serves every informational page server-rendered with unique titles', function () {
     $titles = [];
-    foreach (['/about', '/membership', '/verification-policy', '/privacy', '/terms', '/community-guidelines', '/independent-scholars', '/leadership', '/conflict-of-interest', '/accessibility', '/contact', '/join', '/join/organization'] as $url) {
+    foreach (['/about', '/membership', '/verification-policy', '/privacy', '/terms', '/community-guidelines', '/independent-scholars', '/get-involved', '/leadership', '/conflict-of-interest', '/accessibility', '/contact', '/join', '/join/organization'] as $url) {
         $html = $this->get($url)->assertOk()->getContent();
         preg_match('#<title>(.*?)</title>#', $html, $m);
         $titles[] = $m[1];
