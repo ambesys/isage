@@ -101,3 +101,13 @@ it('gives a long-running queue worker the current brand for every job', function
 
     expect($work())->toBe('Real Brand');
 });
+
+it('opens the settings page after a release that adds a setting', function () {
+    settings()->set(['brand.name' => 'Saved Earlier']);
+    settings()->all(); // cached now, before the new setting exists
+    config(['platform.settings' => config('platform.settings') + ['brand.brand_new' => ['type' => 'string', 'default' => 'Fresh', 'public' => true, 'label' => 'New']]]);
+    app()->forgetInstance(Settings::class);
+
+    expect(app(Settings::class)->all())->toHaveKey('brand.brand_new', 'Fresh')->toHaveKey('brand.name', 'Saved Earlier');
+    $this->actingAs(staff('super_admin'))->get('/admin/settings')->assertOk();
+});
