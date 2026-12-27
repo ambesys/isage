@@ -2,6 +2,7 @@
 
 namespace Modules\Profiles\Models;
 
+use Illuminate\Support\Carbon;
 use Modules\Integrations\Models\LinkedIdentifier;
 use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Profiles\Actions\OrcidConnection;
@@ -16,6 +17,7 @@ use Modules\Shared\Enums\Visibility;
  * @property string|null $label
  * @property string $status
  * @property Visibility $visibility
+ * @property Carbon|null $verified_at
  */
 class ProfileLink extends ProfileItem
 {

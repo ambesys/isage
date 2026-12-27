@@ -20,6 +20,7 @@ use Modules\Profiles\Services\NoClaimBadges;
 use Modules\Profiles\Services\NoConnections;
 use Modules\Profiles\Services\NoPublications;
 use Modules\Profiles\Services\NoRelatedProfiles;
+use Modules\Profiles\Services\OrcidSignInMethod;
 use Modules\Profiles\Services\ProfilesPersonalData;
 use Modules\Shared\ModuleServiceProvider;
 
@@ -43,6 +44,7 @@ class ProfilesServiceProvider extends ModuleServiceProvider
         // Replaced by the Search module.
         $this->app->bindIf(RelatedProfiles::class, NoRelatedProfiles::class);
         $this->app->tag([ProfilesPersonalData::class], 'personal-data');
+        $this->app->tag([OrcidSignInMethod::class], 'sign-in-methods');
     }
 
     protected function bootModule(): void
