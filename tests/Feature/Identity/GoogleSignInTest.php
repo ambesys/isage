@@ -58,7 +58,7 @@ it('still asks for the two-factor code', function () {
     $this->assertGuest();
 });
 
-it('opens an existing account only when both sides proved the address', function (array $account, array $claims, bool $opens) {
+it('opens an existing account only when both sides proved the address', function (array $account, array $claims, ?bool $opens) {
     Notification::fake();
     $user = member($account + ['email' => 'test.person@gmail.com']);
     $response = ($this->google)($claims);
@@ -66,6 +66,10 @@ it('opens an existing account only when both sides proved the address', function
         $response->assertRedirect('/app');
         $this->assertAuthenticatedAs($user);
         Notification::assertSentTo($user, PlatformNotice::class, fn ($n) => $n->noticeTitle === 'Google sign-in was connected');
+    } elseif ($opens === null) { // somebody else: a new account
+        $response->assertRedirect('/register');
+        $this->assertGuest();
+        expect(SignInAccount::query()->count())->toBe(0);
     } else {
         $response->assertRedirect('/login')->assertSessionHas('error');
         $this->assertGuest();
@@ -73,6 +77,11 @@ it('opens an existing account only when both sides proved the address', function
     }
 })->with([
     'Gmail' => [[], [], true],
+    'Gmail, dots written differently' => [['email' => 'testperson@gmail.com'], [], true],
+    'Gmail, more dots here' => [['email' => 't.est.per.son@googlemail.com'], [], true],
+    'dots differ, not confirmed here' => [['email' => 'testperson@gmail.com', 'email_verified_at' => null], [], false],
+    'dots matter outside Gmail' => [['email' => 'aname@uni.example.org'], ['email' => 'a.name@uni.example.org', 'hd' => 'uni.example.org'], null],
+    'another Gmail name' => [['email' => 'test.persons@gmail.com'], [], null],
     'Workspace' => [['email' => 'a@uni.example.org'], ['email' => 'a@uni.example.org', 'hd' => 'uni.example.org'], true],
     'address not confirmed here' => [['email_verified_at' => null], [], false],
     'another company\'s address' => [['email' => 'a@example.org'], ['email' => 'a@example.org'], false],
@@ -157,7 +166,7 @@ it('is not reachable while it is off or has no keys', function () {
 
 it('creates nobody while sign-ups are closed', function () {
     settings()->set(['registration.open' => false]);
-    ($this->google)()->assertRedirect('/login')->assertSessionHas('error');
+    ($this->google)()->assertRedirect('/login')->assertSessionHas('error', fn (string $text) => str_contains($text, 'test.person@gmail.com'));
     expect(session()->has('google.proven'))->toBeFalse();
 });
 
