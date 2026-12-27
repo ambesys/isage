@@ -15,6 +15,11 @@ final readonly class GooglePerson
         public string $familyName,
     ) {}
 
+    public static function isGmail(string $email): bool
+    {
+        return Str::endsWith($email, ['@gmail.com', '@googlemail.com']);
+    }
+
     /** @param array<string, mixed> $claims */
     public static function fromClaims(array $claims): self
     {
@@ -26,7 +31,7 @@ final readonly class GooglePerson
             email: $email,
             // Google can speak for its own addresses and those of its Workspace customers. For any other
             // address it only checked once, maybe years ago, and it may belong to someone else by now.
-            ownsEmail: ($claims['email_verified'] ?? false) === true && (Str::endsWith($email, ['@gmail.com', '@googlemail.com']) || $text('hd', 190) !== ''),
+            ownsEmail: ($claims['email_verified'] ?? false) === true && (self::isGmail($email) || $text('hd', 190) !== ''),
             givenName: $text('given_name', 100),
             familyName: $text('family_name', 100),
         );
