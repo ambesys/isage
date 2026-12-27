@@ -1,22 +1,25 @@
 # iSage server setup
 
-These files run staging at https://staging.isage.org on the shared Oracle VM. Cloudflare Access is meant to be in front of it, so that only the owner can open it with a one-time PIN sent by email. It is off for now (2026-12-25); see `docs/DEPLOYMENT_SHARED_VM.md` 3.10. Everything of iSage's runs in containers, so nothing here changes the PHP, Redis or packages that the other site on the VM uses.
+These files run staging at https://staging.isage.org on the shared Oracle VM. The same files run the public site once it is set up: [`docs/DEPLOYMENT_PRODUCTION.md`](../docs/DEPLOYMENT_PRODUCTION.md). **`isage-<command>` works on staging, `isage-live <command>` on the public site.** Cloudflare Access is meant to be in front of it, so that only the owner can open it with a one-time PIN sent by email. It is off for now (2026-12-25); see `docs/DEPLOYMENT_SHARED_VM.md` 3.10. Everything of iSage's runs in containers, so nothing here changes the PHP, Redis or packages that the other site on the VM uses.
 
-No secrets are in this folder. `setup.sh` creates them on the server, in `/srv/isage.org/deploy/secrets` and `/var/www/isage.org/shared/.env`.
+No secrets are in this folder. `isage-setup` creates them on the server, in `/srv/isage.org/deploy/secrets` and `/var/www/isage.org/shared/.env`.
 
 ## Files
 
 | File | On the server |
 |---|---|
-| `compose.yml`, `php/`, `nginx/`, `setup.sh` | `/srv/isage.org/deploy/` (root, mode 700) |
+| `compose.yml`, `php/`, `nginx/` | `/srv/isage.org/deploy/` (root, mode 700), and the same in `/srv/isage-live/deploy/` |
+| `host/isage-site.sh` | `/usr/local/lib/isage-site.sh`: the folders and names of both sites |
+| `host/isage-live` | `/usr/local/sbin/isage-live`: runs a command for the public site |
+| `host/isage-setup` | `/usr/local/sbin/isage-setup`: first-time folders and secrets |
 | `host/isage-dc` | `/usr/local/sbin/isage-dc`: Docker Compose for iSage |
 | `host/isage-release` | `/usr/local/sbin/isage-release`: activate an uploaded release |
 | `host/isage-check` | `/usr/local/sbin/isage-check`: isolation checks, read-only |
 | `backup/` | `/srv/isage.org/deploy/backup/`: image with the encryption and upload tools |
 | `host/isage-backup`, `host/isage-restore-test` | `/usr/local/sbin/`: off-server backup, and proof that it can be restored |
-| `host/cron-isage-backup` | `/etc/cron.d/isage-backup` |
+| `host/cron-isage-backup`, `host/cron-isage-live-backup` | `/etc/cron.d/isage-backup`, `/etc/cron.d/isage-live-backup` |
 | `host/isage-receive` | `/usr/local/sbin/isage-receive`: entry point for automatic deploys |
-| `host/nginx-staging.isage.org.conf` | `/etc/nginx/sites-available/staging.isage.org` |
+| `host/nginx-staging.isage.org.conf`, `host/nginx-isage.org.conf` | `/etc/nginx/sites-available/staging.isage.org`, `/etc/nginx/sites-available/isage.org` |
 | `host/logrotate-isage-nginx` | `/etc/logrotate.d/isage-nginx` |
 
 ## Everyday commands
@@ -120,3 +123,30 @@ How it was set up:
 4. Add the repository variables `STAGING_HOST`, `STAGING_KNOWN_HOSTS` (the server's host key line) and `STAGING_DEPLOY_ENABLED` = `true`.
 
 The key cannot open a shell, read files or forward ports. It can only submit a release, which runs as `isage` inside iSage's containers. Anyone who can change `main` can therefore change iSage, but not the other site.
+
+## Production deploys
+
+`.github/workflows/deploy-production.yml` never starts by itself. The owner opens **Actions → Deploy production → Run workflow** and types `isage.org`. Without a commit ID it takes the newest version on `main`. It refuses a version that is not on `main`, has not passed CI, or was never released on staging. The server makes a local and an off-server copy of the database before it changes anything, and stops if either fails.
+
+Set up once, after `docs/DEPLOYMENT_PRODUCTION.md` section 5:
+
+1. A key pair used for nothing else: `ssh-keygen -t ed25519 -N '' -C isage-live-deploy -f isage-live-deploy`.
+2. A login that can only submit a release for the public site:
+
+   ```bash
+   sudo adduser --system --group --home /var/lib/isage-live-deploy --shell /bin/sh isage-live-deploy
+   sudo install -d -o root -g isage-live-deploy -m 750 /var/lib/isage-live-deploy/.ssh
+   echo 'isage-live-deploy ALL=(root) NOPASSWD: /usr/local/sbin/isage-live receive *' | sudo tee /etc/sudoers.d/isage-live-deploy
+   sudo chmod 440 /etc/sudoers.d/isage-live-deploy && sudo visudo -c
+   ```
+
+   In `/var/lib/isage-live-deploy/.ssh/authorized_keys` (root, group `isage-live-deploy`, mode 640), on one line:
+
+   ```
+   restrict,command="sudo /usr/local/sbin/isage-live receive \"$SSH_ORIGINAL_COMMAND\"" ssh-ed25519 AAAA... isage-live-deploy
+   ```
+
+3. On GitHub, the environment `production`: `main` only, with the owner as **required reviewer**, and the secret `PRODUCTION_SSH_KEY`. On GitHub's free plan, reviewers work only while the repository is public. Starting the workflow by hand stays necessary either way.
+4. The repository variables `PRODUCTION_HOST`, `PRODUCTION_KNOWN_HOSTS` and, last, `PRODUCTION_DEPLOY_ENABLED` = `true`.
+
+**Roll back:** `sudo isage-live release <earlier release name>`. Database changes are not undone.

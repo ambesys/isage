@@ -1,38 +1,52 @@
 #!/usr/bin/env bash
-# Checks iSage/IORO isolation. Read-only; prints no secret values.
-H=${1:-staging.isage.org}
-I=/var/www/isage.org; D=/srv/isage.org/deploy
+# Checks that this site is separate from IORO and from iSage's other site. Read-only; prints no secret values.
+# Usage: isage-check for staging, isage-live check for the public site.
+. /usr/local/lib/isage-site.sh
+H=$SITE_HOST; I=$SITE_WWW; D=$SITE_DATA/deploy; P=$SITE_PROJECT; U=$SITE_USER; T=$SITE_TLS
+if [ "$P" = isage ]; then OP=isage-live OU=isage-live OI=/var/www/isage-live OD=/srv/isage-live; else OP=isage OU=isage OI=/var/www/isage.org OD=/srv/isage.org; fi
 fails=0
 yes() { local d=$1; shift; if "$@" >/dev/null 2>&1; then echo "ok    $d"; else echo "FAIL  $d"; fails=$((fails+1)); fi; }
 no()  { local d=$1; shift; if "$@" >/dev/null 2>&1; then echo "FAIL  $d"; fails=$((fails+1)); else echo "ok    $d"; fi; }
-in_code() { curl -s -o /dev/null -w '%{http_code}' --path-as-is -H "Host: $H" "http://127.0.0.1:8081$1"; }
-yes ".env is isage:isage, mode 640" test "$(stat -c '%U:%G %a' $I/shared/.env)" = "isage:isage 640"
+in_code() { curl -s -o /dev/null -w '%{http_code}' --path-as-is -H "Host: $H" "http://127.0.0.1:$SITE_PORT$1"; }
+yes ".env is $U:$U, mode 640" test "$(stat -c '%U:%G %a' $I/shared/.env)" = "$U:$U 640"
 yes "release .env links to the shared one" test "$(readlink -f $I/current/.env)" = "$(readlink -f $I/shared/.env)"
-yes "isage group has no other members" test -z "$(getent group isage | cut -d: -f4)"
-yes "TLS key is root:root, mode 600" test "$(stat -c '%U:%G %a' /etc/ssl/isage/origin.key)" = "root:root 600"
-no  "www-data is not in the docker group" sh -c "id -nG www-data | grep -qwE 'docker|sudo|isage'"
+yes "$U group has no other members" test -z "$(getent group "$U" | cut -d: -f4)"
+yes "TLS key is root:root, mode 600" test "$(stat -c '%U:%G %a' $T/origin.key)" = "root:root 600"
+no  "www-data is not in the docker group" sh -c "id -nG www-data | grep -qwE 'docker|sudo|isage|isage-live'"
 for u in www-data nobody ubuntu; do
   no "$u cannot read .env" sudo -u $u cat $I/shared/.env
   no "$u cannot read the cached config" sudo -u $u cat $I/current/bootstrap/cache/config.php
   no "$u cannot list the iSage folder" sudo -u $u ls $I
-  no "$u cannot read the TLS key" sudo -u $u cat /etc/ssl/isage/origin.key
+  no "$u cannot read the TLS key" sudo -u $u cat $T/origin.key
   no "$u cannot read iSage's secrets" sudo -u $u ls $D/secrets
-  no "$u cannot reach the PHP socket" sudo -u $u test -w /srv/isage.org/run/php.sock
+  no "$u cannot reach the PHP socket" sudo -u $u test -w $SITE_DATA/run/php.sock
 done
-for s in app worker scheduler web redis; do yes "$s runs as isage" test "$(docker inspect -f '{{.Config.User}}' isage-$s-1)" = "$(id -u isage):$(id -g isage)"; done
+for s in app worker scheduler web redis; do yes "$s runs as $U" test "$(docker inspect -f '{{.Config.User}}' $P-$s-1)" = "$(id -u "$U"):$(id -g "$U")"; done
 no  "no container can see IORO's folders" sh -c "docker inspect -f '{{range .Mounts}}{{.Source}} {{end}}' \$(docker ps -q) | grep -E '/var/www/ioro|/etc/nginx'"
 no  "no container is privileged" sh -c "docker inspect -f '{{.HostConfig.Privileged}}' \$(docker ps -q) | grep true"
-no  "MySQL and Redis have no port on the server" sh -c "{ docker port isage-mysql-1; docker port isage-redis-1; } | grep ."
-no  "web server is not public" sh -c "ss -ltn | grep ':8081 ' | grep -v '127.0.0.1:8081'"
-no  "Redis refuses without a password" sh -c "docker exec isage-redis-1 redis-cli ping | grep PONG"
+no  "MySQL and Redis have no port on the server" sh -c "{ docker port $P-mysql-1; docker port $P-redis-1; } | grep ."
+no  "web server is not public" sh -c "ss -ltn | grep ':$SITE_PORT ' | grep -v '127.0.0.1:$SITE_PORT'"
+no  "Redis refuses without a password" sh -c "docker exec $P-redis-1 redis-cli ping | grep PONG"
 yes "/.env is refused" test "$(in_code /.env)" = 403
 yes "/.git/config is refused" test "$(in_code /.git/config)" = 403
-no  "no .env through a parent path" sh -c "curl -s --path-as-is -H 'Host: $H' http://127.0.0.1:8081/../.env | grep APP_KEY"
+no  "no .env through a parent path" sh -c "curl -s --path-as-is -H 'Host: $H' http://127.0.0.1:$SITE_PORT/../.env | grep APP_KEY"
 no  "main Nginx has no iSage file path" grep -q "$I" /etc/nginx/sites-enabled/$H
-no  "iSage scripts never name IORO's folder" grep -rl "/var/www/ioro" /usr/local/sbin/isage-release /usr/local/sbin/isage-dc /usr/local/sbin/isage-backup /usr/local/sbin/isage-restore-test $D/compose.yml $D/setup.sh
-no  "isage cannot read IORO's .env" sudo -u isage cat /var/www/ioro/.env
-no  "isage cannot enter IORO's folder" sudo -u isage ls /var/www/ioro
-no  "internal web server logs no visitor addresses" sh -c "docker logs isage-web-1 2>&1 | grep 'client: '"
+no  "iSage scripts never name IORO's folder" grep -rl "/var/www/ioro" /usr/local/sbin/isage-release /usr/local/sbin/isage-receive /usr/local/sbin/isage-dc /usr/local/sbin/isage-live /usr/local/sbin/isage-setup /usr/local/sbin/isage-backup /usr/local/sbin/isage-restore-test /usr/local/lib/isage-site.sh $D/compose.yml
+no  "$U cannot read IORO's .env" sudo -u $U cat /var/www/ioro/.env
+no  "$U cannot enter IORO's folder" sudo -u $U ls /var/www/ioro
+if id "$OU" >/dev/null 2>&1; then
+  no  "$U cannot read the other site's .env" sudo -u "$U" cat $OI/shared/.env
+  no  "$U cannot enter the other site's folders" sh -c "sudo -u $U ls $OI || sudo -u $U ls $OD/redis"
+  no  "$OU cannot read this site's .env" sudo -u "$OU" cat $I/shared/.env
+  no  "this site's containers never see the other site's folders" sh -c "docker inspect -f '{{range .Mounts}}{{.Source}} {{end}}' \$(docker ps -q --filter label=com.docker.compose.project=$P) | tr ' ' '\n' | grep -E '^($OI|$OD)(/|\$)'"
+  no  "the two sites share no container network" sh -c "docker network inspect -f '{{range .Containers}}{{.Name}} {{end}}' \$(docker network ls -q --filter label=com.docker.compose.project=$P) | grep -E '(^| )$OP-(app|worker|scheduler|web|mysql|redis|clamav)-'"
+  if [ -s $OI/shared/.env ]; then
+    for k in APP_KEY DB_PASSWORD REDIS_PASSWORD REDIS_PREFIX DB_USERNAME; do
+      no "$k is not the same on both sites" test "$(sed -n "s/^$k=//p" $I/shared/.env)" = "$(sed -n "s/^$k=//p" $OI/shared/.env)"
+    done
+  fi
+fi
+no  "internal web server logs no visitor addresses" sh -c "docker logs $P-web-1 2>&1 | grep 'client: '"
 yes "php is still 8.3 for IORO" sh -c "php -v | grep -q '^PHP 8.3'"
 yes "ioro.org answers" curl -fsS -o /dev/null https://ioro.org
 yes "iSage answers inside the server" test "$(in_code /up)" = 200
