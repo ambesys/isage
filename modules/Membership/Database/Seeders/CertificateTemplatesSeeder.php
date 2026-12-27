@@ -12,7 +12,7 @@ use Modules\Membership\Models\CertificateTemplate;
  */
 class CertificateTemplatesSeeder extends Seeder
 {
-    public const DISCLAIMER = 'Membership confirms registration with {brand} only. It is not an academic degree, licence, accreditation, ranking or endorsement, and it does not confirm the holder\'s expertise, employment or the quality of their work. Membership is free. Profile details are self-reported unless a specific item is marked as verified. Check the current status at {verify_url}.';
+    public const DISCLAIMER = 'Membership confirms registration with {brand} only. It is not an academic degree, licence, accreditation, ranking or endorsement, and it does not confirm the holder\'s expertise, employment or the quality of their work. Membership is free. Profile details are self-reported unless a specific item is marked as verified. Check the current status at {verify_page}.';
 
     public function run(): void
     {
@@ -20,7 +20,7 @@ class CertificateTemplatesSeeder extends Seeder
             CertificateTemplate::query()->create([
                 'name' => 'Individual membership (default)',
                 'holder_type' => 'individual',
-                'body_text' => "This is to confirm that {member_name} is a registered member of {brand}\nin the category {category}, with {id_label} {member_id}, issued on {issue_date}.",
+                'body_text' => "is a registered member of {brand} in the category of {category},\nand part of its worldwide community of scholars.",
                 'disclaimer_text' => self::DISCLAIMER,
                 'is_active' => true,
             ]);
@@ -30,7 +30,7 @@ class CertificateTemplatesSeeder extends Seeder
             CertificateTemplate::query()->create([
                 'name' => 'Organization membership (default)',
                 'holder_type' => 'organization',
-                'body_text' => "This is to confirm that {member_name} is a registered organization member of {brand}\nin the category {category}, with {id_label} {member_id}, issued on {issue_date}.",
+                'body_text' => "is a registered organization member of {brand} in the category of {category},\nand part of its worldwide community of scholars.",
                 'disclaimer_text' => self::DISCLAIMER,
                 'is_active' => true,
             ]);

@@ -3,40 +3,41 @@
 namespace Modules\Membership\Services;
 
 /**
- * The frame of a certificate, drawn in the brand colours: a band with fine
- * interlaced lines, as on banknotes, between two gold lines, and a pale rosette
- * behind the text. Lines instead of pictures stay sharp at any size, and the
- * gradients are built from short pieces because the PDF engine has none. It also
- * ignores the viewBox, so width and height must use the same units as the drawing.
+ * The background of a certificate, drawn in the brand colours: a
+ * plain band with a thick gold line inside it, and a very pale rosette behind the
+ * text. The margin outside the band stays white, so home printers cut nothing off. Shapes instead of pictures stay sharp at any size. The PDF engine has no gradients and ignores the viewBox,
+ * so width and height must use the same units as the drawing.
  */
 class CertificateArt
 {
+    public const PAPER = '#fcfaf4';
+
+    /** White space around the frame, in mm. */
+    public const MARGIN = 9.0;
+
     private const W = 297.0;
 
     private const H = 210.0;
 
-    /** Outer and inner edge of the band, in millimetres from the edge of the paper. */
-    private const OUTER = 7.0;
-
-    private const INNER = 16.0;
-
     public function page(string $primary, string $accent): string
     {
-        [$w, $h, $o, $i] = [self::W, self::H, self::OUTER, self::INNER];
-        $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="'.$w.'" height="'.$h.'" viewBox="0 0 '.$w.' '.$h.'">';
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="'.self::W.'" height="'.self::H.'" viewBox="0 0 '.self::W.' '.self::H.'">'
+            .'<rect x="'.(self::MARGIN + 1).'" y="'.(self::MARGIN + 1).'" width="'.(self::W - 2 * self::MARGIN - 2).'" height="'.(self::H - 2 * self::MARGIN - 2).'" fill="'.self::PAPER.'"/>'
+            .$this->rosette(self::W / 2, 100, 62, 24, 12, $primary, 0.1, 0.03)
+            .$this->line(self::MARGIN + 2.5, 5, $primary).$this->line(self::MARGIN + 5.7, 1.5, $accent).'</svg>';
+    }
 
-        $svg .= $this->rosette($w / 2, 100, 62, 24, 12, $primary, 0.12, 0.07);
-
-        $svg .= '<path fill="'.$primary.'" fill-rule="evenodd" d="'.$this->box($o).$this->box($i).'"/>';
-        $svg .= $this->band($this->mix($accent, '#ffffff', 0.35));
-        foreach ([[$o, $o], [$w - $o, $o], [$o, $h - $o], [$w - $o, $h - $o]] as [$x, $y]) {
-            $size = $i - $o;
-            [$x, $y] = [$x === $o ? $x : $x - $size, $y === $o ? $y : $y - $size];
-            $svg .= '<rect x="'.$x.'" y="'.$y.'" width="'.$size.'" height="'.$size.'" fill="'.$primary.'"/>';
-            $svg .= $this->rosette($x + $size / 2, $y + $size / 2, $size / 2 - 0.9, 10, 8, $this->mix($accent, '#ffffff', 0.45), 0.14, 1);
+    /** The accent colour, dark enough to read as text on the paper. */
+    public function readable(string $accent): string
+    {
+        for ($share = 0.0; $share < 1; $share += 0.02) {
+            $colour = $this->mix($accent, '#2a1d00', $share);
+            if ((self::light(self::PAPER) + 0.05) / (self::light($colour) + 0.05) >= 4.6) {
+                return $colour;
+            }
         }
 
-        return $svg.$this->goldBox($o, 0.9, $accent).$this->goldBox($i, 0.7, $accent).$this->notchedBox($i + 3, 4, $accent).'</svg>';
+        return '#2a1d00';
     }
 
     /** A horizontal gold line that fades out at both ends, with a diamond in the middle. */
@@ -52,34 +53,6 @@ class CertificateArt
         return $svg.'<path fill="'.$accent.'" d="M55 0.2L57.4 2L55 3.8L52.6 2Z"/><path fill="'.$accent.'" d="M50.4 1.2L51.4 2L50.4 2.8L49.4 2Z"/><path fill="'.$accent.'" d="M59.6 1.2L60.6 2L59.6 2.8L58.6 2Z"/></svg>';
     }
 
-    /** Interlaced waves along the four sides, between the corners. */
-    private function band(string $colour): string
-    {
-        [$w, $h, $o, $i] = [self::W, self::H, self::OUTER, self::INNER];
-        $middle = ($o + $i) / 2;
-        $svg = '';
-        foreach ([true, false] as $horizontal) {
-            [$from, $to] = [$i, ($horizontal ? $w : $h) - $i];
-            // A whole number of waves, so both ends meet the corners alike.
-            $waves = (int) round(($to - $from) / 13);
-            foreach ([$middle, ($horizontal ? $h : $w) - $middle] as $centre) {
-                for ($line = 0; $line < 8; $line++) {
-                    $d = '';
-                    $steps = $waves * 16;
-                    for ($s = 0; $s <= $steps; $s++) {
-                        $t = $s / $steps * $waves * 2 * M_PI;
-                        $along = round($from + ($to - $from) * $s / $steps, 2);
-                        $across = round($centre + 3.5 * sin($t + $line * M_PI / 4) * (0.72 + 0.28 * cos(2 * $t)), 2);
-                        $d .= ($s === 0 ? 'M' : 'L').($horizontal ? "{$along} {$across}" : "{$across} {$along}");
-                    }
-                    $svg .= '<path d="'.$d.'" fill="none" stroke="'.$colour.'" stroke-width="0.13" stroke-opacity="0.75"/>';
-                }
-            }
-        }
-
-        return $svg;
-    }
-
     /** Turned ovals that form a rosette. */
     private function rosette(float $x, float $y, float $radius, int $ovals, int $petals, string $colour, float $stroke, float $opacity): string
     {
@@ -88,7 +61,7 @@ class CertificateArt
             $d = '';
             for ($s = 0; $s <= 180; $s++) {
                 $a = $s / 180 * 2 * M_PI;
-                $r = $radius * (0.68 + 0.32 * sin($petals / 2 * $a + $n / $ovals * 2 * M_PI)) * ($radius < 10 ? 1 : 0.86 + 0.14 * cos($petals * $a));
+                $r = $radius * (0.68 + 0.32 * sin($petals / 2 * $a + $n / $ovals * 2 * M_PI)) * (0.86 + 0.14 * cos($petals * $a));
                 $d .= ($s === 0 ? 'M' : 'L').round($x + $r * cos($a), 2).' '.round($y + $r * sin($a), 2);
             }
             $svg .= '<path d="'.$d.'Z" fill="none" stroke="'.$colour.'" stroke-width="'.$stroke.'" stroke-opacity="'.$opacity.'"/>';
@@ -97,45 +70,21 @@ class CertificateArt
         return $svg;
     }
 
-    /** A frame whose colour moves between dark and light gold, like metal in the light. */
-    private function goldBox(float $inset, float $width, string $accent): string
+    private function line(float $inset, float $width, string $colour): string
     {
-        $svg = '';
-        foreach ([[self::W, true], [self::H, false]] as [$length, $horizontal]) {
-            $pieces = 90;
-            $size = ($length - 2 * $inset) / $pieces;
-            for ($p = 0; $p < $pieces; $p++) {
-                $shine = 0.5 + 0.5 * cos($p / $pieces * 6 * M_PI);
-                $colour = $shine > 0.5 ? $this->mix($accent, '#fff3cf', ($shine - 0.5) * 1.3) : $this->mix($accent, '#5a4214', (0.5 - $shine) * 0.8);
-                $at = round($inset + $p * $size, 3);
-                $long = round($size + ($p === $pieces - 1 ? 0 : 0.15), 3); // a little overlap hides the joints
-                foreach ([$inset - $width / 2, ($horizontal ? self::H : self::W) - $inset - $width / 2] as $side) {
-                    $svg .= $horizontal
-                        ? "<rect x=\"{$at}\" y=\"{$side}\" width=\"{$long}\" height=\"{$width}\" fill=\"{$colour}\"/>"
-                        : "<rect x=\"{$side}\" y=\"{$at}\" width=\"{$width}\" height=\"{$long}\" fill=\"{$colour}\"/>";
-                }
-            }
-        }
-
-        return $svg;
+        return '<rect x="'.$inset.'" y="'.$inset.'" width="'.(self::W - 2 * $inset).'" height="'.(self::H - 2 * $inset).'" fill="none" stroke="'.$colour.'" stroke-width="'.$width.'"/>';
     }
 
-    /** A thin line with corners cut inwards. */
-    private function notchedBox(float $inset, float $cut, string $accent): string
+    /** Relative luminance as in WCAG 2. */
+    private static function light(string $hex): float
     {
-        [$l, $t, $r, $b] = [$inset, $inset, self::W - $inset, self::H - $inset];
-        $k = $cut * 0.5523; // a quarter circle as a Bézier curve
-        $d = 'M'.($l + $cut)." {$t}L".($r - $cut)." {$t}C".($r - $cut).' '.($t + $k).' '.($r - $k).' '.($t + $cut)." {$r} ".($t + $cut)
-            ."L{$r} ".($b - $cut).'C'.($r - $k).' '.($b - $cut).' '.($r - $cut).' '.($b - $k).' '.($r - $cut)." {$b}"
-            .'L'.($l + $cut)." {$b}C".($l + $cut).' '.($b - $k).' '.($l + $k).' '.($b - $cut)." {$l} ".($b - $cut)
-            ."L{$l} ".($t + $cut).'C'.($l + $k).' '.($t + $cut).' '.($l + $cut).' '.($t + $k).' '.($l + $cut)." {$t}Z";
+        [$r, $g, $b] = array_map(function (string $part): float {
+            $v = hexdec($part) / 255;
 
-        return '<path d="'.$d.'" fill="none" stroke="'.$accent.'" stroke-width="0.3"/>';
-    }
+            return $v <= 0.04045 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
+        }, str_split(ltrim($hex, '#'), 2));
 
-    private function box(float $inset): string
-    {
-        return "M{$inset} {$inset}H".(self::W - $inset).'V'.(self::H - $inset)."H{$inset}Z";
+        return 0.2126 * $r + 0.7152 * $g + 0.0722 * $b;
     }
 
     private function mix(string $from, string $to, float $share): string
