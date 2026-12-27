@@ -107,7 +107,7 @@ it('counts visitors for rate limits without keeping their address', function () 
 });
 
 it('knows every place that stores something made from an address', function () {
-    $found = collect(Schema::getTableListing(schemaQualified: false))
+    $found = collect(Schema::getTableListing(Schema::getCurrentSchemaName(), schemaQualified: false))
         ->flatMap(fn (string $table) => collect(Schema::getColumnListing($table))
             ->filter(fn (string $column) => preg_match('/(^|_)ip(_|$)/', $column))
             ->map(fn (string $column) => "{$table}.{$column}"))
