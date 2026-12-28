@@ -1,10 +1,10 @@
 <script setup>
 import { reactive } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
-import AppLayout from '../../layouts/AppLayout.vue';
-import EmptyState from '../../components/EmptyState.vue';
-import Field from '../../components/Field.vue';
-import InfoCard from '../../components/InfoCard.vue';
+import SettingsPage from '../../../components/SettingsPage.vue';
+import EmptyState from '../../../components/EmptyState.vue';
+import Field from '../../../components/Field.vue';
+import InfoCard from '../../../components/InfoCard.vue';
 
 defineProps({ decisions: Array });
 const page = usePage();
@@ -22,16 +22,16 @@ const send = (id) => router.post(`/app/decisions/${id}/appeal`, { statement: tex
 </script>
 
 <template>
-    <AppLayout title="Decisions about your account">
+    <SettingsPage tab="Account" title="Decisions about your account">
         <ul v-if="decisions.length" class="space-y-6">
             <li v-for="d in decisions" :key="d.id" class="card break-words">
                 <p class="eyebrow">{{ d.on }}</p>
-                <h2 class="mt-1 text-xl font-semibold">{{ d.outcome }}</h2>
+                <h3 class="mt-1 text-xl font-semibold">{{ d.outcome }}</h3>
                 <p v-if="d.lifted" class="mt-1 text-sm font-semibold text-ok">Taken back on {{ d.lifted }}. It no longer applies.</p>
                 <p class="mt-3 text-sm"><strong>Reason:</strong> {{ d.reason }}</p>
                 <p class="mt-1 max-w-reading whitespace-pre-line text-sm text-ink-muted">{{ d.note }}</p>
                 <div v-if="d.appeal" class="mt-5 border-t border-line pt-4 text-sm">
-                    <h3 class="font-semibold">Your appeal</h3>
+                    <h4 class="font-semibold">Your appeal</h4>
                     <p class="mt-1 max-w-reading whitespace-pre-line text-ink-muted">{{ d.appeal.statement }}</p>
                     <p class="mt-3 font-semibold">{{ results[d.appeal.status] }}</p>
                     <p v-if="d.appeal.note" class="mt-1 max-w-reading whitespace-pre-line text-ink-muted">{{ d.appeal.note }}</p>
@@ -47,5 +47,5 @@ const send = (id) => router.post(`/app/decisions/${id}/appeal`, { statement: tex
             <InfoCard title="How appeals work"><p>You can appeal each decision once. A different staff member decides whenever we have one available. The decision applies until then.</p></InfoCard>
             <InfoCard title="Our rules"><p>Decisions follow our <a href="/community-guidelines" class="text-brand underline">community guidelines</a>.</p></InfoCard>
         </template>
-    </AppLayout>
+    </SettingsPage>
 </template>

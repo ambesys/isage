@@ -21,7 +21,7 @@ class EnsureStaff
         }
 
         if (! $user->hasConfirmedTwoFactor()) {
-            return redirect()->route('app.settings.security')
+            return redirect()->route('app.settings.account')
                 ->with('warning', 'Staff accounts must enable two-factor authentication before using the admin area.');
         }
 

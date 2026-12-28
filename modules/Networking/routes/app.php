@@ -6,12 +6,15 @@ use Modules\Networking\Http\Controllers\CollaborationController;
 use Modules\Networking\Http\Controllers\CollaborationReplyController;
 use Modules\Networking\Http\Controllers\ConnectionController;
 use Modules\Networking\Http\Controllers\FollowController;
-use Modules\Networking\Http\Controllers\NetworkNotificationsController;
+use Modules\Networking\Http\Controllers\PrivacySettingsController;
+use Modules\Platform\Http\Controllers\MovedPageController;
+
+Route::get('/settings/privacy', PrivacySettingsController::class)->middleware(['auth', 'verified', 'account.active'])->name('settings.privacy');
 
 Route::middleware(['auth', 'verified', 'account.active'])->prefix('/network')->name('network.')->group(function () {
     Route::redirect('/', '/app/network/connections')->name('index');
-    Route::get('/notifications', NetworkNotificationsController::class)->name('notifications');
-    Route::get('/blocked', [BlockController::class, 'index'])->name('blocked');
+    Route::get('/notifications', MovedPageController::class)->defaults('to', '/app/settings/notifications#network');
+    Route::get('/blocked', MovedPageController::class)->defaults('to', '/app/settings/privacy#blocked');
     Route::get('/block/{username}', [BlockController::class, 'confirm'])->name('block');
     Route::post('/block/{username}', [BlockController::class, 'store'])->middleware('throttle:30,60')->name('block.store');
     Route::delete('/blocked/{ulid}', [BlockController::class, 'destroy'])->middleware('throttle:30,60')->name('unblock');

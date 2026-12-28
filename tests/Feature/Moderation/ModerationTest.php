@@ -54,7 +54,7 @@ it('refuses yourself, hidden profiles, visitors and empty reports', function () 
 
 it('lets a member report someone they blocked, but not someone who blocked them', function () {
     $this->actingAs($this->ada)->post('/app/network/block/'.profileOf($this->ben)->username);
-    $this->get('/app/network/blocked')->assertInertia(fn (AssertableInertia $p) => $p->where('blocked.0.username', profileOf($this->ben)->username));
+    $this->get('/app/settings/privacy')->assertInertia(fn (AssertableInertia $p) => $p->where('blocked.0.username', profileOf($this->ben)->username));
     $this->get('/app/report/'.profileOf($this->ben)->username)->assertOk()->assertInertia(fn (AssertableInertia $p) => $p->where('blocked', true));
     ($this->report)($this->ada, $this->ben)->assertRedirect('/app');
     ($this->report)($this->ben, $this->ada)->assertNotFound();
@@ -68,7 +68,7 @@ it('closes a case without action and tells only the member who reported', functi
     expect($case->outcome)->toBe('none')->and($case->member_note)->toBeNull()->and($case->reason)->toBeNull()->and($case->internal_note)->toBe('Second time.');
     ($this->told)($this->ada, 'We checked your report');
     Notification::assertNotSentTo($this->ben, PlatformNotice::class);
-    $this->actingAs($this->ben)->get('/app/decisions')->assertOk()->assertInertia(fn (AssertableInertia $p) => $p->has('decisions', 0));
+    $this->actingAs($this->ben)->get('/app/settings/account/decisions')->assertOk()->assertInertia(fn (AssertableInertia $p) => $p->has('decisions', 0));
     ($this->appeal)($this->ben)->assertNotFound();
     ($this->decide)($this->admin, 'warn')->assertSessionHasErrors('case');
 
@@ -82,7 +82,7 @@ it('warns a member without hiding the profile or naming who reported', function 
     ($this->decide)($this->admin, 'warn')->assertSessionHasNoErrors();
 
     Notification::assertSentTo($this->ben, PlatformNotice::class, fn (PlatformNotice $n) => $n->title() === 'A warning about your profile' && ! str_contains(implode(' ', $n->lines()), 'Adabel'));
-    $this->actingAs($this->ben)->get('/app/decisions')->assertOk()->assertDontSee('Adabel')->assertDontSee('Second time.')
+    $this->actingAs($this->ben)->get('/app/settings/account/decisions')->assertOk()->assertDontSee('Adabel')->assertDontSee('Second time.')
         ->assertInertia(fn (AssertableInertia $p) => $p->where('decisions.0.note', 'Remove the advertisement.')->where('decisions.0.can_appeal', true));
     $this->actingAs($this->cem)->get(profileOf($this->ben)->publicUrl())->assertOk();
 });
@@ -121,7 +121,7 @@ it('suspends an account, and the member can still download data and appeal once'
 
     ($this->report)($ben, $this->cem)->assertForbidden();
     expect($this->actingAs($ben)->post('/app/settings/data/export')->status())->not->toBe(403);
-    ($this->appeal)($ben)->assertRedirect('/app/decisions')->assertSessionHasNoErrors();
+    ($this->appeal)($ben)->assertRedirect('/app/settings/account/decisions')->assertSessionHasNoErrors();
     ($this->appeal)($ben)->assertSessionHasErrors('statement');
 
     // The only person who can decide may also decide about the appeal.

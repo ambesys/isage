@@ -30,7 +30,7 @@ class GoogleController
         return redirect()->away($this->away($request));
     }
 
-    /** From Settings → Security. */
+    /** From Settings → Account. */
     public function connect(Request $request): Response
     {
         abort_unless($this->google->isEnabled(), 404);
@@ -88,6 +88,6 @@ class GoogleController
 
     private function back(string $kind, string $message): RedirectResponse
     {
-        return (auth()->check() ? redirect()->route('app.settings.security') : redirect()->route('login'))->with($kind, $message);
+        return (auth()->check() ? redirect()->route('app.settings.account') : redirect()->route('login'))->with($kind, $message);
     }
 }

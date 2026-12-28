@@ -58,7 +58,7 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /app                         Dashboard: profile completeness, membership card, verification status, suggestions, notifications
 /app/profile/basics          Edit profile: photo, name, about, address, roles, subjects, interests, contact
 /app/profile/affiliations    Affiliations, experience, qualifications, certifications, awards, memberships
-/app/profile/linked-ids      ORCID and other links. ORCID is connected under /app/settings/security (when enabled; also `/login/orcid` for visitors)
+/app/profile/linked-ids      ORCID and other links. ORCID is connected under /app/settings/account (when enabled; also `/login/orcid` for visitors)
 /app/profile/publications    List · Import by DOI · Suggestions · Add manually (/new) · projects, patents, theses
 /app/profile/visibility      Who sees the profile and each section, search engines, directories
 /app/profile/verification    My claims: status per claim, submit new (/new), respond to "more info"
@@ -67,12 +67,10 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /app/profile/preview         Preview as: Public / Member / Connection
 /app/membership              iSage ID, status, certificate download/rebuild/replace, verification link
 /app/membership/card/{card|a4|phone}  Membership card as a PDF, or its front as a PNG (phone), own membership only and while active
-/login/google                Sign in or sign up with Google (when enabled; also `/login/google/callback`, and connected under /app/settings/security)
+/login/google                Sign in or sign up with Google (when enabled; also `/login/google/callback`, and connected under /app/settings/account)
 /app/network                 My network, opens the connections (built)
 /app/network/connections     Requests to answer, connections, requests sent (built)
 /app/network/following       Following members and organizations, followers (built)
-/app/network/blocked         Blocked members, unblock (built)
-/app/network/notifications   Network part of the notification settings (built)
 /app/network/connect/{username}  Ask to connect, with a reason (built)
 /app/network/block/{username}  Confirm a block (built)
 /app/network/collaborations  My collaboration requests: post, edit, close, open again; replies sent (built)
@@ -80,8 +78,12 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /app/messages                (5c)
 /app/groups  /app/questions  /app/events  /app/opportunities  /app/mentorship                       (later phases)
 /app/notifications
-/app/settings                Account · Security (password, 2FA, sessions) · Privacy & indexing · Notifications ·
-                             Data export · Delete account
+/app/settings/account        E-mail address, two-factor, Google and ORCID sign-in, password. Asks for the password first
+/app/settings/account/decisions  Staff decisions about the account, and appeals. Also open to suspended members
+/app/settings/privacy        Who may ask to connect, blocked members (the Me menu opens this tab)
+/app/settings/notifications  Every notification, including Network
+/app/settings/data           Download, delete the account
+                             Old addresses (/app/settings/security, /app/decisions, /app/network/blocked, /app/network/notifications) redirect
 /app/organizations           Orgs I represent · Claim an organization · Register a new organization
 /app/org/{org}/...           Org workspace: Profile · Departments · Representatives · Affiliated members (confirm) ·
                              Journal/Publisher details · Events · Opportunities · Verification

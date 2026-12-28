@@ -2,14 +2,13 @@
 // Two-factor setup uses Fortify's endpoints via native form posts (they
 // require password confirmation, which is a full-page Fortify flow).
 import { computed, ref, onMounted } from 'vue';
-import { router, useForm } from '@inertiajs/vue3';
-import AppLayout from '../../../layouts/AppLayout.vue';
-import SettingsMenu from '../../../components/SettingsMenu.vue';
+import { Link, router, useForm } from '@inertiajs/vue3';
+import SettingsPage from '../../../components/SettingsPage.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 import { csrfToken } from '../../../csrf';
 
-const props = defineProps({ twoFactor: Object, methods: Object, status: String });
+const props = defineProps({ email: String, twoFactor: Object, methods: Object, status: String });
 const qr = ref(null);
 const recovery = ref([]);
 const password = useForm({ current_password: '', password: '', password_confirmation: '' });
@@ -32,8 +31,14 @@ const savePassword = () => password.put('/app/settings/password', { preserveScro
 </script>
 
 <template>
-    <AppLayout title="Security">
+    <SettingsPage tab="Account">
         <section class="form-card">
+            <h2 class="text-xl font-semibold">E-mail address</h2>
+            <p class="mt-1 break-words">{{ email }} <span class="text-sm text-ok">Confirmed</span></p>
+            <p class="mt-1 text-sm text-ink-muted">You sign in with this address and we write to you here. Only you and our staff see it. To change it, <a href="/contact" class="text-brand underline">contact us</a>.</p>
+        </section>
+
+        <section class="form-card mt-6">
             <h2 class="text-xl font-semibold">Two-factor authentication</h2>
             <p class="mt-1 text-sm text-ink-muted">
                 Adds a one-time code from an authenticator app when you sign in.
@@ -116,8 +121,8 @@ const savePassword = () => password.put('/app/settings/password', { preserveScro
             <button class="btn-primary" :disabled="password.processing">Update password</button>
         </form>
         <template #aside>
-            <SettingsMenu />
+            <InfoCard title="Decisions about your account"><p>What our staff decided, why, and how to appeal.</p><p><Link href="/app/settings/account/decisions" class="text-brand underline">See decisions</Link></p></InfoCard>
             <InfoCard title="Keep your account safe"><p>Use a password you use nowhere else. We never ask for your password or a code by e-mail.</p></InfoCard>
         </template>
-    </AppLayout>
+    </SettingsPage>
 </template>

@@ -30,7 +30,7 @@ it('requires staff to enable two-factor authentication before using the admin ar
     $user = member();
     $user->assignRole('platform_admin');
 
-    $this->actingAs($user)->get('/admin')->assertRedirect(route('app.settings.security'));
+    $this->actingAs($user)->get('/admin')->assertRedirect(route('app.settings.account'));
     $this->actingAs(staff())->get('/admin')->assertOk();
 });
 

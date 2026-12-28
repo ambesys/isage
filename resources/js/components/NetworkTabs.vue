@@ -6,8 +6,6 @@ const tabs = [
     { label: 'Connections', href: '/app/network/connections' },
     { label: 'Following', href: '/app/network/following' },
     { label: 'Collaborations', href: '/app/network/collaborations' },
-    { label: 'Blocked', href: '/app/network/blocked' },
-    { label: 'Notifications', href: '/app/network/notifications' },
 ];
 const current = (href) => `${page.url.split(/[?#]/)[0]}/`.startsWith(`${href}/`);
 </script>

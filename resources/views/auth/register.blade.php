@@ -8,7 +8,7 @@
         <div class="mb-8 rounded-md border border-line bg-paper-alt p-4 text-sm">
             <p class="font-semibold">Google confirmed your address: {{ $provenGoogle->email }}</p>
             <p class="mt-1">Check your details, choose your roles and set a password. After that you can sign in with Google or with your password.</p>
-            <p class="mt-1">Already a member with another address? <a href="{{ route('login') }}" class="text-brand underline">Sign in</a>, then connect Google under Settings → Security.</p>
+            <p class="mt-1">Already a member with another address? <a href="{{ route('login') }}" class="text-brand underline">Sign in</a>, then connect Google under Settings → Account.</p>
         </div>
     @elseif ($google)
         <div class="mb-8 border-b border-line pb-6">
@@ -20,7 +20,7 @@
         <div class="mb-8 rounded-md border border-line bg-paper-alt p-4 text-sm">
             <p class="font-semibold">Your ORCID iD is confirmed: <span class="font-mono">{{ $provenOrcid }}</span></p>
             <p class="mt-1">No account here uses it yet. Fill in this form, and we connect it to your new account. It is then shown on your public profile, and you can hide or remove it at any time.</p>
-            <p class="mt-1">Already a member? <a href="{{ route('login') }}" class="text-brand underline">Sign in with your e-mail address</a>, then connect ORCID under Settings → Security.</p>
+            <p class="mt-1">Already a member? <a href="{{ route('login') }}" class="text-brand underline">Sign in with your e-mail address</a>, then connect ORCID under Settings → Account.</p>
         </div>
     @elseif ($orcid)
         <div class="mb-8 border-b border-line pb-6">

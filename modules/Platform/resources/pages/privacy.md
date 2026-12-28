@@ -53,11 +53,11 @@ We keep a list of people we may invite to join: e-mail address, name, affiliatio
 
 ## Signing in with Google
 
-If you use Google to sign in or sign up, you do that at Google, not here. Google then tells us your name, your e-mail address, whether it is confirmed, and a number that stands for your Google account. We keep only that number and the date. Your name and address fill in the sign-up form, and you can change them. We get no access to your mail, contacts or files, and we never see your Google password. Google learns that you use this site. You can disconnect it at any time under Settings → Security.
+If you use Google to sign in or sign up, you do that at Google, not here. Google then tells us your name, your e-mail address, whether it is confirmed, and a number that stands for your Google account. We keep only that number and the date. Your name and address fill in the sign-up form, and you can change them. We get no access to your mail, contacts or files, and we never see your Google password. Google learns that you use this site. You can disconnect it at any time under Settings → Account.
 
 ## ORCID
 
-If you connect your ORCID iD or sign in with it, you sign in at ORCID, not here. ORCID then tells us your iD. We keep only the iD and the date you proved it. We do not keep your ORCID name or any access to your record, and we never see your ORCID password. You can disconnect it at any time under Settings → Security.
+If you connect your ORCID iD or sign in with it, you sign in at ORCID, not here. ORCID then tells us your iD. We keep only the iD and the date you proved it. We do not keep your ORCID name or any access to your record, and we never see your ORCID password. You can disconnect it at any time under Settings → Account.
 
 ## Search engines
 

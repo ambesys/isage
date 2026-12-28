@@ -72,7 +72,7 @@ it('proves an iD, replaces the typed one and keeps nothing else from ORCID', fun
     ($this->type)($this->user, OTHER_ORCID);
     ($this->public)($this->user)->assertSee('https://orcid.org/'.OTHER_ORCID)->assertSee('(unauthenticated)')->assertDontSee('ORCID-iD_icon-vector.svg');
     [$users, $profiles] = [User::query()->count(), IndividualProfile::query()->count()];
-    ($this->connect)($this->user)->assertRedirect('/app/settings/security')->assertSessionHas('success');
+    ($this->connect)($this->user)->assertRedirect('/app/settings/account')->assertSessionHas('success');
 
     $row = DB::table('linked_identifiers')->where('user_id', $this->user->id)->sole();
     expect([$row->value, $row->status, $row->source, $row->exclusive_key])->toBe([PROVEN_ORCID, 'verified', 'oauth', 'orcid:'.PROVEN_ORCID])
@@ -107,7 +107,7 @@ it('refuses a sign-in that this member did not start', function () {
 it('changes nothing when the member says no or ORCID fails', function (string $query, mixed $answer) {
     Http::fake(['sandbox.orcid.org/*' => $answer]);
     $state = ($this->state)($this->user);
-    $this->get("/app/orcid/callback?{$query}&state={$state}")->assertRedirect('/app/settings/security')->assertSessionHas('error');
+    $this->get("/app/orcid/callback?{$query}&state={$state}")->assertRedirect('/app/settings/account')->assertSessionHas('error');
     expect(ProfileLink::query()->count())->toBe(0);
 })->with([
     'the member said no' => ['error=access_denied', fn () => Http::response()],
@@ -167,7 +167,7 @@ it('lets a member disconnect while ORCID is off, but not someone without a conne
 });
 
 it('is managed next to Google under Security, after the password', function () {
-    $orcid = fn () => $this->actingAs($this->user)->get('/app/settings/security')->assertOk()->inertiaProps('methods.orcid');
+    $orcid = fn () => $this->actingAs($this->user)->get('/app/settings/account')->assertOk()->inertiaProps('methods.orcid');
     expect($orcid())->toBe(['enabled' => true, 'connected_at' => null, 'id' => null]);
     ($this->type)($this->user); // typed is not proven
     expect($orcid()['connected_at'])->toBeNull();

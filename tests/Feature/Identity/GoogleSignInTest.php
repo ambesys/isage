@@ -144,7 +144,7 @@ it('can be connected and disconnected in the settings, after the password', func
     $this->actingAs($user)->post('/app/settings/google')->assertRedirect('/user/confirm-password');
     $this->withSession(['auth.password_confirmed_at' => time()]);
     $start = fn () => ($this->query)($this->post('/app/settings/google', [], ['X-Inertia' => 'true'])->assertStatus(409)->headers->get('X-Inertia-Location'));
-    ($this->return)($start())->assertRedirect('/app/settings/security')->assertSessionHas('success');
+    ($this->return)($start())->assertRedirect('/app/settings/account')->assertSessionHas('success');
     expect(SignInAccount::query()->sole()->user_id)->toBe($user->id);
 
     $this->actingAs(member())->withSession(['auth.password_confirmed_at' => time()]);

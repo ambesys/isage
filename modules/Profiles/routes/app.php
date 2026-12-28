@@ -15,7 +15,7 @@ Route::get('/orcid/callback', [OrcidController::class, 'callback'])->middleware(
 Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
     Route::get('/', DashboardController::class)->name('dashboard');
 
-    // Managed under Settings → Security. A connected iD opens the account, so the password comes first.
+    // Managed under Settings → Account. A connected iD opens the account, so the password comes first.
     Route::prefix('/orcid')->name('orcid.')->middleware('password.confirm')->group(function () {
         Route::post('/connect', [OrcidController::class, 'start'])->middleware('throttle:10,1')->name('connect');
         Route::delete('/', [OrcidController::class, 'destroy'])->name('disconnect');

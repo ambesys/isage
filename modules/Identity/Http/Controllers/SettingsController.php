@@ -16,11 +16,12 @@ use Modules\Platform\Services\Audit;
 
 class SettingsController
 {
-    public function security(Request $request, GoogleClient $google, GoogleSignIn $googleSignIn): Response
+    public function account(Request $request, GoogleClient $google, GoogleSignIn $googleSignIn): Response
     {
         $user = $request->user();
 
-        return Inertia::render('App/Settings/Security', [
+        return Inertia::render('App/Settings/Account', [
+            'email' => $user->email,
             'twoFactor' => [
                 'enabled' => $user->two_factor_secret !== null,
                 'confirmed' => $user->hasConfirmedTwoFactor(),
@@ -43,15 +44,6 @@ class SettingsController
         PasswordChanged::dispatch($user);
 
         return back()->with('success', 'Password updated.');
-    }
-
-    public function privacy(Request $request): Response
-    {
-        $preferences = $request->user()->preferences;
-
-        return Inertia::render('App/Settings/Privacy', [
-            'preferences' => ['accepts_connection_requests' => $preferences->accepts_connection_requests],
-        ]);
     }
 
     /** Used by Settings → Privacy and by Edit profile → Visibility. Each sends only its own choices. */
