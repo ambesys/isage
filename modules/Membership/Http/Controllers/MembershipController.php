@@ -8,6 +8,7 @@ use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -63,7 +64,8 @@ class MembershipController
 
         $data = $request->validate([
             'public_name_on_verify' => ['required', 'boolean'],
-            'certificate_name_latin' => ['nullable', 'string', 'max:200', function (string $attr, mixed $value, \Closure $fail) {
+            // Organizations only. A member's name changes by request (Identity, NameChanges).
+            'certificate_name_latin' => [Rule::excludeIf($membership->isIndividual()), 'nullable', 'string', 'max:200', function (string $attr, mixed $value, \Closure $fail) {
                 if ($value !== null && ! CertificateName::printable(trim((string) $value))) {
                     $fail('Please use Latin letters (A–Z, including accented letters) for the printed name.');
                 }
@@ -74,11 +76,11 @@ class MembershipController
             $data['public_name_on_verify'] = true; // organization names are public anyway
         }
 
-        $latinChanged = trim((string) $data['certificate_name_latin']) !== trim((string) $membership->certificate_name_latin);
+        $latinChanged = trim((string) ($data['certificate_name_latin'] ?? '')) !== trim((string) $membership->certificate_name_latin);
 
         $membership->forceFill([
             'public_name_on_verify' => (bool) $data['public_name_on_verify'],
-            'certificate_name_latin' => ($latin = trim((string) $data['certificate_name_latin'])) === '' ? null : $latin,
+            'certificate_name_latin' => ($latin = trim((string) ($data['certificate_name_latin'] ?? ''))) === '' ? null : $latin,
         ])->save();
 
         $audit->record('membership.settings_updated', $membership, [

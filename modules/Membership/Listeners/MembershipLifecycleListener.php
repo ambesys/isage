@@ -7,12 +7,14 @@ use Modules\Identity\Enums\AccountStatus;
 use Modules\Identity\Events\AcademicRolesChanged;
 use Modules\Identity\Events\AccountStatusChanged;
 use Modules\Identity\Events\IndividualRegistered;
+use Modules\Identity\Events\NameChangeDecided;
 use Modules\Identity\Models\User;
 use Modules\Membership\Actions\ChangeMembershipStatus;
 use Modules\Membership\Actions\IssueMembership;
 use Modules\Membership\Actions\SyncMembershipCategory;
 use Modules\Membership\Enums\HolderType;
 use Modules\Membership\Enums\MembershipStatus;
+use Modules\Membership\Jobs\GenerateCertificate;
 use Modules\Membership\Models\Membership;
 use Modules\Membership\Services\MembershipTypes;
 use Modules\Organizations\Events\OrganizationApproved;
@@ -45,6 +47,15 @@ class MembershipLifecycleListener
     {
         if ($event->user instanceof User && $event->user->isActive()) {
             $this->issue->forUser($event->user);
+        }
+    }
+
+    /** A first certificate may have waited for a printable name. An existing one updates when it is opened. */
+    public function nameChangeDecided(NameChangeDecided $event): void
+    {
+        $membership = $event->approved() ? Membership::query()->where('user_id', $event->change->user_id)->first() : null;
+        if ($membership?->status === MembershipStatus::Active && ! $membership->currentCertificate()->exists()) {
+            GenerateCertificate::dispatch($membership->id, 'name_change', $event->change->decided_by)->afterCommit();
         }
     }
 

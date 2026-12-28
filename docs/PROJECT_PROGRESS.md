@@ -406,6 +406,7 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 
 ### Backlog
 
+- **Name lock (built 2026-12-27):** a name is chosen at sign-up and then changes only when staff approve it (PRD, certificate design rules). Later: let the member add a document to the request; until then staff judge by the reason and by what is already verified.
 - After launch: rules for any recognition list or metrics-based award (PRD, "Recognition lists and metrics-based awards"). None is planned.
 - Phase 7: small research and conference grants and named prizes, partner benefits, guides and online talks (PRD, Phase 6–7 additions). No journal of our own.
 - Models to study before designing the levels: IEEE (member, senior member and fellow, with published requirements), Sigma Xi (nomination and chapters), Advance HE (teaching recognition).

@@ -589,7 +589,12 @@ Design rules (owner, 2026-12-27):
 - The plain name only. Titles and degrees (Dr., Prof., PhD) are left out, because no title is verified today. Names of organizations are never changed.
 - No details table. The ID and the issue date are in small grey letters under the sentence. Categories are printed in title case. Nothing is said twice, and the disclaimer ends with the address of the verification page, without the code.
 - The disclaimer is never smaller than 7 pt.
-- Names in scripts the PDF engine cannot draw (Chinese, Arabic, Devanagari and others) are printed in the Latin version the member gives.
+- Names in scripts the PDF engine cannot draw (Chinese, Arabic, Devanagari and others) are printed in a Latin version that staff approved.
+- **The name is locked** (owner, 2026-12-27). A member chooses it on the sign-up form, also when Google filled it in. After that it changes only by request, because it is printed on the certificate and the card.
+  - The request holds the new name, a version in Latin letters if the name needs one, and a reason. Staff who decide verifications approve or decline it, and nobody decides their own.
+  - Until then the old name stays everywhere. Without an approved Latin version, a certificate that needs one waits.
+  - Once approved, the profile, account, certificate and card use the new name. The IDs stay the same. A declined request tells the member why.
+  - The audit log records the request, not the names. The export contains the requests, and deleting the account deletes them.
 
 Support configurable templates.
 

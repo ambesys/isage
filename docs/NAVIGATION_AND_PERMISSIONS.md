@@ -59,6 +59,7 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 /app                         Dashboard: profile completeness, membership card, verification status, suggestions, notifications
 /app/profile                 Edit profile (tabs: Identity · Roles · Affiliations · Experience · Qualifications · Interests ·
                              Publications · Links & identifiers · Contact) — each section has a visibility selector
+/app/profile/name-change     Ask staff to change the name, or withdraw the request (form only)
 /app/profile/preview         Preview as: Public / Member / Connection
 /app/membership              iSage ID, status, certificate download/rebuild/replace, verification link
 /app/membership/card/{card|a4}  Membership card as a PDF, own membership only and while active
@@ -92,6 +93,7 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 /admin/members               Search, view, suspend/restore, roles, membership actions; tick several members for one action (deletion: Super Administrator only)
 /admin/memberships           Lifecycle, certificates (rebuild, replace), templates, revocations
 /admin/organizations         List, merge duplicates, representatives, claims queue
+/admin/name-changes          Names that members asked to change: approve or decline. Needs verification.decide_individual
 /admin/verification          Queue (filter by kind/age/assignee), claim review screen, reason codes
 /admin/publications          Records, merge duplicates, corrections queue, import logs
 /admin/venues                Journals, publishers, indexing claims

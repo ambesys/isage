@@ -50,11 +50,11 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
             <section class="card space-y-3" aria-labelledby="cert-h">
                 <h2 id="cert-h" class="text-xl font-semibold">Certificate</h2>
                 <p v-if="m.needs_printable_name" role="alert" class="text-sm text-warn">
-                    The name uses a writing system our PDF generator cannot print correctly. Add the name in Latin letters below and we will create the certificate. The verification page always shows the name as entered.
+                    The name uses a writing system our PDF generator cannot print correctly. <template v-if="organization">Add the name in Latin letters below and we will create the certificate.</template><template v-else><a href="/app/profile#h-name" class="underline">Add your name in Latin letters to your profile</a>. We create the certificate once our staff have approved it.</template> The verification page always shows the name as entered.
                 </p>
                 <template v-if="m.certificate">
                     <p class="text-sm text-ink-muted">Verification code <span class="font-mono">{{ m.certificate.public_id }}</span>, issued {{ m.certificate.issued_at }} to <strong>{{ m.certificate.name }}</strong>.</p>
-                    <p class="text-sm text-ink-muted">It opens in a new window, where you can save or print it. This page and share links always give the latest version, with your current name. Titles such as Dr. or Prof. are not printed.</p>
+                    <p class="text-sm text-ink-muted">It opens in a new window, where you can save or print it. This page and share links always give the latest version, with your current name. Titles such as Dr. or Prof. are not printed.<template v-if="!organization"> Is the name wrong? <a href="/app/profile#h-name" class="text-brand underline">Ask for a change</a>.</template></p>
                     <div class="flex flex-wrap gap-2">
                         <a :href="`/app/membership/certificates/${m.certificate.ulid}/download`" target="_blank" rel="noopener" class="btn-primary">Open certificate (PDF)<span class="sr-only">, opens in a new window</span></a>
                         <button v-if="manage" type="button" class="btn-secondary" @click="share">Create 7-day share link</button>
@@ -87,13 +87,13 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
             </section>
 
             <section v-if="manage" class="card" aria-labelledby="set-h">
-                <h2 id="set-h" class="text-xl font-semibold">Verification page and printed name</h2>
+                <h2 id="set-h" class="text-xl font-semibold">{{ organization ? 'Printed name' : 'Verification page' }}</h2>
                 <form class="mt-4 max-w-form space-y-4" @submit.prevent="save">
                     <template v-if="!organization">
                         <Field v-model="form.public_name_on_verify" type="checkbox" label="Show my name on the public verification page" />
                         <p class="-mt-3 text-sm text-ink-muted">Off by default. When off, people who look up your {{ idLabel }} only see that the membership is valid. People who scan a certificate's QR code or enter its verification code always see the name printed on it.</p>
                     </template>
-                    <Field v-model="form.certificate_name_latin" label="Name on certificate in Latin letters (optional)" :maxlength="200" :error="form.errors.certificate_name_latin || form.errors.certificate"
+                    <Field v-if="organization" v-model="form.certificate_name_latin" label="Name on certificate in Latin letters (optional)" :maxlength="200" :error="form.errors.certificate_name_latin || form.errors.certificate"
                         help="Only needed if the name uses a script such as Arabic, Devanagari, Chinese or Japanese. Your certificate shows it the next time it is opened." />
                     <button class="btn-primary" :disabled="form.processing">Save</button>
                 </form>

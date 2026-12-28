@@ -8,6 +8,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Admin\Services\LaunchReadiness;
 use Modules\Admin\Services\ServerHealth;
+use Modules\Identity\Models\NameChange;
 use Modules\Identity\Models\User;
 use Modules\Moderation\Models\ModerationCase;
 use Modules\Networking\Models\CollaborationRequest;
@@ -40,6 +41,7 @@ class DashboardController
                 'registrations_7d' => User::query()->where('created_at', '>=', now()->subDays(7))->count(),
                 'organizations_active' => Organization::query()->claimed()->where('status', 'active')->count(),
                 'claims_pending' => OrganizationClaim::query()->where('status', 'submitted')->count(),
+                'name_changes' => NameChange::query()->where('status', 'pending')->count(),
                 'publication_reports' => PublicationReport::query()->where('status', 'open')->count(),
                 'collaborations_pending' => CollaborationRequest::query()->where('status', 'pending')->count(),
                 'moderation_open' => ModerationCase::query()->where('status', 'open')->orWhereHas('appeal', fn ($q) => $q->where('status', 'open'))->count(),
