@@ -3,18 +3,18 @@ import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../layouts/AppLayout.vue';
 import DirectoryLink from '../../components/DirectoryLink.vue';
+import MemberPass from '../../components/MemberPass.vue';
 import NavIcon from '../../components/NavIcon.vue';
 import ProgressBar from '../../components/ProgressBar.vue';
 
 const props = defineProps({
-    name: String, card: Object, score: Number, checklist: Array, unverifiedItem: String, activity: Array, views: Object, publicUrl: String, profileVisibility: String,
+    name: String, pass: Object, card: Object, score: Number, checklist: Array, unverifiedItem: String, activity: Array, views: Object, publicUrl: String, profileVisibility: String,
     twoFactorEnabled: Boolean, isStaff: Boolean, accountActive: Boolean, profileHidden: Boolean,
 });
 const page = usePage();
 const open = computed(() => props.checklist.filter((item) => !item.done));
 const done = computed(() => props.checklist.filter((item) => item.done));
 const isOpen = (list) => !(page.props.closedDirectories ?? []).includes(list);
-const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((n) => [...n][0]).filter((_, i, a) => i === 0 || i === a.length - 1).join('').toUpperCase());
 </script>
 
 <template>
@@ -25,18 +25,12 @@ const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((
         <div v-if="profileHidden" class="mb-6 rounded-md border-l-4 border-bad bg-paper px-4 py-3 text-sm text-bad">
             Our staff hid your profile. Only you can see it. <Link href="/app/settings/account/decisions" class="underline">See why, and how to appeal</Link>
         </div>
+        <MemberPass v-if="pass" :pass="pass" class="mb-6" />
         <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-rows-none xl:grid-cols-[17.5rem_minmax(0,1fr)_19rem]">
-            <section class="card p-5 text-center lg:order-2 xl:order-none" aria-labelledby="me">
-                <img v-if="card.photo_url" :src="card.photo_url" alt="" class="mx-auto size-19 rounded-full object-cover" />
-                <span v-else aria-hidden="true" class="mx-auto flex size-19 items-center justify-center rounded-full bg-brand font-serif text-2xl font-semibold text-white">{{ initials }}</span>
-                <h2 id="me" class="mt-3 text-xl font-semibold break-words">{{ card.name }}</h2>
+            <section class="card p-5 lg:order-2 xl:order-none" aria-labelledby="me">
+                <h2 id="me" class="text-xl font-semibold">Your profile</h2>
                 <p v-if="card.headline" class="mt-1 text-sm break-words text-ink-muted">{{ card.headline }}</p>
-                <div v-if="page.props.memberId" class="seal-frame mt-4 px-3 py-4">
-                    <p class="eyebrow normal-case">{{ page.props.platform.settings.brand.short_name }} ID</p>
-                    <p class="mt-0.5 font-mono font-semibold">{{ page.props.memberId }}</p>
-                    <Link href="/app/membership" class="text-xs text-brand underline">Certificate</Link>
-                </div>
-                <div class="mt-4 text-left">
+                <div class="mt-4">
                     <h3 class="eyebrow font-sans">Verifications</h3>
                     <ul class="mt-2 space-y-1.5">
                         <li v-if="card.email_confirmed"><span class="mark-ok"><NavIcon name="check" class="size-3.5 shrink-0" />E-mail</span></li>
@@ -44,7 +38,7 @@ const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((
                     </ul>
                     <Link href="/app/profile/verification" class="mt-2 inline-block text-sm text-brand underline">All verifications</Link>
                 </div>
-                <div class="mt-4 text-left text-sm">
+                <div class="mt-4 text-sm">
                     <h3 class="eyebrow font-sans">Profile views</h3>
                     <p class="mt-1"><strong>{{ views.total.toLocaleString('en') }}</strong> in the last {{ views.days }} days<template v-if="views.total">: {{ views.members.toLocaleString('en') }} by members, {{ views.visitors.toLocaleString('en') }} by visitors</template>.</p>
                     <p class="mt-0.5 text-xs text-ink-subtle">Only you see this. We do not record who looked.</p>

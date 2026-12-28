@@ -20,6 +20,11 @@ class CardDetails implements MemberCardDetails
         return IndividualProfile::query()->where('user_id', $userId)->whereNotNull('photo_media_id')->exists();
     }
 
+    public function photoUrl(int $userId): ?string
+    {
+        return IndividualProfile::query()->with('photo')->firstWhere('user_id', $userId)?->photo?->url();
+    }
+
     public function photo(int $userId): ?string
     {
         $media = IndividualProfile::query()->with('photo')->where('user_id', $userId)->first()?->photo;

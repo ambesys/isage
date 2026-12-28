@@ -5,10 +5,11 @@ import AppLayout from '../../../layouts/AppLayout.vue';
 import CertificateCard from '../../../components/CertificateCard.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import NavIcon from '../../../components/NavIcon.vue';
+import MemberPass from '../../../components/MemberPass.vue';
 import ReplaceCertificate from '../../../components/ReplaceCertificate.vue';
 import Field from '../../../components/Field.vue';
 
-const props = defineProps({ membership: Object, shareUrl: String, hasPhoto: Boolean });
+const props = defineProps({ membership: Object, pass: Object, shareUrl: String, hasPhoto: Boolean });
 const withPhoto = ref(true);
 const cardUrl = (format) => `/app/membership/card/${format}${props.hasPhoto && !withPhoto.value ? '?photo=0' : ''}`;
 const m = computed(() => props.membership);
@@ -16,7 +17,6 @@ const page = usePage();
 const idLabel = computed(() => `${page.props.platform.settings.brand.short_name} ID`);
 const form = useForm({ public_name_on_verify: m.value?.public_name_on_verify ?? false });
 const save = () => form.put(`/app/membership/${m.value.ulid}`, { preserveScroll: true });
-const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-bad', closed: 'text-bad border-bad' })[s] ?? 'text-warn border-warn';
 </script>
 
 <template>
@@ -26,18 +26,7 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
         </div>
 
         <div v-else class="grid grid-cols-1 gap-6">
-            <section class="card" aria-labelledby="card-h">
-                <h2 id="card-h" class="sr-only">Membership details</h2>
-                <div class="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                        <p class="eyebrow normal-case">{{ idLabel }}</p>
-                        <p class="mt-1 font-mono text-2xl font-semibold">{{ m.public_id ?? 'Pending' }}</p>
-                        <p class="mt-1 text-sm text-ink-muted">{{ m.category }}<span v-if="m.activated_at"> · member since {{ m.activated_at }}</span></p>
-                    </div>
-                    <span class="inline-flex rounded-full border px-3 py-1 text-sm font-semibold" :class="tone(m.status)">{{ m.status }}</span>
-                </div>
-                <p v-if="m.verify_url" class="mt-4 text-sm">Public verification page: <a :href="m.verify_url" class="break-all text-brand underline">{{ m.verify_url }}</a></p>
-            </section>
+            <MemberPass :pass="pass" manage />
 
             <CertificateCard :membership="m" manage :share-url="shareUrl">
                 <template #name><a href="/app/profile/basics#h-name" class="underline">Add your name in Latin letters to your profile</a>. We create the certificate once our staff have approved it.</template>

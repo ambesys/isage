@@ -168,7 +168,7 @@ Each step is a separate pull request and leaves the site working.
 1. One top bar, Me menu and phone bar for all pages, and the Help page. **Built 2026-12-28.**
 2. Edit profile with its tabs. **Built 2026-12-28.** Old addresses redirect; forms still send to the addresses they had.
 3. Settings with its tabs. **Built 2026-12-28.** The Me menu opens Privacy, because Account asks for the password first.
-4. Organization workspace with its tabs.
-5. Icons, motion and a last look at each page (backlog, "Look and navigation").
+4. Organization workspace with its tabs. **Built 2026-12-28.**
+5. Icons, motion and a last look at each page (backlog, "Look and navigation"). **Built 2026-12-28.** Home and the membership page open with one panel (`MemberPass`): photo, name, ID, seal, certificate, card and verification link.
 
 Each step tests every redirect, and that each form and permission works as before.
