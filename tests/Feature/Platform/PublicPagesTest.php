@@ -45,13 +45,13 @@ it('gets a new version number whenever a built-in policy text changes', function
     ]);
 });
 
-it('names the legal entity in the privacy policy and the terms, or says that it is missing', function () {
+it('names the legal entity in the privacy policy and the terms, or only the site until there is one', function () {
     foreach (['/privacy', '/terms'] as $url) {
-        $this->get($url)->assertSee('is not named here yet');
+        $this->get($url)->assertSee('runs this site and is responsible for your data');
     }
     settings()->set(['policy.operator_name' => 'Society of <b>Tests</b>', 'policy.operator_address' => '1 Test Street, Testville']);
     foreach (['/privacy', '/terms'] as $url) {
-        $this->get($url)->assertSee('is run by Society of <b>Tests</b>, 1 Test Street, Testville')->assertDontSee('is not named here yet');
+        $this->get($url)->assertSee('is run by Society of <b>Tests</b>, 1 Test Street, Testville')->assertDontSee('runs this site');
     }
 });
 

@@ -91,7 +91,7 @@ class PageCatalog
             'contact_email' => (string) settings('contact.public_email'),
             'formal_name' => $formal === '' ? '' : "The formal name of {$brand} is {$formal}.",
             'operator' => $operator === ''
-                ? "The legal entity that runs {$brand} is not named here yet. Until then, the public contact address below reaches the people responsible."
+                ? "{$brand} runs this site and is responsible for your data (the \"controller\"). The contact address below reaches the people in charge."
                 : "{$brand} is run by {$operator}. It is responsible for your data (the \"controller\").",
             'governing_law' => (string) settings('policy.governing_law') ?: 'to be confirmed',
             'disclaimer' => self::DISCLAIMER,

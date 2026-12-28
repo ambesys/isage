@@ -18,7 +18,6 @@ class LaunchReadiness
     private const TURNSTILE_TEST_KEY = '/^[123]x0{10}/';
 
     public const OWNER_CONFIRMS = [
-        'The legal entity is decided and also named on the About and Leadership pages.',
         'The privacy policy still matches what the site and its providers do.',
         'Open and click tracking is off at the e-mail provider (confirmed by the owner on 2026-12-28).',
         'The name and the logo have had a trademark check.',
@@ -41,6 +40,7 @@ class LaunchReadiness
 
     /** The owner decided on 2026-12-28 to launch before this. */
     public const AFTER_LAUNCH = [
+        'When the company is formed: its name and address are entered in Admin → Settings → Policy, and named on the About and Leadership pages. Until then the policies name only the site.',
         'Every week: the encrypted copy is still downloaded to the owner\'s computer.',
         'High priority: encrypted backups go to storage outside the server every night, and one has been restored. Then the privacy policy must name that storage.',
         'A lawyer has read the terms, the privacy policy, the cookie page, the code of conduct, the reports and takedowns page and the conflict of interest policy.',
@@ -59,7 +59,6 @@ class LaunchReadiness
 
         return [
             $this->check('Formal name', filled(settings('brand.formal_name')), 'Enter the formal name for the footer and the legal pages.', $settings),
-            $this->check('Legal entity', filled(settings('policy.operator_name')) && filled(settings('policy.operator_address')), 'Enter who runs the site, with an address. The privacy policy and the terms must name them.', $settings),
             $this->check('Governing law', filled(settings('policy.governing_law')), 'Enter the governing law / jurisdiction. Until then the terms say "to be confirmed".', $settings),
             $this->check('Public contact e-mail', $email !== '' && ! Str::endsWith($email, ['.invalid', '.test', '.example']), 'Enter an address that somebody reads.', $settings),
             $this->check('Name on certificates', filled(settings('membership.signer_name')), 'Enter a person or an office, such as a membership office, who issues the certificates.', $settings),
