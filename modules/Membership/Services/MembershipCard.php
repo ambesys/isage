@@ -10,8 +10,8 @@ use Modules\Platform\Services\BrandImages;
 use Modules\Shared\Contracts\MemberCardDetails;
 
 /**
- * The membership card (PRD, "iSage membership card"): in card size, or at the
- * same size on an A4 page to print and cut out. Always made new from current
+ * The membership card (PRD, "iSage membership card"): front and back,
+ * in card size or side by side on an A4 page to print, cut out and fold. Always made new from current
  * data and never stored. It is not proof of identity and must never look like,
  * or be called, an official document.
  */
@@ -19,19 +19,19 @@ class MembershipCard
 {
     public const FORMATS = ['card', 'a4'];
 
-    /** Bank card size in mm, upright. */
-    private const WIDTH = 54.0;
+    /** Bank card size in mm. */
+    private const WIDTH = 85.6;
 
-    private const HEIGHT = 85.6;
+    private const HEIGHT = 54.0;
 
-    private const TEXT_WIDTH = 46.0;
+    /** The most affiliations listed on the back. */
+    private const LISTED = 3;
 
-    /** Where there is no photo: a plain head and shoulders. */
-    private const PERSON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ece7d9"/><circle cx="50" cy="38" r="17" fill="%1$s"/><path d="M16 100 C16 74 31 62 50 62 C69 62 84 74 84 100 Z" fill="%1$s"/></svg>';
+    private const TICK = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><path d="M3 11 L8 16 L17 4" fill="none" stroke="%s" stroke-width="3"/></svg>';
 
     private const POINTS = 72 / 25.4;
 
-    public function __construct(private BrandImages $images, private CertificateArt $art, private CertificateRenderer $certificates, private MemberCardDetails $details) {}
+    public function __construct(private BrandImages $images, private CertificateRenderer $certificates, private MemberCardDetails $details) {}
 
     /** Only for an active individual membership with a name the PDF engine can print. */
     public static function available(Membership $membership): bool
@@ -48,33 +48,45 @@ class MembershipCard
         $affiliations = $this->details->affiliations((int) $membership->user_id);
         $fit = fn (string $text, float $width, float $largest, float $smallest, int $lines, string $font = 'certificate text') => $this->fit($pdf->getDomPDF(), $text, $width, $largest, $smallest, $lines, $font);
 
-        $name = $fit((string) CertificateName::forMembership($membership), self::TEXT_WIDTH, 14, 8, 2, 'certificate display');
+        $printed = (string) CertificateName::forMembership($membership);
+        // An affiliation that only a work e-mail supports is named as that, never as confirmed.
+        $front = $affiliations[0] ?? null;
 
         return $pdf->loadView('membership::card.pdf', [
             'a4' => $format === 'a4',
             'brandName' => (string) brand('name'),
-            'tagline' => (string) brand('tagline'),
             'primary' => (string) brand('primary_color'),
             'accent' => (string) brand('accent_color'),
-            'goldText' => $this->art->readable((string) brand('accent_color')),
+            'paper' => CertificateArt::PAPER,
             'logo' => $this->images->dataUri('logo_dark'),
-            'hasPhoto' => $photo !== null,
-            'picture' => $photo !== null ? 'data:image/jpeg;base64,'.base64_encode($photo) : 'data:image/svg+xml;base64,'.base64_encode(sprintf(self::PERSON, '#8d93a3')),
-            'name' => $name,
+            'tick' => 'data:image/svg+xml;base64,'.base64_encode(sprintf(self::TICK, brand('primary_color'))),
+            'photo' => $photo !== null ? 'data:image/jpeg;base64,'.base64_encode($photo) : null,
+            'initials' => self::initials($printed),
+            'name' => $fit($printed, 52, 15, 8, 2, 'certificate display'),
             'category' => CertificateRenderer::titleCase($membership->type->name),
             'idLabel' => id_label(),
             'memberId' => (string) $membership->displayId(),
-            'since' => $membership->activated_at?->format('F Y'),
-            'issued' => now()->format('j F Y'),
-            // One on the card, because there is no room for more. The A4 page lists all of them.
-            'affiliation' => $affiliations === [] ? null : [
-                'organization' => $fit($affiliations[0]['organization'], self::TEXT_WIDTH, 7, 5.5, count($name['lines']) > 1 ? 1 : 2),
-                'checked' => $fit($affiliations[0]['checked'], self::TEXT_WIDTH, 5, 4.6, 2),
-            ],
-            'affiliations' => $affiliations,
+            'since' => $membership->activated_at?->format('M Y'),
+            'issued' => now()->format('j M Y'),
+            'affiliation' => $front === null ? null : $fit(($front['email_only'] ? 'Work e-mail: ' : 'Affiliation: ').$front['organization'], 48, 6.5, 3.5, 2),
+            'affiliations' => array_map(fn (array $row) => [
+                'organization' => $fit($row['organization'], 75, count($affiliations) > 2 ? 6 : 6.5, 3.5, 2),
+                'checked' => $row['checked'],
+            ], array_slice($affiliations, 0, self::LISTED)),
+            'more' => max(0, count($affiliations) - self::LISTED),
             'qr' => 'data:image/svg+xml;base64,'.base64_encode($this->certificates->qrSvg(CertificateRenderer::verifyUrl((string) $membership->public_id))),
             'verifyPage' => preg_replace('#^https?://#', '', rtrim((string) config('app.url'), '/')).'/verify',
+            'society' => $fit(implode(' · ', array_filter([(string) brand('formal_name'), (string) settings('contact.public_email')])), 75, 5.5, 3.5, 1),
         ])->setPaper($format === 'a4' ? 'a4' : [0, 0, self::WIDTH * self::POINTS, self::HEIGHT * self::POINTS])->output();
+    }
+
+    /** The first letters of the first and the last name, for a card without a photo. */
+    private static function initials(string $name): string
+    {
+        $words = preg_split('/\s+/u', trim($name)) ?: [];
+        $letters = array_map(fn (string $word) => mb_strtoupper(mb_substr($word, 0, 1)), $words);
+
+        return $letters[0].(count($letters) > 1 ? end($letters) : '');
     }
 
     public static function fileName(Membership $membership): string
@@ -111,12 +123,15 @@ class MembershipCard
             $rest = implode(' ', array_slice($lines, $maxLines - 1));
             $lines = [...array_slice($lines, 0, $maxLines - 1), $rest];
             $lines = array_map(function (string $line) use ($wide) {
+                if (! $wide($line)) {
+                    return $line;
+                }
                 $cut = $line;
                 while (mb_strlen($cut) > 1 && $wide($cut.'…')) {
                     $cut = mb_substr($cut, 0, -1);
                 }
 
-                return $cut === $line && ! $wide($line) ? $line : rtrim($cut).'…';
+                return rtrim($cut).'…';
             }, $lines);
         }
 
