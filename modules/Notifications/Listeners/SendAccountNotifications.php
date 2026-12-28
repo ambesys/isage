@@ -133,6 +133,6 @@ class SendAccountNotifications
         $user->notify(new PlatformNotice('security_alert', $title, [
             $line.' Time: '.now()->toDayDateTimeString().' (UTC).',
             'If this was you, no action is needed. If not, reset your password straight away and contact us.',
-        ], 'Review security settings', url('/app/settings/security')));
+        ], 'Review security settings', url('/app/settings/account')));
     }
 }

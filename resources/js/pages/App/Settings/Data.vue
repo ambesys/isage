@@ -1,7 +1,6 @@
 <script setup>
 import { useForm, router } from '@inertiajs/vue3';
-import AppLayout from '../../../layouts/AppLayout.vue';
-import SettingsMenu from '../../../components/SettingsMenu.vue';
+import SettingsPage from '../../../components/SettingsPage.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
@@ -11,7 +10,7 @@ const del = useForm({ password: '', reason: '', confirm: false });
 </script>
 
 <template>
-    <AppLayout title="Your data">
+    <SettingsPage tab="Your data">
         <div class="grid grid-cols-1 gap-6">
             <section class="form-card space-y-3">
                 <h2 class="text-xl font-semibold">Download your data</h2>
@@ -42,8 +41,7 @@ const del = useForm({ password: '', reason: '', confirm: false });
             </section>
         </div>
         <template #aside>
-            <SettingsMenu />
             <InfoCard title="What we keep and for how long"><p>The <a href="/privacy" class="text-brand underline">privacy policy</a> lists what we collect, who sees it and when it is deleted.</p></InfoCard>
         </template>
-    </AppLayout>
+    </SettingsPage>
 </template>

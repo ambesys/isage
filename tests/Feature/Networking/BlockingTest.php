@@ -26,11 +26,11 @@ it('asks first, then blocks and lists the member', function () {
     $this->get(($this->address)($this->ben))->assertOk()->assertInertia(fn (AssertableInertia $p) => $p->component('App/Network/Block')->where('name', 'Benedikt'));
     expect(DB::table('blocks')->count())->toBe(0);
 
-    $this->post(($this->address)($this->ben))->assertRedirect('/app/network/blocked')->assertSessionHas('success');
-    $this->post(($this->address)($this->ben))->assertRedirect('/app/network/blocked');
-    $this->get(($this->address)($this->ben))->assertRedirect('/app/network/blocked');
+    $this->post(($this->address)($this->ben))->assertRedirect('/app/settings/privacy#blocked')->assertSessionHas('success');
+    $this->post(($this->address)($this->ben))->assertRedirect('/app/settings/privacy#blocked');
+    $this->get(($this->address)($this->ben))->assertRedirect('/app/settings/privacy#blocked');
     expect(DB::table('blocks')->count())->toBe(1);
-    $this->get('/app/network/blocked')->assertOk()->assertInertia(fn (AssertableInertia $p) => $p->component('App/Network/Blocked')->has('blocked', 1)->where('blocked.0.name', 'Benedikt'));
+    $this->get('/app/settings/privacy')->assertOk()->assertInertia(fn (AssertableInertia $p) => $p->component('App/Settings/Privacy')->has('blocked', 1)->where('blocked.0.name', 'Benedikt'));
 });
 
 it('hides both profiles from each other, but not from anyone else', function () {
@@ -92,14 +92,14 @@ it('hides them on publication pages and as co-authors', function () {
 
 it('lets only the member who blocked undo it', function () {
     ($this->block)($this->ada, $this->ben);
-    $this->actingAs($this->ben)->get('/app/network/blocked')->assertInertia(fn (AssertableInertia $p) => $p->has('blocked', 0));
+    $this->actingAs($this->ben)->get('/app/settings/privacy')->assertInertia(fn (AssertableInertia $p) => $p->has('blocked', 0));
     $this->delete('/app/network/blocked/'.$this->ada->ulid)->assertNotFound();
     // The blocked member learns nothing from the block form either.
     $this->get(($this->address)($this->ada))->assertNotFound();
     $this->post(($this->address)($this->ada))->assertNotFound();
     expect(DB::table('blocks')->count())->toBe(1);
 
-    $this->actingAs($this->ada)->delete('/app/network/blocked/'.$this->ben->ulid)->assertRedirect('/app/network/blocked');
+    $this->actingAs($this->ada)->delete('/app/network/blocked/'.$this->ben->ulid)->assertRedirect('/app/settings/privacy#blocked');
     $this->actingAs($this->ben)->get(profileOf($this->ada)->publicUrl())->assertOk();
 });
 

@@ -28,7 +28,7 @@ it('renders every member-area page', function (string $url, string $component) {
     ['/app/profile/affiliations', 'App/Profile/Affiliations'],
     ['/app/profile/linked-ids', 'App/Profile/LinkedIds'],
     ['/app/profile/visibility', 'App/Profile/Visibility'],
-    ['/app/settings/security', 'App/Settings/Security'],
+    ['/app/settings/account', 'App/Settings/Account'],
     ['/app/settings/privacy', 'App/Settings/Privacy'],
     ['/app/profile/publications', 'App/Publications/Index'],
     ['/app/profile/publications/new', 'App/Publications/Manual'],
@@ -79,6 +79,6 @@ it('renders every admin page', function (string $url, string $component) {
 ]);
 
 it('asks for the password before showing security settings', function () {
-    $this->actingAs(member())->get('/app/settings/security')->assertRedirect('/user/confirm-password');
+    $this->actingAs(member())->get('/app/settings/account')->assertRedirect('/user/confirm-password');
     $this->get('/user/confirm-password')->assertOk()->assertSee('Confirm your password');
 });

@@ -41,7 +41,7 @@ class GoogleSignIn
             // Both sides must have proved the address. Otherwise somebody could open an account with
             // another person's address, wait until they come with Google, and then share it with them.
             if (! $person->ownsEmail || ! $owner->hasVerifiedEmail() || $this->accountOf($owner) !== null) {
-                return redirect()->route('login')->with('error', 'You already have an account with this e-mail address. Sign in with your password, then connect Google under Settings → Security.');
+                return redirect()->route('login')->with('error', 'You already have an account with this e-mail address. Sign in with your password, then connect Google under Settings → Account.');
             }
             $this->connect($owner, $person);
 
@@ -49,7 +49,7 @@ class GoogleSignIn
         }
 
         if (! settings('registration.open')) {
-            return redirect()->route('login')->with('error', 'No account here uses '.($person->email ?: 'this Google account').'. If you have an account with another address, sign in with your password and connect Google under Settings → Security. New sign-ups are closed at the moment.');
+            return redirect()->route('login')->with('error', 'No account here uses '.($person->email ?: 'this Google account').'. If you have an account with another address, sign in with your password and connect Google under Settings → Account. New sign-ups are closed at the moment.');
         }
         $request->session()->put(self::PROVEN, ['person' => get_object_vars($person), 'until' => now()->addMinutes(self::MINUTES)->timestamp]);
 

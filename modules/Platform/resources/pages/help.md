@@ -1,8 +1,8 @@
 ## Your account
 
 - **You cannot sign in:** [set a new password](/forgot-password). If you signed up with Google or ORCID, use the same button on the [sign-in page](/login).
-- **Password, two-step sign-in and connected accounts:** [Settings → Security](/app/settings/security).
-- **Your account is restricted:** [Decisions about your account](/app/decisions) shows the reason and how to appeal.
+- **Password, two-step sign-in and connected accounts:** [Settings → Account](/app/settings/account).
+- **Your account is restricted:** [Decisions about your account](/app/settings/account/decisions) shows the reason and how to appeal.
 - **Download your data or delete your account:** [Settings → Your data](/app/settings/data).
 
 ## Profile and privacy

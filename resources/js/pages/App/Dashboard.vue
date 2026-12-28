@@ -17,10 +17,10 @@ const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((
 <template>
     <AppLayout :title="`Welcome, ${name}`">
         <div v-if="isStaff && !twoFactorEnabled" class="mb-6 rounded-md border-l-4 border-warn bg-paper px-4 py-3 text-sm text-warn">
-            Your account has staff access. <a href="/app/settings/security" class="underline">Enable two-factor authentication</a> to use the admin area.
+            Your account has staff access. <a href="/app/settings/account" class="underline">Enable two-factor authentication</a> to use the admin area.
         </div>
         <div v-if="profileHidden" class="mb-6 rounded-md border-l-4 border-bad bg-paper px-4 py-3 text-sm text-bad">
-            Our staff hid your profile. Only you can see it. <Link href="/app/decisions" class="underline">See why, and how to appeal</Link>
+            Our staff hid your profile. Only you can see it. <Link href="/app/settings/account/decisions" class="underline">See why, and how to appeal</Link>
         </div>
         <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-rows-none xl:grid-cols-[17.5rem_minmax(0,1fr)_19rem]">
             <section class="card p-5 text-center lg:order-2 xl:order-none" aria-labelledby="me">
@@ -74,7 +74,7 @@ const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((
                 <h2 id="suggestions" class="text-xl font-semibold">Suggestions</h2>
                 <ul class="mt-1 divide-y divide-line text-sm">
                     <li v-if="unverifiedItem" class="py-3"><Link href="/app/profile/verification/new" class="font-semibold text-brand underline">Verify an item</Link><p class="mt-0.5 break-words text-ink-muted">"{{ unverifiedItem }}" is still marked as self-reported.</p></li>
-                    <li v-if="!twoFactorEnabled" class="py-3"><a href="/app/settings/security" class="font-semibold text-brand underline">Turn on two-factor sign-in</a><p class="mt-0.5 text-ink-muted">Protects your account if someone learns your password.</p></li>
+                    <li v-if="!twoFactorEnabled" class="py-3"><a href="/app/settings/account" class="font-semibold text-brand underline">Turn on two-factor sign-in</a><p class="mt-0.5 text-ink-muted">Protects your account if someone learns your password.</p></li>
                     <li v-if="isOpen('researchers') || isOpen('educators')" class="py-3"><a :href="isOpen('researchers') ? '/researchers' : '/educators'" class="font-semibold text-brand underline">Find other members</a><p class="mt-0.5 text-ink-muted">Browse <DirectoryLink to="/researchers">researchers</DirectoryLink> and <DirectoryLink to="/educators">educators</DirectoryLink> by subject, institution or country.</p></li>
                     <li v-if="isOpen('experts')" class="py-3"><a href="/experts" class="font-semibold text-brand underline">Find a reviewer or expert</a><p class="mt-0.5 text-ink-muted">Members who are open to requests. You can <Link href="/app/settings/privacy" class="underline">list yourself</Link> too.</p></li>
                     <li class="py-3"><a href="/app/profile/preview?as=public" class="font-semibold text-brand underline">Preview your profile</a><p class="mt-0.5 text-ink-muted">See it as a visitor does. Visibility: {{ profileVisibility }}.</p></li>

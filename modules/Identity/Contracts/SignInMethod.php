@@ -4,7 +4,7 @@ namespace Modules\Identity\Contracts;
 
 use Modules\Identity\Models\User;
 
-/** Another way to sign in that lives in a later module. Tag it "sign-in-methods" to show it under Settings → Security. */
+/** Another way to sign in that lives in a later module. Tag it "sign-in-methods" to show it under Settings → Account. */
 interface SignInMethod
 {
     public function key(): string;

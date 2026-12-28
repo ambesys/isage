@@ -15,7 +15,7 @@ class DecisionsController
 {
     public function index(Request $request): Response
     {
-        return Inertia::render('App/Decisions', [
+        return Inertia::render('App/Settings/Decisions', [
             'decisions' => ModerationCase::query()->with('appeal')->where('user_id', $request->user()->id)
                 ->where('status', 'closed')->where('outcome', '!=', 'none')->latest('decided_at')->latest('id')->get()
                 ->map(fn (ModerationCase $c) => [
