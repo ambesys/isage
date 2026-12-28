@@ -25,7 +25,7 @@ const tone = (s) => ({ approved: 'text-ok', rejected: 'text-bad', revoked: 'text
                 <p class="eyebrow">{{ c.type_label }}</p>
                 <h2 class="text-xl font-semibold">{{ c.summary }}</h2>
                 <p class="font-semibold" :class="tone(c.status)">{{ c.status_label }}<span v-if="c.expires_at" class="font-normal text-ink-muted"> · valid until {{ c.expires_at }}</span></p>
-                <p v-if="c.organization_decision" class="text-sm">{{ c.organization_decision.confirmed ? 'Confirmed' : 'Declined' }} for the organization by {{ c.organization_decision.by ?? 'a representative' }} on {{ c.organization_decision.at }}. This name is not shown on your profile.</p>
+                <p v-if="c.organization_decision" class="text-sm">{{ c.organization_decision.confirmed ? 'Confirmed' : 'Declined' }} for the organization by {{ c.organization_decision.by }} on {{ c.organization_decision.at }}. Your profile shows only the organization.</p>
                 <p v-if="c.scope_note" class="text-sm">What was confirmed: {{ c.scope_note }}</p>
                 <div v-for="(r, i) in c.reasons" :key="i" class="rounded-md bg-paper-alt p-3 text-sm"><span class="text-ink-subtle">{{ r.at }} · {{ r.decision.replace('_', ' ') }}:</span> {{ r.text }}</div>
 

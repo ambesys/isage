@@ -14,6 +14,7 @@ use Modules\Verification\Enums\ClaimStatus;
 use Modules\Verification\Enums\ClaimType;
 use Modules\Verification\Enums\RequestStatus;
 use Modules\Verification\Models\VerificationClaim;
+use Modules\Verification\Models\VerificationEvent;
 use Modules\Verification\Models\VerificationRequest;
 use Modules\Verification\Services\ClaimEffects;
 use Modules\Verification\Services\ClaimEvents;
@@ -24,7 +25,8 @@ use Modules\Verification\Services\VerificationNotifier;
  * Auto path: an owner/admin of the linked organization confirms a member's
  * affiliation. Representatives see only what the member listed, never evidence.
  * A decline leaves the claim open, so that the member can dispute it with staff.
- * Representatives are told that the member sees who decided.
+ * Representatives are told that the member sees who decided, and choose
+ * whether that is their name or only their role.
  */
 class RepresentativeConfirmation
 {
@@ -80,36 +82,45 @@ class RepresentativeConfirmation
             ->where('method', 'rep_confirmation')->where('status', ClaimStatus::Pending)->oldest('id')->get();
     }
 
-    public function confirm(Organization $organization, User $rep, VerificationClaim $claim): void
+    /** How this representative was shown last time; the first time, by name. */
+    public function lastShownAs(User $rep): string
+    {
+        return VerificationEvent::query()->where('actor_user_id', $rep->id)->whereIn('event', ['organization_confirmed', 'organization_declined'])
+            ->latest('id')->first()->meta['shown_as'] ?? 'name';
+    }
+
+    /** @param 'name'|'role' $shownAs what the member sees; staff always see the name */
+    public function confirm(Organization $organization, User $rep, VerificationClaim $claim, string $shownAs = 'role'): void
     {
         $this->guard($organization, $rep, $claim);
 
-        DB::transaction(function () use ($organization, $rep, $claim) {
+        DB::transaction(function () use ($organization, $rep, $claim, $shownAs) {
             $claim->forceFill([
                 'status' => ClaimStatus::Approved, 'approved_at' => now(), 'decided_at' => now(),
                 'expires_at' => now()->addMonths(12),
                 'scope_note' => 'Confirmed by a representative of '.$organization->official_name.' on '.now()->toFormattedDateString().'.',
             ])->save();
             $claim->evidence()->create(['evidence_type' => 'rep_confirmation', 'note' => 'Confirmed by an organization representative.', 'uploaded_by' => $rep->id]);
-            ClaimEvents::record($claim, 'organization_confirmed', $rep->id, ['name_shown' => true]);
+            ClaimEvents::record($claim, 'organization_confirmed', $rep->id, ['shown_as' => $shownAs]);
             ClaimEvents::record($claim, 'approved', $rep->id, ['auto' => 'rep_confirmation']);
             $claim->request->forceFill(['status' => RequestStatus::Decided])->save();
             $this->effects->approved($claim);
-            $this->audit->record('verification.auto_approved', $claim, ['method' => 'rep_confirmation', 'organization_id' => $organization->id], $rep->id);
+            $this->audit->record('verification.auto_approved', $claim, ['method' => 'rep_confirmation', 'organization_id' => $organization->id, 'shown_as' => $shownAs], $rep->id);
         });
 
         $this->notifier->toRequester($claim->request, 'Affiliation confirmed', [$organization->official_name.' confirmed your affiliation: '.$claim->claim_summary.'.']);
     }
 
-    public function decline(Organization $organization, User $rep, VerificationClaim $claim): void
+    /** @param 'name'|'role' $shownAs what the member sees; staff always see the name */
+    public function decline(Organization $organization, User $rep, VerificationClaim $claim, string $shownAs = 'role'): void
     {
         $this->guard($organization, $rep, $claim);
 
-        DB::transaction(function () use ($organization, $rep, $claim) {
+        DB::transaction(function () use ($organization, $rep, $claim, $shownAs) {
             $claim->forceFill(['status' => ClaimStatus::MoreInfo, 'method' => 'staff_review'])->save();
-            ClaimEvents::record($claim, 'organization_declined', $rep->id, ['name_shown' => true]);
+            ClaimEvents::record($claim, 'organization_declined', $rep->id, ['shown_as' => $shownAs]);
             $claim->request->forceFill(['status' => RequestStatus::MoreInfoRequested, 'more_info_requested_at' => now()])->save();
-            $this->audit->record('verification.representative_declined', $claim, ['organization_id' => $organization->id], $rep->id);
+            $this->audit->record('verification.representative_declined', $claim, ['organization_id' => $organization->id, 'shown_as' => $shownAs], $rep->id);
         });
 
         $this->notifier->toRequester($claim->request, 'Your organization did not confirm the affiliation', [

@@ -175,9 +175,10 @@ class VerificationController
     }
 
     /**
-     * Who answered for the organization. Named only if that person was told so beforehand.
+     * Who answered for the organization: the name or only the role, as that person chose.
+     * Older decisions have neither, because nobody had been asked.
      *
-     * @return array{confirmed: bool, by: string|null, at: string}|null
+     * @return array{confirmed: bool, by: string, at: string}|null
      */
     private function organizationDecision(VerificationClaim $claim): ?array
     {
@@ -186,11 +187,12 @@ class VerificationController
             return null;
         }
 
-        $by = ($decision->meta['name_shown'] ?? false) ? User::query()->find($decision->actor_user_id) : null;
+        $shownAs = $decision->meta['shown_as'] ?? null;
+        $by = $shownAs === 'name' ? User::query()->find($decision->actor_user_id) : null;
 
         return [
             'confirmed' => $decision->event === 'organization_confirmed',
-            'by' => $by && $by->status->value !== 'anonymized' ? $by->name : null,
+            'by' => $by && $by->status->value !== 'anonymized' ? $by->name : ($shownAs === 'role' ? 'an organization administrator' : 'a representative'),
             'at' => $decision->created_at->toFormattedDateString(),
         ];
     }

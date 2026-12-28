@@ -244,7 +244,7 @@ All in Admin → Settings & branding, and every change is in the audit log.
 
 ## Affiliation decisions and disputes (2026-12-28)
 
-A member sees which representative confirmed or declined an affiliation, and can dispute a declined request with staff. Representatives are told both before they decide. Rules: PRD, "Affiliations confirmed by an organization".
+A member sees who confirmed or declined an affiliation, and can dispute a declined request with staff. Representatives choose whether the member sees their name or only their role; staff always see the name. Rules: PRD, "Affiliations confirmed by an organization".
 
 ## Launch check
 

@@ -54,7 +54,7 @@ class VerificationNotifier
         Notification::send($this->deciders($organization), new PlatformNotice(
             'affiliation_confirmation',
             'A member asks you to confirm an affiliation',
-            [$memberName.' lists an affiliation with '.$organization->official_name.': '.$claim->claim_summary.'.', 'Please confirm only if your organization’s records show it. The member will see your name with your decision.'],
+            [$memberName.' lists an affiliation with '.$organization->official_name.': '.$claim->claim_summary.'.', 'Please confirm only if your organization’s records show it. The member sees either your name or only your role, as you choose.'],
             'Review request',
             url('/app/org/'.$organization->ulid.'/affiliations'),
         ));

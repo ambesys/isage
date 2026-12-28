@@ -1,16 +1,23 @@
 <script setup>
+import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import EmptyState from '../../../components/EmptyState.vue';
 
-defineProps({ organization: Object, pending: Array });
-const act = (org, c, a) => router.post(`/app/org/${org.ulid}/affiliations/${c.ulid}/${a}`, {}, { preserveScroll: true });
+const props = defineProps({ organization: Object, pending: Array, my_name: String, shown_as: String });
+const shownAs = ref(props.shown_as);
+const act = (org, c, a) => router.post(`/app/org/${org.ulid}/affiliations/${c.ulid}/${a}`, { shown_as: shownAs.value }, { preserveScroll: true });
 </script>
 
 <template>
     <AppLayout :title="`${organization.name}: affiliation confirmations`">
-        <p v-if="pending.length" class="mb-4 text-sm">The member will see your name and the date of your decision. The public sees only the organization's name.</p>
+        <fieldset v-if="pending.length" class="card mb-4 space-y-2 text-sm">
+            <legend class="float-left mb-2 w-full font-semibold">What the member sees with your decision</legend>
+            <label class="clear-both flex items-center gap-2"><input v-model="shownAs" type="radio" value="name" /> My name ({{ my_name }})</label>
+            <label class="flex items-center gap-2"><input v-model="shownAs" type="radio" value="role" /> Only my role: Organization administrator</label>
+            <p class="text-ink-muted">The public sees only the organization's name. Our staff can always see who decided.</p>
+        </fieldset>
         <ul class="space-y-3">
             <li v-for="c in pending" :key="c.ulid" class="card flex flex-wrap items-center justify-between gap-3">
                 <div><p class="font-semibold">{{ c.member }}</p><p class="text-sm text-ink-muted">{{ c.summary }}</p><p class="text-xs text-ink-subtle">Requested {{ c.requested_at }}</p></div>

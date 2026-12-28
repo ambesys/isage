@@ -115,6 +115,7 @@ class VerificationController
                 'authorship' => $this->authorship($c),
                 'dispute' => $c->isDisputed() ? [
                     'by' => User::query()->find($c->organizationDecision()?->actor_user_id)?->name,
+                    'name_hidden' => ($c->organizationDecision()?->meta['shown_as'] ?? null) !== 'name',
                     'at' => $c->organizationDecision()?->created_at->toFormattedDateString(),
                 ] : null,
                 'evidence' => $c->evidence->map(fn (VerificationEvidence $e) => [

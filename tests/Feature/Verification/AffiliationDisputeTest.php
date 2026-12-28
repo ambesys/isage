@@ -19,7 +19,7 @@ beforeEach(function () {
     $this->actingAs($this->user)->post('/app/verification/organization-confirmation', ['target' => $affiliation->ulid])->assertSessionHasNoErrors();
     $this->claim = VerificationClaim::query()->sole();
     $this->page = "/app/verification/{$this->claim->request->ulid}";
-    $this->decide = fn (string $how) => $this->actingAs($this->rep)->post("/app/org/{$this->org->ulid}/affiliations/{$this->claim->ulid}/{$how}")->assertSessionHasNoErrors();
+    $this->decide = fn (string $how, ?string $shownAs = 'name') => $this->actingAs($this->rep)->post("/app/org/{$this->org->ulid}/affiliations/{$this->claim->ulid}/{$how}", ['shown_as' => $shownAs])->assertSessionHasNoErrors();
     $this->dispute = fn () => $this->actingAs($this->user)->post("{$this->page}/evidence", ['note' => 'I have worked here since 2020.'])->assertSessionHasNoErrors();
 });
 
@@ -38,16 +38,42 @@ it('shows the member who decided, and nobody else', function (string $how, bool 
     expect(DB::table('audit_logs')->where('action', $confirmed ? 'verification.auto_approved' : 'verification.representative_declined')->where('actor_user_id', $this->rep->id)->count())->toBe(1);
 })->with([['confirm', true], ['decline', false]]);
 
+it('shows only the role if the representative prefers that, while staff and the audit log keep the name', function (string $how, ?string $choice) {
+    ($this->decide)($how, $choice);
+
+    $this->actingAs($this->user)->get($this->page)->assertDontSee('Rina Registrar')
+        ->assertInertia(fn ($p) => $p->where('claims.0.organization_decision.by', 'an organization administrator'));
+    Notification::assertSentTo($this->user, PlatformNotice::class, fn ($n) => ! str_contains(json_encode($n->toArray($this->user)), 'Rina'));
+    expect(DB::table('audit_logs')->whereIn('action', ['verification.auto_approved', 'verification.representative_declined'])->value('actor_user_id'))->toBe($this->rep->id);
+    $this->actingAs(staff('super_admin'))->get('/admin/audit?action=verification.')->assertInertia(fn ($p) => $p->where('entries.data.0.actor_name', 'Rina Registrar'));
+
+    if ($how === 'decline') {
+        ($this->dispute)();
+        $this->actingAs(staff('super_admin'))->get("/admin/verification/{$this->claim->request->ulid}")
+            ->assertInertia(fn ($p) => $p->where('claims.0.dispute.by', 'Rina Registrar')->where('claims.0.dispute.name_hidden', true));
+    }
+})->with([['confirm', 'role'], ['decline', 'role'], 'no choice sent' => ['decline', null]]);
+
+it('remembers the choice and accepts nothing else', function () {
+    $page = "/app/org/{$this->org->ulid}/affiliations";
+    $this->actingAs($this->rep)->get($page)->assertInertia(fn ($p) => $p->where('shown_as', 'name')->where('my_name', 'Rina Registrar'));
+    $this->post("{$page}/{$this->claim->ulid}/confirm", ['shown_as' => 'Somebody Else'])->assertSessionHasErrors('shown_as');
+    expect($this->claim->fresh()->status)->toBe(ClaimStatus::Pending);
+
+    ($this->decide)('confirm', 'role');
+    $this->get($page)->assertInertia(fn ($p) => $p->where('shown_as', 'role'));
+});
+
 it('gives no name for decisions made before representatives were told, or after they left', function () {
     ($this->decide)('decline');
     $event = VerificationEvent::query()->where('event', 'organization_declined');
 
     DB::table('users')->where('id', $this->rep->id)->update(['status' => 'anonymized']);
-    $this->actingAs($this->user)->get($this->page)->assertInertia(fn ($p) => $p->where('claims.0.organization_decision.by', null));
+    $this->actingAs($this->user)->get($this->page)->assertInertia(fn ($p) => $p->where('claims.0.organization_decision.by', 'a representative'));
 
     DB::table('users')->where('id', $this->rep->id)->update(['status' => 'active']);
     $event->toBase()->update(['meta' => null]);
-    $this->get($this->page)->assertInertia(fn ($p) => $p->where('claims.0.organization_decision.by', null)->where('claims.0.can_dispute', true));
+    $this->get($this->page)->assertInertia(fn ($p) => $p->where('claims.0.organization_decision.by', 'a representative')->where('claims.0.can_dispute', true));
 });
 
 it('sends a dispute to staff and tells the organization, without what the member wrote', function () {

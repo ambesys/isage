@@ -4,6 +4,7 @@ namespace Modules\Verification\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Organizations\Enums\OrgRole;
@@ -23,6 +24,8 @@ class OrganizationAffiliationsController
 
         return Inertia::render('App/Org/Affiliations', [
             'organization' => ['ulid' => $organization->ulid, 'name' => $organization->official_name],
+            'my_name' => $request->user()->name,
+            'shown_as' => $confirmation->lastShownAs($request->user()),
             'pending' => $confirmation->pending($organization)->map(fn (VerificationClaim $c) => [
                 'ulid' => $c->ulid,
                 'member' => $c->request->requester->name,
@@ -35,15 +38,21 @@ class OrganizationAffiliationsController
 
     public function confirm(Request $request, Organization $organization, VerificationClaim $claim, RepresentativeConfirmation $confirmation): RedirectResponse
     {
-        $confirmation->confirm($organization, $request->user(), $claim);
+        $confirmation->confirm($organization, $request->user(), $claim, $this->shownAs($request));
 
         return back()->with('success', 'Affiliation confirmed. The member has been notified.');
     }
 
     public function decline(Request $request, Organization $organization, VerificationClaim $claim, RepresentativeConfirmation $confirmation): RedirectResponse
     {
-        $confirmation->decline($organization, $request->user(), $claim);
+        $confirmation->decline($organization, $request->user(), $claim, $this->shownAs($request));
 
-        return back()->with('success', 'Declined. The member can ask staff to review documents instead.');
+        return back()->with('success', 'Declined. The member has been told and can dispute it.');
+    }
+
+    /** Without a choice, the name is not shown. */
+    private function shownAs(Request $request): string
+    {
+        return $request->validate(['shown_as' => ['nullable', Rule::in(['name', 'role'])]])['shown_as'] ?? 'role';
     }
 }
