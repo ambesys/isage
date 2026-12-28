@@ -3,14 +3,14 @@
 
 @section('content')
     <div class="container-page space-y-6 py-8">
-        <header>
+        <x-art.beside name="researchers"><header>
             @isset($organization)<p class="text-sm"><a href="{{ route('organizations.show', $organization->slug) }}" class="text-brand underline">Back to {{ $organization->official_name }}</a></p>@endisset
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <h1 class="text-3xl font-semibold sm:text-4xl">{{ $title }}</h1>
                 <x-count :number="$results->total()" noun="member" :found="$chosen !== []" />
             </div>
             <p class="mt-2 max-w-reading text-ink-muted">{{ $intro }}</p>
-        </header>
+        </header></x-art.beside>
 
         @include('partials.directory-filters', ['noun' => 'member', 'nobody' => 'Nobody matches this search', 'empty' => isset($organization) ? 'Members appear here when they add this organization to their profile as a current affiliation.' : 'Members appear here when they choose a matching academic role and a public profile.'])
 

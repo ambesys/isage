@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="container-page space-y-6 py-8">
-        <header>
+        <x-art.beside name="search"><header>
             <h1 class="text-3xl font-semibold sm:text-4xl">Search</h1>
             <form action="{{ route('search') }}" method="get" role="search" class="mt-4 flex max-w-2xl gap-2">
                 <label for="q" class="sr-only">Search people, organizations and publications</label>
@@ -10,7 +10,7 @@
                 @if ($only)<input type="hidden" name="type" value="{{ $only }}">@endif
                 <button type="submit" class="btn-primary px-5">Search</button>
             </form>
-        </header>
+        </header></x-art.beside>
 
         @if ($id)
             <p class="card p-5">This looks like an {{ id_label() }}. <a href="{{ route('verify.show', $id) }}" rel="nofollow" class="text-brand underline">Check it on the verification page</a>.</p>

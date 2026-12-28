@@ -25,7 +25,7 @@
                 <a href="{{ url('/membership') }}" class="btn-secondary px-6 py-3 text-base">How membership works</a>
             </div>
             </div>
-            <x-art.certificate class="mx-auto h-auto w-full max-w-lg drop-shadow-md" />
+            <x-art.picture name="network" class="mx-auto h-auto w-full max-w-lg" />
         </div>
     </section>
 
@@ -48,22 +48,22 @@
         <h2 id="who" class="text-2xl font-semibold">Who can join</h2>
         <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             <div class="card">
-                <x-icon name="microscope" class="mb-3 size-8 text-brand" />
+                <x-art.picture name="researchers" class="mb-4 h-auto w-full" />
                 <h3 class="text-lg font-semibold">Researchers</h3>
                 <p class="mt-2 text-sm text-ink-muted">{{ $text['researchers'] }}</p>
             </div>
             <div class="card">
-                <x-icon name="school" class="mb-3 size-8 text-brand" />
+                <x-art.picture name="teach" class="mb-4 h-auto w-full" />
                 <h3 class="text-lg font-semibold">Educators</h3>
                 <p class="mt-2 text-sm text-ink-muted">{{ $text['educators'] }}</p>
             </div>
             <div class="card">
-                <x-icon name="building-bank" class="mb-3 size-8 text-brand" />
+                <x-art.picture name="campus" class="mb-4 h-auto w-full" />
                 <h3 class="text-lg font-semibold">Institutions</h3>
                 <p class="mt-2 text-sm text-ink-muted">{{ $text['institutions'] }}</p>
             </div>
             <div class="card">
-                <x-icon name="books" class="mb-3 size-8 text-brand" />
+                <x-art.picture name="journals" class="mb-4 h-auto w-full" />
                 <h3 class="text-lg font-semibold">Journals &amp; publishers</h3>
                 <p class="mt-2 text-sm text-ink-muted">{{ $text['journals'] }}</p>
             </div>
@@ -111,13 +111,15 @@
                     <li>• {{ $item }}</li>
                 @endforeach
             </ul>
+            <x-art.certificate class="mx-auto mt-8 h-auto w-full max-w-sm drop-shadow-md" />
         </div>
     </section>
 
     @if (settings('registration.open'))
     <section class="border-t border-line bg-paper-alt">
         <div class="container-page flex flex-col items-start gap-4 py-10 sm:flex-row sm:items-center sm:justify-between">
-            <div>
+            <x-art.picture name="join" class="hidden h-28 w-auto shrink-0 sm:block" />
+            <div class="flex-1">
                 <h2 class="text-xl font-semibold">Join {{ brand('name') }}</h2>
                 <p class="mt-1 text-sm text-ink-muted">{{ $text['join_text'] }}</p>
             </div>

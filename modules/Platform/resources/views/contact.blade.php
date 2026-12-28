@@ -28,6 +28,7 @@
             </form>
         </div></div>
         <x-slot:aside>
+            <x-art.picture name="contact" class="hidden h-auto w-full lg:block" />
             <section class="card">
                 <h2 class="eyebrow">Quick answers</h2>
                 <ul class="mt-2 text-sm">

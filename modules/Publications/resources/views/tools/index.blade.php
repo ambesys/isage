@@ -2,10 +2,10 @@
 
 @section('content')
     <div class="container-page space-y-6 py-8 sm:py-10">
-        <header>
+        <x-art.beside name="tools"><header>
             <h1 class="text-3xl font-semibold sm:text-4xl">Free tools</h1>
             <p class="mt-2 max-w-reading text-ink-muted">For everyone, without an account. We do not store what you type.</p>
-        </header>
+        </header></x-art.beside>
         <ul class="grid gap-6 md:grid-cols-2">
             @foreach ([
                 ['tools.citation', 'Citation generator', 'Enter a DOI or type the details. You get the reference in APA, MLA and Vancouver style, and as BibTeX and RIS.', 'Make a citation'],

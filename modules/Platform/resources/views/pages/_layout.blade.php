@@ -16,7 +16,12 @@
         <x-layout.columns>
             <article class="card sm:p-10">
                 <nav aria-label="Breadcrumb" class="text-sm text-ink-subtle"><a href="{{ url('/') }}" class="underline">Home</a> / {{ $page['title'] }}</nav>
-                <h1 class="mt-3 text-4xl font-semibold">{{ $page['title'] }}</h1>
+                @php($picture = ['membership' => 'membership', 'get-involved' => 'involved', 'independent-scholars' => 'desk'][$page['slug']] ?? null)
+                @if ($picture)
+                    <x-art.beside :name="$picture"><h1 class="mt-3 text-4xl font-semibold">{{ $page['title'] }}</h1></x-art.beside>
+                @else
+                    <h1 class="mt-3 text-4xl font-semibold">{{ $page['title'] }}</h1>
+                @endif
                 @if (! empty($page['preview']))
                     <p role="note" class="mt-6 max-w-reading rounded-md border-l-4 border-brand bg-paper-alt px-4 py-3 text-sm">Preview for staff: {{ $page['preview'] }}.</p>
                 @endif

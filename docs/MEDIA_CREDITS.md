@@ -22,4 +22,5 @@ Drawn for this project as SVG on 2026-12-25; no third-party material.
 | `public/brand/`, `public/favicon.ico` (2026-12-26): symbol redrawn from the owner's logo; icons, sharing image and seal made from it | Every page, e-mails, certificates |
 | `resources/views/components/art/certificate.blade.php` | Home, Membership. Placeholder name, IDs that fail the ID check, QR code that opens `/verify` |
 | `resources/views/components/art/scene.blade.php` | Home steps, `/verify` steps, How we verify, error pages |
+| `resources/views/components/art/picture.blade.php` (2026-12-28): 15 flat pictures in the brand colours; the people are invented | Home, sign-in and sign-up pages, Contact, Membership, Get involved, Independent scholars, directories, search, Free tools |
 | `resources/js/components/EmptyState.vue` | Empty lists in the member area |

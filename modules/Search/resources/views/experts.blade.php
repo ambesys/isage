@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="container-page space-y-6 py-8">
-        <header class="flex flex-wrap items-end justify-between gap-4">
+        <x-art.beside name="researchers"><header class="space-y-4">
             <div>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <h1 class="text-3xl font-semibold sm:text-4xl">Find a reviewer or expert</h1>
@@ -11,7 +11,7 @@
                 <p class="mt-2 max-w-reading text-ink-muted">Members who said that they are open to peer review or expert requests. Only signed-in members see this page.</p>
             </div>
             <a href="{{ url('/app/profile/visibility#h-found') }}" class="btn-secondary">{{ array_filter(auth()->user()->preferences->only(['open_to_review', 'open_to_expert_requests'])) ? 'Change my listing' : 'List me here' }}</a>
-        </header>
+        </header></x-art.beside>
 
         @include('partials.directory-filters', ['title' => 'Reviewers and experts', 'noun' => 'member', 'textLabel' => 'Name, topic or keyword', 'nobody' => 'Nobody matches this search', 'empty' => 'Members appear here when they choose it under Edit profile → Visibility.'])
 
