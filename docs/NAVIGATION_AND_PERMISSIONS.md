@@ -11,6 +11,7 @@ Canonical detail URLs are singular entity routes. Directories are plural. Everyt
 /explore                            Hub: all directories + topics
 /experts                           Reviewer and expert finder (signed-in members only)
 /search?q=&type=                    Global search (noindex; canonical to /search)
+/tools                              Free tools: /tools/h-index, /tools/citation (no account, nothing stored)
 
 Directories (index, filterable, paginated)          Detail pages (canonical)
 /researchers                                         /profile/{username}

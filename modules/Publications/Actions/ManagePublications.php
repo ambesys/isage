@@ -102,7 +102,7 @@ class ManagePublications
             if ($publication === null) {
                 $publication = Publication::query()->create($details + ['role' => $record['role']]);
                 foreach (array_chunk($record['authors'], 200, true) as $chunk) {
-                    PublicationAuthor::query()->insert(array_map(fn (array $author, int $n) => ['publication_id' => $publication->id, 'position' => $n] + $author, $chunk, array_keys($chunk)));
+                    PublicationAuthor::query()->insert(array_map(fn (array $author, int $n) => ['publication_id' => $publication->id, 'position' => $n, 'name' => $author['name'], 'orcid' => $author['orcid']], $chunk, array_keys($chunk)));
                 }
             } else {
                 // The author list stays, because claims point into it.
