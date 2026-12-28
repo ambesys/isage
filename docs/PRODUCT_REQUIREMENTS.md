@@ -2251,7 +2251,7 @@ Added 2026-12-25. See also 11.5.
 - Images, video and animation (Part 19), with media credits.
 - Cloudflare Access on staging.isage.org. Then set the GitHub variable `STAGING_ACCESS_EXPECTED` to `true`.
 
-- Off-server backups and a tested restore, SPF, DKIM and DMARC passing, an alert when a disk is 80% full, and the move to the 50 GB volume. Added 2026-12-26.
+- Off-server backups and a tested restore, SPF, DKIM and DMARC passing, and an alert when a disk is 80% full. Added 2026-12-26. **The 50 GB volume is postponed (owner, 2026-12-28).** The public site starts in the existing 15 GB. The volume is added when that space reaches 70% or the server's own disk 85%; the server check reports it.
 - Leadership names on the trust pages come from the owner. Until then the pages have placeholders, and the launch blocker below stays open.
 
 ## Journal list (approved 2026-12-26)
@@ -2282,7 +2282,7 @@ Added 2026-12-27. Built: the list, the import, removal and invitations. Sending 
 - **Only people who asked (owner, 2026-12-28).** No scraped or bought addresses, no existing contacts and no lists from other organizations. The import refuses other reasons and sources that say otherwise. Older imports with another reason are never invited. Removed people stay on a permanent do-not-contact list, kept as keyed codes.
 - **IORO contacts (owner, 2026-12-28): nothing is imported.** After launch, IORO sends its own contacts one open e-mail with an unsubscribe link. People then join by themselves. This replaces the import planned on 2026-12-27.
 - **Order of the list:** people who have not joined come first, then the fewest invitations, then the latest change.
-- **Invitations:** a Super Administrator selects people; a scheduled job sends slowly within a daily limit (50 at first). Everything is checked again just before each message.
+- **Invitations:** a Super Administrator selects people; a scheduled job sends slowly within a daily limit (50 by default, editable in Admin → Settings → Invitations). Everything is checked again just before each message.
 - **Nobody with an account is invited,** also when the address is not confirmed yet, or when they joined through the link with another address. Such leads are marked in the list.
 - **Limits:** at most 3 invitations per person, at least 14 days apart. Each has a link that stops them for good, and the unsubscribe button of mail programs works too.
 - **Sending cannot be switched on** before a separate sending service is set up on the server. It also needs a postal address and open sign-ups.
@@ -2399,6 +2399,7 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 | Item | Who |
 |---|---|
 | Legal entity set | Owner, in Admin → Settings → Policy. The privacy policy and the terms name it |
+| Governing law / jurisdiction set | Owner, in Admin → Settings → Policy |
 | Trademark clearance | Owner and lawyer |
 | Repository private | Owner |
 | Cloudflare Access on staging | Owner |
@@ -2406,7 +2407,8 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 | Account deletion and data export complete | Checked in development 2026-12-27; repeat on the public site |
 | Security review | First review done 2026-12-27; repeat for later additions |
 | Load test | Done on a development computer; still to do on the public server |
-| Off-server backups | Nightly to Oracle Object Storage, encrypted. Done only when a real restore has passed |
+| Weekly encrypted copy on the owner's computer, one restored as a test | Owner downloads it with one command; the server makes an encrypted copy every night |
+| E-mail open and click tracking off | Confirmed by the owner 2026-12-28 |
 | Real signatory or office name set | Owner, in Admin → Settings |
 | Privacy, Terms, Help, Contact and Accessibility on every signed-in page | Built 2026-12-28, with a test |
 
@@ -2414,18 +2416,21 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 
 | Item | Who |
 |---|---|
+| **High priority:** nightly encrypted backups outside the server (Oracle Object Storage, 35 days, 30-day lock), one restored, and the privacy policy updated to say so. Deferred by the owner on 2026-12-28 | Owner, then development |
 | Legal review of all policy pages | Owner and lawyer |
 | Data processing agreements with Oracle, Cloudflare and Zoho signed and filed | Owner |
 | Contact for copyright notices registered with the US Copyright Office, if the site is offered in the US | Owner |
 
-**Policy pages.** Seven pages have version 1.0 of 28 December 2026: privacy, terms, cookies, code of conduct and acceptable use, verification, reports and takedowns, accessibility. They describe what the code does. A test fails when a built-in text changes without a new version, because consents are stored with the version.
+**E-mail tracking (owner, 2026-12-28).** Opens and clicks are not tracked. Any future tracking needs a change of the privacy policy and the cookie page first. Transactional e-mails (confirmation, password, security, account and membership notices) always stay untracked.
+
+**Policy pages.** Seven pages have a version and a date. Privacy and terms are version 1.1 and the others 1.0, all of 28 December 2026: privacy, terms, cookies, code of conduct and acceptable use, verification, reports and takedowns, accessibility. They describe what the code does. A test fails when a built-in text changes without a new version, because consents are stored with the version.
 
 **For the lawyer's privacy review:**
 
-- **The texts were written without a lawyer.** To check first: the legal bases, the liability wording, the missing choice of law and court, the copyright process, transfers to the US, and whether representatives in the EU and UK are needed.
+- **The texts were written without a lawyer.** To check first: the legal bases, the liability wording, the governing law (a setting; the terms say "to be confirmed" until it is filled), the copyright process, transfers to the US, and whether representatives in the EU and UK are needed.
 
-- **Backups are stored in US West (Oracle Object Storage, Phoenix), with a weekly copy on the owner's computer.** Changed 2026-12-28; Backblaze is on the backlog. They hold all member data, including e-mail addresses and uploaded documents, encrypted before upload with a key that Oracle does not have. To check: naming Oracle and the storage location in the privacy page, the transfer of EU and UK members' data to the US, and a data processing agreement.
-- **Deleted data stays in backups for up to about 37 days.** Nightly copies are locked for 30 days, so nobody can remove one person's data from them earlier. The weekly copies on the owner's computer are deleted after 28 days, checked once a week. To check: whether the privacy page must say more about this for deletion requests.
+- **Backups are on the same server (Oracle, Phoenix), with a weekly encrypted copy on the owner's computer.** Changed 2026-12-28. They hold all member data, including e-mail addresses and uploaded documents. Losing the server can lose up to a week of changes. To check: the transfer of EU and UK members' data to the US and to the owner's computer, and a data processing agreement with Oracle.
+- **Deleted data stays in backups for up to about 37 days.** Copies on the server are kept for 30 days at most. The weekly copies on the owner's computer are deleted after 28 days, checked once a week. To check: whether the privacy page must say more about this for deletion requests.
 
 ## Phase 6–7 additions — Recognition, chapters and learning
 

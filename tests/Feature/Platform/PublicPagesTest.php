@@ -18,7 +18,8 @@ it('serves every informational page server-rendered with unique titles', functio
 
 it('shows the version and date on every policy, and marks only unfinished ones as a draft', function () {
     foreach (['/privacy', '/terms', '/cookies', '/community-guidelines', '/verification-policy', '/reports-and-takedowns', '/accessibility'] as $url) {
-        $this->get($url)->assertSee('Version 1.0, 28 December 2026')->assertDontSee('Draft pending legal review');
+        $version = in_array($url, ['/privacy', '/terms'], true) ? '1.1' : '1.0';
+        $this->get($url)->assertSee("Version {$version}, 28 December 2026")->assertDontSee('Draft pending legal review');
     }
     $this->get('/conflict-of-interest')->assertSee('Draft pending legal review');
     $this->get('/about')->assertDontSee('Draft pending legal review')->assertDontSee('Version ');
@@ -35,8 +36,8 @@ it('gets a new version number whenever a built-in policy text changes', function
     expect($texts)->toBe([
         'verification-policy' => '1.0 164e453393cb',
         'accessibility' => '1.0 b57fe4d54c39',
-        'privacy' => '1.0 6f070fdc6fde',
-        'terms' => '1.0 54ca4de285db',
+        'privacy' => '1.1 2abc3f4f94fe',
+        'terms' => '1.1 e46c868ca668',
         'cookies' => '1.0 dc1211592c0a',
         'community-guidelines' => '1.0 cbf0d9f3783f',
         'reports-and-takedowns' => '1.0 50ae3e6444c2',
@@ -51,6 +52,12 @@ it('names the legal entity in the privacy policy and the terms, or says that it 
     foreach (['/privacy', '/terms'] as $url) {
         $this->get($url)->assertSee('is run by Society of <b>Tests</b>, 1 Test Street, Testville')->assertDontSee('is not named here yet');
     }
+});
+
+it('shows the governing law in the terms, or that it is to be confirmed', function () {
+    $this->get('/terms')->assertSee('Governing law and jurisdiction: to be confirmed.');
+    settings()->set(['policy.governing_law' => 'Testland']);
+    $this->get('/terms')->assertSee('Governing law and jurisdiction: Testland.')->assertDontSee('to be confirmed');
 });
 
 it('lists every cookie that the site sets', function () {

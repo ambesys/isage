@@ -11,13 +11,13 @@ beforeEach(function () {
 
 it('lists what is missing and fails until everything is ready', function () {
     $this->artisan('launch:check')->expectsOutputToContain('MISSING  Legal entity')->expectsOutputToContain('The owner confirms:')->assertFailed();
-    foreach (['Formal name', 'Legal entity', 'Public contact e-mail', 'Leadership page', 'Conflict of interest page', 'Bot check', 'Virus scanner', 'Off-server backups', 'Journal list', 'Public site'] as $label) {
+    foreach (['Formal name', 'Legal entity', 'Governing law', 'Public contact e-mail', 'Leadership page', 'Conflict of interest page', 'Bot check', 'Virus scanner', 'Journal list', 'Public site'] as $label) {
         expect(($this->ready)($label))->toBeFalse($label);
     }
 });
 
 it('notices when each thing is done', function () {
-    settings()->set(['brand.formal_name' => 'Society of Tests', 'policy.operator_name' => 'Tests Ltd', 'policy.operator_address' => '1 Test Street', 'contact.public_email' => 'hello@example.org', 'membership.signer_name' => 'Membership Office']);
+    settings()->set(['brand.formal_name' => 'Society of Tests', 'policy.operator_name' => 'Tests Ltd', 'policy.governing_law' => 'Testland', 'policy.operator_address' => '1 Test Street', 'contact.public_email' => 'hello@example.org', 'membership.signer_name' => 'Membership Office']);
     $owner = staff('super_admin');
     expect(($this->ready)('Second Super Administrator'))->toBeFalse();
     staff('super_admin');
@@ -30,7 +30,7 @@ it('notices when each thing is done', function () {
     }
     DB::table('crossref_journals')->insert(['id' => 1, 'title' => 'Journal of Tests']);
 
-    foreach (['Formal name', 'Legal entity', 'Public contact e-mail', 'Name on certificates', 'Second Super Administrator', 'Leadership page', 'Conflict of interest page', 'Journal list', 'No test accounts'] as $label) {
+    foreach (['Formal name', 'Legal entity', 'Governing law', 'Public contact e-mail', 'Name on certificates', 'Second Super Administrator', 'Leadership page', 'Conflict of interest page', 'Journal list', 'No test accounts'] as $label) {
         expect(($this->ready)($label))->toBeTrue($label);
     }
     member(['is_demo' => true]);

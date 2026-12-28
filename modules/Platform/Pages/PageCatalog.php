@@ -22,8 +22,8 @@ class PageCatalog
         'leadership' => ['title' => 'Leadership'],
         'conflict-of-interest' => ['title' => 'Conflict of interest policy', 'legal' => true],
         'accessibility' => ['title' => 'Accessibility', 'version' => ['1.0', '2026-12-28']],
-        'privacy' => ['title' => 'Privacy policy', 'required' => ['operator', 'contact_email', 'ai_training'], 'policy' => true, 'version' => ['1.0', '2026-12-28']],
-        'terms' => ['title' => 'Terms of service', 'required' => ['operator', 'disclaimer'], 'policy' => true, 'version' => ['1.0', '2026-12-28']],
+        'privacy' => ['title' => 'Privacy policy', 'required' => ['operator', 'contact_email', 'ai_training'], 'policy' => true, 'version' => ['1.1', '2026-12-28']],
+        'terms' => ['title' => 'Terms of service', 'required' => ['operator', 'disclaimer', 'governing_law'], 'policy' => true, 'version' => ['1.1', '2026-12-28']],
         'cookies' => ['title' => 'Cookies', 'version' => ['1.0', '2026-12-28']],
         'community-guidelines' => ['title' => 'Code of conduct and acceptable use', 'version' => ['1.0', '2026-12-28']],
         'reports-and-takedowns' => ['title' => 'Reports and takedowns', 'version' => ['1.0', '2026-12-28']],
@@ -49,6 +49,7 @@ class PageCatalog
         'contact_email' => 'Public contact address',
         'formal_name' => 'Sentence with the formal name, if one is set',
         'operator' => 'Who runs the site and is responsible for the data, from the settings',
+        'governing_law' => 'Governing law and jurisdiction, from the settings',
         'disclaimer' => 'What membership does not mean (fixed wording)',
         'ai_training' => 'Our request to AI companies, according to the setting',
         'min_age' => 'Minimum age to register',
@@ -92,6 +93,7 @@ class PageCatalog
             'operator' => $operator === ''
                 ? "The legal entity that runs {$brand} is not named here yet. Until then, the public contact address below reaches the people responsible."
                 : "{$brand} is run by {$operator}. It is responsible for your data (the \"controller\").",
+            'governing_law' => (string) settings('policy.governing_law') ?: 'to be confirmed',
             'disclaimer' => self::DISCLAIMER,
             'ai_training' => settings('seo.allow_ai_training')
                 ? 'Companies that train AI models may collect the pages that search engines may list.'

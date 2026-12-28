@@ -32,6 +32,8 @@ return [
     'server' => [
         'disks' => ['Site disk' => storage_path(), 'Server disk' => '/'],
         'disk_alert_percent' => 80,
+        // The owner agreed on 2026-12-28 to add the planned 50 GB volume when either disk reaches this.
+        'volume_from_percent' => ['Site disk' => 70, 'Server disk' => 85],
         // Turn on once the server's backup script runs. The script runs nightly and writes the times below.
         'backups_expected' => (bool) env('BACKUPS_EXPECTED', false),
         'backup_status_path' => storage_path('app/backup-status'),
@@ -143,6 +145,7 @@ return [
         // Policy
         'policy.operator_name' => ['type' => 'string', 'default' => '', 'public' => true, 'optional' => true, 'label' => 'Legal entity that runs the site (person, company or association), named in the privacy policy and terms'],
         'policy.operator_address' => ['type' => 'string', 'default' => '', 'public' => true, 'optional' => true, 'label' => 'Address of the legal entity'],
+        'policy.governing_law' => ['type' => 'string', 'default' => '', 'public' => true, 'optional' => true, 'label' => 'Governing law / jurisdiction, shown in the terms (blank = "to be confirmed")'],
         'policy.min_age' => ['type' => 'int', 'default' => 16, 'public' => true, 'label' => 'Minimum age to register', 'min' => 13, 'max' => 21],
 
         // Directories: a filter shows its number of results only from this size, so small groups are not singled out

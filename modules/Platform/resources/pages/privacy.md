@@ -90,9 +90,9 @@ Your profile is excluded from search engines unless you opt in under Edit profil
 
 ## Companies that handle data for us
 
-- **Oracle** runs the server and stores our backups, in Phoenix, United States.
+- **Oracle** provides the server, in Phoenix, United States. The site's data and the copies on the server are stored there.
 - **Cloudflare** stands between your browser and our server. It protects the site and passes on your requests, so it handles your IP address and the pages you open. Its Turnstile check on some forms looks at technical details of your browser to tell people from bots. It does not get what you type.
-- **ZeptoMail, a service of Zoho,** delivers our e-mails. It handles your e-mail address, your name if the message contains it, and the message. We do not track whether you open an e-mail or click a link in it.
+- **ZeptoMail, a service of Zoho,** delivers our e-mails. It handles your e-mail address, your name if the message contains it, and the message. We do not track whether you open an e-mail or click a link in it. If we ever want to do that, we will change this policy first, and messages about your account will stay untracked.
 
 Google and ORCID get data only if you choose to use them, as described above. They are responsible for what they do with it, under their own privacy policies. Links to other sites, such as a member's website or a publisher, open only when you click them.
 
@@ -125,7 +125,7 @@ Connections to the site are encrypted. Passwords are stored only as secure hashe
 
 **After you delete your account,** we remove your profile, photo, documents, publication claims, certificates and connections to Google or ORCID. We keep your closed membership number, without your name, so that it is never given to someone else. We also keep anonymous records of past checks and decisions.
 
-**Backups.** We copy the whole site every night. The copies are encrypted and locked, so that nobody can change them. We therefore cannot take one person out of them. Data that was deleted from the site disappears from all backups within 37 days. Once a week, an encrypted copy also goes to a computer kept by the people who run {brand}, for the same time at most.
+**Backups.** We keep copies of the database and of members' files on the same server, for 30 days at most. Once a week, one of the people who run {brand} also downloads an encrypted copy to their own computer and deletes it within 35 days. We do not take one person out of a copy, because that could damage it. Data that was deleted from the site disappears from all copies within 37 days. We use a copy only to restore the site after a failure.
 
 ## Your rights
 
