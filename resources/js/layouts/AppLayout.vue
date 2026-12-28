@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { Head, usePage } from '@inertiajs/vue3';
 import FlashMessages from '../components/FlashMessages.vue';
 import Announcement from '../components/Announcement.vue';
+import SlimFooter from '../components/SlimFooter.vue';
 import TopBar from '../components/TopBar.vue';
 
 defineProps({ title: { type: String, required: true } });
@@ -13,7 +14,7 @@ const brandName = computed(() => page.props.platform.settings.brand.name);
 
 <template>
     <Head :title="`${title} · ${brandName}`" />
-    <div class="min-h-screen bg-paper-alt">
+    <div class="flex min-h-screen flex-col bg-paper-alt">
         <TopBar />
         <Announcement />
         <div v-if="auth && auth.pending_deletion" role="alert" class="border-b border-warn bg-paper">
@@ -22,7 +23,7 @@ const brandName = computed(() => page.props.platform.settings.brand.name);
         <div v-else-if="auth && !auth.active" role="alert" class="border-b border-bad bg-paper">
             <p class="container-page py-3 text-sm text-bad">Your account is restricted. You can view your information but cannot make changes. <a href="/app/decisions" class="underline">See why, and how to appeal</a>.</p>
         </div>
-        <main id="main" class="container-page py-8 pb-28 lg:pb-12">
+        <main id="main" class="container-page w-full grow py-8 pb-12">
             <h1 class="mb-6 text-3xl font-semibold">{{ title }}</h1>
             <FlashMessages />
             <div v-if="$slots.aside" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
@@ -31,5 +32,7 @@ const brandName = computed(() => page.props.platform.settings.brand.name);
             </div>
             <slot v-else />
         </main>
+        <!-- Room below for the tab bar on phones. -->
+        <SlimFooter class="pb-20 lg:pb-0" />
     </div>
 </template>

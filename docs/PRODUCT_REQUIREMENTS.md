@@ -2383,6 +2383,22 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 
 - **Reports and moderation, account deletion and data export are confirmed complete.** Added 2026-12-26. Checked in the last hardening story; anything missing blocks the launch. **Checked 2026-12-27:** profiles, collaboration requests and replies, and publications can be reported by members; organization and journal pages by anyone, through the contact form. Staff can warn, hide, suspend and handle one appeal, and every decision is in the audit log. Deletion and export are described in `PROJECT_PROGRESS.md`.
 
+**Before launch checklist (owner, 2026-12-28).** Also shown in Admin → Dashboard, which checks what it can by itself.
+
+| Item | Who |
+|---|---|
+| Legal review done | Owner and lawyer |
+| Legal entity set | Owner |
+| Trademark clearance | Owner and lawyer |
+| Repository private | Owner |
+| Cloudflare Access on staging | Owner |
+| Reports and moderation complete | Checked in development 2026-12-27; repeat on the public site |
+| Account deletion and data export complete | Checked in development 2026-12-27; repeat on the public site |
+| Security review | First review done 2026-12-27; repeat for later additions |
+| Load test | Done on a development computer; still to do on the public server |
+| Real signatory or office name set | Owner, in Admin → Settings |
+| Privacy, Terms, Help, Contact and Accessibility on every signed-in page | Built 2026-12-28, with a test |
+
 ## Phase 6–7 additions — Recognition, chapters and learning
 
 Added 2026-12-24. All of this is after launch. Unless noted, it is Phase 7 work that builds on Phase 6 events and mentorship.

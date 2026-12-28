@@ -39,6 +39,8 @@
         <nav aria-label="Policies">
             <p class="eyebrow text-white/70">About</p>
             <ul class="mt-3 space-y-2">
+                <li><a href="{{ url('/help') }}" class="text-white/85 hover:text-white hover:underline">Help</a></li>
+                <li><a href="{{ url('/contact') }}" class="text-white/85 hover:text-white hover:underline">Contact</a></li>
                 <li><a href="{{ url('/about') }}" class="text-white/85 hover:text-white hover:underline">About</a></li>
                 <li><a href="{{ url('/get-involved') }}" class="text-white/85 hover:text-white hover:underline">Get involved</a></li>
                 <li><a href="{{ url('/leadership') }}" class="text-white/85 hover:text-white hover:underline">Leadership</a></li>

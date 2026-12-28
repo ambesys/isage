@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import FlashMessages from '../components/FlashMessages.vue';
+import SlimFooter from '../components/SlimFooter.vue';
 import TopBar from '../components/TopBar.vue';
 
 defineProps({ title: { type: String, required: true } });
@@ -35,9 +36,9 @@ const isActive = (href) => path.value === href || (href !== '/admin' && path.val
 
 <template>
     <Head :title="`${title} · Admin`" />
-    <div class="min-h-screen bg-paper-alt">
+    <div class="flex min-h-screen flex-col bg-paper-alt">
         <TopBar admin />
-        <div class="container-page grid grid-cols-1 gap-8 py-8 md:grid-cols-[13rem_1fr]">
+        <div class="container-page grid w-full grow grid-cols-1 content-start gap-8 py-8 md:grid-cols-[13rem_1fr]">
             <nav aria-label="Administration" class="min-w-0 md:sticky md:top-24 md:self-start">
                 <ul class="relative flex gap-1 overflow-x-auto md:flex-col">
                     <li v-for="item in nav" :key="item.href">
@@ -52,5 +53,6 @@ const isActive = (href) => path.value === href || (href !== '/admin' && path.val
                 <slot />
             </main>
         </div>
+        <SlimFooter />
     </div>
 </template>

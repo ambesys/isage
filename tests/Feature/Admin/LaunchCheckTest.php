@@ -17,7 +17,7 @@ it('lists what is missing and fails until everything is ready', function () {
 });
 
 it('notices when each thing is done', function () {
-    settings()->set(['brand.formal_name' => 'Society of Tests', 'contact.public_email' => 'hello@example.org']);
+    settings()->set(['brand.formal_name' => 'Society of Tests', 'contact.public_email' => 'hello@example.org', 'membership.signer_name' => 'Membership Office']);
     $owner = staff('super_admin');
     expect(($this->ready)('Second Super Administrator'))->toBeFalse();
     staff('super_admin');
@@ -30,7 +30,7 @@ it('notices when each thing is done', function () {
     }
     DB::table('crossref_journals')->insert(['id' => 1, 'title' => 'Journal of Tests']);
 
-    foreach (['Formal name', 'Public contact e-mail', 'Second Super Administrator', 'Leadership page', 'Conflict of interest page', 'Journal list', 'No test accounts'] as $label) {
+    foreach (['Formal name', 'Public contact e-mail', 'Name on certificates', 'Second Super Administrator', 'Leadership page', 'Conflict of interest page', 'Journal list', 'No test accounts'] as $label) {
         expect(($this->ready)($label))->toBeTrue($label);
     }
     member(['is_demo' => true]);
@@ -47,7 +47,7 @@ it('does not accept the public Turnstile test keys', function () {
 
 it('shows the list to staff with settings access until search engines are let in', function () {
     $this->actingAs(staff('content_moderator'))->get('/admin')->assertInertia(fn (AssertableInertia $p) => $p->where('launch', null));
-    $this->actingAs(staff('super_admin'))->get('/admin')->assertInertia(fn (AssertableInertia $p) => $p->has('launch.checks', 13)->has('launch.owner')->has('launch.switches', 2));
+    $this->actingAs(staff('super_admin'))->get('/admin')->assertInertia(fn (AssertableInertia $p) => $p->has('launch.checks', 14)->has('launch.owner')->has('launch.switches', 2));
     settings()->set(['seo.allow_indexing' => true]);
     $this->get('/admin')->assertInertia(fn (AssertableInertia $p) => $p->where('launch', null));
 });
