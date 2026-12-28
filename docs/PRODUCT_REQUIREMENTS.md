@@ -2298,7 +2298,7 @@ Added 2026-12-27 by the owner. For after launch.
 - **Citation generator (built 2026-12-27, `/tools/citation`)**, from a DOI or typed details. APA 7, MLA 9, Vancouver, BibTeX and RIS. The result can be corrected and made again.
 - These two are calculated on our server, without JavaScript. Nothing typed is stored, not even in the session.
 
-**Directory:** browse by subject, with icons.
+**Directory (built 2026-12-27):** browse by subject, with icons, on `/topics` and on the empty `/search` page. Only subjects large enough for a page of their own are listed.
 
 **Affiliations confirmed by an organization.** Built: the member asks, an owner or administrator of the organization confirms or declines, nobody confirms their own, it lasts 12 months, it is free, and each decision is in the claim's history. Added 2026-12-28:
 
@@ -2326,6 +2326,35 @@ Added 2026-12-27 by the owner. For after launch.
 **Search engines and `/verify`** (2026-12-27): pages of people and certificates are never indexed. The switch `seo.index_verify_pages`, off by default, applies to organizations only. A member who wants to be found has the profile page, which has its own consent.
 
 **Not planned:** plagiarism checking, paid placements, hidden flags on members.
+
+## Backlog: newsletter, governance and growth
+
+Added 2026-12-27 by the owner. All of it is for after launch.
+
+**Newsletter.**
+
+- **Contents:** totals for the platform; spotlights of members who agreed; new publications of members, by DOI; a topic of the month per field; events; calls for papers; opportunities.
+- **Publications** are listed newest first, with every publisher treated the same. Only publications on public profiles appear.
+- **Spotlights** need the member's agreement each time and are not rankings.
+- **Topic of the month** may start as an AI draft. A named person reviews it, and it is labelled as such.
+- **Sign-up** is confirmed by e-mail. Every issue has an unsubscribe link, and readers choose how often they get it.
+- Later: separate editions per society.
+
+**Governance.** A ladder: committee, society chair, iSage council.
+
+- **Chairs** need a doctorate, or the highest degree usual in their field, that our staff have verified.
+- **Activity means contributions,** such as reviews done or meetings held. Logging in never counts.
+- **Without a contribution:** a reminder after 90 days, "inactive" after 120, and stepping down after 180. A leave of absence stops the clock.
+- Terms are fixed. Everyone declares conflicts of interest. Elections start after the first year.
+- "Council" is an academic body. The legal officers of the organization are separate and are always named as such.
+
+**Bulk actions for staff.** Members have them already. Extend them to other lists: each asks for confirmation, is in the audit log, and can be undone. An action that cannot be undone, such as sending an e-mail, says so first.
+
+**Look and navigation.** One story for navigation, icons, tabs, motion and the member pages. The structure comes first: see `docs/design/MEMBER_AREA_UX.md`.
+
+**Growth.** "Invite a colleague", rewarded with a badge only; ambassadors; mentorship; monthly webinars; a public report each year.
+
+**Not planned:** rankings of members, paid affiliates, and activity measured by logins.
 
 ## Backlog: taking part
 

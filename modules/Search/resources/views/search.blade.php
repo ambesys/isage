@@ -25,6 +25,17 @@
                     @endforeach
                 </ul>
             </div>
+            @if ($fields->isNotEmpty())
+                <div class="card p-6">
+                    <h2 class="text-xl font-semibold">Browse by subject</h2>
+                    <ul class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        @foreach ($fields as $field)
+                            <li><a href="{{ route('topics.show', $field->slug) }}" class="flex h-full items-center gap-3 rounded-md border border-line p-3 font-medium hover:border-brand"><x-icon :name="\Modules\Search\Support\SubjectIcon::for($field)" class="size-6 shrink-0 text-brand" /><span class="min-w-0">{{ $field->name }}</span></a></li>
+                        @endforeach
+                    </ul>
+                    <p class="mt-4 text-sm"><a href="{{ route('topics.index') }}" class="text-brand underline">All topics</a></p>
+                </div>
+            @endif
         @else
             <nav aria-label="Kinds of results" class="flex flex-wrap gap-2 text-sm">
                 @foreach (['' => ['label' => 'All', 'url' => route('search', ['q' => $text]), 'n' => $total]] + array_map(fn ($g) => ['label' => $g['label'], 'url' => $g['url'], 'n' => $g['results']->total()], $groups) as $kind => $tab)
