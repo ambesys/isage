@@ -9,6 +9,20 @@
 
         return '<h2 id="'.$id.'">'.$m[1].'</h2>';
     }, $__env->yieldContent('body'));
+
+    // About: the first list, "What we do", as tiles with an icon each. The text stays editable.
+    if ($page['slug'] === 'about') {
+        $body = preg_replace_callback('#<ul>(.*?)</ul>#s', function (array $list): string {
+            $icons = ['user', 'id', 'users', 'clipboard-check'];
+            $n = 0;
+
+            return '<ul class="not-list grid gap-4 sm:grid-cols-2">'.preg_replace_callback('#<li>(.*?)</li>#s', function (array $item) use ($icons, &$n): string {
+                $icon = view('components.icon', ['name' => $icons[$n++] ?? 'circle-check', 'attributes' => new \Illuminate\View\ComponentAttributeBag(['class' => 'mb-2 size-8 text-secondary'])])->render();
+
+                return '<li class="rounded-md border border-line p-4">'.$icon.$item[1].'</li>';
+            }, $list[1]).'</ul>';
+        }, $body, 1);
+    }
 @endphp
 
 @section('content')
@@ -30,7 +44,7 @@
                         Draft pending legal review. This text is not final.
                     </p>
                 @endif
-                <div class="mt-8 max-w-reading space-y-5 leading-relaxed text-ink-muted [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-brand [&_li]:ml-5 [&_li]:list-disc [&_ol>li]:list-decimal [&_h3]:mt-8 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-ink [&_a]:text-brand [&_a]:underline">
+                <div class="mt-8 max-w-reading space-y-5 leading-relaxed text-ink-muted [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-brand [&_ul:not(.not-list)>li]:ml-5 [&_ol>li]:ml-5 [&_ul:not(.not-list)>li]:list-disc [&_ol>li]:list-decimal [&_h3]:mt-8 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-ink [&_a]:text-brand [&_a]:underline">
                     {!! $body !!}
                 </div>
                 @if (! empty($page['version']))

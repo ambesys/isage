@@ -50,15 +50,17 @@ it('credits third-party work with its licence', function () {
     $this->get('/credits')->assertOk()->assertSee('Tabler Icons')->assertSee('Permission is hereby granted');
 });
 
-it('serves every image the About page asks for, and credits the photographer', function () {
-    preg_match_all('#/images/[a-z0-9.-]+#', $this->get('/about')->assertOk()->getContent(), $found);
-    $files = array_unique($found[0]);
+it('shows the wide picture and the icon tiles on the About page', function () {
+    $html = $this->get('/about')->assertOk()->getContent();
 
-    expect($files)->toHaveCount(4);
-    foreach ($files as $file) {
-        expect(public_path($file))->toBeFile();
-    }
-    $this->get('/credits')->assertSee('Ahmet Polat');
+    expect($html)->toContain('viewBox="0 0 960 380"')->not->toContain('/images/about')
+        ->and(substr_count(str($html)->betweenFirst('<ul class="not-list', '</ul>')->toString(), '<svg'))->toBe(4);
+});
+
+it('shows a teacher on the page for educators', function () {
+    $picture = fn (string $path) => str($this->get($path)->assertOk()->getContent())->betweenFirst('viewBox="0 0 480 300"', '</svg>')->toString();
+
+    expect($picture('/educators'))->not->toBe('')->not->toBe($picture('/researchers'));
 });
 
 it('labels the parts of the sample certificate on the membership page', function () {
