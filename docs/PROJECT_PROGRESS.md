@@ -413,8 +413,8 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 - **Admin, before launch:** editable pages, email templates, feature switches, announcements banner, directory visibility switches, formal-name setting, secrets status (PRD 11.5).
 - **Admin, later:** badge catalogue (Phase 6); levels and nominations, awards and spotlights, partners and sponsors (Phase 7).
 - **Launch blocker added 2026-12-26:** the About and Membership pages show named leadership, criteria for every level that exists, "free, no fees", and a source for every claim.
-- **Legal entity (2026-12-28):** no longer a launch blocker, by the owner's decision. Until a company is formed, the privacy policy and the terms name only the site. Its name and address are then entered in Admin → Settings → Policy.
-- **Launch blockers:** publish a conflict-of-interest policy that discloses the owner's link to IORO; SPF, DKIM and DMARC for @isage.org before any mail is sent.
+- **Legal entity (2026-12-28, owner's decision):** the site is operated by IORO Publications LLC (Texas, USA), which is responsible for the data. Its name and business address are entered in Admin → Settings → Policy and appear in the privacy policy and the terms. They are never written in the code. The conflict of interest page must name the company and its other businesses. While the setting is empty, the policies name only the site. After launch: a lawyer considers an assumed name (DBA).
+- **Launch blockers:** enter the legal entity; publish a conflict-of-interest policy that discloses the owner's link to IORO; SPF, DKIM and DMARC for @isage.org before any mail is sent.
 - **Launch hardening:** Set iSage branding in admin before the first real certificate is issued.
 - **Scope:** Peer Review Recognition added to Phase 6. Senior Members, Fellows, awards, chapters, courses, Open Badges and an optional supporter tier added to Phases 6–7.
 - **Tests:** 292 passed (1,439 assertions). Larastan, Pint and the build are OK. The MySQL suite and a full browser review have not been run.

@@ -51,7 +51,7 @@ it('names the legal entity in the privacy policy and the terms, or only the site
     }
     settings()->set(['policy.operator_name' => 'Society of <b>Tests</b>', 'policy.operator_address' => '1 Test Street, Testville']);
     foreach (['/privacy', '/terms'] as $url) {
-        $this->get($url)->assertSee('is run by Society of <b>Tests</b>, 1 Test Street, Testville')->assertDontSee('runs this site');
+        $this->get($url)->assertSee('is operated by Society of <b>Tests</b>, 1 Test Street, Testville, which is responsible for your data')->assertDontSee('runs this site');
     }
 });
 

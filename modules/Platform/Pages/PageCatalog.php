@@ -92,7 +92,7 @@ class PageCatalog
             'formal_name' => $formal === '' ? '' : "The formal name of {$brand} is {$formal}.",
             'operator' => $operator === ''
                 ? "{$brand} runs this site and is responsible for your data (the \"controller\"). The contact address below reaches the people in charge."
-                : "{$brand} is run by {$operator}. It is responsible for your data (the \"controller\").",
+                : "{$brand} is operated by {$operator}, which is responsible for your data (the \"controller\").",
             'governing_law' => (string) settings('policy.governing_law') ?: 'to be confirmed',
             'disclaimer' => self::DISCLAIMER,
             'ai_training' => settings('seo.allow_ai_training')
