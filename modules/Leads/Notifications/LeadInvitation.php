@@ -28,32 +28,26 @@ class LeadInvitation extends Notification
         $brand = (string) brand('name');
         $stop = self::stopUrl($this->lead);
 
+        $name = trim((string) preg_replace('/\s+/u', ' ', (string) $this->lead->name)) ?: 'colleague';
+
         $mail = app(EmailTemplates::class)->compose('lead_invitation', "You are invited to join {$brand}", [
-            'Dear '.($this->lead->name ?: 'colleague').',',
+            "Dear {$name},",
             "{$brand} is a new, free network for scholars in every field: students, teachers, researchers, editors and reviewers. We think you may be interested in joining.",
-            'When you join and confirm your e-mail address, you get:',
-        ], $this->lead->name ?: 'colleague')
+            'When you join and confirm your e-mail address, you get an academic profile with its own web address, a permanent '.id_label().', and a certificate of membership that you can download as a PDF.',
+            'There are no fees, now or later. The certificate confirms your membership. It does not judge your qualifications or your work.',
+        ], $name)
             ->action('Join free and download your certificate', URL::signedRoute('invitation.open', ['lead' => $this->lead->ulid]))
             ->line('You do not have an account, and we did not create one for you.')
-            ->line(trim((string) preg_replace('/\s+/u', ' ', $brand.', '.settings('invitations.postal_address'))))
             ->mailer(self::MAILER)
             ->replyTo((string) settings('contact.public_email'))
             ->withSymfonyMessage(function (Email $message) use ($stop): void {
                 $message->getHeaders()->addTextHeader('List-Unsubscribe', "<{$stop}>")->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
             });
-        // The template shows the picture, the list with icons, and the links under the message.
-        $mail->viewData = [
-            'banner' => asset('images/mail/scholars.png'),
-            'perks' => [
-                ['profile', 'An academic profile', 'It has its own web address. You decide who sees each part of it.'],
-                ['id', 'A permanent '.id_label(), 'It stays the same when you change your job or your e-mail address.'],
-                ['certificate', 'A certificate of membership', 'Download it as a PDF. It has a QR code, so that anyone can check it.'],
-            ],
-            'perksNote' => 'There are no fees, now or later. The certificate confirms your membership. It does not judge your qualifications or your work.',
-            'stopUrl' => $stop, 'whyUrl' => url('/privacy').'#people-we-may-invite',
-        ];
 
-        return $mail;
+        return $mail->view(['html' => 'leads::mail.letter', 'text' => 'leads::mail.letter-text'], [
+            'address' => trim((string) preg_replace('/\s+/u', ' ', (string) settings('invitations.postal_address'))),
+            'stopUrl' => $stop, 'whyUrl' => url('/privacy').'#people-we-may-invite',
+        ]);
     }
 
     /** Works without the lead: the code is what goes into the list of people we never write to. */

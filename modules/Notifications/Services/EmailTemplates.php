@@ -33,6 +33,10 @@ class EmailTemplates
         $subject = $template['subject'] ?? $saved->subject ?? self::SUBJECT;
         $body = $template['body'] ?? $saved->body ?? self::BODY;
         // strtr replaces once, so a placeholder inside a member's name stays plain text.
+        // A heading that already names the site does not need the name again.
+        if ($subject === self::SUBJECT && str_contains($title, (string) brand('name'))) {
+            $subject = '{title}';
+        }
         $values = ['{title}' => $title, '{brand}' => (string) brand('name'), '{name}' => $name ?: 'member'];
 
         $mail = (new MailMessage)
