@@ -389,9 +389,9 @@ it('says each fact once', function () {
         ->and($data['disclaimer'])->toEndWith('Check the current status at '.preg_replace('#^https?://#', '', config('app.url')).'/verify.');
 });
 
-it('prints a typed name and title on the signature line, or no signature line at all', function () {
+it('prints a typed name and title on the signature line, or the membership office', function () {
     [$data] = printedCertificate('Ada Lovelace');
-    expect(view('membership::certificate.pdf', $data)->render())->not->toContain('class="who')->not->toContain('class="signature"')->not->toContain('Authorized signatory');
+    expect(view('membership::certificate.pdf', $data)->render())->toContain(e(brand('name')).' Membership Office')->toContain('Issuing office')->not->toContain('Authorized signatory');
 
     settings()->set(['membership.signer_name' => 'Grace <Example>', 'membership.signer_title' => 'President']);
     [$data, $pages] = printedCertificate('Ada Lovelace');
@@ -399,10 +399,18 @@ it('prints a typed name and title on the signature line, or no signature line at
         ->and($pages)->toBe(1);
 });
 
+it('does not print the office below a scanned signature', function () {
+    settings()->set(['membership.signature_style' => 'image']);
+    $dot = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    app()->instance(SignatureImage::class, Mockery::mock(SignatureImage::class, ['dataUri' => $dot, 'exists' => true]));
+    [$data] = printedCertificate('Ada Lovelace');
+    expect(view('membership::certificate.pdf', $data)->render())->toContain('Authorized signatory')->not->toContain('Membership Office');
+});
+
 it('stays on one page with a scanned signature and a very long name', function () {
     settings()->set(['membership.signer_name' => 'Grace Example', 'membership.signature_style' => 'image']);
     $dot = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-    app()->instance(SignatureImage::class, Mockery::mock(SignatureImage::class, ['dataUri' => $dot]));
+    app()->instance(SignatureImage::class, Mockery::mock(SignatureImage::class, ['dataUri' => $dot, 'exists' => true]));
     [$data, $pages] = printedCertificate(trim(str_repeat('Maximiliana Bartholomea ', 5)));
     expect(view('membership::certificate.pdf', $data)->render())->toContain('signature scanned')->toContain('Grace Example')->and($pages)->toBe(1);
 });

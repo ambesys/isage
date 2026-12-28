@@ -2382,12 +2382,12 @@ Added 2026-12-26. Researchers without an institution are a main audience, not an
 
 Added 2026-12-24. The platform must not launch until all of these are done:
 
-- **Legal entity** that operates the platform (decided 2026-12-28, see PROJECT_PROGRESS). It is the data controller, and the owner of the terms and privacy policy. Then name the entity on the About and Leadership pages.
+- **Name the operating entity.** Blocks the public launch, not an invite-only soft launch (owner, 2026-12-28). A new entity will be entered later in Admin → Settings → Policy, with its address and governing law; no code change. It is the data controller, and the owner of the terms and privacy policy. Until then the policies and the Leadership page say that it is not named yet.
 - **Publish a conflict-of-interest policy.** It must disclose the owner's link to IORO Publications and that both sites share a server. It must also state that IORO gets no preferential treatment.
 - **Set up SPF, DKIM and DMARC for @isage.org** and check that they pass, before any mail is sent from the platform. Until then, isage.society@gmail.com is a contact address only, never the sender.
 - **IP and consent-hash deletion jobs built and tested before production; privacy page wording must match the code.** Added 2026-12-25. See 14.2.
 - **Show who is responsible and what we claim.** Added 2026-12-26. The About and Membership pages must show:
-  - named leadership with their roles, each person only with their written consent;
+  - the leadership roles and a contact address. Names are added only with each person's written consent (owner, 2026-12-28: the site can launch with roles only);
   - the published criteria for every membership level that exists. Levels that do not exist yet are not advertised;
   - "free, no fees", in plain words;
   - a source for every factual claim, or the claim is removed.
@@ -2398,7 +2398,7 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 
 | Item | Who |
 |---|---|
-| Legal entity set | Owner, in Admin → Settings → Policy. The privacy policy and the terms name it |
+| Name the operating entity (public launch only, not an invite-only soft launch) | Owner, in Admin → Settings → Policy. The privacy policy, the terms and the Leadership page name it |
 | Governing law / jurisdiction set | Owner, in Admin → Settings → Policy |
 | Trademark clearance | Owner and lawyer |
 | Make the repository private, on launch day before the site opens | Owner. A staging deploy is tested straight afterwards |
@@ -2407,7 +2407,7 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 | Virus scanner installed and tested | Development, on conversion day |
 | Bot check tested on the sign-up and contact forms | Development, on conversion day |
 | SPF, DKIM and DMARC for the new mail agent; delivery to Gmail and Outlook tested | Owner and development |
-| Leadership and conflict of interest pages have their content | Owner, before the site opens |
+| Leadership and conflict of interest pages | Written 2026-12-28. Owner enters the founder's other businesses in Admin → Settings → Policy |
 | External uptime monitoring that e-mails the owner | Owner |
 | Reports and moderation complete | Checked in development 2026-12-27; repeat on the public site |
 | Account deletion and data export complete | Checked in development 2026-12-27; repeat on the public site |
@@ -2415,7 +2415,8 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 | Load test | Done on a development computer; still to do on the public server |
 | Weekly encrypted copy on the owner's computer, one restored as a test; continues after launch | Owner downloads it with one command; the server makes an encrypted copy every night |
 | E-mail open and click tracking off | Confirmed by the owner 2026-12-28 |
-| Real signatory or office name set | Owner, in Admin → Settings |
+| Signatory on certificates | Built in: the membership office. Owner may enter a person or another office |
+| Google Search Console: domain confirmed with a DNS TXT record. No Tag Manager, analytics or other trackers | Owner |
 | Privacy, Terms, Help, Contact and Accessibility on every signed-in page | Built 2026-12-28, with a test |
 
 **Soon after launch (owner, 2026-12-28).** The owner decided to launch before the lawyer's review:

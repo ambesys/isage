@@ -87,8 +87,8 @@ return [
 
         // Membership
         'membership.signature_style' => ['type' => 'string', 'default' => 'typed', 'public' => false, 'options' => ['typed' => 'Typed name', 'image' => 'Signature image, with the name below it'], 'label' => 'Signature on certificates'],
-        'membership.signer_name' => ['type' => 'string', 'default' => '', 'public' => false, 'optional' => true, 'max_length' => 60, 'label' => 'Name of the person or office that signs (blank = no typed signature)'],
-        'membership.signer_title' => ['type' => 'string', 'default' => '', 'public' => false, 'optional' => true, 'max_length' => 60, 'label' => 'Title below that name (blank = "Authorized signatory")'],
+        'membership.signer_name' => ['type' => 'string', 'default' => '', 'public' => false, 'optional' => true, 'max_length' => 60, 'label' => 'Name of the person or office that signs (blank = the name of the site and "Membership Office")'],
+        'membership.signer_title' => ['type' => 'string', 'default' => '', 'public' => false, 'optional' => true, 'max_length' => 60, 'label' => 'Title below that name (blank = "Issuing office" for the membership office, otherwise "Authorized signatory")'],
         'membership.certificate_regenerations_per_30_days' => ['type' => 'int', 'default' => 3, 'public' => false, 'label' => 'Certificate replacements a member may request per 30 days', 'min' => 1, 'max' => 20],
         'membership.linkedin_page_id' => ['type' => 'string', 'default' => '144319897', 'optional' => true, 'pattern' => '#^\d{1,20}$#', 'label' => 'LinkedIn page number (digits only; links certificates that members add to LinkedIn to our page)'],
 
@@ -146,6 +146,7 @@ return [
         'policy.operator_name' => ['type' => 'string', 'default' => '', 'public' => true, 'optional' => true, 'label' => 'Legal entity that runs the site (person, company or association), named in the privacy policy and terms'],
         'policy.operator_address' => ['type' => 'string', 'default' => '', 'public' => true, 'optional' => true, 'label' => 'Address of the legal entity'],
         'policy.governing_law' => ['type' => 'string', 'default' => '', 'public' => true, 'optional' => true, 'label' => 'Governing law / jurisdiction, shown in the terms (blank = "to be confirmed")'],
+        'policy.founder_businesses' => ['type' => 'string', 'default' => '', 'public' => true, 'optional' => true, 'label' => 'Other businesses that the founder operates, named on the conflict of interest page (separate several with "and")'],
         'policy.min_age' => ['type' => 'int', 'default' => 16, 'public' => true, 'label' => 'Minimum age to register', 'min' => 13, 'max' => 21],
 
         // Directories: a filter shows its number of results only from this size, so small groups are not singled out

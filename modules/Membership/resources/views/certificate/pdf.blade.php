@@ -73,12 +73,12 @@
 @if ($signature)
 <div class="signature scanned">
     <table><tr><td><img src="{{ $signature }}" alt="Signature"></td></tr></table>
-    <div class="role">@if ($signerName !== '')<div class="person">{{ $signerName }}</div>@endif{{ $signerTitle ?: 'Authorized signatory' }}</div>
+    <div class="role">@if ($signerName !== '')<div class="person">{{ $signerName }}</div>@endif{{ $signerTitle }}</div>
 </div>
 @elseif ($signerName !== '')
 <div class="signature">
     <div class="who display">{{ $signerName }}</div>
-    <div class="role">{{ $signerTitle ?: 'Authorized signatory' }}</div>
+    <div class="role">{{ $signerTitle }}</div>
 </div>
 @endif
 <div class="contact">
