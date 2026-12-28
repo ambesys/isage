@@ -1,65 +1,33 @@
 @php
-    // Navigation groups — docs/NAVIGATION_AND_PERMISSIONS.md §1.
-    // Links to pages that are not built yet stay hidden until their route exists.
-    $groups = [
-        'Explore' => [
-            ['Researchers', '/researchers'],
-            ['Educators', '/educators'],
-            ['Institutions', '/institutions'],
-            ['Journals', '/journals'],
-            ['Publishers', '/publishers'],
-            ['Publications', '/publications'],
-            ['Research groups', '/research-groups'],
-        ],
-        'Community' => [
-            ['Collaborations', '/collaborations'],
-            ['Discussions', '/discussions'],
-            ['Questions', '/questions'],
-            ['Opportunities', '/opportunities'],
-            ['Events', '/events'],
-        ],
-    ];
-    $groups = array_filter(array_map(fn ($items) => array_filter($items, fn ($item) => page_exists($item[1])), $groups));
-
-    if (auth()->check() && page_exists('/experts')) {
-        $groups['Explore'][] = ['Reviewers and experts', '/experts'];
-    }
-
-    // Signed-in members get the same top bar here as in the member area (TopBar.vue).
+    // One bar for every page. Signed-in members get the same one in the member area (TopBar.vue).
+    // What it contains: Modules\Platform\Services\Navigation.
     $user = auth()->user();
-    $links = $user
-        ? [['Home', '/app'], ['Profile', '/app/profile'], ['Network', '/app/network'], ['Membership', '/app/membership'], ['Organizations', '/app/organizations']]
-        : [['Membership', '/membership'], ['About', '/about']];
+    $nav = app(\Modules\Platform\Services\Navigation::class)->for(request());
     $unread = $user?->unreadNotifications()->count() ?? 0;
+    $places = array_filter([$user ? $nav['home'] : null, 'directory' => $nav['directory'] ? true : null, $nav['organizations'],
+        ...($user ? [] : [['label' => 'Membership', 'href' => '/membership', 'active' => request()->is('membership')], ['label' => 'About', 'href' => '/about', 'active' => request()->is('about')]])]);
+    $searchable = page_exists('/search') && ! request()->is('search'); // The search page has a larger box of its own.
+    $link = 'block rounded px-3 py-2 hover:bg-paper-alt';
 @endphp
 <header class="bar-dark sticky top-0 z-40 bg-brand text-white">
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-paper focus:text-ink focus:px-3 focus:py-2">Skip to content</a>
-    <div class="container-page flex h-16 items-center justify-between gap-2 sm:gap-6">
+    <div class="container-page flex h-16 items-center justify-between gap-2 sm:gap-4">
         <a href="{{ url('/') }}" class="shrink-0" aria-label="{{ brand('name') }} home">
             <x-brand.logo variant="dark" />
         </a>
 
         <nav aria-label="Primary" class="ml-auto hidden items-center gap-1 text-sm lg:flex">
-            @foreach ($groups as $label => $items)
-                <details class="group relative">
-                    <summary class="cursor-pointer list-none rounded-md px-3 py-2 font-medium text-white/85 hover:bg-white/10 hover:text-white">
-                        {{ $label }} <span aria-hidden="true">▾</span>
-                    </summary>
-                    <ul class="absolute left-0 z-20 mt-1 w-56 rounded-md border border-line bg-paper py-1 shadow-[var(--shadow-card)]">
-                        @foreach ($items as [$text, $href])
-                            <li><a href="{{ url($href) }}" class="block px-4 py-2 text-ink hover:bg-paper-alt">{{ $text }}</a></li>
-                        @endforeach
-                    </ul>
-                </details>
-            @endforeach
-            @foreach ($links as [$text, $href])
-                <a href="{{ url($href) }}" class="rounded-md px-3 py-2 font-medium text-white/85 hover:bg-white/10 hover:text-white">{{ $text }}</a>
+            @foreach ($places as $key => $place)
+                @if ($key === 'directory')
+                    <button type="button" popovertarget="directory-menu" @class(['directory-toggle rounded-md px-3 py-2 font-medium hover:bg-white/10 hover:text-white', $nav['directoryActive'] ? 'bg-white/15 text-white' : 'text-white/85'])>Directory <span aria-hidden="true">▾</span></button>
+                @else
+                    <a href="{{ url($place['href']) }}" @class(['rounded-md px-3 py-2 font-medium hover:bg-white/10 hover:text-white', $place['active'] ? 'bg-white/15 text-white' : 'text-white/85']) @if ($place['active']) aria-current="page" @endif>{{ $place['label'] }}</a>
+                @endif
             @endforeach
         </nav>
 
-        <div class="flex items-center gap-1.5 sm:gap-4">
-            {{-- The search page has a larger box of its own. --}}
-            @if (page_exists('/search') && ! request()->is('search'))
+        <div class="flex items-center gap-1.5 sm:gap-3">
+            @if ($searchable)
                 <button type="button" popovertarget="site-search" class="search-toggle flex size-9 items-center justify-center rounded-full border border-white/40 hover:bg-white/10">
                     <x-icon name="search" class="size-5" /><span class="sr-only">Search</span>
                 </button>
@@ -69,53 +37,55 @@
                     <x-icon name="bell" class="size-5" /><span class="sr-only">Notifications</span>
                     @if ($unread)<span class="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-paper-alt px-1 text-center text-xs font-semibold leading-5 text-brand">{{ $unread > 99 ? '99+' : $unread }}<span class="sr-only"> unread</span></span>@endif
                 </a>
-                <details class="relative">
-                    <summary class="flex cursor-pointer list-none items-center gap-2 rounded-md p-1 text-sm font-semibold" aria-label="My account">
-                        <span aria-hidden="true" class="flex size-9 items-center justify-center rounded-full bg-paper-alt font-serif text-sm text-brand">{{ \Illuminate\Support\Str::of($user->name)->explode(' ')->filter()->map(fn ($n) => mb_substr($n, 0, 1))->pipe(fn ($i) => mb_strtoupper($i->first().($i->count() > 1 ? $i->last() : ''))) }}</span>
-                        <span aria-hidden="true" class="hidden lg:inline">Me ▾</span>
-                    </summary>
-                    <div class="absolute right-0 z-30 mt-2 w-68 rounded-md border border-line bg-paper p-2 text-sm text-ink shadow-[var(--shadow-card)]">
-                        <p class="px-3 py-2 font-semibold">{{ $user->name }}@isset($memberId)<span class="block font-mono text-xs text-ink-subtle">{{ $memberId }}</span>@endisset</p>
-                        <hr class="border-line">
-                        @foreach ([...$links, ['Notifications', '/app/notifications']] as [$text, $href])
-                            <a href="{{ url($href) }}" class="block rounded px-3 py-2 hover:bg-paper-alt lg:hidden">{{ $text }}</a>
-                        @endforeach
-                        @foreach ([['Verification', '/app/verification'], ['Privacy', '/app/settings/privacy'], ['Security', '/app/settings/security'], ['Notification settings', '/app/settings/notifications'], ['Your data', '/app/settings/data']] as [$text, $href])
-                            <a href="{{ url($href) }}" class="block rounded px-3 py-2 hover:bg-paper-alt">{{ $text }}</a>
-                        @endforeach
-                        <hr class="my-1 border-line">
-                        @can('admin.access')<a href="{{ url('/admin') }}" class="block rounded px-3 py-2 hover:bg-paper-alt">Admin</a>@endcan
-                        <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="w-full rounded px-3 py-2 text-left hover:bg-paper-alt">Sign out</button></form>
-                    </div>
-                </details>
+                <button type="button" popovertarget="me-menu" class="me-toggle hidden items-center gap-2 rounded-md p-1 pr-2 text-sm font-semibold hover:bg-white/10 lg:flex" aria-label="Me: your profile, membership and settings">
+                    <span aria-hidden="true" class="flex size-9 items-center justify-center rounded-full bg-paper-alt font-serif text-sm text-brand">{{ $nav['initials'] }}</span>
+                    <span aria-hidden="true">Me ▾</span>
+                </button>
             @else
                 <a href="{{ route('login') }}" @class(['text-sm font-medium text-white/85 hover:text-white', 'hidden sm:inline' => settings('registration.open')])>Sign in</a>
                 @if (settings('registration.open'))
                     <a href="{{ route('join') }}" class="btn-light whitespace-nowrap max-sm:px-3">Join free</a>
                 @endif
+                <button type="button" popovertarget="directory-menu" class="btn border border-white/40 hover:bg-white/10 lg:hidden">Menu</button>
             @endauth
-
-            @if (! $user || $groups)
-            <details class="relative lg:hidden">
-                <summary class="btn list-none border border-white/40 hover:bg-white/10" aria-label="Open menu">Menu</summary>
-                <div class="absolute right-0 z-30 mt-2 w-72 rounded-md border border-line bg-paper p-4 text-ink shadow-[var(--shadow-card)]">
-                    @foreach ($groups as $label => $items)
-                        <p class="eyebrow mt-3">{{ $label }}</p>
-                        <ul class="mt-1">
-                            @foreach ($items as [$text, $href])
-                                <li><a href="{{ url($href) }}" class="block py-1.5 text-sm text-ink">{{ $text }}</a></li>
-                            @endforeach
-                        </ul>
-                    @endforeach
-                    @guest
-                        @foreach ([...$links, ['Sign in', '/login']] as [$text, $href])
-                            <a href="{{ url($href) }}" class="block py-1.5 text-sm">{{ $text }}</a>
-                        @endforeach
-                    @endguest
-                </div>
-            </details>
-            @endif
         </div>
     </div>
-    @if (page_exists('/search') && ! request()->is('search'))<x-layout.search-bar />@endif
+
+    @if ($searchable)<x-layout.search-bar />@endif
+
+    <div id="directory-menu" popover @class(['nav-menu bg-paper', 'is-top' => ! $user])>
+        <nav aria-label="Directory">
+            @foreach ($nav['directory'] as $group)
+                @if (! $loop->first)<hr class="my-1 border-line">@endif
+                @foreach ($group as $item)
+                    <a href="{{ url($item['href']) }}" @class([$link, 'font-semibold text-brand' => $item['active']]) @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a>
+                @endforeach
+            @endforeach
+            @guest
+                <div class="lg:hidden">
+                    <hr class="my-1 border-line">
+                    @foreach ($places as $key => $place)
+                        @if ($key !== 'directory')<a href="{{ url($place['href']) }}" class="{{ $link }}">{{ $place['label'] }}</a>@endif
+                    @endforeach
+                    <a href="{{ route('login') }}" class="{{ $link }}">Sign in</a>
+                </div>
+            @endguest
+        </nav>
+    </div>
+    @auth
+        <div id="me-menu" popover class="nav-menu bg-paper">
+            <p class="px-3 py-2 font-semibold break-words">{{ $user->name }}@isset($memberId)<span class="block text-xs font-normal text-ink-subtle">{{ id_label() }} <span class="font-mono">{{ $memberId }}</span></span>@endisset</p>
+            <hr class="my-1 border-line">
+            <nav aria-label="Me">
+                @isset($profileUrl)<a href="{{ $profileUrl }}" class="{{ $link }}">View profile</a>@endisset
+                @foreach ($nav['me'] as $group)
+                    @foreach ($group as $item)
+                        <a href="{{ url($item['href']) }}" @class([$link, 'font-semibold text-brand' => $item['active']]) @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a>
+                    @endforeach
+                    <hr class="my-1 border-line">
+                @endforeach
+            </nav>
+            <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="w-full rounded px-3 py-2 text-left hover:bg-paper-alt">Sign out</button></form>
+        </div>
+    @endauth
 </header>

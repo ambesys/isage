@@ -3,7 +3,10 @@
 namespace Modules\Profiles;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\View;
+use Inertia\Inertia;
 use Modules\Identity\Events\IndividualRegistered;
 use Modules\Identity\Events\NameChangeDecided;
 use Modules\Organizations\Events\OrganizationsMerged;
@@ -17,6 +20,7 @@ use Modules\Profiles\Contracts\RelatedProfiles;
 use Modules\Profiles\Listeners\ApplyApprovedName;
 use Modules\Profiles\Listeners\CreateProfileForNewMember;
 use Modules\Profiles\Listeners\MoveProfileItemsToMergedOrganization;
+use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Services\NoBlocks;
 use Modules\Profiles\Services\NoClaimBadges;
 use Modules\Profiles\Services\NoConnections;
@@ -51,6 +55,11 @@ class ProfilesServiceProvider extends ModuleServiceProvider
 
     protected function bootModule(): void
     {
+        // The member's own public page, for "View profile" in the "Me" menu of both top bars.
+        $profileUrl = fn (): ?string => Auth::check() ? IndividualProfile::query()->firstWhere('user_id', Auth::id())?->publicUrl() : null;
+        Inertia::share('profileUrl', $profileUrl);
+        View::composer('components.layout.header', fn ($view) => $view->with('profileUrl', $profileUrl()));
+
         Event::listen(IndividualRegistered::class, CreateProfileForNewMember::class);
         Event::listen(IndividualRegistered::class, [OrcidSignIn::class, 'connectNewMember']); // after the profile
         Event::listen(NameChangeDecided::class, ApplyApprovedName::class);

@@ -36,22 +36,21 @@ Auth (noindex): /login  /join  /join/individual  /join/organization  /forgot-pas
 System: /sitemap.xml (index)  /sitemaps/{type}-{n}.xml  /robots.txt  /up
 ```
 
-### Primary navigation (from PRD 3.1, condensed for usability)
+### Menus (as built, 2026-12-28)
 
-The PRD lists 17 top-level items, which is too many for a usable header. Proposed:
+One list of menu items for the whole site: `Modules\Platform\Services\Navigation`. The Blade bars (`header`, `tab-bar`) and `TopBar.vue` only draw it. Lists that are closed in the settings, or not built yet, are left out.
 
-| Header (desktop) | Contents |
-|---|---|
-| **Explore ▾** | Researchers · Educators · Institutions · Journals · Publishers · Publications · Research Groups · Topics |
-| **Community ▾** | Discussions · Questions · Opportunities · Events · Collaborations (items hidden until each module launches) |
-| **Membership** | How membership works · Verification policy · Verify a certificate |
-| **About** | About · Governance & independence · Contact |
-| Search icon/box | Global search |
-| **Sign in** · **Join free** (primary button) | |
+| Place | Members | Visitors |
+|---|---|---|
+| **Top bar** | Home · Directory ▾ · Organizations · search · bell · Me ▾ | Directory ▾ · Organizations · Membership · About · search · Sign in · Join free |
+| **Bottom bar on phones** | Home · Directory · Organizations · Alerts · Me | Home · Search · Verify · Membership · Sign in (and "Menu" at the top) |
 
-Footer: all directories, policies, contact, verify certificate, status, sitemap (HTML), brand name/logo from settings.
+- **Directory:** Researchers, Educators, Reviewers and experts (members only), Publications, Topics, Collaborations.
+- **Organizations:** opens the first open list. Links at the top lead to universities, colleges, research organizations, journals and publishers.
+- **Me:** View profile, Edit profile, Membership & certificates, My network, My organizations, Settings, Help, Staff area (staff only), Sign out.
+- The browser itself opens and closes the menus (`popover`), so public pages need no JavaScript for them.
 
-Mobile: hamburger with the same groups, search pinned at the top, Join Free always visible.
+Later modules (discussions, questions, events, opportunities, research groups) join the Directory menu when they are built.
 
 ## 2. Member area (`/app`, Inertia)
 

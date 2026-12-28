@@ -274,7 +274,38 @@ a.text-brand:hover {
     .search-bar:popover-open { animation: search-bar-in 150ms ease-out; }
     @keyframes search-bar-in { from { opacity: 0; transform: translateY(-0.5rem); } }
 }
+/* Menus of the top bar. The browser opens and closes them, like the search field. On phones they sit above the bottom bar. */
+.nav-menu {
+    position: fixed;
+    inset: auto 0.75rem calc(4.5rem + env(safe-area-inset-bottom));
+    width: auto;
+    max-height: calc(100dvh - 9.5rem);
+    margin: 0;
+    padding: 0.5rem;
+    overflow-y: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 0.375rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 0.875rem;
+    box-shadow: 0 8px 24px rgb(16 24 40 / 0.18);
+}
+/* Opened from the top bar on phones too (visitors). */
+.nav-menu.is-top { inset: 4.25rem 0.75rem auto; }
+@media (width >= 64rem) {
+    .nav-menu, .nav-menu.is-top {
+        inset: 4.25rem max(1.5rem, calc((100% - var(--container-shell)) / 2 + 1.5rem)) auto auto;
+        width: 17rem;
+        max-height: calc(100dvh - 5.5rem);
+    }
+    @supports (anchor-name: --directory) {
+        .directory-toggle { anchor-name: --directory; }
+        #directory-menu { left: anchor(--directory left); right: auto; }
+    }
+}
+:root:has(#directory-menu:popover-open) .directory-toggle, :root:has(#me-menu:popover-open) .me-toggle { background: rgb(255 255 255 / 0.15); }
+:root:has(#directory-menu:popover-open) .directory-tab, :root:has(#me-menu:popover-open) .me-tab { color: var(--color-brand); font-weight: 600; }
 /* Older browsers cannot open it. Search stays on the home page and /search. */
 @supports not selector(:popover-open) {
-    .search-bar, .search-toggle { display: none; }
+    .search-bar, .search-toggle, .nav-menu { display: none; }
 }

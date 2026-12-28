@@ -63,7 +63,7 @@ it('hides homepage statistics until real counts reach the threshold', function (
 });
 
 it('shows the signed-in state in the header', function () {
-    $this->actingAs(member())->get('/')->assertSee('My account')->assertSee('Sign out')->assertDontSee('>Sign in</a>', false);
+    $this->actingAs(member())->get('/')->assertSee('id="me-menu"', false)->assertSee('Sign out')->assertDontSee('>Sign in</a>', false);
     auth()->logout();
-    $this->get('/')->assertSee('>Sign in</a>', false)->assertDontSee('My account');
+    $this->get('/')->assertSee('>Sign in</a>', false)->assertDontSee('id="me-menu"', false);
 });

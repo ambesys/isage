@@ -5,6 +5,7 @@ namespace Modules\Platform\Http\Middleware;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Inertia\Middleware;
+use Modules\Platform\Services\Navigation;
 use Modules\Platform\Services\Settings;
 
 /**
@@ -16,7 +17,7 @@ class HandleInertiaRequests extends Middleware
 {
     protected $rootView = 'inertia';
 
-    public function __construct(private readonly Settings $settings) {}
+    public function __construct(private readonly Settings $settings, private readonly Navigation $navigation) {}
 
     public function share(Request $request): array
     {
@@ -31,6 +32,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'announcement' => fn () => $this->settings->announcement(),
             'closedDirectories' => fn () => array_keys(array_filter($this->settings->group('directories'), fn ($open) => ! $open)),
+            'nav' => fn () => $this->navigation->for($request),
             'auth' => fn () => $user ? [
                 'name' => $user->name,
                 'ulid' => $user->ulid,

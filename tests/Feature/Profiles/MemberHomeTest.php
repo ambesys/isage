@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Modules\Notifications\Notifications\PlatformNotice;
 use Modules\Profiles\Models\AcademicQualification;
@@ -22,9 +23,14 @@ it('offers "Edit profile" to the owner only', function () {
     $member = member();
     $url = route('profiles.show', profileOf($member)->username);
 
-    $this->actingAs($member)->get($url)->assertSee('Edit profile');
-    $this->get('/app/profile/preview?as=public')->assertOk()->assertDontSee('Edit profile');
-    $this->actingAs(member())->get($url)->assertDontSee('Edit profile');
+    // The page itself, without the "Me" menu, which has the same link for everyone who is signed in.
+    $page = fn (string $address): string => Str::between($this->get($address)->assertOk()->getContent(), '<main', '</main>');
+
+    $this->actingAs($member);
+    expect($page($url))->toContain('Edit profile')
+        ->and($page('/app/profile/preview?as=public'))->not->toContain('Edit profile');
+    $this->actingAs(member());
+    expect($page($url))->toContain(profileOf($member)->display_name)->not->toContain('Edit profile');
 });
 
 it('never shows the member ID on a public profile', function () {
