@@ -61,7 +61,7 @@ it('never takes over an ordinary account', function () {
 });
 
 it('is not part of a deploy or the ordinary seeder', function () {
-    $files = [...glob(base_path('deploy/host/*')), ...glob(base_path('.github/workflows/*')), base_path('database/seeders/DatabaseSeeder.php'), base_path('composer.json')];
+    $files = [...glob(base_path('.github/workflows/*')), base_path('database/seeders/DatabaseSeeder.php'), base_path('composer.json')];
 
     foreach (array_filter($files, 'is_file') as $file) {
         expect(file_get_contents($file))->not->toContain('staging:test-data')->not->toContain('SeedTestData');

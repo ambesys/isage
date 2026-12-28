@@ -1,7 +1,7 @@
 name: Deploy staging
 
 # Runs only after CI has passed on main. Off until the repository variable
-# STAGING_DEPLOY_ENABLED is "true" (see deploy/README.md).
+# STAGING_DEPLOY_ENABLED is "true".
 on:
   workflow_run:
     workflows: [CI]
@@ -66,13 +66,14 @@ jobs:
           SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
           KNOWN_HOSTS: ${{ vars.STAGING_KNOWN_HOSTS }}
           HOST: ${{ vars.STAGING_HOST }}
+          DEPLOY_USER: ${{ vars.STAGING_DEPLOY_USER }}
         run: |
           umask 077
           printf '%s\n' "$SSH_KEY" > "$RUNNER_TEMP/key"
           printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
           ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o BatchMode=yes \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
-            "isage-deploy@$HOST" "$REL" < "$RUNNER_TEMP/release.tgz"
+            "$DEPLOY_USER@$HOST" "$REL" < "$RUNNER_TEMP/release.tgz"
 
       # isage-release has already checked, on the server, that the new version answers.
       # From outside, staging must show Cloudflare Access and never the site itself.

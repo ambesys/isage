@@ -32,10 +32,10 @@ return [
     'server' => [
         'disks' => ['Site disk' => storage_path(), 'Server disk' => '/'],
         'disk_alert_percent' => 80,
-        // Turn on once the server's backup script runs. The script writes the times below.
+        // Turn on once the server's backup script runs. The script runs nightly and writes the times below.
         'backups_expected' => (bool) env('BACKUPS_EXPECTED', false),
         'backup_status_path' => storage_path('app/backup-status'),
-        'backup_max_hours' => ['database' => 3, 'files' => 26],
+        'backup_max_hours' => ['database' => 26, 'files' => 26],
     ],
 
     // Built-in brand images (in public/), used until others are uploaded in Admin → Settings & branding.

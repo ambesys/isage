@@ -6,7 +6,7 @@ Last updated: 2026-12-24 (after Phase 2; planning decisions and admin additions)
 
 An **independent international academic network**: free membership, academic profiles, public IDs and certificates, claim-specific verification, organization/journal/publisher profiles, publications, networking, and SEO-friendly public directories.
 
-- Full requirements: `docs/PRODUCT_REQUIREMENTS.md` (original PRD; also at `~/Projects/ioro-workspace/tbd/requirement-plan.md`).
+- Full requirements: `docs/PRODUCT_REQUIREMENTS.md` (original PRD).
 - **Must stay independent from IORO Publications**: no IORO branding, data, credentials or preferential treatment. An automated test fails if "IORO" appears in application code.
 - **Brand: iSage**, "The Global Society of Scholars" (decided 2026-12-24). Domain isage.org. The formal name, "International Society of Academics for Global Engagement", is for legal pages and the footer only. The owner enters these values in admin. All branding (name, short name, tagline, colours, logo, contact e-mails, e-mail sender) is **stored in the database** and edited in Admin → Settings & branding. Config keeps the placeholders: "Academic Network (Placeholder)", "ACNET", `*@example.invalid` e-mails. Placeholder strings may appear **only** in `config/platform.php` (enforced by a test).
 
@@ -32,7 +32,7 @@ An **independent international academic network**: free membership, academic pro
 | D8 | ORCID adapter built but **off by default**. The Public API is non-commercial only, so ORCID membership is needed before enabling it. |
 | D9 | Subject taxonomy seeded from OpenAlex (domains → fields → subfields → topics). |
 | D10 | Launch scope = Phases 0–4 + 5a (follow, connect, block, report, collaboration requests, notifications). |
-| D11 | Separate repo `~/Projects/academic-network`. **Amended 2026-12-24:** hosted on the same Oracle Always Free VM as ioro.org, fully isolated (own Linux user, DB, PHP 8.4, `.env`/APP_KEY, Redis, TLS, backups), in containers. See `docs/DEPLOYMENT_SHARED_VM.md`. |
+| D11 | Separate repo `~/Projects/academic-network`. **Amended 2026-12-24:** hosted on the same Oracle Always Free VM as ioro.org, fully isolated (own Linux user, DB, PHP 8.4, `.env`/APP_KEY, Redis, TLS, backups), in containers. Details: the owner's private operations notes, which are not in the repository. |
 | D12 | Placeholder brand values as listed in section 1. |
 
 Phase 2 decisions (2026-11-28, owner said "continue" to the recommended defaults):
@@ -54,13 +54,13 @@ Still open (not code): logo and colours; email provider (Phase 2 mail works but 
 
 ## 4. Environment (owner's Mac)
 
-- **PHP 8.5.13** is the Mac-wide default (`brew link php@8.5`). The PHP-FPM brew service runs php@8.5 on 127.0.0.1:9000.
+- **PHP 8.5.13** is the Mac-wide default (`brew link php@8.5`). The PHP-FPM brew service runs php@8.5.
 - `php@8.2` is kept, unlinked, for IORO (Laravel 10). The owner will upgrade IORO separately. Run IORO with `/opt/homebrew/opt/php@8.2/bin/php`.
 - The old brew `php` 8.4.10 was removed: a `net-snmp` upgrade broke it.
 - Composer 2.11.3 at `/usr/local/bin/composer`. **Don't `brew install composer`**: it pulls in PHP 8.6 and hijacks the links.
 - MySQL 9.3 is installed locally but stopped. Production target is **MySQL 8.4 LTS**. Local dev uses SQLite. CI tests MySQL 8.4.
 - Redis 8.2 running. Node 26. No Docker, no Meilisearch.
-- Production target: the Oracle VM shared with ioro.org, isolated, at `/var/www/isage.org` (`docs/DEPLOYMENT_SHARED_VM.md`). PHP 8.4, MySQL 8.4. CI tests PHP 8.4 and 8.5. `composer.json` has `config.platform.php = 8.4.10`.
+- Production target: the Oracle VM shared with ioro.org, isolated. Server files and steps are in the owner's private operations notes, which are not in the repository. PHP 8.4, MySQL 8.4. CI tests PHP 8.4 and 8.5. `composer.json` has `config.platform.php = 8.4.10`.
 
 ## 5. Stack (installed and verified)
 
@@ -159,7 +159,7 @@ Not yet verified:
 - Live Turnstile.
 - Real e-mail delivery.
 - Visual browser review of the Phase 1 and Phase 2 screens and the new settings screen.
-- Production deployment, off-server backups, real email and live Turnstile keys. Staging has run at https://staging.isage.org since 2026-12-25 (`docs/DEPLOYMENT_SHARED_VM.md`).
+- Production deployment, off-server backups, real email and live Turnstile keys. Staging has run at https://staging.isage.org since 2026-12-25.
 
 The certificate PDF was checked once by eye, and its QR code decoded.
 
@@ -197,4 +197,4 @@ Local email goes to `storage/logs/laravel.log` (`MAIL_MAILER=log`).
 
 - `docs/reference/ISAGE_PLATFORM_PLAN.md` is the owner's platform plan. It predates the 17 approved recommendations; where they differ, the approved decisions in the PRD and `PROJECT_PROGRESS.md` win.
 - Competitor reviews: `docs/reference/COMPETITOR_OPENSCHOLAR.md` (AI evidence tool, little overlap) and `COMPETITOR_SCHOLAR9.md` (closest match; we position against its paid "impact factor"/indexing services, unsourced metrics and weak badges). This led to the "What we never do" homepage section and Peer Review Recognition (Phase 6), confirmed by journals.
-- The original planning pack (pre-repo) is in `~/Projects/ioro-workspace/tbd/architecture/00–11*.md`. The repo's `docs/` is now the source of truth.
+- The repo's `docs/` is the source of truth. The original planning pack predates the repo and is not in it.

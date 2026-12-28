@@ -140,7 +140,7 @@ A match proves that the ISSN exists. It says nothing about who owns the journal 
 
 ### Cloudflare country
 - **Uses:** pre-fills the country at sign-up from the `CF-IPCountry` header (PRD 4.1).
-- **Trust:** the main Nginx passes the header only for connections that come from Cloudflare (`DEPLOYMENT_SHARED_VM.md` 3.8). `XX` and `T1` count as unknown.
+- **Trust:** the main Nginx passes the header only for connections that come from Cloudflare. `XX` and `T1` count as unknown.
 - **Stored:** nothing. It never blocks a sign-up.
 
 ### Backlog

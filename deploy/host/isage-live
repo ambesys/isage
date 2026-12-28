@@ -1,9 +1,0 @@
-#!/bin/sh
-# Works on the public site. Usage: isage-live <command> [arguments], for example: isage-live dc ps
-case "${1:-}" in
-  dc|release|receive|backup|restore-test|check|setup) ;;
-  *) echo "usage: isage-live dc|release|receive|backup|restore-test|check|setup [arguments]" >&2; exit 2 ;;
-esac
-command=$1; shift
-ISAGE_SITE=live; export ISAGE_SITE
-exec "/usr/local/sbin/isage-$command" "$@"

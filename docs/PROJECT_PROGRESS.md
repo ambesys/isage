@@ -171,12 +171,15 @@ Built in this order. The numbers are those of the list the owner approved.
 ## Backups and server (launch hardening story 7)
 
 - **In the app:** `server:check` every 15 minutes, with a daily notice to staff who hold `system.health`, and a "Server" panel on the admin dashboard. Disk alert at 80%.
-- **For the server, not installed yet:** `isage-backup` (hourly and nightly, encrypted, off the server) and `isage-restore-test`. Steps: `DEPLOYMENT_SHARED_VM.md` section 5.
-- **Needs the owner:** a bucket, its access key, the encryption key pair, and the 50 GB volume.
+- **For the server, not installed yet:** a nightly encrypted backup off the server, and a restore test.
+- **Decided 2026-12-28:** nightly to Oracle Object Storage, kept 35 days and locked for 30, plus a weekly encrypted copy on the owner's computer. A failure can lose up to a day of changes. "Off-server backups" stays open until a real restore has passed.
+- **Needs the owner:** the bucket, its access key, the encryption key pair, and the 50 GB volume.
+- **Server files moved out of the repository (2026-12-28):** the setup guides, scripts and web server files are in the owner's private operations notes.
+- **Staging deploy key replaced (2026-12-28):** it is now an ordinary repository secret, so deploys keep working in a private repository.
 
 ## Public site prepared (owner, 2026-12-27)
 
-- **Decision:** production runs next to staging and shares nothing with it: own Linux user, folders, disk, containers, database user, Redis, queue, storage, keys and deploy login. Steps: `docs/DEPLOYMENT_PRODUCTION.md`. Nothing is installed yet.
+- **Decision:** production runs next to staging and shares nothing with it: own Linux user, folders, disk, containers, database user, Redis, queue, storage, keys and deploy login. Nothing is installed yet.
 - **Deploys** to the public site start only by hand, and only with a version that staging already ran. **Off-server backups are required from the first release.**
 - **Journal list on staging:** first import on 2026-12-27: 142,608 journals in 31 seconds, 53.7 MB. 43,802 entries without a valid ISSN were left out. It is one file, downloaded with a contact address.
 - **ORCID on staging:** test keys are stored, and the switch is off. It needs the callback address `https://staging.isage.org/app/orcid/callback` at ORCID and the date on which the owner reviewed the terms.
@@ -233,7 +236,7 @@ All in Admin → Settings & branding, and every change is in the audit log.
 - **Security headers:** `SecurityHeaders` adds them to every answer, error pages included. The browser runs only scripts that are files of this site (and Turnstile when it is on). Never add an inline script or an `onclick` attribute to a page; a test looks for them.
 - **Password reset:** the answer is the same for every address, and the e-mail goes out through the queue, so the time taken says nothing either. The waiting job is encrypted because it holds a working link.
 - **Limits:** reset links, reset attempts and sign-ins are limited per visitor as well as per account (numbers in `SECURITY_PLAN.md`).
-- **Uploaded images:** the web server tells the browser never to run anything inside them. This is in `deploy/nginx/nginx.conf`, which a normal deploy does not install.
+- **Uploaded images:** the web server tells the browser never to run anything inside them. This is in iSage's own web server file, which a normal deploy does not install.
 
 ## ORCID sign-in (owner, 2026-12-27)
 
@@ -331,7 +334,7 @@ The MySQL concurrency test passes in CI. This replaces the numbering, `?c=` link
 
 - **IDs:** `PublicId` (format, check character) in Shared; `PublicIdGenerator`, `PublicIdAllocator` and the `public_ids` register in Platform. Rules are in PRD 4.3.
 - **Lengths changed 2026-12-25 (owner):** person 3-3-3, organization 4-4, credential 4-4-4-4. Person IDs, not organization IDs, now avoid a leading 0 (ROR). `/verify` also recognises ISSNs, which look like 4-4 IDs. Strength table in PRD 4.3.
-- **IPv6 gap closed:** lookup, sign-up and sign-in limits count an IPv6 /64 as one visitor (`ClientNetwork`). Failed person and organization lookups have a site-wide cap of 1,000 an hour; certificates are exempt. The Nginx part runs on staging; whether the Cloudflare rule for `/verify` is set up is not confirmed (`DEPLOYMENT_SHARED_VM.md` 3.9).
+- **IPv6 gap closed:** lookup, sign-up and sign-in limits count an IPv6 /64 as one visitor (`ClientNetwork`). Failed person and organization lookups have a site-wide cap of 1,000 an hour; certificates are exempt. The Nginx part runs on staging; whether the Cloudflare rule for `/verify` is set up is not confirmed.
 - **Certificates:** Rebuild keeps the ID, issue date and category. Replace gives a new ID, and the old one shows "replaced" only. A failed rebuild leaves the old PDF in place.
 - **Category:** follows the primary role or organization type, audited as `membership.category_changed`.
 - **Fixed:** `membership:backfill` skips unclaimed ROR imports (D6), and issuing to one is refused.
@@ -352,7 +355,7 @@ Tests: SQLite 317 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed 
 
 ## Staging is live (2026-12-25)
 
-- **https://staging.isage.org** runs in containers on the VM shared with ioro.org. All 43 isolation checks pass, and IORO's files are unchanged. Details: `DEPLOYMENT_SHARED_VM.md`.
+- **https://staging.isage.org** runs in containers on the VM shared with ioro.org. All 43 isolation checks pass, and IORO's files are unchanged.
 - **Public for now:** Cloudflare Access is off by the owner's choice. Sign-ups are closed with the new `registration.open` setting, and test accounts come only from the seed command (story 2).
 - **Automatic deploys are on:** merge to `main`, CI passes, staging updates.
 - **Space:** 15 GB on the VM's boot disk, chosen by the owner for staging instead of the planned 50 GB volume.
@@ -388,7 +391,7 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 ## Decisions and additions (2026-12-24)
 
 - **Brand:** iSage, isage.org. To be entered in admin; `config/platform.php` keeps its placeholders.
-- **D11 amended:** same Oracle VM as ioro.org, fully isolated, at `/var/www/isage.org`. See "Staging is live" above and `DEPLOYMENT_SHARED_VM.md`.
+- **D11 amended:** same Oracle VM as ioro.org, fully isolated. See "Staging is live" above.
 - **Repository:** private, `github.com/ambesys/isage`.
 - **Platform plan review:** the owner approved all 17 recommendations. The resulting rules are in PRD 2.2, 2.4, 4.3, 5.1, 11.5 and Part 20. Unchanged:
   - URLs: `/profile/{username}`, `/researchers` and `/educators`. `/verify` stays separate from profiles (D4).
@@ -408,6 +411,7 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 
 ### Backlog
 
+- **Backblaze backups with hourly copies** (moved here 2026-12-28): a second provider, and at most an hour of lost changes instead of a day.
 - **Production settings to enter and check before launch:** formal name "International Society of Academics for Global Engagement" and public contact contact@isage.org. Both are printed on certificates and membership cards.
 - **Name lock (built 2026-12-27):** a name is chosen at sign-up and then changes only when staff approve it (PRD, certificate design rules). Later: let the member add a document to the request; until then staff judge by the reason and by what is already verified.
 - **E-mail address change built** (2026-12-28): `ChangeEmail` action; Notifications sends the links, Verification ends and restores badges, Profiles ends ORCID sign-in, Leads links both addresses. A new password now also signs out every other device, which did not happen before.
@@ -613,7 +617,7 @@ The certificate PDF was rendered and inspected visually once, and its QR code de
 
 ### Known limitations
 - Uploaded PDFs are checked for active content, including inside compressed object streams (`PdfCheck`). Files that are locked or cannot be read are refused. It is not a full PDF parser, so the virus scanner is the second check. Reviewers open PDFs in the browser's own viewer (`nosniff`, no-referrer).
-- **Virus scanner (launch blocker):** the code is ready but off until `CLAMAV_ADDRESS` is set. Steps: `deploy/README.md`. Once on, files the scanner cannot check wait and staff cannot open them; `verification:scan-evidence` retries every ten minutes and also scans older files.
+- **Virus scanner (launch blocker):** the code is ready but off until `CLAMAV_ADDRESS` is set. Once on, files the scanner cannot check wait and staff cannot open them; `verification:scan-evidence` retries every ten minutes and also scans older files.
 - PDF evidence carries an on-screen watermark overlay only; images are watermarked in the file itself.
 - Representative confirmation and work-e-mail approvals expire after 12 months; nothing reminds the organization to reconfirm (the member gets the 30-day warning).
 - Organization suspension does not yet suspend the organization's membership (no event exists for it).
@@ -802,7 +806,7 @@ Guard tests were checked against deliberate violations: a planted brand string a
 - Audit logging of setting changes is pending. `SettingsUpdated` carries the before/after diff, and the Phase 1 audit module will consume it.
 
 ### Environment change (2026-11-27, owner decision)
-- The Mac-wide PHP is now **8.5.13** (`php@8.5`, linked). The PHP-FPM service moved to 8.5 on 127.0.0.1:9000. `php@8.2` is kept for the IORO workspace, which will be upgraded separately.
+- The Mac-wide PHP is now **8.5.13** (`php@8.5`, linked). The PHP-FPM service moved to 8.5. `php@8.2` is kept for the IORO workspace, which will be upgraded separately.
 - Side effect handled: installing 8.5 upgraded the shared `net-snmp` library, which broke the old Homebrew `php` 8.4.10 install. That install was removed (its config remains in `/opt/homebrew/etc/php/8.4`).
 - The project's `.envrc` PHP pin was removed. CI now tests PHP **8.4 and 8.5**. `config.platform.php = 8.4.10` keeps dependency resolution compatible with the production target.
 - Re-verified on PHP 8.5.13: Pint passed, Larastan 0 errors, Pest 35/35 passed, migrations run with no deprecation notices.
