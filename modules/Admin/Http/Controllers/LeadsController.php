@@ -27,7 +27,7 @@ class LeadsController
     private const RESULTS = [
         'added' => 'added', 'known' => 'already in the list', 'member' => 'already a member', 'repeated' => 'repeated', 'do_not_contact' => 'must not be contacted',
         'inactive' => 'unsubscribed, bounced or inactive', 'collected' => 'collected from web pages', 'invalid' => 'not a valid address', 'typo' => 'misspelt domain',
-        'shared' => 'shared mailbox', 'number' => 'starts with a number', 'throwaway' => 'throwaway address',
+        'shared' => 'shared mailbox', 'europe' => 'in Europe, or country unknown', 'number' => 'starts with a number', 'throwaway' => 'throwaway address',
     ];
 
     public function index(Request $request, Invitations $invitations): Response

@@ -15,9 +15,6 @@ class LeadInvitation extends Notification
 {
     public const MAILER = 'invitations';
 
-    /** Ends the sentence "You get this e-mail because …" when staff gave no words of their own. */
-    private const REASON = 'you asked to hear from us';
-
     public function __construct(private readonly Lead $lead) {}
 
     /** @return list<string> */
@@ -29,15 +26,14 @@ class LeadInvitation extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $brand = (string) brand('name');
-        $reason = $this->lead->import?->reason ?: self::REASON;
         $stop = self::stopUrl($this->lead);
 
         $mail = app(EmailTemplates::class)->compose('lead_invitation', "You are invited to join {$brand}", [
-            "{$brand} is a free network for people who study, teach and do research.",
+            "{$brand} is a new, free home for scholars: people who study, teach and do research. We think you may be interested in joining.",
             'A free account gives you an academic profile, a permanent ID and a membership certificate that anyone can check. There are no fees.',
         ], $this->lead->name ?: 'colleague')
             ->action('Create a free account', URL::signedRoute('invitation.open', ['lead' => $this->lead->ulid]))
-            ->line("You get this e-mail because {$reason}. You do not have an account, and we did not create one for you.")
+            ->line('You do not have an account, and we did not create one for you. [Why am I getting this?]('.url('/privacy').'#people-we-may-invite)')
             ->line(trim((string) preg_replace('/\s+/u', ' ', $brand.', '.settings('invitations.postal_address'))))
             ->mailer(self::MAILER)
             ->replyTo((string) settings('contact.public_email'))

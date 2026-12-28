@@ -31,7 +31,7 @@ You must be at least {min_age} years old to have an account. If you believe that
 ## Why we use it
 
 - **To provide your account, profile and membership,** as agreed in the [terms](/terms). This includes certificates, checks you ask for, and messages about your account.
-- **Because we have a legitimate interest** in keeping the site secure, preventing abuse, handling reports, answering questions and keeping records of decisions. The same applies to the public details of publications and their authors.
+- **Because we have a legitimate interest** in keeping the site secure, preventing abuse, handling reports, answering questions, keeping records of decisions and inviting scholars who may be interested in joining. The same applies to the public details of publications and their authors.
 - **Because you chose it.** Examples are visit statistics, being listed in search engines, connecting Google or ORCID, and invitations you asked for. You can change your mind at any time. That does not affect what happened before.
 - **Because the law requires it,** if an authority or a court makes a valid request.
 
@@ -69,9 +69,14 @@ The [free tools](/tools) work without an account. We do not store what you type 
 
 ## People we may invite
 
-We may keep a list of people who asked to hear from us: e-mail address, name, affiliation, country and where they asked. We add nobody who did not ask. We do not buy addresses, collect them from web pages or take over contact lists of other organizations. If another organization tells its own contacts about us, it sends that message itself and gives us no addresses.
+We may keep a list of people we would like to invite: e-mail address, name, affiliation, country and where the address came from. You can be on it for one of two reasons:
 
-Only our Super Administrators see the list, and we delete each entry after 12 months. If we invite you, we record how often and when. We send at most three invitations, never to someone who has an account. Each one has a link that stops them for good and deletes your entry. The link to join contains a code, so that we also stop if you sign up with another address. You can also use the [contact form](/contact) to ask what we hold, or to be removed.
+- **You asked** to hear from us.
+- **You have an account with, or published at, {founder_businesses},** which the founder of {brand} also operates. We may then receive the details above from there, once, to tell you about {brand}. We leave out everyone who unsubscribed there, and everyone who is in the European Economic Area, the United Kingdom or Switzerland or whose country we do not know.
+
+{brand} is separate from those businesses. Joining or not joining has no effect on anything you do with them. We do not buy addresses or collect them from web pages.
+
+Only our Super Administrators see the list, and we delete each entry after 12 months. If we invite you, we record how often and when. We send at most three invitations, never to someone who has an account. Each one links to this section, and has a link that stops them for good and deletes your entry. The link to join contains a code, so that we also stop if you sign up with another address. You can also use the [contact form](/contact) to ask what we hold, or to be removed.
 
 After you stop invitations or are removed, we keep only a keyed one-way code made from the address, with no end date, so that you are never added again. We also keep that code if you came from this list, joined and later deleted your account.
 

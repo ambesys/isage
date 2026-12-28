@@ -8,6 +8,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Modules\Identity\Events\EmailChanged;
 use Modules\Leads\Console\CheckLeadDomains;
+use Modules\Leads\Console\ImportRelatedContacts;
 use Modules\Leads\Console\PurgeLeads;
 use Modules\Leads\Console\SendInvitations;
 use Modules\Leads\Listeners\FollowEmailChange;
@@ -39,7 +40,7 @@ class LeadsServiceProvider extends ModuleServiceProvider
             $schedule->command('leads:purge')->dailyAt('03:55');
         });
         if ($this->app->runningInConsole()) {
-            $this->commands([CheckLeadDomains::class, PurgeLeads::class, SendInvitations::class]);
+            $this->commands([CheckLeadDomains::class, ImportRelatedContacts::class, PurgeLeads::class, SendInvitations::class]);
         }
     }
 }

@@ -151,3 +151,21 @@ it('searches and filters the list', function () {
         $this->get('/admin/leads?'.$query)->assertInertia(fn ($p) => $p->has('leads.data', $count));
     }
 });
+
+it('imports contacts of a business with the same founder, but nobody who may be in Europe', function () {
+    $file = tempnam(sys_get_temp_dir(), 'leads');
+    file_put_contents($file, "email,name,country,source\nasha@example.org,Asha,IN,user\nberlin@example.org,B,DE,user\nunknown@example.org,U,,user\nx@uni.example.fr,X,IN,user\nweb@example.org,W,IN,scraper\n");
+    $run = fn (string $source = 'Test Press members', ?string $staff = null) => $this->artisan('leads:import-related', ['file' => $file, 'source' => $source, 'staff' => $staff ?? $this->super->email]);
+
+    $run()->assertFailed(); // the privacy policy would not name the business
+    settings()->set(['policy.founder_businesses' => 'Test Press']);
+    $run('Scraped list')->assertFailed();
+    $run(staff: staff('platform_admin')->email)->assertFailed();
+    expect(Lead::query()->count())->toBe(0);
+
+    $run()->assertSuccessful();
+    expect(Lead::query()->sole()->email)->toBe('asha@example.org')
+        ->and(LeadImport::query()->sole()->only(['label', 'basis', 'counts']))->toEqual(['label' => 'Test Press members', 'basis' => 'related', 'counts' => ['added' => 1, 'europe' => 3, 'collected' => 1]]);
+    $this->get('/privacy')->assertSee('published at, Test Press', false);
+    unlink($file);
+});
