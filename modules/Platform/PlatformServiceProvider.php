@@ -5,9 +5,11 @@ namespace Modules\Platform;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
+use Modules\Platform\Console\ExportPublicIds;
 use Modules\Platform\Console\PurgeAuditIpHashes;
 use Modules\Platform\Console\PurgeContactMessages;
 use Modules\Platform\Console\PurgeMissingPages;
+use Modules\Platform\Console\ReservePublicIds;
 use Modules\Platform\Events\SettingsUpdated;
 use Modules\Platform\Http\Middleware\EnsureDirectoryOpen;
 use Modules\Platform\Http\Middleware\HandleInertiaRequests;
@@ -55,7 +57,7 @@ class PlatformServiceProvider extends ModuleServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([PurgeAuditIpHashes::class, PurgeContactMessages::class, PurgeMissingPages::class]);
+            $this->commands([ExportPublicIds::class, PurgeAuditIpHashes::class, PurgeContactMessages::class, PurgeMissingPages::class, ReservePublicIds::class]);
         }
     }
 }

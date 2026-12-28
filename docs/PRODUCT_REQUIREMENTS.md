@@ -2402,12 +2402,18 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 | Governing law / jurisdiction set | Owner, in Admin → Settings → Policy |
 | Trademark clearance | Owner and lawyer |
 | Make the repository private, on launch day before the site opens | Owner. A staging deploy is tested straight afterwards |
-| Cloudflare Access on staging | Owner |
+| Cloudflare Access on staging, until staging becomes the public site | Owner |
+| IDs and certificate codes from staging reserved before the first account | Development, on conversion day |
+| Virus scanner installed and tested | Development, on conversion day |
+| Bot check tested on the sign-up and contact forms | Development, on conversion day |
+| SPF, DKIM and DMARC for the new mail agent; delivery to Gmail and Outlook tested | Owner and development |
+| Leadership and conflict of interest pages have their content | Owner, before the site opens |
+| External uptime monitoring that e-mails the owner | Owner |
 | Reports and moderation complete | Checked in development 2026-12-27; repeat on the public site |
 | Account deletion and data export complete | Checked in development 2026-12-27; repeat on the public site |
-| Security review | First review done 2026-12-27; repeat for later additions |
+| Security review | First review done 2026-12-27; repeat for later additions, before the site opens |
 | Load test | Done on a development computer; still to do on the public server |
-| Weekly encrypted copy on the owner's computer, one restored as a test | Owner downloads it with one command; the server makes an encrypted copy every night |
+| Weekly encrypted copy on the owner's computer, one restored as a test; continues after launch | Owner downloads it with one command; the server makes an encrypted copy every night |
 | E-mail open and click tracking off | Confirmed by the owner 2026-12-28 |
 | Real signatory or office name set | Owner, in Admin → Settings |
 | Privacy, Terms, Help, Contact and Accessibility on every signed-in page | Built 2026-12-28, with a test |
