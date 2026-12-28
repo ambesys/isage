@@ -46,7 +46,7 @@
 {{-- Only in invitations: people without an account have no settings page --}}
 @isset($stopUrl)
 
-[Stop invitations]({{ $stopUrl }})
+@isset($whyUrl)[Why am I getting this?]({{ $whyUrl }}) · @endisset[Stop invitations]({{ $stopUrl }})
 @endisset
 
 {{-- Subcopy --}}

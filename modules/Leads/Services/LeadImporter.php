@@ -30,7 +30,7 @@ class LeadImporter
             $good = [];
             foreach ($chunk as $row) {
                 ['email' => $email, 'problem' => $problem] = LeadAddress::check($row['email'] ?? '', isset($row['text']));
-                $why = $this->optedOut($row) ?? $problem ?? (isset($seen[$email]) ? 'repeated' : null);
+                $why = $this->optedOut($row) ?? $problem ?? ($basis === LeadImport::RELATED ? $this->protected($row, $email) : null) ?? (isset($seen[$email]) ? 'repeated' : null);
                 if ($why !== null) {
                     $counts[$why] = ($counts[$why] ?? 0) + 1;
 
@@ -73,6 +73,19 @@ class LeadImporter
             preg_match(LeadImport::REFUSED_SOURCE, $row['source'] ?? '') === 1 => 'collected',
             default => null,
         };
+    }
+
+    /**
+     * People who did not ask us are left out when their country or the ending of their address is European.
+     *
+     * @param  array<string, string>  $row
+     */
+    private function protected(array $row, string $email): ?string
+    {
+        $country = $this->country($row['country'] ?? '');
+        $ending = mb_strtoupper(Str::afterLast($email, '.'));
+
+        return in_array($country, LeadImport::EUROPE, true) || in_array($ending, [...LeadImport::EUROPE, 'UK', 'EU'], true) ? 'europe' : null;
     }
 
     /**

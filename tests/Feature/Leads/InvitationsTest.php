@@ -28,7 +28,6 @@ beforeEach(function () {
 });
 
 it('sends an invitation from the queue, through its own mailer', function () {
-    $this->import->update(['reason' => 'you spoke at our *conference*']);
     $lead = ($this->lead)('asha@example.org', ['name' => 'Asha [x](https://evil.example)']);
     ($this->invite)($lead)->assertSessionHas('success', '1 waiting to be sent.');
     expect(($this->sent)())->toHaveCount(0)->and(AuditLog::query()->where('action', 'leads.invited')->sole()->changes)->toEqual(['count' => 1]);
@@ -38,7 +37,7 @@ it('sends an invitation from the queue, through its own mailer', function () {
     $html = html_entity_decode($message->getHtmlBody());
     expect($message->getHeaders()->get('List-Unsubscribe-Post')->getBodyAsString())->toBe('List-Unsubscribe=One-Click')
         ->and($message->getSubject())->toContain(brand('name'))
-        ->and($html)->toContain('you spoke at our *conference*', '1 Test Street, Testville', 'Stop invitations')->not->toContain('Internal label')
+        ->and($html)->toContain('may be interested in joining', 'href="'.url('/privacy').'#people-we-may-invite"', '1 Test Street, Testville', 'Stop invitations')->not->toContain('Internal label', 'asked to hear')
         ->and($lead->fresh())->invites_sent->toBe(1)->invite_queued_at->toBeNull()->last_invited_at->not->toBeNull();
     expect(Mail::mailer()->getSymfonyTransport()->messages())->toHaveCount(0);
 

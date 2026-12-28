@@ -87,7 +87,7 @@
 
 **Lead invitations** (sending is off)
 - [ ] Separate sending service, automatic removal after a bounce or complaint, and a lawyer's check of the process
-- [ ] IORO sends its own invitation e-mail. The instructions are written. No addresses come to iSage
+- [ ] Import the IORO contacts, after the owner approved the new privacy policy (1.4) and it is live
 
 **Technical**
 - [ ] A release never cuts off a request that is still running (one server setting and a test)
