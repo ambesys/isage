@@ -1486,6 +1486,8 @@ Show:
 - Queue status.
 - System health.
 
+The first panel is "Needs attention": what waits for a decision by the person who is signed in, late items first, each with a link to its queue.
+
 Statistics must be database-driven.
 
 ## 11.3 Moderation

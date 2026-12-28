@@ -68,7 +68,7 @@ class MemberClaimActions
 
             $request->forceFill([
                 'status' => $request->assigned_reviewer_id ? RequestStatus::UnderReview : RequestStatus::Submitted,
-                'sla_due_at' => now()->addDays(SubmitClaim::SLA_DAYS), // SLA clock resets
+                'sla_due_at' => now()->addDays(SubmitClaim::reviewDays()), // SLA clock resets
             ])->save();
         });
 

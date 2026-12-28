@@ -27,7 +27,7 @@ class CreateOrganizationVerification
             $request = VerificationRequest::query()->create([
                 'requester_user_id' => $orgClaim->claimant_user_id, 'subject_type' => 'organization', 'subject_id' => $organization->id,
                 'kind' => 'organization', 'status' => RequestStatus::Submitted, 'statement' => $orgClaim->statement,
-                'submitted_at' => now(), 'sla_due_at' => now()->addDays(SubmitClaim::SLA_DAYS),
+                'submitted_at' => now(), 'sla_due_at' => now()->addDays(SubmitClaim::reviewDays()),
             ]);
 
             foreach ([ClaimType::OrgExistence, ClaimType::OrgRepresentativeAuthority] as $type) {

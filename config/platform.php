@@ -95,6 +95,13 @@ return [
         'verification.work_email_valid_months' => ['type' => 'int', 'default' => 12, 'public' => false, 'label' => 'Work e-mail confirmations expire after (months)', 'min' => 1, 'max' => 36],
         'verification.more_info_timeout_days' => ['type' => 'int', 'default' => 30, 'public' => false, 'label' => 'Withdraw claims automatically when requested information is not provided within (days)', 'min' => 7, 'max' => 180],
 
+        // When waiting work counts as late on the admin home (Attention). Reviewed requests keep the date they were given.
+        'attention.urgent_report_hours' => ['type' => 'int', 'default' => 24, 'public' => false, 'label' => 'Urgent reports about members (hours)', 'min' => 1, 'max' => 168],
+        'attention.report_days' => ['type' => 'int', 'default' => 2, 'public' => false, 'label' => 'Other reports about members (days)', 'min' => 1, 'max' => 60],
+        'attention.appeal_days' => ['type' => 'int', 'default' => 7, 'public' => false, 'label' => 'Appeals (days)', 'min' => 1, 'max' => 60],
+        'attention.verification_days' => ['type' => 'int', 'default' => 14, 'public' => false, 'label' => 'Verification requests (days; new requests only, and members are told this number)', 'min' => 1, 'max' => 60],
+        'attention.other_days' => ['type' => 'int', 'default' => 5, 'public' => false, 'label' => 'Everything else (days)', 'min' => 1, 'max' => 60],
+
         // Privacy
         'privacy.deletion_cooling_off_days' => ['type' => 'int', 'default' => 14, 'public' => true, 'label' => 'Account deletion cooling-off period (days)', 'min' => 1, 'max' => 60],
         'privacy.export_link_days' => ['type' => 'int', 'default' => 7, 'public' => true, 'label' => 'Data export download links stay valid for (days)', 'min' => 1, 'max' => 30],

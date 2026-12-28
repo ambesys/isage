@@ -1,16 +1,40 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import AdminLayout from '../../layouts/AdminLayout.vue';
-defineProps({ launch: Object, stats: Object, byRoleGroup: Object, recentAudit: Array, server: Array });
+import NavIcon from '../../components/NavIcon.vue';
+defineProps({ attention: Array, limits: Object, canSetLimits: Boolean, launch: Object, stats: Object, byRoleGroup: Object, recentAudit: Array, server: Array });
+const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
 const labels = {
     members_total: 'Accounts', members_active: 'Active members', members_unverified: 'E-mail not verified', members_suspended: 'Suspended',
-    registrations_7d: 'New in last 7 days', organizations_active: 'Active organizations', claims_pending: 'Organization requests pending', name_changes: 'Name changes to check', publication_reports: 'Publication reports open', collaborations_pending: 'Collaboration requests to check', moderation_open: 'Reported members and appeals', support_open: 'Open contact messages',
+    registrations_7d: 'New in last 7 days', organizations_active: 'Active organizations',
 };
 </script>
 
 <template>
     <AdminLayout title="Dashboard">
-        <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section v-if="attention" class="card mb-6" aria-labelledby="attention-title">
+            <h2 id="attention-title" class="text-xl font-semibold">Needs attention</h2>
+            <template v-if="attention.length">
+                <ul class="mt-3 divide-y divide-line">
+                    <li v-for="i in attention" :key="i.key" class="flex items-center gap-4 py-3">
+                        <span v-if="i.count !== null" class="min-w-8 font-serif text-3xl font-semibold" :class="i.urgent || i.late ? 'text-bad' : 'text-brand'">{{ i.count }}</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-semibold break-words">{{ i.label }}</p>
+                            <p class="text-sm text-ink-muted">
+                                <strong v-if="i.count === null" class="text-bad">Server problem. </strong>
+                                <strong v-else-if="i.urgent" class="text-bad">{{ i.urgent }} urgent. </strong>
+                                <strong v-if="i.late" class="text-bad">{{ i.late }} late. </strong>
+                                <template v-if="i.since">Oldest: {{ i.since }}</template>{{ i.note }}
+                            </p>
+                        </div>
+                        <component :is="i.url.startsWith('#') ? 'a' : Link" :href="i.url" class="btn-secondary shrink-0">Open<span class="sr-only"> {{ i.label }}</span></component>
+                    </li>
+                </ul>
+                <p class="mt-2 border-t border-line pt-3 text-xs text-ink-subtle">Late after: urgent reports {{ limits.urgent_report_hours }} h, other reports {{ days(limits.report_days) }}, appeals {{ days(limits.appeal_days) }}, verification {{ days(limits.verification_days) }}, everything else {{ days(limits.other_days) }}. <Link v-if="canSetLimits" href="/admin/settings#attention" class="underline">Change<span class="sr-only"> when work counts as late</span></Link></p>
+            </template>
+            <p v-else class="mt-2 flex items-center gap-2 text-sm text-ink-muted"><NavIcon name="circle-check" class="size-5 text-ok" />Nothing is waiting for you.</p>
+        </section>
+        <dl class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div v-for="(label, key) in labels" :key="key" class="card">
                 <dt class="eyebrow">{{ label }}</dt>
                 <dd class="mt-1 font-serif text-3xl font-semibold">{{ stats[key] }}</dd>

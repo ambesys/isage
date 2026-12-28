@@ -22,7 +22,11 @@ use Modules\Verification\Services\VerificationNotifier;
  */
 class SubmitClaim
 {
-    public const SLA_DAYS = 14;
+    /** Within how many days staff should decide. Members are told this number. */
+    public static function reviewDays(): int
+    {
+        return (int) settings('attention.verification_days');
+    }
 
     private const MIN_EXPLANATION = 30;
 
@@ -55,7 +59,7 @@ class SubmitClaim
             $request = VerificationRequest::query()->create([
                 'requester_user_id' => $user->id, 'subject_type' => 'user', 'subject_id' => $user->id,
                 'kind' => $type->requestKind(), 'status' => RequestStatus::Submitted, 'statement' => $statement,
-                'submitted_at' => now(), 'sla_due_at' => now()->addDays(self::SLA_DAYS),
+                'submitted_at' => now(), 'sla_due_at' => now()->addDays(self::reviewDays()),
             ]);
 
             $claim = VerificationClaim::query()->create([
@@ -76,7 +80,7 @@ class SubmitClaim
 
         $this->notifier->toRequester($request, 'Verification request received', [
             'We received your request to verify: '.$request->claims()->value('claim_summary').'.',
-            'A member of staff will review it, usually within '.self::SLA_DAYS.' days.'.($files === [] ? '' : ' Your documents are stored encrypted and deleted after the decision.'),
+            'A member of staff will review it, usually within '.trans_choice('{1} one day|[2,*] :count days', self::reviewDays()).'.'.($files === [] ? '' : ' Your documents are stored encrypted and deleted after the decision.'),
         ]);
 
         return $request;
