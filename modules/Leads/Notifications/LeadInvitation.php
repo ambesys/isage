@@ -29,10 +29,11 @@ class LeadInvitation extends Notification
         $stop = self::stopUrl($this->lead);
 
         $mail = app(EmailTemplates::class)->compose('lead_invitation', "You are invited to join {$brand}", [
-            "{$brand} is a new, free home for scholars: people who study, teach and do research. We think you may be interested in joining.",
-            'A free account gives you an academic profile, a permanent ID and a membership certificate that anyone can check. There are no fees.',
+            'Dear '.($this->lead->name ?: 'colleague').',',
+            "{$brand} is a new, free network for scholars in every field: students, teachers, researchers, editors and reviewers. We think you may be interested in joining.",
+            'When you join and confirm your e-mail address, you get:',
         ], $this->lead->name ?: 'colleague')
-            ->action('Create a free account', URL::signedRoute('invitation.open', ['lead' => $this->lead->ulid]))
+            ->action('Join free and download your certificate', URL::signedRoute('invitation.open', ['lead' => $this->lead->ulid]))
             ->line('You do not have an account, and we did not create one for you.')
             ->line(trim((string) preg_replace('/\s+/u', ' ', $brand.', '.settings('invitations.postal_address'))))
             ->mailer(self::MAILER)
@@ -40,8 +41,17 @@ class LeadInvitation extends Notification
             ->withSymfonyMessage(function (Email $message) use ($stop): void {
                 $message->getHeaders()->addTextHeader('List-Unsubscribe', "<{$stop}>")->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
             });
-        // The template shows them as links under the message.
-        $mail->viewData = ['stopUrl' => $stop, 'whyUrl' => url('/privacy').'#people-we-may-invite'];
+        // The template shows the picture, the list with icons, and the links under the message.
+        $mail->viewData = [
+            'banner' => asset('images/mail/scholars.png'),
+            'perks' => [
+                ['profile', 'An academic profile', 'It has its own web address. You decide who sees each part of it.'],
+                ['id', 'A permanent '.id_label(), 'It stays the same when you change your job or your e-mail address.'],
+                ['certificate', 'A certificate of membership', 'Download it as a PDF. It has a QR code, so that anyone can check it.'],
+            ],
+            'perksNote' => 'There are no fees, now or later. The certificate confirms your membership. It does not judge your qualifications or your work.',
+            'stopUrl' => $stop, 'whyUrl' => url('/privacy').'#people-we-may-invite',
+        ];
 
         return $mail;
     }
