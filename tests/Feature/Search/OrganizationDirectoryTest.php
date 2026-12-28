@@ -139,7 +139,7 @@ it('also searches the full list of institutions, without making pages', function
     rorTestRecord('https://ror.org/05dxps055', ['name' => 'Closed Testbridge College', 'status' => 'inactive']);
     commitForSearch();
 
-    $this->get('/institutions')->assertSee('You can also search 2 entries from ROR')->assertDontSee('Testbridge')->assertViewHas('robots', 'noindex,follow');
+    $this->get('/institutions')->assertSee('search all 2 institutions above')->assertDontSee('Testbridge')->assertViewHas('robots', 'noindex,follow');
     $this->get('/institutions?q=testbridge')->assertOk()->assertSee('University of Testbridge')->assertSee('Universidad de Testbridge')->assertDontSee('Closed Testbridge')
         ->assertSee('Testbridge, United Kingdom')->assertSee('href="https://ror.org/013meh722"', false)->assertSee('/app/organizations/claim?ror=013meh722', false)
         ->assertDontSee('Nothing matches this search')->assertViewHas('robots', 'noindex,follow');
@@ -206,7 +206,7 @@ it('starts with an A to Z list of the visitor\'s country while few organizations
     rorTestRecord('https://ror.org/05dxps055', ['name' => 'Alpha Company', 'country_code' => 'IN', 'types' => ['company']]);
     rorTestRecord('https://ror.org/01an7q238', ['name' => 'Dutch University', 'country_code' => 'NL']);
 
-    $this->get('/institutions')->assertDontSee('id="registry"', false)->assertSee('Nothing is listed here yet'); // country unknown
+    $this->get('/institutions')->assertDontSee('id="registry"', false)->assertSee('Choose a country to start')->assertDontSee('Nothing is listed here yet'); // country unknown
     $this->get('/institutions', ['CF-IPCountry' => 'IN'])->assertSee('Universities and colleges: India')->assertSeeInOrder(['Alpha University', 'Beta College'])->assertSee('2 names')
         ->assertDontSee('Alpha Company')->assertDontSee('Dutch University')->assertDontSee('Nothing is listed here yet')->assertViewHas('robots', 'noindex,follow');
     $this->get('/institutions?country=NL', ['CF-IPCountry' => 'IN'])->assertSee('Dutch University')->assertDontSee('Alpha University')->assertDontSee('Nothing matches');

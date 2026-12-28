@@ -2253,7 +2253,7 @@ Added 2026-12-25. See also 11.5.
 
 - Accessibility help page. The skip-to-content link already exists.
 - Images, video and animation (Part 19), with media credits.
-- Cloudflare Access on staging.isage.org. Then set the GitHub variable `STAGING_ACCESS_EXPECTED` to `true`.
+- Staging ended on 2026-12-28. Every release goes to isage.org, started by hand after the full tests.
 
 - Off-server backups and a tested restore, SPF, DKIM and DMARC passing, and an alert when a disk is 80% full. Added 2026-12-26. **The 50 GB volume is postponed (owner, 2026-12-28).** The public site starts in the existing 15 GB. The volume is added when that space reaches 70% or the server's own disk 85%; the server check reports it.
 - Leadership names on the trust pages come from the owner. Until then the pages have placeholders, and the launch blocker below stays open.
