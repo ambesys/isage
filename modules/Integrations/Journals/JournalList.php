@@ -53,6 +53,18 @@ class JournalList
             ->take($limit)->map($this->result(...))->values()->all();
     }
 
+    /**
+     * Journals by the first letter of their title.
+     *
+     * @return array{journals: array<int, array{source: string, name: string, publisher: string|null, website: null, issn_print: string|null, issn_online: string|null}>, total: int}
+     */
+    public function startingWith(string $letter, int $page, int $perPage): array
+    {
+        $query = $this->rows()->whereRaw("title like ? escape '!'", [$this->escape($letter).'%']);
+
+        return ['total' => (clone $query)->count(), 'journals' => $query->orderBy('title')->orderBy('id')->forPage($page, $perPage)->get()->map($this->result(...))->values()->all()];
+    }
+
     public function isEmpty(): bool
     {
         return ! $this->rows()->exists();

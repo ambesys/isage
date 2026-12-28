@@ -198,3 +198,45 @@ it('opens the claim and registration forms with the chosen entry', function () {
     $this->post('/app/organizations/claim', ['organization' => ['ulid' => null, 'ror_id' => 'https://ror.org/013meh722', 'name' => 'University of Testbridge'], 'claimant_position' => 'Registrar', 'statement' => 'I run the registry office.', 'authority_confirmed' => true])->assertSessionHasNoErrors();
     $this->get('/app/organizations/claim?ror=013meh722')->assertInertia(fn ($p) => $p->where('organization.ror_id', null)->whereNot('organization.ulid', null));
 });
+
+it('starts with an A to Z list of the visitor\'s country while few organizations have a page', function () {
+    foreach (['Beta College' => '02mhbdp94', 'Alpha University' => '013meh722'] as $name => $id) {
+        rorTestRecord('https://ror.org/'.$id, ['name' => $name, 'country_code' => 'IN', 'city' => 'Pune']);
+    }
+    rorTestRecord('https://ror.org/05dxps055', ['name' => 'Alpha Company', 'country_code' => 'IN', 'types' => ['company']]);
+    rorTestRecord('https://ror.org/01an7q238', ['name' => 'Dutch University', 'country_code' => 'NL']);
+
+    $this->get('/institutions')->assertDontSee('id="registry"', false)->assertSee('Nothing is listed here yet'); // country unknown
+    $this->get('/institutions', ['CF-IPCountry' => 'IN'])->assertSee('Universities and colleges in India')->assertSeeInOrder(['Alpha University', 'Beta College'])->assertSee('2 names')
+        ->assertDontSee('Alpha Company')->assertDontSee('Dutch University')->assertDontSee('Nothing is listed here yet')->assertViewHas('robots', 'noindex,follow');
+    $this->get('/institutions?country=NL', ['CF-IPCountry' => 'IN'])->assertSee('Dutch University')->assertDontSee('Alpha University')->assertDontSee('Nothing matches');
+    $this->get('/institutions', ['CF-IPCountry' => 'XX'])->assertOk()->assertDontSee('id="registry"', false);
+    $this->get('/institutions?list=9', ['CF-IPCountry' => 'IN'])->assertOk();
+
+    foreach (range(1, 24) as $n) {
+        ($this->org)("Own University {$n}", 'university');
+    }
+    $this->get('/institutions', ['CF-IPCountry' => 'IN'])->assertSee('24 institutions on')->assertDontSee('id="registry"', false)->assertViewHas('robots', null);
+});
+
+it('goes through a long list page by page', function () {
+    foreach (range(1, 30) as $n) {
+        rorTestRecord(sprintf('https://ror.org/0%08d', $n), ['name' => sprintf('Testford College %02d', $n), 'country_code' => 'IN']);
+    }
+
+    $this->get('/institutions?country=IN')->assertSee('Testford College 24')->assertDontSee('Testford College 25')->assertSee('country=IN&amp;list=2', false)->assertSee('Page 1 of 2');
+    $this->get('/institutions?country=IN&list=2')->assertSee('Testford College 25')->assertDontSee('Testford College 24');
+});
+
+it('lists journals by their first letter', function () {
+    DB::table('crossref_journals')->insert([
+        ['id' => 1, 'title' => 'Annals of Testing', 'publisher' => 'Any Press', 'issn_print' => '2049-3630', 'issn_online' => null],
+        ['id' => 2, 'title' => 'Testing Letters', 'publisher' => 'Other Press', 'issn_print' => null, 'issn_online' => '0028-0836'],
+    ]);
+
+    $this->get('/journals')->assertSee('Journals from A to Z')->assertSee('Annals of Testing')->assertDontSee('Testing Letters')->assertSee('/journals?letter=T', false)->assertViewHas('robots', 'noindex,follow');
+    $this->get('/journals?letter=t')->assertSee('Testing Letters')->assertDontSee('Annals of Testing');
+    foreach (['%25', 'ab', '1'] as $wrong) {
+        $this->get('/journals?letter='.$wrong)->assertOk()->assertSee('Annals of Testing')->assertDontSee('Testing Letters');
+    }
+});

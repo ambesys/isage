@@ -42,11 +42,11 @@ One list of menu items for the whole site: `Modules\Platform\Services\Navigation
 
 | Place | Members | Visitors |
 |---|---|---|
-| **Top bar** | Home · Directory ▾ · Organizations · search · bell · Me ▾ | Directory ▾ · Organizations · Membership · About · search · Sign in · Join free |
-| **Bottom bar on phones** | Home · Directory · Organizations · Alerts · Me | Home · Search · Verify · Membership · Sign in (and "Menu" at the top) |
+| **Top bar** | Home · Directory ▾ · Institutions · search · bell · Me ▾ | Directory ▾ · Institutions · Membership · About · search · Sign in · Join free |
+| **Bottom bar on phones** | Home · Directory · Institutions · Alerts · Me | Home · Search · Verify · Membership · Sign in (and "Menu" at the top) |
 
 - **Directory:** Researchers, Educators, Reviewers and experts (members only), Publications, Topics, Collaborations.
-- **Organizations:** opens the first open list. Links at the top lead to universities, colleges, research organizations, journals and publishers.
+- **Institutions:** opens the first open list and has that list's name (owner, 2026-12-28). Links at the top lead to universities, colleges, research organizations, journals and publishers.
 - **Me:** View profile, Edit profile, Membership & certificates, My network, My organizations, Settings, Help, Staff area (staff only), Sign out.
 - The browser itself opens and closes the menus (`popover`), so public pages need no JavaScript for them.
 

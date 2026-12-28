@@ -63,6 +63,18 @@ class RorDirectory
             ->take($limit)->values();
     }
 
+    /**
+     * Universities, colleges and schools of one country by name. Companies, hospitals and others are found by searching.
+     *
+     * @return array{records: Collection<int, RorRecord>, total: int}
+     */
+    public function educational(string $country, int $page, int $perPage): array
+    {
+        $query = $this->active($country)->where('types', 'like', '%"education"%');
+
+        return ['total' => (clone $query)->count(), 'records' => $query->orderBy('name')->orderBy('ror_id')->forPage($page, $perPage)->get()];
+    }
+
     /** @return Builder<RorRecord> */
     private function active(?string $country): Builder
     {
