@@ -27,4 +27,4 @@ Assumptions: one senior Laravel developer working with Claude, about 30 producti
 | Before Phase 0 | Approve this pack / decisions D1–D12 |
 | By Phase 2 | Transactional email provider account on the new domain (you add credentials to `.env` yourself) |
 | By Phase 3 | Decision on ORCID membership. Legal entity in place for terms. |
-| By launch | Final brand name, domain, logo (DB entry, so no code change), legal review of policies, deployment on the shared VM (`DEPLOYMENT_SHARED_VM.md`) + separate backup bucket and credentials |
+| By launch | Final brand name, domain, logo (DB entry, so no code change), legal review of policies, deployment on the shared VM + separate backup bucket and credentials |

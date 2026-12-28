@@ -121,8 +121,7 @@ it('knows every place that stores something made from an address', function () {
     ]);
 });
 
-it('keeps server logs with addresses for 30 days at most, as the privacy page says', function () {
+it('says on the privacy page that server logs with addresses are kept for 30 days', function () {
+    // The server's side is checked by check.sh, next to the server files, which are not in this repository.
     $this->get('/privacy')->assertSee('Web server logs are deleted after 30 days');
-    expect(file_get_contents(base_path('deploy/host/logrotate-isage-nginx')))->toContain('maxage 30')
-        ->and(file_get_contents(base_path('deploy/nginx/nginx.conf')))->toContain('error_log /dev/stderr emerg;')->toContain('access_log off;');
 });

@@ -2,7 +2,7 @@ name: Deploy production
 
 # Never runs by itself. The owner starts it: Actions, Deploy production, Run workflow.
 # It releases only a version that is on main, passed CI and is already on staging.
-# Off until the repository variable PRODUCTION_DEPLOY_ENABLED is "true" (deploy/README.md).
+# Off until the repository variable PRODUCTION_DEPLOY_ENABLED is "true".
 on:
   workflow_dispatch:
     inputs:
@@ -70,13 +70,14 @@ jobs:
           SSH_KEY: ${{ secrets.PRODUCTION_SSH_KEY }}
           KNOWN_HOSTS: ${{ vars.PRODUCTION_KNOWN_HOSTS }}
           HOST: ${{ vars.PRODUCTION_HOST }}
+          DEPLOY_USER: ${{ vars.PRODUCTION_DEPLOY_USER }}
         run: |
           umask 077
           printf '%s\n' "$SSH_KEY" > "$RUNNER_TEMP/key"
           printf '%s\n' "$KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
           ssh -i "$RUNNER_TEMP/key" -o IdentitiesOnly=yes -o BatchMode=yes \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
-            "isage-live-deploy@$HOST" "$REL" < "$RUNNER_TEMP/release.tgz"
+            "$DEPLOY_USER@$HOST" "$REL" < "$RUNNER_TEMP/release.tgz"
 
       - name: Check the public site from outside
         run: |

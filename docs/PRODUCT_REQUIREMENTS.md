@@ -2406,13 +2406,14 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 | Account deletion and data export complete | Checked in development 2026-12-27; repeat on the public site |
 | Security review | First review done 2026-12-27; repeat for later additions |
 | Load test | Done on a development computer; still to do on the public server |
+| Off-server backups | Nightly to Oracle Object Storage, encrypted. Done only when a real restore has passed |
 | Real signatory or office name set | Owner, in Admin → Settings |
 | Privacy, Terms, Help, Contact and Accessibility on every signed-in page | Built 2026-12-28, with a test |
 
 **For the lawyer's privacy review:**
 
-- **Backups are stored in US West (Backblaze).** They hold all member data, including e-mail addresses and uploaded documents, encrypted before upload with a key that Backblaze does not have. To check: naming Backblaze and the storage location in the privacy page, the transfer of EU and UK members' data to the US, and a data processing agreement.
-- **Deleted data stays in backups for up to about 37 days.** Nightly copies are locked for 30 days, so nobody can remove one person's data from them earlier. To check: whether the privacy page must say more about this for deletion requests.
+- **Backups are stored in US West (Oracle Object Storage, Phoenix), with a weekly copy on the owner's computer.** Changed 2026-12-28; Backblaze is on the backlog. They hold all member data, including e-mail addresses and uploaded documents, encrypted before upload with a key that Oracle does not have. To check: naming Oracle and the storage location in the privacy page, the transfer of EU and UK members' data to the US, and a data processing agreement.
+- **Deleted data stays in backups for up to about 37 days.** Nightly copies are locked for 30 days, so nobody can remove one person's data from them earlier. The weekly copies on the owner's computer are deleted after 35 days too. To check: whether the privacy page must say more about this for deletion requests.
 
 ## Phase 6–7 additions — Recognition, chapters and learning
 

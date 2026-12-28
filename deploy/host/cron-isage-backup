@@ -1,4 +1,0 @@
-# iSage's off-server backups. Output goes to the system log: journalctl -t isage-backup
-PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-20 0-1,3-23 * * * root isage-backup 2>&1 | logger -t isage-backup
-50 2 * * * root isage-backup full 2>&1 | logger -t isage-backup

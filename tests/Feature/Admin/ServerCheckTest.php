@@ -74,10 +74,11 @@ test('backups are checked only when they are expected', function () {
     }
     expect($state()['backup:database'])->toBeTrue()->and($state()['backup:files'])->toBeTrue();
 
-    $this->travel(4)->hours();
-    expect($state()['backup:database'])->toBeFalse()->and($state()['backup:files'])->toBeTrue();
-    $this->travel(23)->hours();
-    expect($state()['backup:files'])->toBeFalse();
+    // Backups run once a night.
+    $this->travel(25)->hours();
+    expect($state()['backup:database'])->toBeTrue()->and($state()['backup:files'])->toBeTrue();
+    $this->travel(2)->hours();
+    expect($state()['backup:database'])->toBeFalse()->and($state()['backup:files'])->toBeFalse();
 
     File::put("{$this->status}/database", 'not a time');
     expect($state()['backup:database'])->toBeFalse();

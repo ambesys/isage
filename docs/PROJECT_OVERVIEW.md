@@ -36,7 +36,7 @@ When the project repo is created, these will be split/renamed into the 12 docume
 | Item | Found | Assessment |
 |---|---|---|
 | Project repo | None. `tbd/` contains only `requirement-plan.md` | Greenfield. Nothing to preserve. |
-| Location | `~/Projects/ioro-workspace/tbd` | **Should move.** The PRD requires independence from IORO; the new repo should live outside the IORO workspace (proposed: `~/Projects/academic-network/`). |
+| Location | `~/Projects/academic-network` | Its own repository, outside the IORO workspace: the PRD requires independence from IORO. |
 | PHP CLI | 8.2.29 (Homebrew `php@8.2` linked) | **Blocker.** Laravel 13 needs ≥ 8.3. |
 | PHP 8.4 | 8.4.10 installed (`php`), running as a brew service, not the CLI default | Use it. Run the project via `/opt/homebrew/opt/php@8.4/bin/php` or a per-project PATH; do **not** relink globally (IORO is on Laravel 10 / PHP 8.2). |
 | PHP extensions | bcmath, gd, intl, mbstring, pdo_mysql, sodium, zip, exif, fileinfo, opcache present. **Missing: `redis`, `imagick`** | Use `predis/predis` locally (or `pecl install redis` for 8.4). GD is enough for image resizing. |
@@ -48,7 +48,7 @@ When the project repo is created, these will be split/renamed into the 12 docume
 | Docker | Not installed | Not required; native Homebrew stack is fine. |
 | ImageMagick | 7.1 (binary, no PHP ext) | Not required. |
 
-**Production (from PRD):** Linux VPS, Oracle Cloud compatible, modest resources. It shares one Always Free VM with ioro.org, isolated from it (D11 as amended 2026-12-24; see `DEPLOYMENT_SHARED_VM.md`).
+**Production (from PRD):** Linux VPS, Oracle Cloud compatible, modest resources. It shares one Always Free VM with ioro.org, isolated from it (D11 as amended 2026-12-24).
 
 ---
 
