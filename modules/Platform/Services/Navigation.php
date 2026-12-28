@@ -41,6 +41,8 @@ class Navigation
         $directory = array_values(array_filter([
             $open(['Researchers' => '/researchers', 'Educators' => '/educators', ...($user ? ['Reviewers and experts' => '/experts'] : [])]),
             $open(['Publications' => '/publications', 'Topics' => '/topics', 'Collaborations' => '/collaborations']),
+            // Appear by themselves when they are built.
+            $open(['Research groups' => '/research-groups', 'Discussions' => '/discussions', 'Questions' => '/questions', 'Opportunities' => '/opportunities', 'Events' => '/events']),
         ]));
         $organizations = array_values(array_filter(array_keys(self::ORGANIZATIONS), page_exists(...)));
 

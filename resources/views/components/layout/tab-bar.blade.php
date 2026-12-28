@@ -1,4 +1,4 @@
-{{-- Phones and tablets: the bar at the bottom, the same as in the member area (TopBar.vue). No JavaScript: the browser opens the menus. --}}
+{{-- Phones and tablets: the bar at the bottom, the same as in the member area (TopBar.vue). The browser itself opens the menus. --}}
 @php
     $user = auth()->user();
     $nav = app(\Modules\Platform\Services\Navigation::class)->for(request());
