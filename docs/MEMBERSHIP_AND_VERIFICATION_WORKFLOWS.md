@@ -153,7 +153,7 @@ stateDiagram-v2
 |---|---|
 | Work email | Member adds `name@dept.university.edu`; the domain, or a parent of it, is accepted for the chosen institution: listed in ROR, confirmed by its representatives or approved by staff (PRD 5.1). The institution need not have joined. Free webmail, disposable, shared-hosting and alumni domains are refused. A 6-digit code is sent. Approves an `email_domain` claim tied to that affiliation. Expires after 12 months (re-confirm). |
 | Domain approval (staff, once per institution) | If ROR lists no domain, the request goes to staff with the institution's website. The Public Suffix List gives the registrable domain. Once approved, it works automatically for everyone there. |
-| Org representative confirmation | An org admin sees "Pending affiliation confirmations" and clicks confirm. Records `rep_confirmation` evidence. |
+| Org representative confirmation | An org admin sees "Pending affiliation confirmations" and clicks confirm. Records `rep_confirmation` evidence. The member sees who decided. If declined, the member can dispute it; staff decide and both sides are told. |
 | ORCID OAuth | Successful authenticated iD retrieval approves `orcid_control`. |
 
 Everything else needs staff review.

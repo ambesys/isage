@@ -53,6 +53,7 @@ const scanNotes = { none: 'not scanned for viruses', waiting: 'waiting for the v
                 <section v-for="c in claims" :key="c.ulid" class="card text-sm">
                     <h2 class="text-lg font-semibold">{{ c.type }} <span class="text-xs text-ink-subtle">level {{ c.level }} · {{ c.method }}</span></h2>
                     <p class="mt-1">As entered by the member: <strong>{{ c.summary }}</strong></p>
+                    <p v-if="c.dispute" class="mt-3 rounded-md bg-paper-alt p-3"><strong class="text-warn">Disputed.</strong> The organization declined on {{ c.dispute.at }}{{ c.dispute.by ? ` (${c.dispute.by})` : '' }}. The member disagrees; what they sent is below. Both sides are told your decision.</p>
                     <div v-if="c.authorship" class="mt-3 space-y-1 break-words rounded-md bg-paper-alt p-3">
                         <p class="font-semibold"><a v-if="c.authorship.url" :href="c.authorship.url" target="_blank" rel="noopener noreferrer" class="text-brand underline">{{ c.authorship.title }}</a><template v-else>{{ c.authorship.title }}</template></p>
                         <p v-if="c.authorship.typed" class="text-warn">It has no DOI. The member typed these details, so check that the publication exists, too.</p>

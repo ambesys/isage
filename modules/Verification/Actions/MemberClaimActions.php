@@ -14,6 +14,7 @@ use Modules\Verification\Models\VerificationClaim;
 use Modules\Verification\Models\VerificationRequest;
 use Modules\Verification\Services\ClaimEvents;
 use Modules\Verification\Services\EvidenceStore;
+use Modules\Verification\Services\VerificationNotifier;
 
 /**
  * What a member can do with their own request: add evidence when more
@@ -21,11 +22,12 @@ use Modules\Verification\Services\EvidenceStore;
  */
 class MemberClaimActions
 {
-    public function __construct(private readonly EvidenceStore $evidence, private readonly Audit $audit) {}
+    public function __construct(private readonly EvidenceStore $evidence, private readonly Audit $audit, private readonly VerificationNotifier $notifier) {}
 
     /**
      * Adds documents or a note to an open request. When staff asked for more
-     * information, this also sends the request back to review.
+     * information, this also sends the request back to review. After an
+     * organization declined, it is a dispute, and the organization is told.
      *
      * @param  array<int, UploadedFile>  $files
      */
@@ -41,7 +43,10 @@ class MemberClaimActions
 
         $wasWaiting = $request->status === RequestStatus::MoreInfoRequested;
 
-        DB::transaction(function () use ($request, $user, $note, $files, $wasWaiting) {
+        /** @var array<int, VerificationClaim> $disputed */
+        $disputed = [];
+
+        DB::transaction(function () use ($request, $user, $note, $files, $wasWaiting, &$disputed) {
             foreach ($request->claims()->get()->filter(fn (VerificationClaim $c) => $c->status->isOpen()) as $claim) {
                 foreach ($files as $file) {
                     $this->evidence->store($claim, $file, $user->id);
@@ -50,7 +55,11 @@ class MemberClaimActions
                     $claim->evidence()->create(['evidence_type' => 'official_url', 'note' => $note, 'uploaded_by' => $user->id]);
                 }
                 $claim->forceFill(['status' => ClaimStatus::Pending])->save();
-                ClaimEvents::record($claim, $wasWaiting ? 'member_responded' : 'evidence_added', $user->id, ['documents' => count($files)]);
+                $isDispute = $wasWaiting && $claim->events()->reorder('id', 'desc')->value('event') === 'organization_declined';
+                if ($isDispute) {
+                    $disputed[] = $claim;
+                }
+                ClaimEvents::record($claim, $isDispute ? 'disputed' : ($wasWaiting ? 'member_responded' : 'evidence_added'), $user->id, ['documents' => count($files)]);
             }
 
             if (! $wasWaiting) {
@@ -62,6 +71,13 @@ class MemberClaimActions
                 'sla_due_at' => now()->addDays(SubmitClaim::SLA_DAYS), // SLA clock resets
             ])->save();
         });
+
+        foreach ($disputed as $claim) {
+            $this->notifier->toRepresentatives($claim, 'A member disputes a declined affiliation', [
+                $user->name.' disputes that you declined: '.$claim->claim_summary.'.',
+                'Our staff will check it and decide. You do not need to do anything. We will tell you the result.',
+            ]);
+        }
     }
 
     public function withdraw(VerificationRequest $request, User $user, bool $purgeNow): void

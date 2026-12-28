@@ -2,11 +2,13 @@
 
 namespace Modules\Verification\Services;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Notification;
 use Modules\Identity\Models\User;
 use Modules\Notifications\Notifications\PlatformNotice;
 use Modules\Organizations\Enums\OrgRole;
 use Modules\Organizations\Models\Organization;
+use Modules\Profiles\Models\OrganizationAffiliation;
 use Modules\Verification\Models\VerificationClaim;
 use Modules\Verification\Models\VerificationRequest;
 
@@ -24,15 +26,35 @@ class VerificationNotifier
         $user->notify(new PlatformNotice($type, $title, $lines, 'View request', url('/app/verification/'.$request->ulid)));
     }
 
+    /**
+     * Tells the organization in an affiliation claim about a dispute or its result.
+     *
+     * @param  array<int, string>  $lines
+     */
+    public function toRepresentatives(VerificationClaim $claim, string $title, array $lines): void
+    {
+        $organization = $claim->claimable instanceof OrganizationAffiliation
+            ? Organization::query()->find($claim->claimable->getAttribute('organization_id')) : null;
+
+        if ($organization) {
+            $reps = $this->deciders($organization)->where('id', '!=', $claim->request->requester_user_id);
+            Notification::send($reps, new PlatformNotice('affiliation_confirmation', $title, $lines, 'Open confirmations', url('/app/org/'.$organization->ulid.'/affiliations')));
+        }
+    }
+
+    /** @return Collection<int, User> */
+    private function deciders(Organization $organization): Collection
+    {
+        return User::query()->whereIn('id', $organization->representatives()
+            ->whereIn('role', [OrgRole::Owner->value, OrgRole::Admin->value])->pluck('user_id'))->get();
+    }
+
     public function confirmationRequested(Organization $organization, VerificationClaim $claim, string $memberName): void
     {
-        $reps = User::query()->whereIn('id', $organization->representatives()
-            ->whereIn('role', [OrgRole::Owner->value, OrgRole::Admin->value])->pluck('user_id'))->get();
-
-        Notification::send($reps, new PlatformNotice(
+        Notification::send($this->deciders($organization), new PlatformNotice(
             'affiliation_confirmation',
             'A member asks you to confirm an affiliation',
-            [$memberName.' lists an affiliation with '.$organization->official_name.': '.$claim->claim_summary.'.', 'Please confirm only if your organization’s records show it.'],
+            [$memberName.' lists an affiliation with '.$organization->official_name.': '.$claim->claim_summary.'.', 'Please confirm only if your organization’s records show it. The member will see your name with your decision.'],
             'Review request',
             url('/app/org/'.$organization->ulid.'/affiliations'),
         ));

@@ -1,11 +1,12 @@
 <script setup>
-import { reactive } from 'vue';
+import { computed, reactive } from 'vue';
 import { useForm, router } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
 const props = defineProps({ request: Object, claims: Array });
+const disputing = computed(() => props.claims.some((c) => c.can_dispute));
 const respond = useForm({ note: '', files: [] });
 const orgEmail = useForm({ email: '' });
 const codes = reactive({});
@@ -24,6 +25,7 @@ const tone = (s) => ({ approved: 'text-ok', rejected: 'text-bad', revoked: 'text
                 <p class="eyebrow">{{ c.type_label }}</p>
                 <h2 class="text-xl font-semibold">{{ c.summary }}</h2>
                 <p class="font-semibold" :class="tone(c.status)">{{ c.status_label }}<span v-if="c.expires_at" class="font-normal text-ink-muted"> · valid until {{ c.expires_at }}</span></p>
+                <p v-if="c.organization_decision" class="text-sm">{{ c.organization_decision.confirmed ? 'Confirmed' : 'Declined' }} for the organization by {{ c.organization_decision.by ?? 'a representative' }} on {{ c.organization_decision.at }}. This name is not shown on your profile.</p>
                 <p v-if="c.scope_note" class="text-sm">What was confirmed: {{ c.scope_note }}</p>
                 <div v-for="(r, i) in c.reasons" :key="i" class="rounded-md bg-paper-alt p-3 text-sm"><span class="text-ink-subtle">{{ r.at }} · {{ r.decision.replace('_', ' ') }}:</span> {{ r.text }}</div>
 
@@ -45,12 +47,13 @@ const tone = (s) => ({ approved: 'text-ok', rejected: 'text-bad', revoked: 'text
             </section>
 
             <section v-if="request.open" class="card space-y-3">
-                <h2 class="text-lg font-semibold">{{ request.status === 'more_info_requested' ? 'Send the requested information' : 'Add documents' }}</h2>
+                <h2 class="text-lg font-semibold">{{ disputing ? 'Dispute this decision' : request.status === 'more_info_requested' ? 'Send the requested information' : 'Add documents' }}</h2>
+                <p v-if="disputing" class="text-sm text-ink-muted">Say why the affiliation is right, or add a document that shows it, such as an appointment letter. Our staff check it and decide. The organization is told that you dispute the decision, and the result. It never sees your note or documents.</p>
                 <form class="space-y-3" @submit.prevent="respond.post(`/app/verification/${request.ulid}/evidence`, { forceFormData: true, preserveScroll: true, onSuccess: () => respond.reset() })">
                     <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-label="Documents" class="block max-w-full text-sm" @change="(e) => (respond.files = Array.from(e.target.files ?? []))" />
                     <p v-if="respond.errors.files || respond.errors['files.0']" class="text-sm text-bad">{{ respond.errors.files || respond.errors['files.0'] }}</p>
-                    <Field v-model="respond.note" type="textarea" label="Note (optional)" :maxlength="2000" />
-                    <button class="btn-primary" :disabled="respond.processing">Send</button>
+                    <Field v-model="respond.note" type="textarea" :label="disputing ? 'Your reasons' : 'Note (optional)'" :maxlength="2000" />
+                    <button class="btn-primary" :disabled="respond.processing">{{ disputing ? 'Send to staff' : 'Send' }}</button>
                 </form>
                 <div class="flex flex-wrap gap-2 border-t border-line pt-3">
                     <button type="button" class="btn-secondary" @click="withdraw(false)">Withdraw</button>

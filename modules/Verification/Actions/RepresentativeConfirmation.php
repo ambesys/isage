@@ -23,7 +23,8 @@ use Modules\Verification\Services\VerificationNotifier;
 /**
  * Auto path: an owner/admin of the linked organization confirms a member's
  * affiliation. Representatives see only what the member listed, never evidence.
- * A decline sends the claim to staff review and asks the member for documents.
+ * A decline leaves the claim open, so that the member can dispute it with staff.
+ * Representatives are told that the member sees who decided.
  */
 class RepresentativeConfirmation
 {
@@ -90,7 +91,7 @@ class RepresentativeConfirmation
                 'scope_note' => 'Confirmed by a representative of '.$organization->official_name.' on '.now()->toFormattedDateString().'.',
             ])->save();
             $claim->evidence()->create(['evidence_type' => 'rep_confirmation', 'note' => 'Confirmed by an organization representative.', 'uploaded_by' => $rep->id]);
-            ClaimEvents::record($claim, 'organization_confirmed', $rep->id);
+            ClaimEvents::record($claim, 'organization_confirmed', $rep->id, ['name_shown' => true]);
             ClaimEvents::record($claim, 'approved', $rep->id, ['auto' => 'rep_confirmation']);
             $claim->request->forceFill(['status' => RequestStatus::Decided])->save();
             $this->effects->approved($claim);
@@ -104,15 +105,17 @@ class RepresentativeConfirmation
     {
         $this->guard($organization, $rep, $claim);
 
-        DB::transaction(function () use ($rep, $claim) {
+        DB::transaction(function () use ($organization, $rep, $claim) {
             $claim->forceFill(['status' => ClaimStatus::MoreInfo, 'method' => 'staff_review'])->save();
-            ClaimEvents::record($claim, 'organization_declined', $rep->id);
+            ClaimEvents::record($claim, 'organization_declined', $rep->id, ['name_shown' => true]);
             $claim->request->forceFill(['status' => RequestStatus::MoreInfoRequested, 'more_info_requested_at' => now()])->save();
+            $this->audit->record('verification.representative_declined', $claim, ['organization_id' => $organization->id], $rep->id);
         });
 
         $this->notifier->toRequester($claim->request, 'Your organization did not confirm the affiliation', [
             'The organization did not confirm "'.$claim->claim_summary.'".',
-            'You can upload a document (for example an appointment letter) and our staff will review it.',
+            'If this is wrong, you can dispute it: say why, or upload a document such as an appointment letter. Our staff then decide.',
+            'Without an answer, the request closes after '.settings('verification.more_info_timeout_days').' days.',
         ]);
     }
 

@@ -7,10 +7,12 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Identity\Models\User;
 use Modules\Verification\Actions\MemberClaimActions;
 use Modules\Verification\Actions\RepresentativeConfirmation;
 use Modules\Verification\Actions\SubmitClaim;
 use Modules\Verification\Actions\WorkEmailVerification;
+use Modules\Verification\Enums\ClaimStatus;
 use Modules\Verification\Enums\ClaimType;
 use Modules\Verification\Models\EmailCode;
 use Modules\Verification\Models\ReasonCode;
@@ -136,6 +138,8 @@ class VerificationController
                 'method' => $c->method,
                 'scope_note' => $c->scope_note,
                 'expires_at' => $c->expires_at?->toFormattedDateString(),
+                'organization_decision' => $this->organizationDecision($c),
+                'can_dispute' => $c->status === ClaimStatus::MoreInfo && $c->events->last()?->event === 'organization_declined',
                 'awaiting_code' => EmailCode::query()->where('claim_id', $c->id)->whereNull('confirmed_at')->where('expires_at', '>', now())->exists(),
                 'reasons' => $c->reviews->filter(fn (VerificationReview $r) => $r->public_reason !== null)->map(fn ($r) => [
                     'decision' => $r->decision, 'text' => $r->public_reason, 'at' => $r->created_at->toFormattedDateString(),
@@ -168,6 +172,27 @@ class VerificationController
         $actions->withdraw($verification, $request->user(), (bool) $data['purge_now']);
 
         return back()->with('success', 'Request withdrawn.'.($data['purge_now'] ? ' Your documents have been deleted.' : ''));
+    }
+
+    /**
+     * Who answered for the organization. Named only if that person was told so beforehand.
+     *
+     * @return array{confirmed: bool, by: string|null, at: string}|null
+     */
+    private function organizationDecision(VerificationClaim $claim): ?array
+    {
+        $decision = $claim->organizationDecision();
+        if (! $decision) {
+            return null;
+        }
+
+        $by = ($decision->meta['name_shown'] ?? false) ? User::query()->find($decision->actor_user_id) : null;
+
+        return [
+            'confirmed' => $decision->event === 'organization_confirmed',
+            'by' => $by && $by->status->value !== 'anonymized' ? $by->name : null,
+            'at' => $decision->created_at->toFormattedDateString(),
+        ];
     }
 
     private function own(Request $request, VerificationRequest $verification): void
