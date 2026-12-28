@@ -97,7 +97,9 @@ it('checks again just before sending', function () {
 });
 
 it('keeps to the daily limit', function () {
-    settings()->set(['invitations.per_day' => 3]);
+    expect(settings('invitations.per_day'))->toBe(50);
+    $this->actingAs($this->super)->put('/admin/settings', ['values' => ['invitations.per_day' => 3]])->assertSessionHasNoErrors();
+    expect(settings('invitations.per_day'))->toBe(3);
     foreach (range(1, 5) as $i) {
         ($this->lead)("p{$i}@example.org", ['invite_queued_at' => now()]);
     }

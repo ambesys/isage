@@ -81,7 +81,7 @@ test('new terms get their own version, and consents point to it', function () {
     expect($texts->policyVersion('terms'))->toBe('1.0');
 
     $this->travelTo('2027-02-03 10:00');
-    ($this->draft)('terms', ['body' => "New terms.\n\n{operator}\n\n{disclaimer}"], 0, ['legal_draft' => false]);
+    ($this->draft)('terms', ['body' => "New terms.\n\n{operator}\n\n{disclaimer}\n\n{governing_law}"], 0, ['legal_draft' => false]);
     ($this->publish)('terms');
     expect($texts->policyVersion('terms'))->toBe('2027-02-03-v1')->and($texts->policyVersion('privacy'))->toBe('1.0');
     auth()->logout();

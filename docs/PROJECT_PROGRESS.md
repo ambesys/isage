@@ -174,7 +174,7 @@ Built in this order. The numbers are those of the list the owner approved.
 
 - **In the app:** `server:check` every 15 minutes, with a daily notice to staff who hold `system.health`, and a "Server" panel on the admin dashboard. Disk alert at 80%.
 - **For the server, not installed yet:** a nightly encrypted backup off the server, and a restore test.
-- **Decided 2026-12-28:** nightly to Oracle Object Storage, kept 35 days and locked for 30, plus a weekly encrypted copy on the owner's computer. A failure can lose up to a day of changes. "Off-server backups" stays open until a real restore has passed.
+- **Decided 2026-12-28:** nightly to Oracle Object Storage, kept 35 days and locked for 30, plus a weekly encrypted copy on the owner's computer. A failure can lose up to a day of changes. "Off-server backups" stays open until a real restore has passed. **Deferred to after launch on 2026-12-28, high priority.** Until then: an encrypted copy on the server every night, and the newest one downloaded to the owner's computer every week.
 - **Needs the owner:** the bucket, its access key, the encryption key pair, and the 50 GB volume.
 - **Server files moved out of the repository (2026-12-28):** the setup guides, scripts and web server files are in the owner's private operations notes.
 - **Staging deploy key replaced (2026-12-28):** it is now an ordinary repository secret, so deploys keep working in a private repository.
@@ -182,7 +182,7 @@ Built in this order. The numbers are those of the list the owner approved.
 ## Public site prepared (owner, 2026-12-27)
 
 - **Decision:** production runs next to staging and shares nothing with it: own Linux user, folders, disk, containers, database user, Redis, queue, storage, keys and deploy login. Nothing is installed yet.
-- **Deploys** to the public site start only by hand, and only with a version that staging already ran. **Off-server backups are required from the first release.**
+- **Deploys** to the public site start only by hand, and only with a version that staging already ran. The release script still requires off-server backups; the owner can override this for a limited time, with a reason that is logged (2026-12-28).
 - **Journal list on staging:** first import on 2026-12-27: 142,608 journals in 31 seconds, 53.7 MB. 43,802 entries without a valid ISSN were left out. It is one file, downloaded with a contact address.
 - **ORCID on staging:** test keys are stored, and the switch is off. It needs the callback address `https://staging.isage.org/app/orcid/callback` at ORCID and the date on which the owner reviewed the terms.
 
@@ -363,7 +363,7 @@ Tests: SQLite 317 passed, 5 skipped (MySQL only). Local MySQL 26.10: 309 passed 
 - **Space:** 15 GB on the VM's boot disk, chosen by the owner for staging instead of the planned 50 GB volume.
 - **Fixed after going live:** new certificates and queued emails kept the old brand until the worker restarted (PR #8).
 - **Every deploy** backs up the database first (last 7) and keeps only the last 5 releases.
-- **Before launch:** Cloudflare Access on staging.isage.org, iSage's own volume, off-server backups with a tested restore, real email with SPF, DKIM and DMARC, live Turnstile keys, the Cloudflare rule for `/verify`, and an age limit on the internal web server's log (30-day promise on the privacy page).
+- **Before launch:** Cloudflare Access on staging.isage.org, iSage's own volume, a weekly encrypted copy with a tested restore (off-server backups follow after launch), real email with SPF, DKIM and DMARC, live Turnstile keys, the Cloudflare rule for `/verify`, and an age limit on the internal web server's log (30-day promise on the privacy page).
 
 ## Affiliation and lookups approved (2026-12-25)
 

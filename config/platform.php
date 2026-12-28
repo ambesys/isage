@@ -143,6 +143,7 @@ return [
         // Policy
         'policy.operator_name' => ['type' => 'string', 'default' => '', 'public' => true, 'optional' => true, 'label' => 'Legal entity that runs the site (person, company or association), named in the privacy policy and terms'],
         'policy.operator_address' => ['type' => 'string', 'default' => '', 'public' => true, 'optional' => true, 'label' => 'Address of the legal entity'],
+        'policy.governing_law' => ['type' => 'string', 'default' => '', 'public' => true, 'optional' => true, 'label' => 'Governing law / jurisdiction, shown in the terms (blank = "to be confirmed")'],
         'policy.min_age' => ['type' => 'int', 'default' => 16, 'public' => true, 'label' => 'Minimum age to register', 'min' => 13, 'max' => 21],
 
         // Directories: a filter shows its number of results only from this size, so small groups are not singled out

@@ -61,6 +61,12 @@ We provide the site as it is, free of charge. As far as the law allows, we are n
 
 Nothing in these terms limits a liability that the law does not let us limit, or takes away rights you have as a consumer where you live.
 
+## Governing law / jurisdiction
+
+Governing law and jurisdiction: {governing_law}.
+
+If you are a consumer, you also keep the protection of the law of the country where you live.
+
 ## Changes to these terms
 
 The version and date are at the end of this page. If we change something important, we say so on the site before it applies. If you do not agree, you can delete your account.
