@@ -48,7 +48,6 @@ const save = () => form.put(`/app/membership/${m.value.ulid}`, { preserveScroll:
 
             <section class="card" aria-labelledby="set-h">
                 <h2 id="set-h" class="text-xl font-semibold">Verification page</h2>
-                <p v-if="m.verify_url" class="mt-2 text-sm text-ink-muted">What people see when they scan your card or look up your {{ idLabel }}. <a :href="m.verify_url" class="text-brand underline">Open it</a></p>
                 <form class="mt-4 max-w-form space-y-4" @submit.prevent="save">
                     <Field v-model="form.public_name_on_verify" type="checkbox" label="Show my name on the public verification page" />
                     <p class="-mt-3 text-sm text-ink-muted">Off by default. When off, people who look up your {{ idLabel }} only see that the membership is valid. People who scan a certificate's QR code or enter its verification code always see the name printed on it.</p>

@@ -74,3 +74,32 @@ it('tells the panel when nobody else can open the profile', function () {
 
     $this->actingAs($member)->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('pass.profile.visibility', 'private'));
 });
+
+it('offers "Add to LinkedIn" with the certificate, by page number once it is set', function () {
+    Storage::fake('local');
+    $member = issuedMember();
+    $certificate = membershipOf($member)->currentCertificate;
+    $link = function () use ($member): array {
+        $pass = $this->actingAs($member)->get('/app')->assertOk()->inertiaProps('pass');
+        parse_str((string) parse_url($pass['linkedin']['url'], PHP_URL_QUERY), $query);
+
+        return [$pass, $query];
+    };
+
+    [$pass, $query] = $link();
+    expect($pass['linkedin']['url'])->toStartWith('https://www.linkedin.com/profile/add?')
+        ->and($query)->toBe([
+            'startTask' => 'CERTIFICATION_NAME', 'name' => brand('name').' Membership', 'organizationName' => brand('name'),
+            'issueYear' => (string) $certificate->issued_at->year, 'issueMonth' => (string) $certificate->issued_at->month,
+            'certUrl' => url('/verify/'.$certificate->public_id), 'certId' => $certificate->displayId(),
+        ])
+        ->and($pass['linkedin']['details']['Credential ID'])->toBe($certificate->displayId())
+        ->and($pass['verify_url'])->toEndWith('/verify/'.membershipOf($member)->public_id);
+
+    settings()->set(['social.linkedin_id' => '12345']);
+    [, $query] = $link();
+    expect($query)->toHaveKey('organizationId', '12345')->not->toHaveKey('organizationName');
+
+    membershipOf($member)->forceFill(['status' => 'suspended'])->save();
+    expect($this->get('/app')->inertiaProps('pass')['linkedin'])->toBeNull();
+});

@@ -6,34 +6,39 @@ import Avatar from './Avatar.vue';
 import NavIcon from './NavIcon.vue';
 
 const props = defineProps({ pass: { type: Object, required: true }, manage: Boolean });
-const idLabel = computed(() => `${usePage().props.platform.settings.brand.short_name} ID`);
+const page = usePage();
+const idLabel = computed(() => `${page.props.platform.settings.brand.short_name} ID`);
 const active = computed(() => props.pass.status === 'active');
-const profile = computed(() => props.pass.profile);
-const shared = ref(null);
-const share = async () => {
-    const { url, visibility } = profile.value;
-    if (visibility === 'private') {
-        shared.value = 'private';
-        return;
-    }
-    // Phones open their own share menu; elsewhere the link is copied.
+const open = ref(false);
+const message = ref('');
+const linkedIn = ref(false);
+const links = computed(() => [
+    props.pass.profile?.visibility === 'public' ? { label: 'My profile', copied: 'Profile link copied.', icon: 'user', url: props.pass.profile.url } : null,
+    { label: 'Verification link', copied: 'Verification link copied.', icon: 'circle-check', url: props.pass.verify_url },
+].filter(Boolean));
+// Phones open their own share menu; elsewhere the link is copied.
+const share = async ({ copied, url }) => {
+    message.value = '';
+    linkedIn.value = false;
     if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         try {
-            await navigator.share({ title: props.pass.name, url });
-            shared.value = visibility === 'public' ? null : visibility;
+            await navigator.share({ title: `${props.pass.name}, ${page.props.platform.settings.brand.short_name}`, url });
+            return;
         } catch (e) {
-            if (e.name !== 'AbortError') shared.value = 'failed';
+            if (e.name === 'AbortError') return;
         }
-        return;
     }
     try {
         await navigator.clipboard.writeText(url);
-        shared.value = 'copied';
+        message.value = copied;
     } catch {
-        shared.value = 'failed';
+        message.value = `Copy this address: ${url}`;
     }
 };
-const limited = computed(() => ({ members: 'Only signed-in members can open it.', connections: 'Only your connections can open it.' })[profile.value?.visibility]);
+const addToLinkedIn = () => {
+    message.value = '';
+    linkedIn.value = true;
+};
 </script>
 
 <template>
@@ -55,14 +60,25 @@ const limited = computed(() => ({ members: 'Only signed-in members can open it.'
             <div v-if="pass.public_id" class="mt-6 flex flex-wrap justify-center gap-2 border-t border-accent pt-5 *:grow *:px-3 sm:justify-start sm:*:grow-0 sm:*:px-4">
                 <a v-if="pass.certificate_ulid" :href="`/app/membership/certificates/${pass.certificate_ulid}/download`" target="_blank" rel="noopener" class="btn-light"><NavIcon name="file-text" class="size-4" />Certificate<span class="sr-only"> (PDF), opens in a new window</span></a>
                 <a v-if="pass.has_card" href="/app/membership/card/card" target="_blank" rel="noopener" class="btn-light"><NavIcon name="id" class="size-4" />Member card<span class="sr-only"> (PDF), opens in a new window</span></a>
-                <button v-if="profile" type="button" class="btn-outline-light" @click="share"><NavIcon name="share" class="size-4" />Share my profile</button>
-                <Link v-if="!manage" href="/app/membership" class="btn-outline-light">All options</Link>
+                <button v-if="active" type="button" class="btn-outline-light" :aria-expanded="open" aria-controls="pass-share" @click="open = !open"><NavIcon name="share" class="size-4" />Share</button>
             </div>
-            <div role="status" class="text-center text-sm sm:text-left" :class="{ 'mt-3': shared }">
-                <p v-if="shared === 'private'">Nobody else can open your profile at the moment. <Link href="/app/profile/visibility" class="underline">Check who can see it</Link></p>
-                <p v-else-if="shared === 'failed'">Could not share it. Your profile's address: <span class="break-all">{{ profile.url }}</span></p>
-                <p v-else-if="shared"><template v-if="shared === 'copied'">Profile link copied. </template><template v-if="limited">{{ limited }} <Link href="/app/profile/visibility" class="underline">Change this</Link></template></p>
+            <div v-show="open && active" id="pass-share" class="mt-3 rounded-md bg-paper p-2 text-sm text-ink">
+                <ul class="grid gap-1 sm:flex sm:flex-wrap">
+                    <li v-for="l in links" :key="l.label"><button type="button" class="flex min-h-11 w-full items-center gap-2 rounded px-3 font-semibold text-brand hover:bg-paper-alt" @click="share(l)"><NavIcon :name="l.icon" class="size-4" />{{ l.label }}</button></li>
+                    <li v-if="pass.linkedin"><a :href="pass.linkedin.url" target="_blank" rel="noopener noreferrer" class="flex min-h-11 w-full items-center gap-2 rounded px-3 font-semibold text-brand hover:bg-paper-alt" @click="addToLinkedIn"><NavIcon name="linkedin" class="size-4" />Add to LinkedIn<span class="sr-only">, opens in a new window</span></a></li>
+                </ul>
+                <p role="status" class="px-3 break-words" :class="{ 'py-2': message }">{{ message }}</p>
+                <div v-if="linkedIn" class="border-t border-line px-3 py-3">
+                    <p class="text-ink-muted">If LinkedIn's form is empty, copy these details into it:</p>
+                    <dl class="mt-2 grid gap-x-4 gap-y-1 sm:grid-cols-[auto_1fr]">
+                        <template v-for="(value, label) in pass.linkedin?.details" :key="label"><dt class="text-ink-subtle">{{ label }}</dt><dd class="font-semibold break-all">{{ value }}</dd></template>
+                    </dl>
+                </div>
             </div>
+            <p v-if="pass.public_id" class="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm sm:justify-start">
+                <a :href="pass.verify_url" class="underline">Public verification page</a>
+                <Link v-if="!manage" href="/app/membership" class="underline">Membership &amp; certificates</Link>
+            </p>
         </div>
     </section>
 </template>
