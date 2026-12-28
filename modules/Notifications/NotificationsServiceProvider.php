@@ -4,7 +4,6 @@ namespace Modules\Notifications;
 
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\PasswordReset;
-use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Inertia\Inertia;
@@ -39,7 +38,6 @@ class NotificationsServiceProvider extends ModuleServiceProvider
 
     protected function bootModule(): void
     {
-        Event::listen(Verified::class, [SendAccountNotifications::class, 'verified']);
         Event::listen(Login::class, [SendAccountNotifications::class, 'login']);
         Event::listen(PasswordReset::class, [SendAccountNotifications::class, 'passwordChanged']);
         Event::listen(PasswordChanged::class, [SendAccountNotifications::class, 'passwordChanged']);

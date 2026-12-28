@@ -3,17 +3,24 @@
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Modules\Notifications\Models\NotificationPreference;
 use Modules\Notifications\Notifications\PlatformNotice;
 use Modules\Notifications\Services\NotificationPreferences;
 
-it('sends a welcome notification when the e-mail is verified', function () {
+it('sends a new member one message with the ID and the way to the certificate', function () {
+    Storage::fake('private_documents');
     Notification::fake();
     $user = member();
 
     event(new Verified($user));
+    event(new Verified($user));
 
-    Notification::assertSentTo($user, PlatformNotice::class, fn (PlatformNotice $n) => $n->type() === 'welcome');
+    $membership = membershipOf($user);
+    expect($membership->currentCertificate()->exists())->toBeTrue();
+    Notification::assertSentToTimes($user, PlatformNotice::class, 1);
+    Notification::assertSentTo($user, PlatformNotice::class, fn (PlatformNotice $n) => $n->type() === 'welcome'
+        && str_contains($n->lines()[0], $membership->displayId()) && $n->actionUrl() === url('/app/membership'));
 });
 
 it('uses the brand from the database in e-mails', function () {

@@ -4,7 +4,6 @@ namespace Modules\Notifications\Listeners;
 
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\PasswordReset;
-use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
@@ -17,30 +16,12 @@ use Modules\Identity\Models\User;
 use Modules\Notifications\Notifications\PlatformNotice;
 
 /**
- * Welcome and security-alert notifications for Identity events.
+ * Security-alert and account notifications for Identity events.
  */
 class SendAccountNotifications
 {
     /** Name of the long-lived cookie that marks a browser as already known for an account. */
     public const DEVICE_COOKIE = 'known_device';
-
-    public function verified(Verified $event): void
-    {
-        if (! $event->user instanceof User) {
-            return;
-        }
-
-        $event->user->notify(new PlatformNotice(
-            'welcome',
-            'Welcome to '.brand('name'),
-            [
-                'Your e-mail address is confirmed and your free membership is now active.',
-                'Complete your profile and choose which sections are public. Everything except your name is private until you decide otherwise.',
-            ],
-            'Go to your account',
-            url('/app'),
-        ));
-    }
 
     public function login(Login $event): void
     {

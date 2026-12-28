@@ -15,11 +15,28 @@ class MembershipNotifier
 {
     public function activated(Membership $membership): void
     {
+        // A new member gets one message with everything, not one per step: those arrived in any order.
+        if ($membership->isIndividual()) {
+            $this->send($membership, new PlatformNotice(
+                'welcome',
+                'Welcome to '.brand('name'),
+                [
+                    'Your free membership is active. Your '.id_label().' is '.$membership->displayId().'.',
+                    'Your certificate and member card are on your membership page. Anyone can check your membership at the verification page.',
+                    'Next, complete your profile and choose which sections are public. Everything except your name is private until you decide otherwise.',
+                ],
+                'View your membership',
+                $this->membershipUrl($membership),
+            ));
+
+            return;
+        }
+
         $this->send($membership, new PlatformNotice(
             'membership_activated',
             'Membership activated',
             [
-                ($membership->isIndividual() ? 'Your' : $membership->holderName().'’s').' '.id_label().' is '.$membership->displayId().'.',
+                $membership->holderName().'’s '.id_label().' is '.$membership->displayId().'.',
                 'Your certificate is being prepared and will be ready shortly. Anyone can check the membership at the verification page.',
             ],
             'View membership',
