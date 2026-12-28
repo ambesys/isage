@@ -5,6 +5,16 @@
         <header>
             <h1 class="text-3xl font-semibold sm:text-4xl">{{ $title }}</h1>
             <p class="mt-2 max-w-reading text-ink-muted">{{ $intro }}</p>
+            @php($lists = array_filter(\Modules\Platform\Services\Navigation::ORGANIZATIONS, fn ($label, $href) => page_exists($href), ARRAY_FILTER_USE_BOTH))
+            @if (count($lists) > 1)
+                <nav aria-label="Kinds of organization" class="mt-4">
+                    <ul class="flex flex-wrap gap-2 text-sm">
+                        @foreach ($lists as $href => $label)
+                            <li><a href="{{ url($href) }}" @class(['inline-block rounded-full border px-3 py-1.5', request()->is(ltrim($href, '/')) ? 'border-brand bg-brand text-white' : 'border-line bg-paper hover:border-brand']) @if (request()->is(ltrim($href, '/'))) aria-current="page" @endif>{{ $label }}</a></li>
+                        @endforeach
+                    </ul>
+                </nav>
+            @endif
         </header>
 
         @include('partials.directory-filters', ['noun' => 'organization', 'nobody' => 'Nothing matches this search', 'empty' => 'Organizations appear here when they join, or when a member names them on a profile.'])

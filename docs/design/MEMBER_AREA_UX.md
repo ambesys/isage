@@ -153,6 +153,8 @@ Two details for the build:
 
 ## 6. Questions for the owner
 
+**Approved as proposed, 2026-12-28, to be built before launch.**
+
 1. **Network** was not in the list. Proposal: "My network" in the Me menu, with open requests on Home.
 2. **Verification** was not in the list. Proposal: a sixth tab under Edit profile, and "Ask for a check" beside each entry.
 3. **Security** was not in the list. Proposal: part of Settings → Account. This replaces the decision to keep all sign-in connections at `/app/settings/security`; the old address redirects.
@@ -163,7 +165,7 @@ Two details for the build:
 
 Each step is a separate pull request and leaves the site working.
 
-1. One top bar, Me menu and phone bar for all pages, and the Help page.
+1. One top bar, Me menu and phone bar for all pages, and the Help page. **Built 2026-12-28.** Until steps 2 and 3, "Edit profile" and "Settings" open today's pages.
 2. Edit profile with its tabs.
 3. Settings with its tabs.
 4. Organization workspace with its tabs.

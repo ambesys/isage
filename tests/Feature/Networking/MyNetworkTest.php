@@ -3,7 +3,7 @@
 use Inertia\Testing\AssertableInertia;
 use Modules\Notifications\Models\NotificationPreference;
 
-it('opens the connections and links to it from the main menu', function () {
+it('opens the connections and links to it from the Me menu', function () {
     $this->get('/app/network')->assertRedirect('/login');
     $user = member();
     $this->actingAs($user)->get('/app/network')->assertRedirect('/app/network/connections');

@@ -189,7 +189,7 @@ const opt = { preserveScroll: true };
             </nav>
             <section class="card">
                 <h2 class="eyebrow">Add entries</h2>
-                <ul class="mt-2 text-sm"><li v-for="s in sections.filter((x) => x.edit_url)" :key="s.key"><Link :href="s.edit_url" class="block py-1 text-brand underline">{{ s.label }}</Link></li></ul>
+                <ul class="mt-2 text-sm"><li><Link href="/app/verification" class="block py-1 text-brand underline">Verification</Link></li><li v-for="s in sections.filter((x) => x.edit_url)" :key="s.key"><Link :href="s.edit_url" class="block py-1 text-brand underline">{{ s.label }}</Link></li></ul>
             </section>
         </template>
     </AppLayout>

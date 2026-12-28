@@ -145,3 +145,12 @@ function commitForSearch(): void
         RefreshDatabaseState::$migrated = false;
     }
 }
+
+/** @return array<string, string> label => path, from the bar at the bottom of the page */
+function tabBar(string $html): array
+{
+    preg_match('#<nav aria-label="Shortcuts".*?</nav>#s', $html, $nav);
+    preg_match_all('#<(?:a href="'.preg_quote(url('/'), '#').'|button type="button" popovertarget=")([^"]*)".*?</svg>\s*([\w ]+?)\s*<#s', $nav[0] ?? '', $links);
+
+    return array_combine($links[2], $links[1]);
+}

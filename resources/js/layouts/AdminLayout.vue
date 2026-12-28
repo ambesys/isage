@@ -54,6 +54,6 @@ const isActive = (href) => path.value === href || (href !== '/admin' && path.val
                 <slot />
             </main>
         </div>
-        <SlimFooter />
+        <SlimFooter class="pb-20 lg:pb-0" />
     </div>
 </template>
