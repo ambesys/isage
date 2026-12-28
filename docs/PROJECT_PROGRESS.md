@@ -418,7 +418,7 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 - Co-author network graph, opened on request.
 - Brochures.
 - Admin media library for hero images and banners, with a required licence field.
-- After launch (PRD, "Backlog: map, tools, card and badge"): members by country, the UGC API score calculator (check first which regulation is in force; the citation generator and h-index calculator are built, 2026-12-27), browsing by subject with icons, a badge for other websites, and a membership card.
+- After launch (PRD, "Backlog: map, tools, card and badge"): members by country, free tools, browsing by subject with icons, a badge for other websites, and a membership card.
 
 ---
 
