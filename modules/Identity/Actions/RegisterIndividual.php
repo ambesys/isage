@@ -37,8 +37,11 @@ class RegisterIndividual implements CreatesNewUsers
      */
     public function create(array $input): User
     {
-        if (! $this->bots->passes(request())) {
+        if ($this->bots->caught(request())) {
             throw ValidationException::withMessages(['email' => 'We could not confirm you are human. Please try again.']);
+        }
+        if (! $this->bots->passes(request())) {
+            throw ValidationException::withMessages([BotProtection::ANSWER_FIELD => BotProtection::message()]);
         }
 
         $roleCodes = AcademicRole::query()->active()->pluck('code')->all();

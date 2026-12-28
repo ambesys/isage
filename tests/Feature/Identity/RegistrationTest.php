@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Modules\Identity\Models\User;
 use Modules\Identity\Models\UserConsent;
@@ -78,6 +79,16 @@ it('rejects a duplicate e-mail regardless of case', function () {
 
 it('silently blocks bots that fill the honeypot field', function () {
     $this->post('/register', registration([BotProtection::HONEYPOT_FIELD => 'spam']))->assertSessionHasErrors('email');
+    expect(User::query()->count())->toBe(0);
+});
+
+it('shows a person who missed the check what to do, next to the check', function () {
+    config(['services.turnstile' => ['site_key' => 'site', 'secret' => 'secret']]);
+    settings()->set(['features.turnstile' => true]);
+    Http::fake(['challenges.cloudflare.com/*' => Http::response(['success' => false])]);
+
+    $this->from('/register')->post('/register', registration())->assertRedirect('/register');
+    $this->get('/register')->assertSee(BotProtection::message());
     expect(User::query()->count())->toBe(0);
 });
 

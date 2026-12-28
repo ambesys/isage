@@ -15,4 +15,4 @@ foreach (PageController::PAGES as $slug => $page) {
 }
 
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
-Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:3,60')->name('contact.store');
+Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:6,60')->name('contact.store');

@@ -4,6 +4,9 @@
 </div>
 @php $bots = app(\Modules\Platform\Services\BotProtection::class); @endphp
 @if ($bots->enabled())
-    <div class="cf-turnstile" data-sitekey="{{ $bots->siteKey() }}"></div>
+    <div id="bot-check" class="cf-turnstile" data-sitekey="{{ $bots->siteKey() }}"></div>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    @error(\Modules\Platform\Services\BotProtection::ANSWER_FIELD)
+        <p class="text-sm text-bad" role="alert">{{ $message }}</p>
+    @enderror
 @endif

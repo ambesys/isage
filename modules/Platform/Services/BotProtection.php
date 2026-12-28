@@ -15,6 +15,9 @@ class BotProtection
 {
     public const HONEYPOT_FIELD = 'website_url_confirm';
 
+    /** Turnstile's own name for its answer. Errors use it too, so that they show below the check. */
+    public const ANSWER_FIELD = 'cf-turnstile-response';
+
     public function enabled(): bool
     {
         return settings('features.turnstile') && filled(config('services.turnstile.secret'));
@@ -25,9 +28,21 @@ class BotProtection
         return config('services.turnstile.site_key');
     }
 
+    /** The hidden field is filled in. Only a program does that. */
+    public function caught(Request $request): bool
+    {
+        return filled($request->input(self::HONEYPOT_FIELD));
+    }
+
+    /** For a person who did not tick the box, or whose check ran out while they were writing. */
+    public static function message(): string
+    {
+        return 'Please confirm that you are human: wait for the check above, or tick its box, and send the form again.';
+    }
+
     public function passes(Request $request): bool
     {
-        if (filled($request->input(self::HONEYPOT_FIELD))) {
+        if ($this->caught($request)) {
             return false;
         }
 
@@ -38,7 +53,7 @@ class BotProtection
         try {
             $response = Http::asForm()->timeout(5)->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
                 'secret' => config('services.turnstile.secret'),
-                'response' => (string) $request->input('cf-turnstile-response'),
+                'response' => (string) $request->input(self::ANSWER_FIELD),
                 'remoteip' => $request->ip(),
             ]);
 
