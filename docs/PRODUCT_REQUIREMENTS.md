@@ -2423,7 +2423,7 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 
 **E-mail tracking (owner, 2026-12-28).** Opens and clicks are not tracked. Any future tracking needs a change of the privacy policy and the cookie page first. Transactional e-mails (confirmation, password, security, account and membership notices) always stay untracked.
 
-**Policy pages.** Seven pages have version 1.0 of 28 December 2026: privacy, terms, cookies, code of conduct and acceptable use, verification, reports and takedowns, accessibility. They describe what the code does. A test fails when a built-in text changes without a new version, because consents are stored with the version.
+**Policy pages.** Seven pages have a version and a date. Privacy and terms are version 1.1 and the others 1.0, all of 28 December 2026: privacy, terms, cookies, code of conduct and acceptable use, verification, reports and takedowns, accessibility. They describe what the code does. A test fails when a built-in text changes without a new version, because consents are stored with the version.
 
 **For the lawyer's privacy review:**
 
