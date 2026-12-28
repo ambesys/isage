@@ -3,7 +3,7 @@
 
 @section('content')
     <div class="container-page space-y-6 py-8">
-        <x-art.beside name="researchers"><header>
+        <x-art.beside :name="request()->is('educators*') ? 'teach' : 'researchers'"><header>
             @isset($organization)<p class="text-sm"><a href="{{ route('organizations.show', $organization->slug) }}" class="text-brand underline">Back to {{ $organization->official_name }}</a></p>@endisset
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <h1 class="text-3xl font-semibold sm:text-4xl">{{ $title }}</h1>

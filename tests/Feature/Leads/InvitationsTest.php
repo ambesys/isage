@@ -35,9 +35,13 @@ it('sends an invitation from the queue, through its own mailer', function () {
     $this->artisan('leads:send-invitations');
     $message = ($this->sent)()->sole()->getOriginalMessage();
     $html = html_entity_decode($message->getHtmlBody());
+    expect((string) $message->getTextBody())->toContain("A certificate of membership\nDownload it", 'does not judge', 'Why am I getting this?')->not->toContain('<td', '<img');
+    foreach (['scholars', 'profile', 'id', 'certificate'] as $picture) {
+        expect(public_path("images/mail/{$picture}.png"))->toBeFile();
+    }
     expect($message->getHeaders()->get('List-Unsubscribe-Post')->getBodyAsString())->toBe('List-Unsubscribe=One-Click')
         ->and($message->getSubject())->toContain(brand('name'))
-        ->and($html)->toContain('Dear Asha', 'may be interested in joining', 'Join free and download your certificate', 'does not judge your qualifications', 'href="'.url('/privacy').'#people-we-may-invite"', '1 Test Street, Testville', 'Stop invitations')->not->toContain('Internal label', 'asked to hear', 'href="https://evil.example')
+        ->and($html)->toContain('Dear Asha', 'may be interested in joining', 'Join free and download your certificate', 'does not judge your qualifications', 'A certificate of membership', '/images/mail/scholars.png', '/images/mail/certificate.png', 'href="'.url('/privacy').'#people-we-may-invite"', '1 Test Street, Testville', 'Stop invitations')->not->toContain('Internal label', 'asked to hear', 'href="https://evil.example')
         ->and($lead->fresh())->invites_sent->toBe(1)->invite_queued_at->toBeNull()->last_invited_at->not->toBeNull();
     expect(Mail::mailer()->getSymfonyTransport()->messages())->toHaveCount(0);
 

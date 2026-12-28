@@ -62,7 +62,7 @@ class PageCatalog
 
     /** Pictures, each on a line of its own. */
     public const BLOCKS = [
-        'photo' => 'Photo of an open book',
+        'photo' => 'Wide picture of scholars and a campus',
         'sample_certificate' => 'Sample certificate with explanations',
         'how_checks_work' => 'The four steps of a check',
         'cookie_choice' => 'Accept or reject statistics cookies',
