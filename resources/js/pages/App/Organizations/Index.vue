@@ -17,9 +17,9 @@ const statusLabel = { submitted: 'Awaiting review', approved: 'Approved', reject
                 </div>
             </div>
             <ul v-if="represented.length" class="mt-4 divide-y divide-line">
-                <li v-for="o in represented" :key="o.ulid" class="flex items-center justify-between py-3">
+                <li v-for="o in represented" :key="o.ulid" class="flex items-center justify-between gap-4 py-3">
                     <div><p class="font-semibold">{{ o.name }}</p><p class="text-xs text-ink-subtle">{{ o.type }} · your role: {{ o.role }}</p></div>
-                    <Link :href="`/app/org/${o.ulid}`" class="btn-secondary">Manage<span class="sr-only"> {{ o.name }}</span></Link>
+                    <Link :href="`/app/org/${o.ulid}`" class="btn-secondary shrink-0">Manage<span class="sr-only"> {{ o.name }}</span></Link>
                 </li>
             </ul>
             <p v-else class="mt-4 text-sm text-ink-muted">You don't represent any organization yet.</p>

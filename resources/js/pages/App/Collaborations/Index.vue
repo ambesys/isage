@@ -20,7 +20,7 @@ const remove = (p) => confirm(p.replies ? `Delete "${p.title}" and its replies? 
 
 <template>
     <AppLayout title="My network">
-        <NetworkTabs />
+        <template #tabs><NetworkTabs /></template>
         <section class="card" aria-labelledby="mine">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="mine" class="text-xl font-semibold">Your collaboration requests</h2>

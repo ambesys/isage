@@ -29,7 +29,7 @@ const undo = (i) => { if (confirm(`Undo "${i.label}"? This deletes its leads. Pe
 
                 <div v-if="form.method === 'file'" class="space-y-1">
                     <label for="lead-file" class="block text-sm font-medium">CSV file<span class="text-bad" aria-hidden="true"> *</span></label>
-                    <input id="lead-file" ref="picker" type="file" accept=".csv,.txt" class="block w-full text-sm" @change="form.file = $event.target.files[0] ?? null" />
+                    <input id="lead-file" ref="picker" type="file" accept=".csv,.txt" class="file-field" @change="form.file = $event.target.files[0] ?? null" />
                     <p class="text-xs text-ink-subtle">Up to 8 MB. The first line names the columns. Only "email" is needed.</p>
                     <p v-if="form.errors.file" class="text-sm text-bad">{{ form.errors.file }}</p>
                 </div>

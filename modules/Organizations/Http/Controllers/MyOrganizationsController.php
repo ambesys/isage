@@ -40,7 +40,7 @@ class MyOrganizationsController
                     'organization' => $c->organization->official_name,
                     'status' => $c->status,
                     'reason' => $c->status === 'rejected' ? $c->decision_reason : null,
-                    'submitted_at' => $c->created_at->toDateString(),
+                    'submitted_at' => $c->created_at->toFormattedDateString(),
                 ]),
         ]);
     }

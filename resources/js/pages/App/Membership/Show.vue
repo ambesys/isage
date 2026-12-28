@@ -4,6 +4,7 @@ import { useForm, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
 import CertificateCard from '../../../components/CertificateCard.vue';
 import InfoCard from '../../../components/InfoCard.vue';
+import NavIcon from '../../../components/NavIcon.vue';
 import ReplaceCertificate from '../../../components/ReplaceCertificate.vue';
 import Field from '../../../components/Field.vue';
 
@@ -19,7 +20,7 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
 </script>
 
 <template>
-    <AppLayout title="Membership">
+    <AppLayout title="Membership &amp; certificates">
         <div v-if="!m" class="card text-sm text-ink-muted">
             <p>Your membership is being set up. Confirm your e-mail address to receive your {{ idLabel }}.</p>
         </div>
@@ -50,7 +51,7 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
                 <label v-if="hasPhoto" class="flex items-center gap-2 text-sm"><input v-model="withPhoto" type="checkbox" /> Show my profile photo</label>
                 <p v-else class="text-sm text-ink-muted">Without a photo, the card shows your initials. To add one, upload it to <a href="/app/profile/basics#h-photo" class="text-brand underline">your profile</a> first.</p>
                 <div class="flex flex-wrap gap-2">
-                    <a :href="cardUrl('card')" target="_blank" rel="noopener" class="btn-primary">Open card (PDF)<span class="sr-only">, opens in a new window</span></a>
+                    <a :href="cardUrl('card')" target="_blank" rel="noopener" class="btn-primary"><NavIcon name="id" class="size-4" />Open card (PDF)<span class="sr-only">, opens in a new window</span></a>
                     <a :href="cardUrl('phone')" target="_blank" rel="noopener" class="btn-secondary">Picture for your phone (PNG)<span class="sr-only">, opens in a new window</span></a>
                     <a :href="cardUrl('a4')" target="_blank" rel="noopener" class="btn-secondary">A4 page to print, cut out and fold<span class="sr-only">, opens in a new window</span></a>
                 </div>

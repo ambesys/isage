@@ -31,11 +31,11 @@ const brandName = computed(() => page.props.platform.settings.brand.name);
             </div>
             <slot name="tabs" />
             <FlashMessages />
-            <div v-if="$slots.aside" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div v-if="$slots.aside" class="page-in grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <div class="min-w-0"><slot /></div>
                 <aside class="min-w-0 space-y-5 lg:sticky lg:top-22"><slot name="aside" /></aside>
             </div>
-            <slot v-else />
+            <div v-else class="page-in"><slot /></div>
         </main>
         <!-- Room below for the tab bar on phones. -->
         <SlimFooter class="pb-20 lg:pb-0" />
