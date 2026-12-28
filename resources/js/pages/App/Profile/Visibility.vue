@@ -56,18 +56,32 @@ const save = () => {
                 <template v-else>
                     <h3 class="mt-6 font-semibold">Each section</h3>
                     <p class="mt-1 text-sm text-ink-muted">"Connections" are members you are connected with. "All sections" never opens your contact details to others; choose that yourself.<template v-if="who.visibility === 'members'"> Your profile is for signed-in members, so "Everyone" means every member here.</template></p>
-                    <table class="mt-3 w-full text-sm">
+                    <!-- Phones: the four columns do not fit, so one list box for each section. -->
+                    <div class="mt-3 divide-y divide-line sm:hidden">
+                        <label class="flex items-center justify-between gap-3 bg-paper-alt p-2 text-sm font-semibold">All sections
+                            <select :value="all ?? ''" class="w-36 shrink-0 rounded-md border border-line bg-paper px-2 py-2 font-normal" @change="setAll($event.target.value)">
+                                <option value="" disabled>Mixed</option>
+                                <option v-for="(name, value) in columns" :key="value" :value="value">{{ name }}</option>
+                            </select>
+                        </label>
+                        <label v-for="s in sections" :key="s.key" class="flex items-center justify-between gap-3 p-2 text-sm">{{ s.label }}
+                            <select v-model="who.sections[s.key]" class="w-36 shrink-0 rounded-md border border-line bg-paper px-2 py-2">
+                                <option v-for="(name, value) in columns" :key="value" :value="value">{{ name }}</option>
+                            </select>
+                        </label>
+                    </div>
+                    <table class="mt-3 hidden w-full text-sm sm:table">
                         <thead>
-                            <tr class="text-[10px] tracking-tight text-ink-subtle sm:text-xs sm:tracking-normal"><th class="py-2 text-left font-medium">Section</th><th v-for="(label, value) in columns" :key="value" scope="col" class="px-[3px] py-2 text-center font-medium">{{ label }}</th></tr>
+                            <tr class="text-xs text-ink-subtle"><th class="py-2 text-left font-medium">Section</th><th v-for="(label, value) in columns" :key="value" scope="col" class="px-0.5 py-2 text-center font-medium">{{ label }}</th></tr>
                         </thead>
                         <tbody class="divide-y divide-line">
                             <tr class="bg-paper-alt font-semibold">
-                                <th scope="row" class="py-1 text-left text-xs sm:pl-2 sm:text-sm">All sections</th>
-                                <td v-for="(label, value) in columns" :key="value" class="text-center"><label class="inline-flex h-10 w-9 sm:w-10 cursor-pointer items-center justify-center"><input type="radio" name="all-sections" :checked="all === value" :aria-label="`All sections: ${label}`" @change="setAll(value)" /></label></td>
+                                <th scope="row" class="py-1 pl-2 text-left">All sections</th>
+                                <td v-for="(label, value) in columns" :key="value" class="text-center"><label class="inline-flex h-10 w-10 cursor-pointer items-center justify-center"><input type="radio" name="all-sections" :checked="all === value" :aria-label="`All sections: ${label}`" @change="setAll(value)" /></label></td>
                             </tr>
                             <tr v-for="s in sections" :key="s.key">
-                                <th scope="row" class="py-1 text-left text-xs font-normal sm:pl-2 sm:text-sm"><Link :href="s.edit_url" class="hover:underline">{{ s.label }}</Link></th>
-                                <td v-for="(label, value) in columns" :key="value" class="text-center"><label class="inline-flex h-10 w-9 sm:w-10 cursor-pointer items-center justify-center"><input v-model="who.sections[s.key]" type="radio" :name="`section-${s.key}`" :value="value" :aria-label="`${s.label}: ${label}`" /></label></td>
+                                <th scope="row" class="py-1 pl-2 text-left font-normal"><Link :href="s.edit_url" class="hover:underline">{{ s.label }}</Link></th>
+                                <td v-for="(label, value) in columns" :key="value" class="text-center"><label class="inline-flex h-10 w-10 cursor-pointer items-center justify-center"><input v-model="who.sections[s.key]" type="radio" :name="`section-${s.key}`" :value="value" :aria-label="`${s.label}: ${label}`" /></label></td>
                             </tr>
                         </tbody>
                     </table>
