@@ -44,10 +44,9 @@ it('counts members on general pages like other visitors, after the same question
     $user = issuedMember();
     $this->actingAs($user)->get('/about')->assertSee('May we count visits?')->assertDontSee('googletagmanager', false);
 
-    $page = $this->withCookie(Analytics::COOKIE, 'yes')->get('/about')->assertOk()->assertSee('gtm-container', false);
-    $tag = $page->getContent();
-    expect(preg_match('/<meta name="gtm-container"[^>]*>/', $tag, $m))->toBe(1)->and($m[0])->not->toContain((string) $user->id)
-        ->and(file_get_contents(resource_path('js/analytics.js')))->not->toContain('user_id');
+    // Only the container's number goes into the page for Google, nothing about the member.
+    $this->withCookie(Analytics::COOKIE, 'yes')->get('/about')->assertOk()->assertSee('<meta name="gtm-container" content="GTM-MM2SF994">', false);
+    expect(file_get_contents(resource_path('js/analytics.js')))->not->toContain('user_id');
 });
 
 it('takes a yes back on the cookie page and deletes the cookies of Google', function () {
