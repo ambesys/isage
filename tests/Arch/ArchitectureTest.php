@@ -1,5 +1,7 @@
 <?php
 
+use Symfony\Component\Finder\Finder;
+
 /*
 | Module dependency rules — docs/SYSTEM_ARCHITECTURE.md §3.
 | Each module may only depend on the modules allowed for it; everything else
@@ -60,7 +62,7 @@ arch('controllers never use the DB facade for writes in Admin')
     ->not->toUse(['Illuminate\Support\Facades\Schema']);
 
 test('questions use our own popup, not the browser\'s alert', function () {
-    $files = Symfony\Component\Finder\Finder::create()->files()->in([base_path('resources'), base_path('modules')])->name(['*.vue', '*.js', '*.blade.php']);
+    $files = Finder::create()->files()->in([base_path('resources'), base_path('modules')])->name(['*.vue', '*.js', '*.blade.php']);
     $found = [];
     foreach ($files as $file) {
         if (preg_match('/(?<![\w.$])(window\.)?(confirm|alert|prompt)\(/', $file->getContents()) === 1) {
