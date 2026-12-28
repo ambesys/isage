@@ -1,14 +1,17 @@
 <section aria-labelledby="registry" class="space-y-4">
     <header>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
         <h2 id="registry" class="text-2xl font-semibold">
             @if (! $browse)Not on {{ brand('name') }} yet
             @elseif ($source === 'ROR')Universities and colleges: {{ $browseCountry }}
             @else Journals from A to Z
             @endif
         </h2>
+        @if ($browse)<x-count :number="$browse->total()" :noun="$source === 'ROR' ? 'name' : 'title'" />@endif
+        </div>
         <p class="mt-1 max-w-reading text-sm text-ink-muted">
             @if ($browse)
-                {{ number_format($browse->total()) }} {{ $source === 'ROR' ? Str::plural('name', $browse->total()).'. To see another country, choose it above. Search to find companies, hospitals and other organizations.' : ($browse->total() === 1 ? 'title starts' : 'titles start').' with '.$letter.'.' }}
+                {{ $source === 'ROR' ? 'To see another country, choose it above. Search to find companies, hospitals and other organizations.' : 'Titles that start with '.$letter.'.' }}
             @endif
             From {{ $source }}, a public registry. These entries have no page here yet, and we have not checked them.
             {{ ! $browse && count($listings) >= \Modules\Search\Services\RegistryListings::LIMIT ? 'These are the closest matches. Type more of the name to narrow them down.' : '' }}
@@ -25,15 +28,22 @@
     </header>
     <ul class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         @foreach ($listings as $entry)
-            <li class="card flex min-w-0 gap-4 p-5 text-sm">
-                <span aria-hidden="true" class="flex size-16 shrink-0 items-center justify-center rounded-md border border-line bg-paper-alt font-serif text-2xl font-semibold text-brand">{{ mb_strtoupper(mb_substr(preg_replace('/^[^\p{L}\p{N}]+/u', '', $entry['name']) ?: $entry['name'], 0, 1)) }}</span>
-                <div class="flex min-w-0 flex-1 flex-col gap-1 break-words">
-                    <h3 class="text-lg font-semibold">{{ $entry['name'] }}@if ($entry['short']) <span class="font-normal text-ink-muted">({{ $entry['short'] }})</span>@endif</h3>
-                    @if ($entry['kind'])<p>{{ $entry['kind'] }}</p>@endif
-                    @if ($entry['details'] !== '')<p class="text-ink-subtle">{{ $entry['details'] }}</p>@endif
-                    <p class="text-ink-subtle">@if ($entry['link'])<a href="{{ $entry['link'] }}" rel="nofollow noopener" class="underline">{{ $entry['number'] }}</a>@else{{ $entry['number'] }}@endif</p>
-                    @if ($entry['website'])<p><a href="{{ $entry['website'] }}" rel="nofollow noopener" class="text-brand underline">{{ Str::limit(preg_replace('#^www\.#', '', (string) parse_url($entry['website'], PHP_URL_HOST)), 40) }}</a></p>@endif
-                    <p class="mt-auto pt-3"><a href="{{ $entry['action'] }}" rel="nofollow" class="btn-secondary">{{ $entry['label'] }}<span class="sr-only">: {{ $entry['name'] }}</span></a></p>
+            @php($place = $browse && $browseCountry ? Str::chopEnd($entry['details'], ', '.$browseCountry) : $entry['details'])
+            <li class="card flex min-w-0 flex-col gap-3 p-4 text-sm">
+                <div class="flex min-w-0 items-start gap-3">
+                    <span aria-hidden="true" class="flex size-11 shrink-0 items-center justify-center rounded-md border border-line bg-paper-alt font-serif text-lg font-semibold text-brand">{{ mb_strtoupper(mb_substr(preg_replace('/^[^\p{L}\p{N}]+/u', '', $entry['name']) ?: $entry['name'], 0, 1)) }}</span>
+                    <div class="min-w-0 flex-1 break-words">
+                        <h3 class="text-base font-semibold leading-snug">{{ $entry['name'] }}</h3>
+                        {{-- Every entry of the list by country is in education, so that goes without saying. --}}
+                        <p class="mt-0.5 text-ink-muted">{{ implode(' · ', array_filter([$entry['short'], $browse ? null : $entry['kind'], $place])) }}</p>
+                    </div>
+                </div>
+                <div class="mt-auto flex flex-wrap items-end justify-between gap-x-4 gap-y-2 border-t border-line pt-3">
+                    <div class="min-w-0 break-words">
+                        @if ($entry['website'])<p><a href="{{ $entry['website'] }}" rel="nofollow noopener" class="text-brand underline">{{ Str::limit(preg_replace('#^www\.#', '', (string) parse_url($entry['website'], PHP_URL_HOST)), 40) }}</a></p>@endif
+                        <p class="text-xs text-ink-subtle">@if ($entry['link'])<a href="{{ $entry['link'] }}" rel="nofollow noopener" class="underline">{{ $entry['number'] }}</a>@else{{ $entry['number'] }}@endif</p>
+                    </div>
+                    <a href="{{ $entry['action'] }}" rel="nofollow" class="py-1 font-semibold text-brand hover:underline">{{ $source === 'ROR' ? 'Claim' : 'Add' }}<span class="sr-only"> {{ $entry['name'] }}</span> <span aria-hidden="true">→</span></a>
                 </div>
             </li>
         @endforeach
