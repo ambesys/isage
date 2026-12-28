@@ -20,11 +20,11 @@ class OrganizationDirectoryController
 {
     /** "types" are the only ones listed, "except" are the ones left out. */
     public const DIRECTORIES = [
-        'institutions' => ['title' => 'Institutions', 'except' => ['academic_journal', 'journal_publisher', 'publishing_house'], 'intro' => 'Universities, colleges, research organizations, societies and other organizations in academic life.'],
+        'institutions' => ['title' => 'Institutions', 'noun' => 'institution', 'except' => ['academic_journal', 'journal_publisher', 'publishing_house'], 'intro' => 'Universities, colleges, research organizations, societies and other organizations in academic life.'],
         'universities' => ['title' => 'Universities', 'types' => ['university'], 'intro' => 'Universities that our members work or study at, or that joined themselves.'],
         'colleges' => ['title' => 'Colleges', 'types' => ['college'], 'intro' => 'Colleges that our members work or study at, or that joined themselves.'],
         'research-organizations' => ['title' => 'Research organizations', 'types' => ['research_institute', 'research_center', 'laboratory', 'research_organization', 'think_tank'], 'intro' => 'Research institutes, centers and laboratories.'],
-        'journals' => ['title' => 'Journals', 'types' => ['academic_journal'], 'intro' => 'Academic journals, listed by name. We do not rank or rate journals.'],
+        'journals' => ['title' => 'Journals', 'noun' => 'journal', 'types' => ['academic_journal'], 'intro' => 'Academic journals, listed by name. We do not rank or rate journals.'],
         'publishers' => ['title' => 'Publishers', 'types' => ['journal_publisher', 'publishing_house'], 'intro' => 'Journal publishers and academic publishing houses. We do not rank or rate publishers.'],
     ];
 
@@ -63,6 +63,17 @@ class OrganizationDirectoryController
         $registrySize = $registry->size($directory);
         $listings = $organizations->currentPage() === 1 && $registrySize > 0 ? $registry->find($directory, $chosen) : [];
 
+        // While few organizations have a page here, the directory starts with the registry's own list, or it would look empty.
+        $browse = null;
+        $letter = $request->query('letter');
+        $letter = is_string($letter) && preg_match('/^[A-Za-z]$/', $letter) ? strtoupper($letter) : 'A';
+        if (array_diff(array_keys($chosen), ['country']) === [] && $organizations->currentPage() === 1 && ($chosen !== [] || $organizations->total() < self::PER_PAGE)) {
+            $visitor = strtoupper((string) $request->header('CF-IPCountry'));
+            $country = $chosen['country'] ?? (Countries::exists($visitor) ? $visitor : null);
+            $browse = $directory === 'journals' && $chosen !== [] ? null : $registry->browse($directory, $country, $letter, max(1, min(1000, $request->integer('list', 1))));
+            $browse?->withPath(route('directory.'.$directory))->appends($directory === 'journals' ? ['letter' => $letter] : ['country' => $country]);
+        }
+
         $base = new SearchQuery(EntityType::ORGANIZATION, kinds: $codes);
         $options = [
             'type' => ['label' => 'Type', 'any' => 'All types', 'values' => count($types) > 1 ? $filters->types($directory, $base, $audience, $types) : []],
@@ -81,12 +92,16 @@ class OrganizationDirectoryController
             'results' => $organizations,
             'cards' => $cards->for($organizations->getCollection()),
             'chosen' => $chosen,
-            'listings' => $listings,
+            'listings' => $browse ? $browse->items() : $listings,
+            'browse' => $browse,
+            'letter' => $letter,
+            'browseCountry' => isset($country) && Countries::exists($country) ? Countries::getName($country) : null,
+            'noun' => $about['noun'] ?? 'organization',
             'registrySize' => $registrySize,
             'source' => $directory === 'journals' ? 'Crossref' : 'ROR',
             'options' => array_filter($options, fn (array $o) => $o['values'] !== []),
             // Only the plain first page, and only when it shows something (docs/SEO_IMPLEMENTATION_PLAN.md).
-            'robots' => $chosen === [] && $organizations->currentPage() === 1 && $organizations->isNotEmpty() ? null : 'noindex,follow',
+            'robots' => $chosen === [] && $browse === null && $organizations->currentPage() === 1 && $organizations->isNotEmpty() ? null : 'noindex,follow',
         ]);
     }
 

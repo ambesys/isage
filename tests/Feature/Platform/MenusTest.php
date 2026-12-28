@@ -44,7 +44,7 @@ it('offers the staff area to staff only', function () {
 it('gives visitors no Me menu and no members-only list', function () {
     $html = $this->get('/about')->assertOk()->assertDontSee('id="me-menu"', false)->getContent();
 
-    expect(menuLinks($html, 'directory-menu'))->toHaveKeys(['Researchers', 'Organizations', 'Membership', 'About', 'Sign in'])
+    expect(menuLinks($html, 'directory-menu'))->toHaveKeys(['Researchers', 'Institutions', 'Membership', 'About', 'Sign in'])
         ->not->toHaveKey('Reviewers and experts');
 });
 
@@ -53,7 +53,7 @@ it('leaves closed lists out, and opens the next kind of organization', function 
     $html = $this->actingAs(member())->get('/universities')->assertOk()->getContent();
 
     expect(menuLinks($html, 'directory-menu'))->not->toHaveKey('Researchers')->toHaveKey('Educators')
-        ->and(tabBar($html)['Organizations'])->toBe('/universities')
+        ->and(tabBar($html)['Universities'])->toBe('/universities')
         ->and($html)->toContain('href="'.url('/journals').'"')->not->toContain('href="'.url('/institutions').'"');
 });
 

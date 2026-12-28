@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
  */
 class Navigation
 {
-    /** The first open one is where "Organizations" goes. */
+    /** The menu goes to the first open one and has its name, so that the menu and the page always match. */
     public const ORGANIZATIONS = [
         '/institutions' => 'All institutions', '/universities' => 'Universities', '/colleges' => 'Colleges',
         '/research-organizations' => 'Research organizations', '/journals' => 'Journals', '/publishers' => 'Publishers',
@@ -64,7 +64,7 @@ class Navigation
             'home' => $item('Home', $user ? '/app' : '/'),
             'directory' => $directory,
             'directoryActive' => collect($directory)->flatten(1)->contains('active', true),
-            'organizations' => $organizations ? ['active' => collect($organizations)->contains(fn (string $href) => $this->isAt($request, $href)) || $request->is('organization/*')] + $item('Organizations', $organizations[0]) : null,
+            'organizations' => $organizations ? ['active' => collect($organizations)->contains(fn (string $href) => $this->isAt($request, $href)) || $request->is('organization/*')] + $item($organizations[0] === '/institutions' ? 'Institutions' : self::ORGANIZATIONS[$organizations[0]], $organizations[0]) : null,
             'alertsActive' => $request->is('app/notifications'),
             'me' => $me,
             // Every member page belongs to "Me", except Home and the notifications.

@@ -17,7 +17,7 @@
             @endif
         </header>
 
-        @include('partials.directory-filters', ['noun' => 'organization', 'nobody' => 'Nothing matches this search', 'elsewhere' => $listings !== [],
+        @include('partials.directory-filters', ['noun' => $noun, 'nobody' => 'Nothing matches this search', 'elsewhere' => $listings !== [],
             'where' => $registrySize > 0 ? ' on '.brand('name') : '',
             'empty' => 'Organizations appear here when they join, or when a member names them on a profile.'.($registrySize > 0 ? ' You can also search '.number_format($registrySize).' entries from '.$source.' above, by name or number.' : '')])
 

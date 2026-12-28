@@ -2,6 +2,8 @@
 
 namespace Modules\Search\Services;
 
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Integrations\Journals\JournalList;
@@ -14,7 +16,8 @@ use Symfony\Component\Intl\Countries;
 
 /**
  * What the public registries know and this site does not have yet: institutions
- * from ROR, journals from Crossref. Only shown as the answer to a search. No
+ * from ROR, journals from Crossref. Shown as the answer to a search, or as a list from
+ * A to Z while a directory here is still short. No
  * page exists for them until a member picks or claims one.
  */
 class RegistryListings
@@ -55,6 +58,38 @@ class RegistryListings
         };
     }
 
+    /**
+     * One page of the list from A to Z: educational institutions of a country, or journals by first letter.
+     *
+     * @return LengthAwarePaginator<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string}>|null
+     */
+    public function browse(string $directory, ?string $country, string $letter, int $page): ?LengthAwarePaginator
+    {
+        $source = self::SOURCES[$directory] ?? null;
+        if ($source === null || $this->size($directory) === 0 || ($source === 'ror' && $country === null)) {
+            return null;
+        }
+
+        // The lists change once a month, and counting a large country takes a while.
+        $key = $source === 'ror' ? "ror.{$country}" : "crossref.{$letter}";
+        [$items, $total] = Cache::remember("registry.browse.{$key}.{$page}", now()->addHours(6), function () use ($source, $country, $letter, $page): array {
+            if ($source === 'ror') {
+                $found = $this->ror->educational((string) $country, $page, self::LIMIT);
+
+                return [$found['records']->map(fn (RorRecord $r) => $r->only(['ror_id', 'name', 'city', 'country_code']))->all(), $found['total']];
+            }
+            $found = $this->journals->startingWith($letter, $page, self::LIMIT);
+
+            return [$found['journals'], $found['total']];
+        });
+        if ($total === 0) {
+            return null;
+        }
+        $entries = $source === 'ror' ? $this->institutionEntries(collect($items)) : $this->journalEntries(collect($items));
+
+        return new LengthAwarePaginator($entries, $total, self::LIMIT, $page, ['pageName' => 'list']);
+    }
+
     /** @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string}> */
     private function institutions(string $text, ?string $country): array
     {
@@ -62,17 +97,27 @@ class RegistryListings
         $records = $id !== null
             ? collect([$this->ror->find($id)])->filter(fn (?RorRecord $r) => $r !== null && $r->status === 'active' && ($country === null || $r->country_code === $country))
             : $this->ror->search($text, self::LIMIT, $country);
-        // Without a country no page can be made, so there is nothing to claim.
-        $records = $records->filter(fn (RorRecord $r) => $r->country_code !== null);
-        $here = $this->held($records->map(fn (RorRecord $r) => LinkedIdentifier::exclusiveKey('ror', $r->ror_id))->all());
 
-        return $records->reject(fn (RorRecord $r) => isset($here[LinkedIdentifier::exclusiveKey('ror', $r->ror_id)]))
-            ->map(fn (RorRecord $r) => [
-                'name' => $r->name,
-                'details' => implode(', ', array_filter([$r->city, Countries::exists((string) $r->country_code) ? Countries::getName((string) $r->country_code) : $r->country_code])),
-                'number' => $r->ror_id,
-                'link' => $r->ror_id,
-                'action' => route('app.organizations.claim', ['ror' => basename($r->ror_id)]),
+        return $this->institutionEntries($records->map(fn (RorRecord $r) => $r->only(['ror_id', 'name', 'city', 'country_code'])));
+    }
+
+    /**
+     * @param  Collection<int, covariant array<string, mixed>>  $records
+     * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string}>
+     */
+    private function institutionEntries(Collection $records): array
+    {
+        // Without a country no page can be made, so there is nothing to claim.
+        $records = $records->filter(fn (array $r) => $r['country_code'] !== null);
+        $here = $this->held($records->map(fn (array $r) => LinkedIdentifier::exclusiveKey('ror', $r['ror_id']))->all());
+
+        return $records->reject(fn (array $r) => isset($here[LinkedIdentifier::exclusiveKey('ror', $r['ror_id'])]))
+            ->map(fn (array $r) => [
+                'name' => $r['name'],
+                'details' => implode(', ', array_filter([$r['city'], Countries::exists($r['country_code']) ? Countries::getName($r['country_code']) : $r['country_code']])),
+                'number' => $r['ror_id'],
+                'link' => $r['ror_id'],
+                'action' => route('app.organizations.claim', ['ror' => basename($r['ror_id'])]),
                 'label' => 'Claim this institution',
             ])->values()->all();
     }
@@ -82,7 +127,17 @@ class RegistryListings
     {
         $types = IdentifierTypes::organization();
         $issn = $types->normalise('issn_print', $text);
-        $found = collect($issn !== null ? array_filter([$this->journals->find($issn)]) : $this->journals->search($text, self::LIMIT));
+
+        return $this->journalEntries(collect($issn !== null ? array_filter([$this->journals->find($issn)]) : $this->journals->search($text, self::LIMIT)));
+    }
+
+    /**
+     * @param  Collection<int, covariant array<string, mixed>>  $found
+     * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string}>
+     */
+    private function journalEntries(Collection $found): array
+    {
+        $types = IdentifierTypes::organization();
         $issns = fn (array $j): array => array_values(array_filter([$j['issn_print'], $j['issn_online']]));
         $keys = fn (array $j): array => array_filter(array_map(fn (string $n) => $types->exclusiveKey('issn_print', $n), $issns($j)));
         $here = $this->held($found->flatMap($keys)->all());

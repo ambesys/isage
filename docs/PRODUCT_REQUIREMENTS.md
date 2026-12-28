@@ -2257,7 +2257,7 @@ Added 2026-12-25. See also 11.5.
 ## Journal list (approved 2026-12-26)
 
 - A local copy of journal names and ISSNs from Crossref, like the ROR copy. It is used only for suggestions while typing and for ISSN checks.
-- The journal directory also searches this copy, and the institution directory the ROR copy (owner, 2026-12-28). Results that have no page here are shown apart, as "Not on … yet", with name, place or publisher, ROR ID or ISSN, and a button to claim or add. They appear only as answers to a search, are never indexed, and are ordered by how well they match.
+- The journal directory also searches this copy, and the institution directory the ROR copy (owner, 2026-12-28). Results that have no page here are shown apart, as "Not on … yet", with name, place or publisher, ROR ID or ISSN, and a button to claim or add. They appear as answers to a search, ordered by how well they match, and from A to Z while a directory is still short. They are never indexed.
 - Metadata only. No public journal page exists until a member links or claims the journal, and unclaimed pages are never indexed.
 - Every publisher is treated the same.
 - **Not decided:** importing the articles of a journal. If it is ever built, a journal's representative opts in, on equal terms for any publisher.
