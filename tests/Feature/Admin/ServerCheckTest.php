@@ -23,7 +23,7 @@ function fakeDisk(int $usedPercent): void
 beforeEach(function () {
     $this->status = sys_get_temp_dir().'/backup-status-'.bin2hex(random_bytes(6));
     File::ensureDirectoryExists($this->status);
-    config(['platform.server.disks' => ['Site disk' => '/x'], 'platform.server.backup_status_path' => $this->status, 'platform.server.backups_expected' => false]);
+    config(['platform.server.disks' => ['Site disk' => '/x'], 'platform.server.volume_from_percent' => [], 'platform.server.backup_status_path' => $this->status, 'platform.server.backups_expected' => false]);
     fakeDisk(50);
 });
 afterEach(fn () => File::deleteDirectory($this->status));
@@ -105,3 +105,23 @@ test('the real disk of this computer can be read', function () {
     $checks = collect(app(ServerHealth::class)->checks())->keyBy('key');
     expect($checks['disk:Site disk']['value'])->toMatch('/^\d+% used, [\d,.]+ GB free$/')->and($checks['disk:Missing']['ok'])->toBeFalse();
 });
+
+test('it says when the planned extra disk is needed', function (int $site, int $server, bool $ok, string $value) {
+    config(['platform.server.disks' => ['Site disk' => '/site', 'Server disk' => '/'], 'platform.server.volume_from_percent' => ['Site disk' => 70, 'Server disk' => 85]]);
+    app()->bind(ServerHealth::class, fn () => new class($site, $server) extends ServerHealth
+    {
+        public function __construct(private int $site, private int $server) {}
+
+        protected function space(string $path): array
+        {
+            return [100e9, (100 - ($path === '/' ? $this->server : $this->site)) * 1e9];
+        }
+    });
+    $check = collect(app(ServerHealth::class)->checks())->firstWhere('key', 'disk:volume');
+    expect($check['ok'])->toBe($ok)->and($check['value'])->toBe($value);
+})->with([
+    'enough room' => [69, 84, true, 'Not needed yet'],
+    'site full' => [70, 50, false, 'Needed: Site disk 70%'],
+    'server full' => [20, 85, false, 'Needed: Server disk 85%'],
+    'both' => [75, 90, false, 'Needed: Site disk 75%, Server disk 90%'],
+]);

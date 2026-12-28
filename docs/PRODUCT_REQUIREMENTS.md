@@ -2251,7 +2251,7 @@ Added 2026-12-25. See also 11.5.
 - Images, video and animation (Part 19), with media credits.
 - Cloudflare Access on staging.isage.org. Then set the GitHub variable `STAGING_ACCESS_EXPECTED` to `true`.
 
-- Off-server backups and a tested restore, SPF, DKIM and DMARC passing, an alert when a disk is 80% full, and the move to the 50 GB volume. Added 2026-12-26.
+- Off-server backups and a tested restore, SPF, DKIM and DMARC passing, and an alert when a disk is 80% full. Added 2026-12-26. **The 50 GB volume is postponed (owner, 2026-12-28).** The public site starts in the existing 15 GB. The volume is added when that space reaches 70% or the server's own disk 85%; the server check reports it.
 - Leadership names on the trust pages come from the owner. Until then the pages have placeholders, and the launch blocker below stays open.
 
 ## Journal list (approved 2026-12-26)
