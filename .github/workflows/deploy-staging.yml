@@ -1,7 +1,8 @@
 name: Deploy staging
 
 # Runs only after CI has passed on main. Off until the repository variable
-# STAGING_DEPLOY_ENABLED is "true".
+# STAGING_DEPLOY_ENABLED is "true", and never again once LAUNCHED is "true":
+# from then on the same server is the public site (deploy-production.yml).
 on:
   workflow_run:
     workflows: [CI]
@@ -19,6 +20,7 @@ jobs:
   deploy:
     if: >-
       vars.STAGING_DEPLOY_ENABLED == 'true' &&
+      vars.LAUNCHED != 'true' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'main'

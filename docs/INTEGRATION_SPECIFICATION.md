@@ -151,7 +151,7 @@ A match proves that the ISSN exists. It says nothing about who owns the journal 
 
 ### Google sign-in
 - **OpenID Connect**, scopes `openid email profile` only, with state, nonce, PKCE and `prompt=select_account`. No access token is kept.
-- **Address to register at Google:** `{APP_URL}/login/google/callback`, one for each site. Use separate keys for staging and the public site.
+- **Address to register at Google:** `{APP_URL}/login/google/callback`, one for each address. For the public site: `https://isage.org/login/google/callback`, with a new secret.
 - **Keys:** `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env`, then the switch in Admin → Settings.
 - **Before launch:** at Google, set the app name, logo, home page, privacy page and terms page, and publish the app. Until then only listed test users can sign in.
 
