@@ -25,7 +25,7 @@
 ## 1. Before the server (owner)
 
 1. In the Oracle console, create a **50 GB** block volume and attach it to the VM. Do not format it. Check first that boot and block volumes together stay within the free 200 GB.
-2. Create the backup bucket, its access key and the `age` key: `DEPLOYMENT_SHARED_VM.md` section 5.1.
+2. Create the public site's own two backup buckets, their access keys and an `age` key: `DEPLOYMENT_SHARED_VM.md` section 5.1. Nothing is shared with staging.
 3. In Cloudflare, create a second **Origin Certificate** for `isage.org` and `*.isage.org`, a real **Turnstile** widget for `isage.org`, and switch off Web Analytics.
 4. In ZeptoMail, create a second Mail Agent for the public site.
 
@@ -103,8 +103,8 @@ sudo install -d -o root -g root -m 700 /srv/isage-live/backups
 sudo install -d -o isage-live -g isage-live -m 700 /srv/isage-live/backups/outgoing
 sudo install -o root -g root -m 600 /dev/null $D/secrets/backup.conf
 sudo install -o isage-live -g isage-live -m 400 /dev/null $D/secrets/rclone.conf
-sudo nano $D/secrets/backup.conf                          # DEST=offsite:bucket-name and RECIPIENT=age1...
-sudo nano $D/secrets/rclone.conf                          # the [offsite] section
+sudo nano $D/secrets/backup.conf                          # DEST=offsite:nightly-bucket, DEST_HOURLY=hourly:hourly-bucket and RECIPIENT=age1...
+sudo nano $D/secrets/rclone.conf                          # the [offsite] and [hourly] sections
 sudo install -o root -g root -m 644 host/cron-isage-live-backup /etc/cron.d/isage-live-backup
 ```
 
