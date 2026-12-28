@@ -10,7 +10,8 @@ use Symfony\Component\HttpFoundation\Cookie;
  *
  * Pages with personal data or codes in them or in their address never load it:
  * profiles, verification, search, forms for accounts and messages, and everything
- * behind the sign-in. Signed-in members are never measured.
+ * behind the sign-in (/app and /admin). Members are counted on general pages like any
+ * other visitor who said yes, and nothing tells Google who they are.
  */
 class Analytics
 {
@@ -52,10 +53,11 @@ class Analytics
 
     private function concerns(Request $request): bool
     {
-        // Anything after "?" could be a code or a search text. Only campaign names are harmless.
-        $unknown = array_filter(array_keys($request->query()), fn ($key) => ! str_starts_with((string) $key, 'utm_'));
+        // Anything after "?" could be a code or a search text. Only campaign names
+        // and the switch of Google's own test tool (Tag Assistant) are harmless.
+        $unknown = array_filter(array_keys($request->query()), fn ($key) => ! str_starts_with((string) $key, 'utm_') && $key !== 'gtm_debug');
 
-        return $this->container() !== '' && $request->routeIs(...self::ROUTES) && $unknown === [] && $request->user() === null;
+        return $this->container() !== '' && $request->routeIs(...self::ROUTES) && $unknown === [];
     }
 
     /** @return array<int, Cookie> what removes Google's cookies, which can belong to this host or a parent domain */

@@ -8,7 +8,7 @@ import OrgPicker from '../../../components/OrgPicker.vue';
 
 const props = defineProps({ organization: Object });
 const form = useForm({
-    organization: { ulid: props.organization?.ulid ?? null, ror_id: null, name: props.organization?.name ?? '' },
+    organization: { ulid: props.organization?.ulid ?? null, ror_id: props.organization?.ror_id ?? null, name: props.organization?.name ?? '' },
     claimant_position: '', claimant_work_email: '', statement: '', authority_confirmed: false,
 });
 const orgError = computed(() => form.errors.organization ?? form.errors['organization.ulid'] ?? form.errors['organization.ror_id']);

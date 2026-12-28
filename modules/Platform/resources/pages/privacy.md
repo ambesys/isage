@@ -86,7 +86,7 @@ If you accept, Google Tag Manager loads Google Analytics, and Google receives:
 - your browser, device type, screen size and language, and a rough location that Google derives from your IP address. Google says that Analytics does not store IP addresses;
 - a random number from a cookie, which recognises your browser on your next visit.
 
-We load it only on general pages, such as the home page, this policy, topics and lists of organizations. We never load it on profiles, search, verification or contact pages, on pages to sign in or join with a form, or while you are signed in. Advertising uses are switched off: we do not allow Google to use this data for advertising or to build advertising profiles.
+We load it only on general pages, such as the home page, this policy, topics and lists of organizations. We never load it on profiles, search, verification or contact pages, on pages to sign in or join with a form, or in your member area. If you are signed in and have accepted, your visits to general pages are counted too. We do not tell Google who you are. Advertising uses are switched off: we do not allow Google to use this data for advertising or to build advertising profiles.
 
 Google Ireland Limited (in Europe) or Google LLC (elsewhere) handles this data for us. It can be processed in the United States and other countries. We keep the data about single visits for 2 months. Totals that identify nobody have no end date.
 

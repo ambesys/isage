@@ -8,6 +8,7 @@ use Modules\Organizations\Models\OrganizationType;
 use Modules\Platform\Http\Support\DirectoryInput;
 use Modules\Search\Services\DirectoryFilters;
 use Modules\Search\Services\OrganizationCards;
+use Modules\Search\Services\RegistryListings;
 use Modules\Search\Services\Search;
 use Modules\Search\Support\Audience;
 use Modules\Search\Support\EntityType;
@@ -39,7 +40,7 @@ class OrganizationDirectoryController
             ->pluck('name', 'code')->all();
     }
 
-    public function __invoke(Request $request, string $directory, Search $search, OrganizationCards $cards, DirectoryFilters $filters): View
+    public function __invoke(Request $request, string $directory, Search $search, OrganizationCards $cards, DirectoryFilters $filters, RegistryListings $registry): View
     {
         $about = self::DIRECTORIES[$directory];
         $audience = Audience::of($request->user());
@@ -59,10 +60,13 @@ class OrganizationDirectoryController
         ), $request->user());
         $organizations->withPath(route('directory.'.$directory))->appends($chosen);
 
+        $registrySize = $registry->size($directory);
+        $listings = $organizations->currentPage() === 1 && $registrySize > 0 ? $registry->find($directory, $chosen) : [];
+
         $base = new SearchQuery(EntityType::ORGANIZATION, kinds: $codes);
         $options = [
             'type' => ['label' => 'Type', 'any' => 'All types', 'values' => count($types) > 1 ? $filters->types($directory, $base, $audience, $types) : []],
-            'country' => ['label' => 'Country', 'any' => 'All countries', 'values' => $filters->countries($directory, $base, $audience)],
+            'country' => ['label' => 'Country', 'any' => 'All countries', 'values' => $this->countries($filters->countries($directory, $base, $audience), $directory === 'institutions' && $registrySize > 0)],
             'status' => ['label' => 'Status', 'any' => 'All pages', 'values' => ['verified' => 'Verified organizations']],
         ];
 
@@ -77,9 +81,29 @@ class OrganizationDirectoryController
             'results' => $organizations,
             'cards' => $cards->for($organizations->getCollection()),
             'chosen' => $chosen,
+            'listings' => $listings,
+            'registrySize' => $registrySize,
+            'source' => $directory === 'journals' ? 'Crossref' : 'ROR',
             'options' => array_filter($options, fn (array $o) => $o['values'] !== []),
             // Only the plain first page, and only when it shows something (docs/SEO_IMPLEMENTATION_PLAN.md).
             'robots' => $chosen === [] && $organizations->currentPage() === 1 && $organizations->isNotEmpty() ? null : 'noindex,follow',
         ]);
+    }
+
+    /**
+     * The registry has institutions in every country, not only in those that have a page here.
+     *
+     * @param  array<string, string>  $here
+     * @return array<string, string>
+     */
+    private function countries(array $here, bool $all): array
+    {
+        if (! $all) {
+            return $here;
+        }
+        $names = $here + Countries::getNames();
+        uasort($names, fn (string $a, string $b) => strcoll(mb_strtolower($a), mb_strtolower($b)));
+
+        return $names;
     }
 }
