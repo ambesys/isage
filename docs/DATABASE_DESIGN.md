@@ -81,6 +81,8 @@ linked_identifiers                 -- Phase 3 (PRD 6.5). Replaces profile_links;
   -- ROR values are stored as full URLs (https://ror.org/…).
 
 sign_in_accounts                   -- user_id FK, provider (google), subject; UQ(provider, subject), UQ(provider, user_id). Only the account number is kept
+email_changes                      -- ulid, user_id FK, old_email, new_email, status (pending|confirmed|cancelled|undone), expires_at (24 h), undo_until (7 days),
+                                   -- confirmed_at?, undone_at?. Deleted 30 days after undo_until. The old address stays reserved until undo_until
 user_consents                      -- append-only
   id PK · user_id FK→users · consent_type varchar(48)   -- terms, privacy, marketing_email, orcid_import, indexing
   document_version varchar(32) · granted tinyint · ip_hash ? · user_agent_hash · created_at

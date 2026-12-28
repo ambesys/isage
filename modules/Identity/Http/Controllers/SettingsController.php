@@ -11,6 +11,7 @@ use Modules\Identity\Actions\GoogleSignIn;
 use Modules\Identity\Contracts\SignInMethod;
 use Modules\Identity\Events\PasswordChanged;
 use Modules\Identity\Google\GoogleClient;
+use Modules\Identity\Models\EmailChange;
 use Modules\Identity\Models\UserConsent;
 use Modules\Platform\Services\Audit;
 
@@ -22,6 +23,7 @@ class SettingsController
 
         return Inertia::render('App/Settings/Account', [
             'email' => $user->email,
+            'emailChange' => EmailChange::query()->where('user_id', $user->id)->waiting()->latest('id')->first()?->only(['new_email']),
             'twoFactor' => [
                 'enabled' => $user->two_factor_secret !== null,
                 'confirmed' => $user->hasConfirmedTwoFactor(),

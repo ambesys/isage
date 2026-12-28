@@ -79,6 +79,8 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /app/groups  /app/questions  /app/events  /app/opportunities  /app/mentorship                       (later phases)
 /app/notifications
 /app/settings/account        E-mail address, two-factor, Google and ORCID sign-in, password. Asks for the password first
+/app/settings/account/email/{ulid}  Confirm a new e-mail address (signed link, sign-in needed, 24 hours)
+/account/email-change/{ulid}  "This wasn't me": undo the change and secure the account (signed link, no sign-in, 7 days)
 /app/settings/account/decisions  Staff decisions about the account, and appeals. Also open to suspended members
 /app/settings/privacy        Who may ask to connect, blocked members (the Me menu opens this tab)
 /app/settings/notifications  Every notification, including Network

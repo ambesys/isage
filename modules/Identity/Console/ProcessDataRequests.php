@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use Modules\Identity\Actions\AccountDeletion;
 use Modules\Identity\Models\AccountDeletionRequest;
 use Modules\Identity\Models\DataExportRequest;
+use Modules\Identity\Models\EmailChange;
 use Throwable;
 
 /**
@@ -16,7 +17,7 @@ class ProcessDataRequests extends Command
 {
     protected $signature = 'accounts:process-data-requests';
 
-    protected $description = 'Anonymise accounts after the deletion cooling-off period and delete expired data exports';
+    protected $description = 'Anonymise accounts after the deletion cooling-off period delete expired data exports and old e-mail changes';
 
     public function handle(AccountDeletion $deletion): int
     {
@@ -41,6 +42,9 @@ class ProcessDataRequests extends Command
                 $export->forceFill(['status' => 'expired', 'file_path' => null])->save();
                 $expired++;
             });
+
+        // The old and the new address are kept only as long as the change can be undone, and a little for questions.
+        EmailChange::query()->where('undo_until', '<=', now()->subDays(30))->delete();
 
         $this->info("Anonymised {$done} account(s); removed {$expired} expired export(s).");
 

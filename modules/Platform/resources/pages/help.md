@@ -2,6 +2,8 @@
 
 - **You cannot sign in:** [set a new password](/forgot-password). If you signed up with Google or ORCID, use the same button on the [sign-in page](/login).
 - **Password, two-step sign-in and connected accounts:** [Settings → Account](/app/settings/account).
+- **Change your e-mail address:** [Settings → Account](/app/settings/account). It changes after you open the link we send to the new address.
+- **An e-mail says your address is changing, and it was not you:** use the link in that e-mail within 7 days. We give the account back to you.
 - **Your account is restricted:** [Decisions about your account](/app/settings/account/decisions) shows the reason and how to appeal.
 - **Download your data or delete your account:** [Settings → Your data](/app/settings/data).
 

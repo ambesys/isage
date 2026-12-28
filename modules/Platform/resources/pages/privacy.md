@@ -21,7 +21,7 @@ This policy explains what personal data {brand} processes and the choices you ha
 
 You choose, for each profile section, whether it is public, visible to members, visible to connections, or private. Your account e-mail address, messages and verification documents are never public. Contact details are private by default.
 
-Active members can be found in the [researchers](/researchers) and [educators](/educators) directories, unless their profile is private. Members-only profiles and sections can be found only by signed-in members. You can leave the directories under Settings → Privacy. Signed-in members can find you as a reviewer or expert only if you choose that there. Other profiles can show yours as related, for example because you share a subject. Visitors see it there only if you allow search engines. Publications you list can be found in the [publications](/publications) directory by anyone who may see them on your profile. Search engines are told not to list the member and publication directories.
+Active members can be found in the [researchers](/researchers) and [educators](/educators) directories, unless their profile is private. Members-only profiles and sections can be found only by signed-in members. You can leave the directories under Edit profile → Visibility. Signed-in members can find you as a reviewer or expert only if you choose that there. Other profiles can show yours as related, for example because you share a subject. Visitors see it there only if you allow search engines. Publications you list can be found in the [publications](/publications) directory by anyone who may see them on your profile. Search engines are told not to list the member and publication directories.
 
 You can block another member. While signed in, neither of you then sees the other. We store who you blocked and when, show this list only to you, and do not tell the other member. Your public profile stays visible to anyone who is not signed in.
 
@@ -61,7 +61,7 @@ If you connect your ORCID iD or sign in with it, you sign in at ORCID, not here.
 
 ## Search engines
 
-Your profile is excluded from search engines unless you opt in under Settings → Privacy. If you do, they see only what visitors see. A page about a publication may be listed only if one of its authors is confirmed and every member shown on it opted in.
+Your profile is excluded from search engines unless you opt in under Edit profile → Visibility. If you do, they see only what visitors see. A page about a publication may be listed only if one of its authors is confirmed and every member shown on it opted in.
 
 {ai_training}
 
@@ -74,6 +74,8 @@ You can view and correct your data at any time. You can download your data and d
 Verification documents are deleted after review. Audit records keep only identifiers, never your name or e-mail, so they remain meaningful after an account is deleted.
 
 If you use the contact form, authorised staff read your message, your name and your e-mail address to answer you. We delete a message one year after it was closed, or when you delete the account you sent it from.
+
+If you change your e-mail address, we keep the old and the new one for up to 37 days, so that you can undo a change you did not make.
 
 Web server logs are deleted after 30 days. The one-way codes made from IP addresses are deleted after 90 days, including those in audit and consent records. When someone checks an ID on the verification page, we keep a record of that check for 90 days: the membership or certificate it matched, the result, and a one-way code made from the visitor's IP address. Backups can hold them for up to 37 days longer. The date and policy version of your consent are kept.
 

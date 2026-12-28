@@ -8,7 +8,7 @@ import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 import { csrfToken } from '../../../csrf';
 
-const props = defineProps({ email: String, twoFactor: Object, methods: Object, status: String });
+const props = defineProps({ email: String, emailChange: Object, twoFactor: Object, methods: Object, status: String });
 const qr = ref(null);
 const recovery = ref([]);
 const password = useForm({ current_password: '', password: '', password_confirmation: '' });
@@ -27,6 +27,10 @@ const shown = computed(() => Object.fromEntries(Object.entries(props.methods).ma
 const connect = (url) => router.post(url, {}, { onStart: () => { busy.value = true; }, onFinish: () => { busy.value = false; } });
 const disconnectGoogle = () => { if (confirm('Disconnect Google? You then sign in with your e-mail address and password only.')) router.delete('/app/settings/google', { preserveScroll: true }); };
 const disconnectOrcid = (keep) => { if (confirm('Disconnect ORCID? You can then no longer sign in with it, and your profile no longer shows the iD as proven.')) router.delete('/app/orcid', { data: { keep }, preserveScroll: true }); };
+const changing = ref(false);
+const address = useForm({ email: '', password: '', code: '' });
+const saveAddress = () => address.post('/app/settings/account/email', { preserveScroll: true, onSuccess: () => { address.reset(); changing.value = false; }, onError: () => address.reset('password', 'code') });
+const keepAddress = () => router.delete('/app/settings/account/email', { preserveScroll: true });
 const savePassword = () => password.put('/app/settings/password', { preserveScroll: true, onSuccess: () => password.reset() });
 </script>
 
@@ -35,7 +39,19 @@ const savePassword = () => password.put('/app/settings/password', { preserveScro
         <section class="form-card">
             <h2 class="text-xl font-semibold">E-mail address</h2>
             <p class="mt-1 break-words">{{ email }} <span class="text-sm text-ok">Confirmed</span></p>
-            <p class="mt-1 text-sm text-ink-muted">You sign in with this address and we write to you here. Only you and our staff see it. To change it, <a href="/contact" class="text-brand underline">contact us</a>.</p>
+            <p class="mt-1 text-sm text-ink-muted">You sign in with this address and we write to you here. Only you and our staff see it.</p>
+            <div v-if="emailChange" class="mt-4 rounded-md border border-line bg-paper-alt p-4 text-sm">
+                <p>Waiting for you to open the link we sent to <strong class="break-words">{{ emailChange.new_email }}</strong>. It works for 24 hours. Until then, nothing changes.</p>
+                <button type="button" class="mt-2 text-brand underline" @click="keepAddress">Keep my current address</button>
+            </div>
+            <button v-if="!changing" type="button" class="btn-secondary mt-4" @click="changing = true">{{ emailChange ? 'Use another address or send again' : 'Change address' }}</button>
+            <form v-else class="mt-5 space-y-4 border-t border-line pt-5" @submit.prevent="saveAddress">
+                <Field v-model="address.email" type="email" label="New e-mail address" required :error="address.errors.email" help="We send a link there. Your address changes only after you open it." />
+                <Field v-model="address.password" type="password" label="Your password" required :error="address.errors.password" />
+                <Field v-if="twoFactor.confirmed" v-model="address.code" label="Two-factor code" required :error="address.errors.code" help="From your authenticator app, or a recovery code." />
+                <p class="text-sm text-ink-muted">We also tell your current address. Badges for an e-mail address at your old domain end if the domain changes.</p>
+                <div class="flex flex-wrap gap-2"><button class="btn-primary" :disabled="address.processing">Send the link</button><button type="button" class="btn-secondary" @click="changing = false">Cancel</button></div>
+            </form>
         </section>
 
         <section class="form-card mt-6">

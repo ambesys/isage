@@ -120,6 +120,8 @@ describe('account deletion', function () {
             ->and(Storage::disk('private_documents')->allFiles('certificates'))->toBe([])
             ->and(AccountDeletionRequest::query()->sole()->status)->toBe('completed');
 
+        $this->get('/')->assertRedirect('/login'); // the old browser session ends
+        $this->assertGuest();
         $this->get("/verify/{$publicId}")->assertSee('Closed')->assertDontSee('Leaving Person');
         $this->get("/profile/{$username}")->assertNotFound();
         auth()->logout();
