@@ -1,5 +1,7 @@
 # Module Implementation Plan
 
+> **Status 2026-12-28:** phases 0 to 5a and launch hardening are built. Open work is in [TODO.md](TODO.md).
+
 Assumptions: one senior Laravel developer working with Claude, about 30 productive hours a week, and the owner reviewing at the end of each phase. Estimates are ranges. Each phase ends with a full test run plus the report format required by PRD §M (implemented, files, DB changes, routes, tests + results, security notes, limitations, next steps).
 
 **Launch line (D10): Phases 0 → 4 + 5a ≈ 19–24 weeks.**
