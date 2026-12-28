@@ -15,21 +15,25 @@ it('generates well-formed IDs of every kind', function (PublicIdKind $kind, stri
         expect(PublicId::kindOf($id))->toBe($kind)
             ->and(preg_match_all('/\d/', $id))->toBeGreaterThanOrEqual(2)
             ->and(preg_match_all('/[A-Z]/', $id))->toBeGreaterThanOrEqual(2)
-            ->and($id)->not->toMatch('/[ILOU]/')
+            ->and($id)->not->toMatch('/[01BILOSUZ]/')
             ->and(PublicId::display($id))->toMatch($display)
             ->and(PublicId::normalise(strtolower(PublicId::display($id))))->toBe($id)
             ->and(PublicId::lookalike($id))->toBeNull()
             ->and(PublicIdGenerator::offensive($id))->toBeFalse();
     }
     expect(array_unique($ids))->toHaveCount(1000);
-
-    if ($kind === PublicIdKind::Person) {
-        expect(array_filter($ids, fn ($id) => $id[0] === '0'))->toBe([]);
-    }
 })->with([
     [PublicIdKind::Organization, '/^\w{4}-\w{4}$/'],
     [PublicIdKind::Person, '/^\w{3}-\w{3}-\w{3}$/'],
     [PublicIdKind::Credential, '/^\w{4}-\w{4}-\w{4}-\w{4}$/'],
+]);
+
+it('keeps IDs from before format 3 valid', function (string $body, PublicIdKind $kind) {
+    expect(PublicId::kindOf($body.PublicId::checkCharacter($body)))->toBe($kind);
+})->with([
+    ['B01SZ7K3', PublicIdKind::Person],
+    ['0B1SZ7K', PublicIdKind::Organization],
+    ['0B1SZ7K3M9QX2A4', PublicIdKind::Credential],
 ]);
 
 it('detects every single-character error, and every neighbour swap except 0 and Z', function () {
