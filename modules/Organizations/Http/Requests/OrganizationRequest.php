@@ -16,6 +16,9 @@ use Symfony\Component\Intl\Countries;
  */
 class OrganizationRequest extends FormRequest
 {
+    /** What our staff checked, and what badges on member profiles refer to. Only staff change it later. */
+    public const IDENTITY = ['official_name', 'organization_type_id', 'country_code'];
+
     /** Numbers that can be given when registering. The others are added in the workspace. */
     private const REGISTRY_NUMBERS = ['issn_print', 'issn_online', 'lei'];
 
@@ -36,11 +39,8 @@ class OrganizationRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'official_name' => ['required', 'string', 'min:3', 'max:300'],
             'short_name' => ['nullable', 'string', 'max:100'],
-            'organization_type_id' => ['required', 'integer', Rule::exists('organization_types', 'id')],
             'description' => ['nullable', 'string', 'max:5000'],
-            'country_code' => ['required', 'string', Rule::in(Countries::getCountryCodes())],
             'region' => ['nullable', 'string', 'max:100'],
             'city' => ['nullable', 'string', 'max:100'],
             'website_url' => ['nullable', 'url:http,https', 'max:500'],
@@ -50,13 +50,23 @@ class OrganizationRequest extends FormRequest
         ];
 
         if ($this->routeIs('app.organizations.store')) {
-            $rules += self::authorityRules() + [
+            $rules += self::identityRules() + self::authorityRules() + [
                 'identifiers' => ['nullable', 'array:'.implode(',', self::REGISTRY_NUMBERS)],
                 'identifiers.*' => ['nullable', 'string', 'max:100'],
             ];
         }
 
         return $rules;
+    }
+
+    /** @return array<string, mixed> */
+    public static function identityRules(): array
+    {
+        return [
+            'official_name' => ['required', 'string', 'min:3', 'max:300'],
+            'organization_type_id' => ['required', 'integer', Rule::exists('organization_types', 'id')],
+            'country_code' => ['required', 'string', Rule::in(Countries::getCountryCodes())],
+        ];
     }
 
     /**

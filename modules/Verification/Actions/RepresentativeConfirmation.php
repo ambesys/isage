@@ -51,6 +51,7 @@ class RepresentativeConfirmation
         SubmitClaim::assertNoOpenOrApprovedClaim($affiliation->getMorphClass(), $affiliation->getKey(), ClaimType::Affiliation);
 
         $claim = DB::transaction(function () use ($user, $affiliation) {
+            $this->targets->lock($affiliation);
             $request = VerificationRequest::query()->create([
                 'requester_user_id' => $user->id, 'subject_type' => 'user', 'subject_id' => $user->id, 'kind' => 'affiliation',
                 'status' => RequestStatus::Submitted, 'submitted_at' => now(),

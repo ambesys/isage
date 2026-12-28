@@ -91,7 +91,7 @@ it('updates the category when an organization changes its type', function () {
     $org = organization([], $owner);
     $membership = app(IssueMembership::class)->forOrganization($org);
 
-    $this->actingAs($owner)->put("/app/org/{$org->ulid}", [
+    $this->actingAs(staff('super_admin'))->put("/admin/organizations/{$org->ulid}", [
         'official_name' => $org->official_name, 'country_code' => 'NL',
         'organization_type_id' => OrganizationType::query()->where('code', 'academic_journal')->value('id'),
     ])->assertSessionHasNoErrors();

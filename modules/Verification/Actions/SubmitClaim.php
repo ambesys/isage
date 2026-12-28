@@ -56,6 +56,7 @@ class SubmitClaim
         }
 
         $request = DB::transaction(function () use ($user, $type, $item, $statement, $files) {
+            $this->targets->lock($item);
             $request = VerificationRequest::query()->create([
                 'requester_user_id' => $user->id, 'subject_type' => 'user', 'subject_id' => $user->id,
                 'kind' => $type->requestKind(), 'status' => RequestStatus::Submitted, 'statement' => $statement,

@@ -107,6 +107,23 @@ class ProfileItems
     }
 
     /**
+     * Whether unsaved changes alter what a check of this entry confirmed. A new
+     * description does not, and neither does the end of a position.
+     */
+    public function changesMeaning(ProfileItem $item): bool
+    {
+        $changes = array_diff_key($item->getDirty(), ['description' => true]);
+        if (! $item->getAttribute('is_current')) {
+            unset($changes['is_current']);
+        }
+        if ($item->getOriginal('end_date') === null) {
+            unset($changes['end_date']);
+        }
+
+        return $changes !== [];
+    }
+
+    /**
      * Editor representation (inverse of fill).
      *
      * @return array<string, mixed>
