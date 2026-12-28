@@ -2,6 +2,7 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
+import Avatar from '../../../components/Avatar.vue';
 import Field from '../../../components/Field.vue';
 import Pagination from '../../../components/Pagination.vue';
 
@@ -39,6 +40,7 @@ watch(chosen, (c) => c && requestAnimationFrame(() => panel.value?.focus()));
 
 <template>
     <AdminLayout title="Members">
+        <p class="-mt-4 mb-6 text-sm text-ink-muted">People and their sign-in accounts: suspend, restore or delete. IDs and certificates are under <Link href="/admin/memberships" class="text-brand underline">Memberships</Link>.</p>
         <form class="mb-4 flex flex-wrap gap-2" @submit.prevent="search">
             <input v-model="f.q" type="search" placeholder="Name, username or exact e-mail" aria-label="Search members" class="w-72 rounded-md border border-line px-3 py-2 text-sm" />
             <select v-model="f.status" aria-label="Status" class="rounded-md border border-line px-3 py-2 text-sm">
@@ -73,7 +75,7 @@ watch(chosen, (c) => c && requestAnimationFrame(() => panel.value?.focus()));
                 <tbody class="divide-y divide-line">
                     <tr v-for="m in members.data" :key="m.ulid" :class="form.members.includes(m.ulid) && 'bg-paper-alt'">
                         <td v-if="actions.length" class="p-3"><input v-if="selectable.includes(m.ulid)" v-model="form.members" type="checkbox" :value="m.ulid" :aria-label="`Select ${m.name}`" /></td>
-                        <td class="p-3"><Link :href="`/admin/members/${m.ulid}`" class="font-semibold text-brand underline">{{ m.name }}</Link><div class="text-xs text-ink-subtle">@{{ m.username }}<template v-if="m.is_self"> (you)</template></div></td>
+                        <td class="p-3"><div class="flex items-center gap-3"><Avatar :name="m.name" :src="m.photo" /><div><Link :href="`/admin/members/${m.ulid}`" class="font-semibold text-brand underline">{{ m.name }}</Link><div class="text-xs text-ink-subtle">@{{ m.username }}<template v-if="m.is_self"> (you)</template></div></div></div></td>
                         <td>{{ m.email ?? '—' }} <span v-if="!m.verified" class="text-xs text-warn">(unverified)</span></td>
                         <td>{{ m.status.replaceAll('_', ' ') }}</td>
                         <td>{{ m.joined }}</td>
