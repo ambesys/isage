@@ -29,7 +29,7 @@ const apply = () => router.get('/admin/verification', { status: f.status, kind: 
                 <thead class="bg-paper-alt text-left text-ink-subtle"><tr><th class="p-3">Request</th><th>Kind</th><th>Member</th><th>Status</th><th>Age</th><th>Reviewer</th></tr></thead>
                 <tbody class="divide-y divide-line">
                     <tr v-for="r in requests.data" :key="r.ulid">
-                        <td class="p-3"><Link :href="`/admin/verification/${r.ulid}`" class="text-brand underline">{{ r.summary }}</Link><div class="text-xs text-ink-subtle">{{ r.types.join(', ') }}</div></td>
+                        <td class="p-3"><Link :href="`/admin/verification/${r.ulid}`" class="text-brand underline">{{ r.summary }}</Link><div class="text-xs text-ink-subtle">{{ r.types.join(', ') }}<strong v-if="r.disputed" class="text-warn"> · Disputed</strong></div></td>
                         <td>{{ r.kind }}</td><td>{{ r.requester }}</td><td>{{ r.status }}</td>
                         <td :class="r.overdue ? 'font-semibold text-bad' : ''">{{ r.age_days }} d<span v-if="r.overdue" class="sr-only"> (overdue)</span></td>
                         <td>{{ r.reviewer ?? '—' }}</td>

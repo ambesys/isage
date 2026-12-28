@@ -30,6 +30,9 @@ class ConflictOfInterest
             if ($claim->claimable instanceof PublicationClaim && PublicationClaim::query()->where('publication_id', $claim->claimable->publication_id)->where('user_id', $reviewer->id)->exists()) {
                 return 'You list this publication yourself, so you cannot review this request.';
             }
+            if ($claim->organizationDecision()?->actor_user_id === $reviewer->id) {
+                return 'You decided this request for the organization, so you cannot review it.';
+            }
             if ($claim->claimable_type === (new OrganizationAffiliation)->getMorphClass()) {
                 $organizationIds[] = OrganizationAffiliation::query()->whereKey($claim->claimable_id)->value('organization_id');
             }

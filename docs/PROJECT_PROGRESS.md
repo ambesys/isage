@@ -242,6 +242,10 @@ All in Admin → Settings & branding, and every change is in the audit log.
 **How iDs are shown (2026-12-27):** a proven iD has ORCID's official icon and its full address; a typed one has the full address and "(unauthenticated)". Still open: ORCID also asks for its separate "unauthenticated" icon there. The owner has to download it from ORCID's brand library, because that means accepting ORCID's terms.
 **Which account (2026-12-27):** ORCID now always asks who is signing in. The two-factor page shows the name and the masked e-mail address of the account, with a way to start again. The sign-in and password pages link to the sign-up form, or say that sign-ups are closed.
 
+## Affiliation decisions and disputes (2026-12-28)
+
+A member sees who confirmed or declined an affiliation, and can dispute a declined request with staff. Representatives choose whether the member sees their name or only their role; staff always see the name. Rules: PRD, "Affiliations confirmed by an organization".
+
 ## Launch check
 
 - **Admin → Dashboard → Before launch**, and `php artisan launch:check` on the server: what is ready and what is missing, as far as the application can see it. Below it is a list that only the owner can confirm. The panel disappears once search engines may show the site.
@@ -403,7 +407,6 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 ### Backlog
 
 - After launch: rules for any recognition list or metrics-based award (PRD, "Recognition lists and metrics-based awards"). None is planned.
-- Independent scholars as a main audience: help page "How independent scholars can verify" (PRD, "Backlog: independent scholars").
 - Phase 7: small research and conference grants and named prizes, partner benefits, guides and online talks (PRD, Phase 6–7 additions). No journal of our own.
 - Models to study before designing the levels: IEEE (member, senior member and fellow, with published requirements), Sigma Xi (nomination and chapters), Advance HE (teaching recognition).
 - Sign-in code by email, as an option for members.
@@ -414,9 +417,8 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 - LinkedIn sign-in.
 - Co-author network graph, opened on request.
 - Brochures.
-- Brand name on the 500 and 503 pages without using the database, for example from a small cached file updated whenever branding is saved.
 - Admin media library for hero images and banners, with a required licence field.
-- After launch (PRD, "Backlog: map, tools, card and badge"): members by country, free tools, browsing by subject, disputes about confirmed affiliations, a badge for other websites, and a membership card.
+- After launch (PRD, "Backlog: map, tools, card and badge"): members by country, free tools, browsing by subject with icons, a badge for other websites, and a membership card.
 
 ---
 

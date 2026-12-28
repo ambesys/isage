@@ -103,6 +103,17 @@ class VerificationClaim extends Model
         return $this->claim_type->badge($this->method, (string) $this->approved_at?->format('M Y'), $domain);
     }
 
+    /** The representative's latest answer, if the member asked the organization. */
+    public function organizationDecision(): ?VerificationEvent
+    {
+        return $this->events->last(fn (VerificationEvent $e) => in_array($e->event, ['organization_confirmed', 'organization_declined'], true));
+    }
+
+    public function isDisputed(): bool
+    {
+        return $this->events->contains('event', 'disputed');
+    }
+
     public function isCurrentlyApproved(): bool
     {
         return $this->status === ClaimStatus::Approved && ($this->expires_at === null || $this->expires_at->isFuture());
