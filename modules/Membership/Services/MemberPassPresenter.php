@@ -20,13 +20,12 @@ class MemberPassPresenter implements MemberPass
 
         return [
             'name' => $membership->user?->name,
-            'photo_url' => $this->details->photoUrl($userId),
+            'profile' => $this->details->profile($userId),
             'public_id' => $membership->displayId(),
             'status' => $membership->status->value,
             'status_label' => $membership->status->publicLabel(),
             'category' => $membership->type->name,
             'member_since' => $membership->activated_at?->toFormattedDateString(),
-            'verify_url' => $membership->public_id ? CertificateRenderer::verifyUrl($membership->public_id) : null,
             'certificate_ulid' => $membership->currentCertificate?->ulid,
             'has_card' => MembershipCard::available($membership),
             'seal_url' => settings()->assetUrl('certificate_seal'),

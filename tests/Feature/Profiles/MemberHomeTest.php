@@ -49,16 +49,15 @@ it('puts the ID, certificate, card and photo of the member on Home and on the me
 
     $this->actingAs($member)->get($page)->assertOk()->assertInertia(fn (AssertableInertia $p) => $p
         ->where('pass.name', 'Mia Member')
-        ->where('pass.photo_url', null)
+        ->where('pass.profile', ['url' => $profile->publicUrl(), 'visibility' => $profile->visibility->value, 'photo_url' => null])
         ->where('pass.public_id', $membership->displayId())
         ->where('pass.status', 'active')
         ->where('pass.has_card', true)
         ->where('pass.certificate_ulid', $membership->currentCertificate?->ulid)
-        ->where('pass.verify_url', fn ($url) => str_ends_with($url, '/verify/'.$membership->public_id))
         ->has('pass.seal_url'));
 
     $this->post('/app/profile/photo', ['photo' => fakePng()])->assertSessionHasNoErrors();
-    $this->get($page)->assertInertia(fn (AssertableInertia $p) => $p->where('pass.photo_url', $profile->fresh()->photo->url()));
+    $this->get($page)->assertInertia(fn (AssertableInertia $p) => $p->where('pass.profile.photo_url', $profile->fresh()->photo->url()));
 })->with(['/app', '/app/membership']);
 
 it('offers no card on Home while the membership is suspended', function () {
@@ -67,4 +66,11 @@ it('offers no card on Home while the membership is suspended', function () {
 
     $this->actingAs($member)->get('/app')->assertOk()->assertInertia(fn (AssertableInertia $p) => $p
         ->where('pass.status', 'suspended')->where('pass.status_label', 'Inactive')->where('pass.has_card', false));
+});
+
+it('tells the panel when nobody else can open the profile', function () {
+    $member = issuedMember();
+    profileOf($member)->forceFill(['hidden_at' => now()])->save();
+
+    $this->actingAs($member)->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('pass.profile.visibility', 'private'));
 });
