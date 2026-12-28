@@ -17,8 +17,8 @@
                 </ul>
             @endif
         </div>
-        @if ($directories = array_filter(['Researchers' => '/researchers', 'Educators' => '/educators', 'Institutions' => '/institutions', 'Journals' => '/journals', 'Publications' => '/publications'], page_exists(...)))
-            <nav aria-label="Directories">
+        @if ($directories = array_filter(['Researchers' => '/researchers', 'Educators' => '/educators', 'Institutions' => '/institutions', 'Journals' => '/journals', 'Publications' => '/publications', 'Free tools' => '/tools'], page_exists(...)))
+            <nav aria-label="Explore">
                 <p class="eyebrow text-white/70">Explore</p>
                 <ul class="mt-3 space-y-2">
                     @foreach ($directories as $text => $href)

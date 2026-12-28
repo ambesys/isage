@@ -2289,8 +2289,9 @@ Added 2026-12-27 by the owner. For after launch.
 **Free tools**, for everyone, without an account:
 
 - **UGC API score calculator** (India). Works in the browser; nothing is sent or stored. Every result says "Working sheet, not an official score" and names the regulation and its date. Check before building, and once a year, which regulation is in force, and withdraw the tool if it no longer applies.
-- **h-index calculator**, from numbers the visitor types or pastes. It is never stored, shown on a profile or used to sort people.
-- **Citation generator**, from a DOI or typed details.
+- **h-index calculator (built 2026-12-27, `/tools/h-index`)**, from numbers the visitor types or pastes. It is never stored, shown on a profile or used to sort people.
+- **Citation generator (built 2026-12-27, `/tools/citation`)**, from a DOI or typed details. APA 7, MLA 9, Vancouver, BibTeX and RIS. The result can be corrected and made again.
+- These two are calculated on our server, without JavaScript. Nothing typed is stored, not even in the session.
 
 **Directory (built 2026-12-27):** browse by subject, with icons, on `/topics` and on the empty `/search` page. Only subjects large enough for a page of their own are listed.
 
