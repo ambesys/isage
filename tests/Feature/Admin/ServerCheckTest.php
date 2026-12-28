@@ -125,3 +125,31 @@ test('it says when the planned extra disk is needed', function (int $site, int $
     'server full' => [20, 85, false, 'Needed: Server disk 85%'],
     'both' => [75, 90, false, 'Needed: Site disk 75%, Server disk 90%'],
 ]);
+
+it('shows the last reading of the scheduled check when the website may not measure a disk', function () {
+    config(['platform.server.disks' => ['Server disk' => '/'], 'platform.server.volume_from_percent' => []]);
+    $website = fn () => collect((new class extends ServerHealth
+    {
+        protected function measure(string $path): array
+        {
+            return [0.0, 0.0];
+        }
+    })->checks())->firstWhere('key', 'disk:Server disk');
+
+    expect($website())->toMatchArray(['value' => 'Not readable', 'ok' => false]);
+
+    app()->bind(ServerHealth::class, fn () => new class extends ServerHealth
+    {
+        protected function measure(string $path): array
+        {
+            return [100e9, 60e9];
+        }
+    });
+    $this->artisan('server:check');
+
+    expect($website())->toMatchArray(['value' => '40% used, 60.0 GB free', 'ok' => true]);
+
+    // The scheduler stopped: an old reading must not look current.
+    $this->travel(61)->minutes();
+    expect($website()['value'])->toBe('Not readable');
+});
