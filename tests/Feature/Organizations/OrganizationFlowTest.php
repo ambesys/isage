@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Notification;
+use Modules\Notifications\Notifications\PlatformNotice;
 use Modules\Organizations\Enums\OrgRole;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationClaim;
@@ -92,17 +93,46 @@ it('refuses claim decisions from members without the permission', function () {
 it('lets representatives edit according to their role', function (OrgRole $role, bool $canEdit) {
     $rep = member();
     $org = organization([], $rep, $role);
-    $payload = ['official_name' => 'Renamed University', 'organization_type_id' => $org->organization_type_id, 'country_code' => 'NL'];
+    $payload = ['short_name' => 'UoT', 'city' => 'Utrecht'];
 
     $response = $this->actingAs($rep)->put('/app/org/'.$org->ulid, $payload);
     $canEdit ? $response->assertSessionHasNoErrors() : $response->assertForbidden();
-    expect($org->fresh()->official_name === 'Renamed University')->toBe($canEdit);
+    expect($org->fresh()->short_name === 'UoT')->toBe($canEdit);
 })->with([
     'owner' => [OrgRole::Owner, true],
     'admin' => [OrgRole::Admin, true],
     'editor' => [OrgRole::Editor, true],
     'viewer' => [OrgRole::Viewer, false],
 ]);
+
+it('leaves the name, type and country of an organization to staff', function () {
+    Notification::fake();
+    $owner = member();
+    $org = organization([], $owner);
+    $journal = OrganizationType::query()->where('code', 'academic_journal')->value('id');
+    $new = ['official_name' => 'Famous University', 'organization_type_id' => $journal, 'country_code' => 'US'];
+
+    $this->actingAs($owner)->put('/app/org/'.$org->ulid, $new + ['short_name' => 'FU'])->assertSessionHasNoErrors();
+    expect($org->fresh()->only(['official_name', 'country_code', 'short_name']))->toBe(['official_name' => 'University of Testing', 'country_code' => 'NL', 'short_name' => 'FU'])
+        ->and($org->fresh()->organization_type_id)->toBe($org->organization_type_id);
+
+    $url = '/admin/organizations/'.$org->ulid;
+    $this->flushSession();
+    $this->actingAs($owner)->put($url, $new)->assertNotFound();
+    $this->flushSession();
+    $this->actingAs(staff('seo_manager'))->put($url, $new)->assertForbidden();
+    $this->flushSession();
+    $admin = staff('super_admin');
+    $this->actingAs($admin)->get($url.'/edit')->assertOk();
+    $this->actingAs($admin)->put($url, ['official_name' => ''] + $new)->assertSessionHasErrors('official_name');
+    $this->actingAs($admin)->put($url, $new)->assertSessionHasNoErrors();
+
+    $log = AuditLog::query()->where('action', 'organization.identity_changed')->sole();
+    expect($org->fresh()->official_name)->toBe('Famous University')
+        ->and($log->changes['official_name'])->toEqual(['from' => 'University of Testing', 'to' => 'Famous University'])
+        ->and($log->actor_user_id)->toBe($admin->id);
+    Notification::assertSentTo($owner, PlatformNotice::class);
+});
 
 it('gives non-representatives no access to the workspace', function () {
     $org = organization([], member());

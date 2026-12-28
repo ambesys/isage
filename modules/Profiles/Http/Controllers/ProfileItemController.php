@@ -4,6 +4,8 @@ namespace Modules\Profiles\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Modules\Profiles\Events\ProfileItemChanged;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\ProfileItem;
 use Modules\Profiles\Services\ProfileCompleteness;
@@ -43,7 +45,15 @@ class ProfileItemController
     {
         $item = $this->ownItem($request, $section, $ulid);
         $data = $request->validate($this->items->rules($section, $item), [], $this->items->attributes($section));
-        $this->items->fill($item, $section, $data)->save();
+        DB::transaction(function () use ($item, $section, $data): void {
+            // Locked, so that nobody can ask for a check of the old text meanwhile.
+            $locked = $item->newQuery()->lockForUpdate()->findOrFail($item->getKey());
+            $changed = $this->items->changesMeaning($this->items->fill($locked, $section, $data));
+            $locked->save();
+            if ($changed) {
+                event(new ProfileItemChanged($locked));
+            }
+        }, 3);
         $this->refresh($request);
 
         return back()->with('success', 'Saved.');

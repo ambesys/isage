@@ -13,20 +13,17 @@ use Modules\Integrations\Models\LinkedIdentifier;
 use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Organizations\Actions\ManageRepresentatives;
 use Modules\Organizations\Enums\OrgRole;
-use Modules\Organizations\Events\OrganizationTypeChanged;
 use Modules\Organizations\Http\Requests\OrganizationRequest;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationDepartment;
 use Modules\Organizations\Models\OrganizationInvitation;
 use Modules\Organizations\Models\OrganizationMember;
-use Modules\Organizations\Models\OrganizationType;
 use Modules\Organizations\Models\RorUpdateProposal;
 use Modules\Organizations\Ror\DecideRorProposal;
 use Modules\Organizations\Ror\RorFields;
 use Modules\Organizations\Services\Workspace;
 use Modules\Platform\Services\Audit;
 use Modules\Platform\Services\ImageUploader;
-use Symfony\Component\Intl\Countries;
 
 /**
  * Organization workspace for authorised representatives (/app/org/{ulid}).
@@ -64,13 +61,13 @@ class WorkspaceController
 
         return $this->page('Edit', $request, $organization, [
             'organization' => [
-                ...$organization->only(['official_name', 'short_name', 'organization_type_id', 'description', 'country_code', 'region', 'city', 'website_url', 'public_email', 'address', 'established_year']),
+                ...$organization->only(['official_name', 'short_name', 'description', 'region', 'city', 'website_url', 'public_email', 'address', 'established_year']),
                 'logo_url' => $organization->logo?->url(),
             ],
             'identifiers' => $this->identifiers($organization),
             'departments' => $organization->departments->map(fn (OrganizationDepartment $d) => $d->only(['ulid', 'kind', 'name', 'description'])),
-            'types' => OrganizationType::query()->orderBy('sort_order')->get(['id', 'name']),
-            'countries' => Countries::getNames(),
+            'type' => $organization->type->name,
+            'country' => $organization->countryName(),
             'departmentKinds' => OrganizationDepartment::KINDS,
         ]);
     }
@@ -131,10 +128,6 @@ class WorkspaceController
         $before = $organization->only(array_keys($request->validated()));
         $organization->update($request->validated());
         $audit->record('organization.updated', $organization, ['fields' => array_keys(array_diff_assoc(array_map('strval', $request->validated()), array_map('strval', $before)))]);
-
-        if ($organization->wasChanged('organization_type_id')) {
-            OrganizationTypeChanged::dispatch($organization->fresh());
-        }
 
         return back()->with('success', 'Organization details saved.');
     }

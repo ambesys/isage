@@ -13,6 +13,7 @@ use Modules\Organizations\Events\OrganizationsMerged;
 use Modules\Profiles\Contracts\ClaimBadges;
 use Modules\Profiles\Events\OrcidConnected;
 use Modules\Profiles\Events\OrcidDisconnected;
+use Modules\Profiles\Events\ProfileItemChanged;
 use Modules\Publications\Events\PublicationRewritten;
 use Modules\Publications\Models\PublicationClaim;
 use Modules\Shared\Contracts\MemberCardDetails;
@@ -24,6 +25,7 @@ use Modules\Verification\Listeners\CloseAuthorshipChecks;
 use Modules\Verification\Listeners\CreateOrganizationVerification;
 use Modules\Verification\Listeners\FollowEmailChange;
 use Modules\Verification\Listeners\FollowOrcidConnection;
+use Modules\Verification\Listeners\FollowProfileEdits;
 use Modules\Verification\Listeners\MoveVerificationToMergedOrganization;
 use Modules\Verification\Models\VerificationRequest;
 use Modules\Verification\Services\AffiliationRequestsPart;
@@ -55,6 +57,7 @@ class VerificationServiceProvider extends ModuleServiceProvider
         Event::listen(OrganizationClaimSubmitted::class, CreateOrganizationVerification::class);
         Event::listen(OrganizationsMerged::class, MoveVerificationToMergedOrganization::class);
 
+        Event::listen(ProfileItemChanged::class, FollowProfileEdits::class);
         Event::listen(EmailChanged::class, [FollowEmailChange::class, 'changed']);
         Event::listen(EmailChangeUndone::class, [FollowEmailChange::class, 'undone']);
         Event::listen(OrcidConnected::class, [FollowOrcidConnection::class, 'connected']);

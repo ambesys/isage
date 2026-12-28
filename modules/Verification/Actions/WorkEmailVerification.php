@@ -66,6 +66,7 @@ class WorkEmailVerification
         }
 
         $claim = DB::transaction(function () use ($user, $affiliation) {
+            $this->targets->lock($affiliation);
             $existing = VerificationClaim::query()->where('claimable_type', $affiliation->getMorphClass())->where('claimable_id', $affiliation->getKey())
                 ->where('claim_type', ClaimType::EmailDomain)->where('status', ClaimStatus::Pending)->first();
             if ($existing) {

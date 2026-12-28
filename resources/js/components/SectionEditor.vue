@@ -1,7 +1,7 @@
 <script setup>
 // One list of profile entries, such as "Experience". The fields come from the server
 // (Modules\Profiles\Support\ProfileSections). ?edit=<entry> or ?add=<section> opens its form.
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import Field from './Field.vue';
 import OrgPicker from './OrgPicker.vue';
@@ -26,6 +26,9 @@ function submit() {
 function remove(item) {
     if (confirm(`Remove “${item.summary.title}”?`)) form.delete(`/app/profile/${props.section.key}/${item.ulid}`, { preserveScroll: true });
 }
+const checked = computed(() => props.section.items.find((i) => i.ulid === editing.value)?.badges.length > 0);
+const has = (name) => props.section.fields.some((f) => f.name === name);
+const keeps = has('is_current') ? `The badge stays if you only add an end date${has('description') ? ' or change the description' : ''}.` : '';
 const err = (name) => form.errors[name] ?? form.errors[`${name}.name`];
 const inputType = (t) => ({ month: 'month', year: 'number', url: 'url' })[t] ?? 'text';
 useUnsaved(() => editing.value !== null && form.isDirty && !form.processing);
@@ -75,6 +78,8 @@ else if (asked.get('add') === props.section.key) openNew();
                 <Field v-else-if="f.type === 'identifier'" v-model="form[f.name]" :label="f.label" :help="f.hints[form.type] ? `For example: ${f.hints[form.type]}` : null" :required="f.required" :maxlength="f.max" :error="err(f.name)" />
                 <Field v-else v-model="form[f.name]" :type="inputType(f.type)" :label="f.label" :required="f.required" :maxlength="f.max" :error="err(f.name)" />
             </template>
+            <p v-if="checked" class="rounded-md border border-line bg-paper-alt p-3 text-sm">This entry was checked. If you change it, its badge ends and you can ask for a new check. {{ keeps }}</p>
+            <p v-if="form.errors.entry" class="text-sm text-bad" role="alert">{{ form.errors.entry }}</p>
             <div class="flex gap-3">
                 <button class="btn-primary" :disabled="form.processing">Save</button>
                 <button type="button" class="btn-secondary" @click="close">Cancel</button>

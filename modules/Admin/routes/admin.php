@@ -6,6 +6,7 @@ use Modules\Admin\Http\Controllers\BulkMembersController;
 use Modules\Admin\Http\Controllers\CollaborationsController;
 use Modules\Admin\Http\Controllers\ContactMessagesController;
 use Modules\Admin\Http\Controllers\DashboardController;
+use Modules\Admin\Http\Controllers\EditOrganizationController;
 use Modules\Admin\Http\Controllers\EmailDomainsController;
 use Modules\Admin\Http\Controllers\EmailTemplatesController;
 use Modules\Admin\Http\Controllers\IdentifiersController;
@@ -100,6 +101,8 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
     });
 
     Route::get('/organizations', [OrganizationsController::class, 'index'])->middleware('can:organizations.manage')->name('organizations.index');
+    Route::get('/organizations/{organization}/edit', [EditOrganizationController::class, 'show'])->middleware('can:organizations.manage')->name('organizations.edit');
+    Route::put('/organizations/{organization}', [EditOrganizationController::class, 'update'])->middleware('can:organizations.manage')->name('organizations.update');
     Route::get('/organizations/{organization}/merge', [MergeOrganizationsController::class, 'show'])->middleware('can:organizations.manage')->name('organizations.merge');
     Route::post('/organizations/{organization}/merge', [MergeOrganizationsController::class, 'store'])->middleware('can:organizations.manage')->name('organizations.merge.store');
     Route::middleware('can:organizations.manage')->prefix('/organizations/email-domains')->name('email-domains.')->group(function () {
