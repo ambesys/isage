@@ -3,6 +3,7 @@
 namespace Modules\Admin\Services;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -54,8 +55,29 @@ class ServerHealth
         return $checks;
     }
 
-    /** @return array{float, float} total and free bytes */
+    /**
+     * The website's process may only look inside its own folder (open_basedir),
+     * so it cannot measure the server's disk. The scheduled server:check can,
+     * and its last reading is used here. It counts for an hour: after that the
+     * scheduler has stopped, and "Not readable" is right.
+     *
+     * @return array{float, float} total and free bytes
+     */
     protected function space(string $path): array
+    {
+        $key = 'server.disk.'.md5($path);
+        [$total, $free] = $this->measure($path);
+        if ($total > 0) {
+            Cache::put($key, [$total, $free], now()->addHour());
+
+            return [$total, $free];
+        }
+
+        return Cache::get($key, [0.0, 0.0]);
+    }
+
+    /** @return array{float, float} */
+    protected function measure(string $path): array
     {
         return [(float) @disk_total_space($path), (float) @disk_free_space($path)];
     }
