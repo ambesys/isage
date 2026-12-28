@@ -3,6 +3,7 @@
 namespace Modules\Verification\Services;
 
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Modules\Organizations\Models\Organization;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\OrganizationAffiliation;
@@ -43,7 +44,8 @@ class CardDetails implements MemberCardDetails
         $claims = VerificationClaim::query()->approvedNow()->with(['claimable', 'events'])
             ->whereIn('claim_type', [ClaimType::Affiliation, ClaimType::EmailDomain])
             ->whereHas('request', fn ($q) => $q->where('subject_type', 'user')->where('subject_id', $userId))
-            ->latest('approved_at')->get();
+            ->latest('approved_at')->get()
+            ->sortBy(fn (VerificationClaim $claim) => $claim->claim_type === ClaimType::EmailDomain); // a checked affiliation says more than an address
 
         $rows = [];
         foreach ($claims as $claim) {
@@ -53,7 +55,7 @@ class CardDetails implements MemberCardDetails
             }
             $name = Organization::query()->whereKey($item->organization_id)->value('official_name') ?? $item->organization_name_text;
             if (filled($name)) {
-                $rows[$item->id] = ['organization' => (string) $name, 'checked' => $claim->badge()];
+                $rows[$item->id] = ['organization' => (string) $name, 'checked' => Str::ucfirst(Str::after($claim->badge(), 'Affiliation confirmed · ')), 'email_only' => $claim->claim_type === ClaimType::EmailDomain];
             }
         }
 

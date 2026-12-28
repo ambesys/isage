@@ -33,6 +33,7 @@
 
         <fieldset class="space-y-5">
             <legend class="font-serif text-xl font-semibold">1. About you</legend>
+            <p class="text-sm text-ink-muted">Please check your name. It is printed on your certificate, and after you join, changes need our approval.</p>
             <div class="grid gap-5 sm:grid-cols-2">
                 <x-form.field name="given_name" label="Given name(s)" :value="$provenGoogle?->givenName" required autocomplete="given-name" />
                 <x-form.field name="family_name" label="Family name" :value="$provenGoogle?->familyName" autocomplete="family-name" help="Leave empty if you use a single name." />

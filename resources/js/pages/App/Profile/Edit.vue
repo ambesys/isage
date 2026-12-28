@@ -6,15 +6,19 @@ import Field from '../../../components/Field.vue';
 import SubjectPicker from '../../../components/SubjectPicker.vue';
 
 const props = defineProps({
-    profile: Object, roles: Object, interests: Array, subjects: Array, suggestedSubjects: Array, sections: Array, visibilityOptions: Array,
+    profile: Object, name: Object, roles: Object, interests: Array, subjects: Array, suggestedSubjects: Array, sections: Array, visibilityOptions: Array,
     countries: Object, languages: Object, checklist: Array, score: Number,
 });
 
 const basics = useForm({
-    given_name: props.profile.given_name, family_name: props.profile.family_name, headline: props.profile.headline,
+    headline: props.profile.headline,
     bio: props.profile.bio, country_code: props.profile.country_code, city: props.profile.city,
     primary_language: props.profile.primary_language, visibility: props.profile.visibility,
 });
+const nameForm = useForm({ given_name: props.profile.given_name, family_name: props.profile.family_name, name_latin: props.name.latin, reason: '' });
+const changing = ref(false);
+const askForName = () => nameForm.post('/app/profile/name-change', { preserveScroll: true, onSuccess: () => { changing.value = false; nameForm.reset('reason'); } });
+const withdrawName = () => nameForm.delete('/app/profile/name-change', { preserveScroll: true });
 const username = useForm({ username: props.profile.username });
 const roleForm = useForm({ roles: [...props.roles.selected], primary: props.roles.primary });
 const subjectForm = useForm({ subjects: [...props.subjects] });
@@ -53,12 +57,39 @@ const opt = { preserveScroll: true };
                 <p v-if="photo.errors.photo" class="text-sm text-bad">{{ photo.errors.photo }}</p>
             </section>
 
+            <section class="form-card space-y-4" aria-labelledby="h-name">
+                <h2 id="h-name" class="text-xl font-semibold">Name</h2>
+                <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div class="min-w-0 break-words">
+                        <p class="text-lg font-semibold">{{ name.full }}</p>
+                        <p v-if="name.latin" class="text-sm">In Latin letters: {{ name.latin }}</p>
+                        <p class="mt-1 text-sm text-ink-muted">Shown on your profile, certificate and membership card. You chose it when you joined. Changes need our approval.</p>
+                    </div>
+                    <button v-if="!name.pending && !changing" type="button" class="btn-secondary" @click="changing = true">Ask for a change</button>
+                </div>
+                <p v-if="name.needs_latin && !name.pending" class="text-sm text-warn">We cannot print this script on a certificate yet. Ask for a change and add your name in Latin letters.</p>
+                <div v-if="name.pending" class="rounded-md bg-paper-alt p-4 text-sm">
+                    <p class="font-semibold">Waiting for our check since {{ name.pending.since }}</p>
+                    <p class="mt-1 break-words">{{ name.pending.name }}<template v-if="name.pending.latin"> · in Latin letters: {{ name.pending.latin }}</template></p>
+                    <button type="button" class="mt-2 text-brand underline" :disabled="nameForm.processing" @click="withdrawName">Withdraw this request</button>
+                </div>
+                <p v-if="name.declined && !changing" class="rounded-md bg-paper-alt p-4 text-sm"><strong>We did not change your name to {{ name.declined.name }}.</strong> {{ name.declined.note }}</p>
+                <form v-if="changing && !name.pending" class="space-y-5 border-t border-line pt-4" @submit.prevent="askForName">
+                    <div class="grid gap-5 sm:grid-cols-2">
+                        <Field v-model="nameForm.given_name" label="Given name(s)" required :maxlength="100" :error="nameForm.errors.given_name" />
+                        <Field v-model="nameForm.family_name" label="Family name" :maxlength="100" :error="nameForm.errors.family_name" />
+                    </div>
+                    <Field v-model="nameForm.name_latin" label="Full name in Latin letters (optional)" :maxlength="200" :error="nameForm.errors.name_latin" help="Only if your name uses another script, such as Arabic, Devanagari, Chinese or Japanese. We print it on your certificate and show it on your profile." />
+                    <Field v-model="nameForm.reason" type="textarea" label="Why is the change needed?" required :maxlength="1000" :error="nameForm.errors.reason" help="For example: a spelling mistake, a marriage, or the same name in Latin letters." />
+                    <div class="flex flex-wrap gap-3">
+                        <button class="btn-primary" :disabled="nameForm.processing">Send for approval</button>
+                        <button type="button" class="btn-secondary" @click="changing = false">Cancel</button>
+                    </div>
+                </form>
+            </section>
+
             <form class="form-card space-y-5" @submit.prevent="basics.put('/app/profile/basics', opt)">
                 <h2 id="h-basics" class="text-xl font-semibold">Basic information</h2>
-                <div class="grid gap-5 sm:grid-cols-2">
-                    <Field v-model="basics.given_name" label="Given name(s)" required :error="basics.errors.given_name" />
-                    <Field v-model="basics.family_name" label="Family name" :error="basics.errors.family_name" />
-                </div>
                 <Field v-model="basics.headline" label="Professional headline" :maxlength="220" placeholder="e.g. Associate Professor of Chemistry researching catalysis" :error="basics.errors.headline" />
                 <Field v-model="basics.bio" type="textarea" label="About" :maxlength="5000" :error="basics.errors.bio" />
                 <div class="grid gap-5 sm:grid-cols-2">
@@ -153,7 +184,7 @@ const opt = { preserveScroll: true };
             <nav class="card hidden lg:block" aria-labelledby="edit-contents">
                 <h2 id="edit-contents" class="eyebrow">On this page</h2>
                 <ul class="mt-2 text-sm">
-                    <li v-for="(label, id) in { photo: 'Photo', basics: 'Basic information', address: 'Profile address', roles: 'Academic roles', subjects: 'Subjects', interests: 'Research interests', sections: 'Sections & visibility' }" :key="id"><a :href="`#h-${id}`" class="block py-1 hover:text-brand hover:underline">{{ label }}</a></li>
+                    <li v-for="(label, id) in { photo: 'Photo', name: 'Name', basics: 'Basic information', address: 'Profile address', roles: 'Academic roles', subjects: 'Subjects', interests: 'Research interests', sections: 'Sections & visibility' }" :key="id"><a :href="`#h-${id}`" class="block py-1 hover:text-brand hover:underline">{{ label }}</a></li>
                 </ul>
             </nav>
             <section class="card">

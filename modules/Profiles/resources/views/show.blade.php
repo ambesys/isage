@@ -47,6 +47,7 @@
             @endif
             <div class="min-w-0 flex-1 break-words">
                 <h1 class="text-3xl font-semibold sm:text-4xl">{{ $name }}</h1>
+                @if ($profile->user->name_latin && $profile->user->name_latin !== $name)<p class="text-lg text-ink-muted">{{ $profile->user->name_latin }}</p>@endif
                 @if ($headline)<p class="mt-2 text-lg text-ink-muted">{{ $headline }}</p>@endif
                 <p class="mt-2 text-sm text-ink-subtle">
                     {{ implode(' · ', array_filter([$primary_role, $location ?: null, 'Member since '.$member_since])) }}

@@ -22,6 +22,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property int $id
  * @property string $ulid
  * @property string $name
+ * @property string|null $name_latin
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property AccountStatus $status

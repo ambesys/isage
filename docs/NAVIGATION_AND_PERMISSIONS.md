@@ -59,9 +59,10 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 /app                         Dashboard: profile completeness, membership card, verification status, suggestions, notifications
 /app/profile                 Edit profile (tabs: Identity · Roles · Affiliations · Experience · Qualifications · Interests ·
                              Publications · Links & identifiers · Contact) — each section has a visibility selector
+/app/profile/name-change     Ask staff to change the name, or withdraw the request (form only)
 /app/profile/preview         Preview as: Public / Member / Connection
 /app/membership              iSage ID, status, certificate download/rebuild/replace, verification link
-/app/membership/card/{card|a4}  Membership card as a PDF, own membership only and while active
+/app/membership/card/{card|a4|phone}  Membership card as a PDF, or its front as a PNG (phone), own membership only and while active
 /app/verification            My claims: status per claim, submit new, respond to "more info"
 /app/publications            List · Add manually (/manual) · Import by DOI · Suggestions to confirm · Claims · Corrections
 /login/google                Sign in or sign up with Google (when enabled; also `/login/google/callback`, and connected under /app/settings/security)
@@ -92,6 +93,7 @@ Mobile: hamburger with the same groups, search pinned at the top, Join Free alwa
 /admin/members               Accounts, with photo: search, view, suspend/restore, roles, membership actions; tick several members for one action (deletion: Super Administrator only)
 /admin/memberships           IDs of people and organizations, with photo or logo: lifecycle, certificates (rebuild, replace), templates, revocations
 /admin/organizations         List, merge duplicates, representatives, claims queue
+/admin/name-changes          Names that members asked to change: approve or decline. Needs verification.decide_individual
 /admin/verification          Queue (filter by kind/age/assignee), claim review screen, reason codes
 /admin/publications          Records, merge duplicates, corrections queue, import logs
 /admin/venues                Journals, publishers, indexing claims

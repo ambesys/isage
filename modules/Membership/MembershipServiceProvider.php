@@ -14,6 +14,7 @@ use Inertia\Inertia;
 use Modules\Identity\Events\AcademicRolesChanged;
 use Modules\Identity\Events\AccountStatusChanged;
 use Modules\Identity\Events\IndividualRegistered;
+use Modules\Identity\Events\NameChangeDecided;
 use Modules\Membership\Console\BackfillMemberships;
 use Modules\Membership\Console\PurgeVerificationLookups;
 use Modules\Membership\Console\RegenerateCertificates;
@@ -59,6 +60,7 @@ class MembershipServiceProvider extends ModuleServiceProvider
 
         Event::listen(IndividualRegistered::class, [MembershipLifecycleListener::class, 'registered']);
         Event::listen(Verified::class, [MembershipLifecycleListener::class, 'verified']);
+        Event::listen(NameChangeDecided::class, [MembershipLifecycleListener::class, 'nameChangeDecided']);
         Event::listen(OrganizationApproved::class, [MembershipLifecycleListener::class, 'organizationApproved']);
         Event::listen(AcademicRolesChanged::class, [MembershipLifecycleListener::class, 'rolesChanged']);
         Event::listen(OrganizationsMerged::class, [MembershipLifecycleListener::class, 'organizationsMerged']);

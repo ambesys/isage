@@ -14,6 +14,7 @@ use Modules\Admin\Http\Controllers\MembersController;
 use Modules\Admin\Http\Controllers\MembershipsController;
 use Modules\Admin\Http\Controllers\MergeOrganizationsController;
 use Modules\Admin\Http\Controllers\ModerationController;
+use Modules\Admin\Http\Controllers\NameChangesController;
 use Modules\Admin\Http\Controllers\OrganizationsController;
 use Modules\Admin\Http\Controllers\PagesController;
 use Modules\Admin\Http\Controllers\PublicationReportsController;
@@ -52,6 +53,12 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
         Route::put('/certificate-templates/{template}', [MembershipsController::class, 'updateTemplate'])->name('certificate-templates.update');
         Route::post('/certificate-templates/{template}/activate', [MembershipsController::class, 'activateTemplate'])->name('certificate-templates.activate');
         Route::get('/certificate-templates/{template}/preview', [MembershipsController::class, 'previewTemplate'])->name('certificate-templates.preview');
+    });
+
+    Route::middleware('can:verification.decide_individual')->prefix('/name-changes')->name('name-changes.')->group(function () {
+        Route::get('/', [NameChangesController::class, 'index'])->name('index');
+        Route::post('/{change}/approve', [NameChangesController::class, 'approve'])->name('approve');
+        Route::post('/{change}/decline', [NameChangesController::class, 'decline'])->name('decline');
     });
 
     Route::middleware('can:support.tickets')->prefix('/messages')->name('messages.')->group(function () {

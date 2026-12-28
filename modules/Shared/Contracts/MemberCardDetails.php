@@ -13,7 +13,9 @@ interface MemberCardDetails
     /**
      * Current affiliations with a check that is valid today, and what was checked.
      *
-     * @return list<array{organization: string, checked: string}>
+     * Checked affiliations come first; `email_only` marks one that only a work e-mail supports.
+     *
+     * @return list<array{organization: string, checked: string, email_only: bool}>
      */
     public function affiliations(int $userId): array;
 }
