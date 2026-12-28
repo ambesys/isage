@@ -21,6 +21,7 @@ use Modules\Membership\Models\MembershipCertificate;
 use Modules\Membership\Models\MembershipStatusHistory;
 use Modules\Membership\Services\CertificateRenderer;
 use Modules\Platform\Services\Audit;
+use Modules\Profiles\Services\ProfilePhotos;
 use Modules\Shared\Enums\PublicIdKind;
 use Modules\Shared\Support\PublicId;
 
@@ -31,26 +32,27 @@ class MembershipsController
         $q = trim((string) $request->query('q'));
         $status = $request->query('status');
 
-        $memberships = Membership::query()->with(['type', 'user', 'organization'])
+        $memberships = Membership::query()->with(['type', 'user', 'organization.logo'])
             ->when($q !== '', fn ($query) => $query->where(fn ($w) => $w
                 ->where('public_id', 'like', strlen(PublicId::normalise($q)) >= 4 ? '%'.PublicId::normalise($q).'%' : '-') // short terms are names
                 ->orWhereHas('certificates', fn ($c) => $c->where('public_id', PublicId::normalise($q)))
                 ->orWhereHas('user', fn ($u) => $u->where('name', 'like', "%{$q}%"))
                 ->orWhereHas('organization', fn ($o) => $o->where('official_name', 'like', "%{$q}%"))))
             ->when(is_string($status) && MembershipStatus::tryFrom($status), fn ($query) => $query->where('status', $status))
-            ->latest('id')->paginate(25)->withQueryString()
-            ->through(fn (Membership $m) => [
+            ->latest('id')->paginate(25)->withQueryString();
+        $photos = ProfilePhotos::urls($memberships->pluck('user_id')->all());
+
+        return Inertia::render('Admin/Memberships/Index', [
+            'memberships' => $memberships->through(fn (Membership $m) => [
                 'ulid' => $m->ulid,
+                'photo' => $m->isIndividual() ? $photos[$m->user_id] ?? null : $m->organization?->logo?->url(),
                 'public_id' => $m->displayId(),
                 'holder' => $m->holderName(),
                 'holder_type' => $m->holder_type->value,
                 'category' => $m->type->code,
                 'status' => $m->status->value,
                 'activated_at' => $m->activated_at?->toDateString(),
-            ]);
-
-        return Inertia::render('Admin/Memberships/Index', [
-            'memberships' => $memberships,
+            ]),
             'filters' => ['q' => $q, 'status' => $status],
             'statuses' => array_column(MembershipStatus::cases(), 'value'),
         ]);
