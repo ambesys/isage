@@ -28,7 +28,7 @@ class PageController
         'accessibility' => ['title' => 'Accessibility', 'description' => 'What we do to make this site usable for everyone, known limits and how to report a problem.'],
         'privacy' => ['title' => 'Privacy policy', 'description' => 'What data we collect, why, who handles it, how long we keep it and your rights.'],
         'terms' => ['title' => 'Terms of service', 'description' => 'The terms that apply to using the network.'],
-        'cookies' => ['title' => 'Cookies', 'description' => 'Every cookie this site uses, what it is for and how long it stays. No tracking.'],
+        'cookies' => ['title' => 'Cookies', 'description' => 'Every cookie this site uses, what it is for and how long it stays, and your choice about statistics.'],
         'community-guidelines' => ['title' => 'Code of conduct and acceptable use', 'description' => 'How members and organizations treat each other, and what is not allowed.'],
         'reports-and-takedowns' => ['title' => 'Reports and takedowns', 'description' => 'How to report a member, illegal content or a copyright problem, and what happens next.'],
         'credits' => ['title' => 'Data sources & credits', 'description' => 'Where the public data, images and icons on this site come from, and their licences.'],

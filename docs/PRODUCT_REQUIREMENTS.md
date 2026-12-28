@@ -2029,7 +2029,7 @@ Do not use publication counts as a proxy for academic quality.
 
 Provide CSV export for authorized administrators.
 
-Use privacy-friendly analytics that do not share visitor data with third parties. Third-party badges (for example Altmetric or Dimensions) load only when a visitor clicks them. Support Google Search Console.
+The site's own statistics share nothing with third parties. Google Analytics counts visits to general public pages only after the visitor accepts (owner, 2026-12-28; see "Visit statistics"). Third-party badges (for example Altmetric or Dimensions) load only when a visitor clicks them. Support Google Search Console.
 
 ---
 
@@ -2382,7 +2382,7 @@ Added 2026-12-26. Researchers without an institution are a main audience, not an
 
 Added 2026-12-24. The platform must not launch until all of these are done:
 
-- **Name the operating entity.** Blocks the public launch, not an invite-only soft launch (owner, 2026-12-28). A new entity will be entered later in Admin → Settings → Policy, with its address and governing law; no code change. It is the data controller, and the owner of the terms and privacy policy. Until then the policies and the Leadership page say that it is not named yet.
+- **Name the operating entity.** No longer a blocker: the owner decided on 2026-12-28 to launch first and name it soon afterwards, with high priority. A new entity will be entered later in Admin → Settings → Policy, with its address and governing law; no code change. It is the data controller, and the owner of the terms and privacy policy. Until then the policies and the Leadership page say that it is not named yet.
 - **Publish a conflict-of-interest policy.** It must disclose the owner's link to IORO Publications and that both sites share a server. It must also state that IORO gets no preferential treatment.
 - **Set up SPF, DKIM and DMARC for @isage.org** and check that they pass, before any mail is sent from the platform. Until then, isage.society@gmail.com is a contact address only, never the sender.
 - **IP and consent-hash deletion jobs built and tested before production; privacy page wording must match the code.** Added 2026-12-25. See 14.2.
@@ -2398,8 +2398,6 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 
 | Item | Who |
 |---|---|
-| Name the operating entity (public launch only, not an invite-only soft launch) | Owner, in Admin → Settings → Policy. The privacy policy, the terms and the Leadership page name it |
-| Governing law / jurisdiction set | Owner, in Admin → Settings → Policy |
 | Trademark clearance | Owner and lawyer |
 | Make the repository private, on launch day before the site opens | Owner. A staging deploy is tested straight afterwards |
 | Cloudflare Access on staging, until staging becomes the public site | Owner |
@@ -2416,7 +2414,8 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 | Weekly encrypted copy on the owner's computer, one restored as a test; continues after launch | Owner downloads it with one command; the server makes an encrypted copy every night |
 | E-mail open and click tracking off | Confirmed by the owner 2026-12-28 |
 | Signatory on certificates | Built in: the membership office. Owner may enter a person or another office |
-| Google Search Console: domain confirmed with a DNS TXT record. No Tag Manager, analytics or other trackers | Owner |
+| Google Search Console: domain confirmed with a DNS TXT record. | Owner |
+| Google Analytics: automatic collection of user-provided data off, Google signals off, data kept for 2 months, data processing terms accepted | Owner |
 | Privacy, Terms, Help, Contact and Accessibility on every signed-in page | Built 2026-12-28, with a test |
 
 **Soon after launch (owner, 2026-12-28).** The owner decided to launch before the lawyer's review:
@@ -2424,14 +2423,23 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 | Item | Who |
 |---|---|
 | **High priority:** nightly encrypted backups outside the server (Oracle Object Storage, 35 days, 30-day lock), one restored, and the privacy policy updated to say so. Deferred by the owner on 2026-12-28 | Owner, then development |
+| **High priority:** name the operating entity, with its address and the governing law, in Admin → Settings → Policy. The privacy policy, the terms and the Leadership page then name it | Owner |
 | Legal review of all policy pages | Owner and lawyer |
 | Data processing agreements with Oracle, Cloudflare and Zoho signed and filed | Owner |
 | Consider registering iSage as an assumed name (DBA) of the operating company | Owner and lawyer |
 | Contact for copyright notices registered with the US Copyright Office, if the site is offered in the US | Owner |
 
+**Visit statistics (owner, 2026-12-28).** Google Tag Manager, container in Admin → Settings → Search engines (`seo.gtm_id`, blank = off):
+
+- A banner asks with two equal buttons. Nothing is loaded from Google before "Accept"; Consent Mode v2 starts with everything denied, and only statistics are ever allowed, never advertising. The answer lasts 180 days and can be changed on the cookie page, which also deletes Google's cookies.
+- Only on general pages: home, join, information and policy pages, topics, organization lists, the tools overview. Never on profiles, search, verification, contact or account pages, never for signed-in members, and never when the address has parameters other than `utm_`.
+- Google gets the previous page only when it was another site.
+- The content security policy lets Google's addresses through only on pages where the script really runs.
+- Changes inside the container are not reviewed here. A new tag there needs a check of the privacy and cookie pages first.
+
 **E-mail tracking (owner, 2026-12-28).** Opens and clicks are not tracked. Any future tracking needs a change of the privacy policy and the cookie page first. Transactional e-mails (confirmation, password, security, account and membership notices) always stay untracked.
 
-**Policy pages.** Seven pages have a version and a date. Privacy and terms are version 1.1 and the others 1.0, all of 28 December 2026: privacy, terms, cookies, code of conduct and acceptable use, verification, reports and takedowns, accessibility. They describe what the code does. A test fails when a built-in text changes without a new version, because consents are stored with the version.
+**Policy pages.** Seven pages have a version and a date. Privacy and cookies are version 1.2, terms 1.1 and the others 1.0, all of 28 December 2026: privacy, terms, cookies, code of conduct and acceptable use, verification, reports and takedowns, accessibility. They describe what the code does. A test fails when a built-in text changes without a new version, because consents are stored with the version.
 
 **For the lawyer's privacy review:**
 

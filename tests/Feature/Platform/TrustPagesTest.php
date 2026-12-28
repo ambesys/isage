@@ -19,7 +19,7 @@ test('the conflict of interest page names the other businesses of the founder fr
     $this->get('/conflict-of-interest')->assertSee('This part is not complete yet')->assertSee('gives no publisher preferential treatment');
     settings()->set(['policy.founder_businesses' => 'Example <b>Press</b> and Example Labs']);
     $this->get('/conflict-of-interest')->assertSee('also operates Example <b>Press</b> and Example Labs.')->assertDontSee('not complete yet')
-        ->assertDontSee('{founder_interests}')->assertSee('The founder does not decide about requests or reports that concern a business listed on this page');
+        ->assertDontSee('{founder_interests}')->assertSee('are handled by an independent reviewer when one is available')->assertSee('There are no entries yet')->assertDontSee('{founder_businesses}');
 });
 
 test('the membership page says there are no fees and gives the criteria in force', function () {

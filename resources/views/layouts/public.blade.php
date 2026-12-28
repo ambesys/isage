@@ -6,8 +6,10 @@
     <x-seo.head :title="$title ?? null" :description="$description ?? null" :canonical="$canonical ?? null" :robots="$robots ?? null" :image="$seoImage ?? null" :type="$seoType ?? null" :json-ld="$jsonLd ?? []" />
     @vite(['resources/css/app.css', 'resources/js/public.js'])
     <x-layout.brand-style />
+    <x-layout.analytics part="head" />
 </head>
 <body class="flex min-h-screen flex-col pb-[calc(3.75rem+env(safe-area-inset-bottom))] lg:pb-0 print:pb-0">
+    <x-layout.analytics part="body" />
     <x-layout.header />
     <x-layout.announcement />
     <main id="main" @class(['flex-1', 'bg-paper-alt' => $tinted ?? false])>
@@ -15,5 +17,6 @@
     </main>
     <x-layout.footer />
     <x-layout.tab-bar />
+    <x-layout.cookie-banner />
 </body>
 </html>

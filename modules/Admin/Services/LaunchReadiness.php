@@ -20,6 +20,7 @@ class LaunchReadiness
         'The conflict of interest page names every other business of the founder.',
         'The privacy policy still matches what the site and its providers do.',
         'Open and click tracking is off at the e-mail provider (confirmed by the owner on 2026-12-28).',
+        'Google Analytics: automatic collection of user-provided data is off, Google signals are off, data is kept for 2 months, and the data processing terms are accepted.',
         'The name and the logo have had a trademark check.',
         'Everyone on the Leadership page has agreed in writing.',
         'The code on GitHub was made private, and the checks and a deploy still worked afterwards.',
@@ -41,6 +42,7 @@ class LaunchReadiness
     /** The owner decided on 2026-12-28 to launch before this. */
     public const AFTER_LAUNCH = [
         'Every week: the encrypted copy is still downloaded to the owner\'s computer.',
+        'High priority: the entity that operates the site is named in Admin → Settings → Policy, with its address and the governing law. Until then the policies say that it is not named yet.',
         'High priority: encrypted backups go to storage outside the server every night, and one has been restored. Then the privacy policy must name that storage.',
         'A lawyer has read the terms, the privacy policy, the cookie page, the code of conduct, the reports and takedowns page and the conflict of interest policy.',
         'The data processing agreements with the companies that handle data are signed and filed.',
@@ -57,8 +59,6 @@ class LaunchReadiness
 
         return [
             $this->check('Formal name', filled(settings('brand.formal_name')), 'Enter the formal name for the footer and the legal pages.', $settings),
-            $this->check('Name the operating entity', filled(settings('policy.operator_name')) && filled(settings('policy.operator_address')), 'Blocks the public launch, not an invite-only soft launch. Enter the entity that operates the site, with its address. The privacy policy and the terms name it.', $settings),
-            $this->check('Governing law', filled(settings('policy.governing_law')), 'Enter the governing law / jurisdiction. Until then the terms say "to be confirmed".', $settings),
             $this->check('Public contact e-mail', $email !== '' && ! Str::endsWith($email, ['.invalid', '.test', '.example']), 'Enter an address that somebody reads.', $settings),
             $this->check('Conflict of interest page', filled(settings('policy.founder_businesses')), 'Enter the other businesses that the founder operates. The conflict of interest page names them.', $settings),
             $this->check('Second Super Administrator', $admins >= 2, 'Give a second person this role, with two-step sign-in. One lost phone must not lock everybody out.', '/admin/members'),

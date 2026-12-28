@@ -22,9 +22,9 @@ class PageCatalog
         'leadership' => ['title' => 'Leadership'],
         'conflict-of-interest' => ['title' => 'Conflict of interest policy', 'required' => ['founder_interests'], 'legal' => true, 'version' => ['1.0', '2026-12-28']],
         'accessibility' => ['title' => 'Accessibility', 'version' => ['1.0', '2026-12-28']],
-        'privacy' => ['title' => 'Privacy policy', 'required' => ['operator', 'contact_email', 'ai_training'], 'policy' => true, 'version' => ['1.1', '2026-12-28']],
+        'privacy' => ['title' => 'Privacy policy', 'required' => ['operator', 'contact_email', 'ai_training'], 'policy' => true, 'version' => ['1.2', '2026-12-28']],
         'terms' => ['title' => 'Terms of service', 'required' => ['operator', 'disclaimer', 'governing_law'], 'policy' => true, 'version' => ['1.1', '2026-12-28']],
-        'cookies' => ['title' => 'Cookies', 'version' => ['1.0', '2026-12-28']],
+        'cookies' => ['title' => 'Cookies', 'required' => ['cookie_choice'], 'version' => ['1.2', '2026-12-28']],
         'community-guidelines' => ['title' => 'Code of conduct and acceptable use', 'version' => ['1.0', '2026-12-28']],
         'reports-and-takedowns' => ['title' => 'Reports and takedowns', 'version' => ['1.0', '2026-12-28']],
     ];
@@ -49,6 +49,7 @@ class PageCatalog
         'contact_email' => 'Public contact address',
         'formal_name' => 'Sentence with the formal name, if one is set',
         'operator' => 'Who runs the site and is responsible for the data, from the settings',
+        'founder_businesses' => 'Names of the other businesses of the founder',
         'founder_interests' => 'Other businesses of the founder, from the settings',
         'governing_law' => 'Governing law and jurisdiction, from the settings',
         'disclaimer' => 'What membership does not mean (fixed wording)',
@@ -64,6 +65,7 @@ class PageCatalog
         'photo' => 'Photo of an open book',
         'sample_certificate' => 'Sample certificate with explanations',
         'how_checks_work' => 'The four steps of a check',
+        'cookie_choice' => 'Accept or reject statistics cookies',
     ];
 
     public const DISCLAIMER = 'Membership confirms registration with this network. It does not independently certify academic qualifications, professional licensing, institutional accreditation or research quality.';
@@ -95,6 +97,7 @@ class PageCatalog
             'operator' => $operator === ''
                 ? "The legal entity that runs {$brand} is not named here yet. Until then, the public contact address below reaches the people responsible."
                 : "{$brand} is operated by {$operator}, which is responsible for your data (the \"controller\").",
+            'founder_businesses' => $founder ?: 'another business of the founder',
             'founder_interests' => $founder === ''
                 ? 'This part is not complete yet. The founder\'s other businesses will be listed here before the public launch.'
                 : "The founder of {$brand} also operates {$founder}.",
