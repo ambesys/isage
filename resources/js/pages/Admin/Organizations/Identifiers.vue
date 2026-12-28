@@ -1,4 +1,5 @@
 <script setup>
+import { ask } from '../../../ask.js';
 import { reactive } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
@@ -30,7 +31,7 @@ async function look(i) {
         records[i.ulid] = { status: 'unavailable' };
     }
 }
-const move = (i) => confirm(`Take ${i.value} from ${i.holder.name} and give it to ${i.organization.name}?`) && send(i, 'approve', { move: true });
+const move = async (i) => (await ask(`Take ${i.value} from ${i.holder.name} and give it to ${i.organization.name}?`, 'Move it')) && send(i, 'approve', { move: true });
 </script>
 
 <template>

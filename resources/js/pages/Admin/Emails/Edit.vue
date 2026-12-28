@@ -1,4 +1,5 @@
 <script setup>
+import { ask } from '../../../ask.js';
 import { onMounted, ref, useId } from 'vue';
 import { Link, router, useForm, useHttp } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
@@ -22,7 +23,7 @@ async function preview() {
         else failed.value = true;
     }
 }
-const reset = () => confirm('Use the built-in text again? Your text is deleted.') && router.delete(base, {
+const reset = async () => (await ask('Use the built-in text again?\nYour text is deleted.', 'Use built-in text', { danger: true })) && router.delete(base, {
     preserveScroll: true,
     onSuccess: () => { form.defaults({ ...props.template }); form.reset(); preview(); },
 });

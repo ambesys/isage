@@ -429,6 +429,7 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 
 ### Built after the plan
 
+- **Popup for questions** (2026-12-28): `ask()` in `resources/js/ask.js` replaces the browser's plain alert everywhere. Only the warning on closing the tab stays, because browsers do not allow our own there.
 - **Name lock (built 2026-12-27):** a name is chosen at sign-up and then changes only when staff approve it (PRD, certificate design rules). Later: let the member add a document to the request; until then staff judge by the reason and by what is already verified.
 - **Checked entries and organization names** (2026-12-28, from the repeated security review): a badge covers what was checked. Editing a checked affiliation, position, degree or certification ends its badge, with a notice to the member. A new description or an end date does not. While a check is open, the entry cannot be edited. Representatives can no longer change the official name, type or country of their organization: staff do this under Admin → Organizations → Edit, with an audit entry and a notice to the representatives.
 - **E-mail address change built** (2026-12-28): `ChangeEmail` action; Notifications sends the links, Verification ends and restores badges, Profiles ends ORCID sign-in, Leads links both addresses. A new password now also signs out every other device, which did not happen before.

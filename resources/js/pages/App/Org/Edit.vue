@@ -1,4 +1,5 @@
 <script setup>
+import { ask } from '../../../ask.js';
 import { useForm } from '@inertiajs/vue3';
 import OrgWorkspace from '../../../components/OrgWorkspace.vue';
 import InfoCard from '../../../components/InfoCard.vue';
@@ -19,8 +20,8 @@ const dept = useForm({ kind: 'department', name: '', description: '' });
 const ident = useForm({ type: null, value: '' });
 const logo = useForm({ logo: null });
 function uploadLogo(e) { logo.logo = e.target.files[0]; logo.post(`${base}/logo`, { ...opt, forceFormData: true }); }
-const removeIdent = (i) => confirm(`Remove ${i.label} ${i.value}?`) && ident.delete(`${base}/identifiers/${i.ulid}`, opt);
-const removeDept = (d) => confirm(`Remove ${d.name}?`) && dept.delete(`${base}/departments/${d.ulid}`, opt);
+const removeIdent = async (i) => (await ask(`Remove ${i.label} ${i.value}?`, 'Remove', { danger: true })) && ident.delete(`${base}/identifiers/${i.ulid}`, opt);
+const removeDept = async (d) => (await ask(`Remove ${d.name}?`, 'Remove', { danger: true })) && dept.delete(`${base}/departments/${d.ulid}`, opt);
 </script>
 
 <template>

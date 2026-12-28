@@ -1,6 +1,7 @@
 <script setup>
 // Two-factor setup uses Fortify's endpoints via native form posts (they
 // require password confirmation, which is a full-page Fortify flow).
+import { ask } from '../../../ask.js';
 import { computed, ref, onMounted } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import SettingsPage from '../../../components/SettingsPage.vue';
@@ -25,8 +26,8 @@ async function showRecovery() { recovery.value = (await getJson('/user/two-facto
 const busy = ref(false);
 const shown = computed(() => Object.fromEntries(Object.entries(props.methods).map(([key, m]) => [key, m.enabled || m.connected_at])));
 const connect = (url) => router.post(url, {}, { onStart: () => { busy.value = true; }, onFinish: () => { busy.value = false; } });
-const disconnectGoogle = () => { if (confirm('Disconnect Google? You then sign in with your e-mail address and password only.')) router.delete('/app/settings/google', { preserveScroll: true }); };
-const disconnectOrcid = (keep) => { if (confirm('Disconnect ORCID? You can then no longer sign in with it, and your profile no longer shows the iD as proven.')) router.delete('/app/orcid', { data: { keep }, preserveScroll: true }); };
+const disconnectGoogle = async () => { if (await ask('Disconnect Google?\nYou then sign in with your e-mail address and password only.', 'Disconnect')) router.delete('/app/settings/google', { preserveScroll: true }); };
+const disconnectOrcid = async (keep) => { if (await ask('Disconnect ORCID?\nYou can then no longer sign in with it, and your profile no longer shows the iD as proven.', 'Disconnect')) router.delete('/app/orcid', { data: { keep }, preserveScroll: true }); };
 const changing = ref(false);
 const address = useForm({ email: '', password: '', code: '' });
 const saveAddress = () => address.post('/app/settings/account/email', { preserveScroll: true, onSuccess: () => { address.reset(); changing.value = false; }, onError: () => address.reset('password', 'code') });

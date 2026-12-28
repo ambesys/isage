@@ -1,4 +1,5 @@
 <script setup>
+import { ask } from '../../../ask.js';
 import { Link, useForm } from '@inertiajs/vue3';
 import OrgWorkspace from '../../../components/OrgWorkspace.vue';
 import InfoCard from '../../../components/InfoCard.vue';
@@ -8,7 +9,7 @@ const props = defineProps({ workspace: Object, representatives: Array, invitatio
 const base = `/app/org/${props.workspace.ulid}`;
 const opt = { preserveScroll: true };
 const rep = useForm({ email: '', role: 'editor' });
-const removeRep = (r) => confirm(`Remove ${r.name}?`) && rep.delete(`${base}/representatives/${r.id}`, opt);
+const removeRep = async (r) => (await ask(`Remove ${r.name}?`, 'Remove', { danger: true })) && rep.delete(`${base}/representatives/${r.id}`, opt);
 </script>
 
 <template>

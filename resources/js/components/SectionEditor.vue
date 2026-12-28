@@ -1,6 +1,7 @@
 <script setup>
 // One list of profile entries, such as "Experience". The fields come from the server
 // (Modules\Profiles\Support\ProfileSections). ?edit=<entry> or ?add=<section> opens its form.
+import { ask } from '../ask.js';
 import { computed, ref } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import Field from './Field.vue';
@@ -23,8 +24,8 @@ function submit() {
     const options = { preserveScroll: true, onSuccess: () => (editing.value = null) };
     editing.value === 'new' ? form.post(base, options) : form.put(`${base}/${editing.value}`, options);
 }
-function remove(item) {
-    if (confirm(`Remove “${item.summary.title}”?`)) form.delete(`/app/profile/${props.section.key}/${item.ulid}`, { preserveScroll: true });
+async function remove(item) {
+    if (await ask(`Remove “${item.summary.title}”?`, 'Remove', { danger: true })) form.delete(`/app/profile/${props.section.key}/${item.ulid}`, { preserveScroll: true });
 }
 const checked = computed(() => props.section.items.find((i) => i.ulid === editing.value)?.badges.length > 0);
 const has = (name) => props.section.fields.some((f) => f.name === name);

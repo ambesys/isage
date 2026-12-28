@@ -1,4 +1,5 @@
 <script setup>
+import { ask } from '../../../ask.js';
 import { computed } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import OrgWorkspace from '../../../components/OrgWorkspace.vue';
@@ -14,7 +15,7 @@ const manage = computed(() => props.parts.membership?.manage && m.value);
 const name = useForm({ public_name_on_verify: true, certificate_name_latin: m.value?.certificate_name_latin ?? '' });
 useUnsaved(() => name.isDirty && !name.processing);
 const leaving = useForm({});
-const leave = () => confirm(`Leave ${props.workspace.name}? You can come back only if another representative invites you.`) && leaving.delete(`${base}/representatives/${props.memberId}`, { preserveScroll: true });
+const leave = async () => (await ask(`Leave ${props.workspace.name}?\nYou can come back only if another representative invites you.`, 'Leave', { danger: true })) && leaving.delete(`${base}/representatives/${props.memberId}`, { preserveScroll: true });
 </script>
 
 <template>

@@ -1,4 +1,5 @@
 <script setup>
+import { ask } from '../../../ask.js';
 import { computed, useId, watch } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
@@ -16,13 +17,13 @@ const id = useId();
 watch(() => [props.draft?.revision, props.history.length], () => { form.defaults(start()); form.reset(); form.clearErrors(); });
 
 const save = () => form.put(base.value, { preserveScroll: true });
-const publish = () => {
+const publish = async () => {
     const extra = props.policy ? ' New members will accept this version. Existing members are not told automatically.' : '';
-    if (confirm(`Publish this draft? Visitors see it at once.${extra}`)) router.post(`${base.value}/publish`, { revision: props.draft.revision }, { preserveScroll: true, onError: (e) => form.setError(e) });
+    if (await ask(`Publish this draft?\nVisitors see it at once.${extra}`, 'Publish')) router.post(`${base.value}/publish`, { revision: props.draft.revision }, { preserveScroll: true, onError: (e) => form.setError(e) });
 };
-const discard = () => confirm('Delete this draft? The published text stays as it is.') && router.delete(base.value, { preserveScroll: true });
-const restore = (version) => {
-    if (!(props.draft || form.isDirty) || confirm('This replaces your current draft. Continue?')) router.post(`${base.value}/restore/${version}`, {}, { preserveScroll: true, onError: (e) => form.setError(e) });
+const discard = async () => (await ask('Delete this draft?\nThe published text stays as it is.', 'Delete draft', { danger: true })) && router.delete(base.value, { preserveScroll: true });
+const restore = async (version) => {
+    if (!(props.draft || form.isDirty) || await ask('Replace your current draft?\nThe text you are editing now is lost.', 'Replace draft', { danger: true })) router.post(`${base.value}/restore/${version}`, {}, { preserveScroll: true, onError: (e) => form.setError(e) });
 };
 const messages = (key) => [form.errors[key]].flat().filter(Boolean);
 </script>

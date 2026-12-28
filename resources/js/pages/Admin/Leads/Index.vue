@@ -1,4 +1,5 @@
 <script setup>
+import { ask } from '../../../ask.js';
 import { computed, reactive, watch } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
@@ -12,15 +13,16 @@ const search = () => router.get('/admin/leads', { q: f.q || undefined, show: f.s
 const form = useForm({ leads: [] });
 const ids = computed(() => props.leads.data.map((l) => l.ulid));
 const all = computed({ get: () => ids.value.length > 0 && form.leads.length === ids.value.length, set: (on) => { form.leads = on ? [...ids.value] : []; } });
-const remove = () => {
-    if (confirm(`Remove ${form.leads.length} from the list for good? They cannot be added again.`)) form.post('/admin/leads/remove', { preserveScroll: true });
+const remove = async () => {
+    if (await ask(`Remove ${form.leads.length} from the list for good?\nThey cannot be added again.`, 'Remove', { danger: true })) form.post('/admin/leads/remove', { preserveScroll: true });
 };
 const invitable = computed(() => props.leads.data.filter((l) => l.can_invite && form.leads.includes(l.ulid)));
-const invite = () => {
+const invite = async () => {
     const n = invitable.value.length;
-    if (confirm(`Send an invitation to ${n === 1 ? '1 person' : `${n} people`}?`)) form.transform(() => ({ leads: invitable.value.map((l) => l.ulid) })).post('/admin/leads/invite', { preserveScroll: true, onSuccess: () => { form.leads = []; }, onFinish: () => form.transform((d) => d) });
+    const who = invitable.value.slice(0, 5).map((l) => l.email).join('\n') + (n > 5 ? `\nand ${n - 5} more` : '');
+    if (await ask(`Send an invitation to ${n === 1 ? '1 person' : `${n} people`}?\n${who}`, 'Send')) form.transform(() => ({ leads: invitable.value.map((l) => l.ulid) })).post('/admin/leads/invite', { preserveScroll: true, onSuccess: () => { form.leads = []; }, onFinish: () => form.transform((d) => d) });
 };
-const cancel = () => { if (confirm('Cancel all invitations that are still waiting?')) router.post('/admin/leads/invite/cancel', {}, { preserveScroll: true }); };
+const cancel = async () => { if (await ask('Cancel all invitations that are still waiting?', 'Cancel invitations', { no: 'Keep them' })) router.post('/admin/leads/invite/cancel', {}, { preserveScroll: true }); };
 watch(() => ids.value.join(), () => { form.leads = []; });
 </script>
 

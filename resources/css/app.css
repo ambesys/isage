@@ -122,6 +122,14 @@
     }
 }
 
+/* Our own popup for questions (resources/js/ask.js). */
+@utility popup {
+    @apply m-auto w-[calc(100%-2rem)] max-w-md rounded-[var(--radius-card)] border border-line bg-paper p-6 text-ink shadow-xl;
+    &::backdrop {
+        background: rgb(27 31 36 / 0.5);
+    }
+}
+
 @utility btn-primary {
     @apply btn bg-brand text-white hover:brightness-110;
 }

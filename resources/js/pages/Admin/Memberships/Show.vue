@@ -1,4 +1,5 @@
 <script setup>
+import { ask } from '../../../ask.js';
 import { reactive } from 'vue';
 import { useForm, router } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
@@ -7,8 +8,8 @@ import Field from '../../../components/Field.vue';
 const props = defineProps({ membership: Object, certificates: Array, history: Array, can: Object });
 const form = useForm({ status: props.membership.allowed_next[0] ?? null, reason: '' });
 const reasons = reactive({});
-const certificate = (replace) => {
-    if (!replace || confirm('Replace the certificate? Every copy of the current one will show "replaced".')) router.post(`/admin/memberships/${props.membership.ulid}/certificate`, { replace }, { preserveScroll: true });
+const certificate = async (replace) => {
+    if (!replace || await ask('Replace the certificate?\nEvery copy of the current one will show "replaced".', 'Replace certificate', { danger: true })) router.post(`/admin/memberships/${props.membership.ulid}/certificate`, { replace }, { preserveScroll: true });
 };
 const revoke = (c) => router.post(`/admin/certificates/${c.ulid}/revoke`, { reason: reasons[c.ulid] || '' }, { preserveScroll: true });
 </script>
