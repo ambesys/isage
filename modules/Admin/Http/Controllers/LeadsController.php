@@ -21,7 +21,8 @@ use Modules\Platform\Services\Audit;
 /** People we may invite. Only Super Administrators have leads.manage (Gate::before); no role holds it. */
 class LeadsController
 {
-    public const PER_PAGE = 50;
+    /** People per page. The first is used when nothing is chosen; the last is also the most in one action. */
+    public const PER_PAGE = [50, 100, 250, 500, 1000];
 
     /** What happened to an address, in the order shown. */
     private const RESULTS = [
@@ -32,7 +33,7 @@ class LeadsController
 
     public function index(Request $request, Invitations $invitations): Response
     {
-        $filters = $request->validate(['q' => ['nullable', 'string', 'max:190'], 'show' => ['nullable', Rule::in(['new', 'waiting', 'joined', 'no_mail'])], 'import' => ['nullable', 'string', 'size:26']]);
+        $filters = $request->validate(['q' => ['nullable', 'string', 'max:190'], 'show' => ['nullable', Rule::in(['new', 'waiting', 'joined', 'no_mail'])], 'import' => ['nullable', 'string', 'size:26'], 'per_page' => ['nullable', 'integer', Rule::in(self::PER_PAGE)]]);
         $q = trim($filters['q'] ?? '');
         $like = addcslashes($q, '%_\\').'%';
 
@@ -44,9 +45,11 @@ class LeadsController
                 'waiting' => $query->whereNotNull('invite_queued_at'),
                 default => $query->where('status', $show),
             })
-            // Not joined first; then the fewest invitations; then the newest.
-            ->orderByDesc('status')->orderBy('invites_sent')->orderByDesc('updated_at')->orderByDesc('id')
-            ->paginate(self::PER_PAGE)->withQueryString();
+            // Not joined first; then the fewest invitations, where one that waits counts as sent;
+            // then whoever was asked longest ago; then the newest.
+            ->orderByDesc('status')->orderByRaw('invites_sent + case when invite_queued_at is null then 0 else 1 end')
+            ->orderByRaw('coalesce(invite_queued_at, last_invited_at)')->orderByDesc('updated_at')->orderByDesc('id')
+            ->paginate((int) ($filters['per_page'] ?? self::PER_PAGE[0]))->withQueryString();
         $page = array_values($leads->pluck('ulid')->all());
         $eligible = $invitations->eligible()->whereIn('ulid', $page)->whereNull('invite_queued_at')->pluck('ulid')->flip();
         $accounts = User::query()->whereIn('email', $leads->pluck('email'))->pluck('email')->map(fn (string $e) => mb_strtolower($e))->flip();
@@ -59,6 +62,7 @@ class LeadsController
         return Inertia::render('Admin/Leads/Index', [
             'leads' => $leads,
             'filters' => $filters,
+            'sizes' => self::PER_PAGE,
             'totals' => ['all' => Lead::query()->count(), 'joined' => Lead::query()->where('status', 'joined')->count(), 'after_invitation' => Lead::query()->where('status', 'joined')->where('invites_sent', '>', 0)->count(), 'no_mail' => Lead::query()->where('domain_check', 'no_mail')->count()],
             'invitations' => ['missing' => $invitations->missing(), 'waiting' => Lead::query()->whereNotNull('invite_queued_at')->count(), 'per_day' => settings('invitations.per_day'), 'max' => Invitations::MAX_PER_PERSON, 'days' => Invitations::DAYS_BETWEEN],
             'keepMonths' => PurgeLeads::KEEP_MONTHS,
@@ -103,7 +107,7 @@ class LeadsController
     /** Puts people in the queue. The scheduled command sends the messages slowly. */
     public function invite(Request $request, Invitations $invitations, Audit $audit): RedirectResponse
     {
-        $data = $request->validate(['leads' => ['required', 'array', 'max:'.self::PER_PAGE], 'leads.*' => ['string', 'size:26']]);
+        $data = $request->validate(['leads' => ['required', 'array', 'max:'.max(self::PER_PAGE)], 'leads.*' => ['string', 'size:26']]);
         if ($invitations->missing() !== []) {
             return back()->with('error', 'Invitations cannot be sent yet. The list above the leads shows what is missing.');
         }
@@ -141,7 +145,7 @@ class LeadsController
     /** They asked us not to write, or should not be in the list: deleted, and never added again. */
     public function remove(Request $request, Suppressions $suppressions, Audit $audit): RedirectResponse
     {
-        $data = $request->validate(['leads' => ['required', 'array', 'max:'.self::PER_PAGE], 'leads.*' => ['string', 'size:26']]);
+        $data = $request->validate(['leads' => ['required', 'array', 'max:'.max(self::PER_PAGE)], 'leads.*' => ['string', 'size:26']]);
         $count = DB::transaction(function () use ($data, $suppressions, $audit, $request) {
             $emails = Lead::query()->whereIn('ulid', $data['leads'])->lockForUpdate()->pluck('email')->all();
             $suppressions->add($emails);
