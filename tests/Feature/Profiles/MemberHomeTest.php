@@ -75,7 +75,7 @@ it('tells the panel when nobody else can open the profile', function () {
     $this->actingAs($member)->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('pass.profile.visibility', 'private'));
 });
 
-it('offers "Add to LinkedIn" with the certificate, by page number once it is set', function () {
+it('offers "Add to LinkedIn" with the certificate, by page number, or by name without one', function () {
     Storage::fake('local');
     $member = issuedMember();
     $certificate = membershipOf($member)->currentCertificate;
@@ -86,6 +86,7 @@ it('offers "Add to LinkedIn" with the certificate, by page number once it is set
         return [$pass, $query];
     };
 
+    settings()->set(['social.linkedin_id' => '']);
     [$pass, $query] = $link();
     expect($pass['linkedin']['url'])->toStartWith('https://www.linkedin.com/profile/add?')
         ->and($query)->toBe([

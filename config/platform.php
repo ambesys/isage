@@ -62,7 +62,7 @@ return [
 
         // Social profiles, linked from the public footer. Blank = not shown.
         'social.linkedin' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'LinkedIn'],
-        'social.linkedin_id' => ['type' => 'string', 'default' => '', 'optional' => true, 'pattern' => '#^\d{1,20}$#', 'label' => 'LinkedIn page number (digits only; links certificates that members add to LinkedIn to our page)'],
+        'social.linkedin_id' => ['type' => 'string', 'default' => '144319897', 'optional' => true, 'pattern' => '#^\d{1,20}$#', 'label' => 'LinkedIn page number (digits only; links certificates that members add to LinkedIn to our page)'],
         'social.x' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'X'],
         'social.bluesky' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'Bluesky'],
         'social.facebook' => ['type' => 'url', 'default' => '', 'public' => true, 'optional' => true, 'pattern' => '#^https://#i', 'label' => 'Facebook'],
