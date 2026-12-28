@@ -47,7 +47,7 @@ Scale path: (1) move MySQL to a managed DB or a second VM; (2) add Meilisearch o
 
 | What | How | Frequency | Retention |
 |---|---|---|---|
-| MySQL | `mysqldump --single-transaction` (or XtraBackup later) → encrypted → off-site bucket | nightly + binlogs hourly | 35 days |
+| MySQL | `mysqldump --single-transaction` (or XtraBackup later) → encrypted → off-site buckets | nightly, and hourly | 35 days, hourly copies 7 days |
 | Object storage | bucket versioning + replication to second provider/region | continuous | 35 days |
 | Config/secrets | sealed copy in password manager | on change | — |
 | **Restore test** | automated monthly restore into a scratch DB + row-count checks (PRD acceptance: "backups can be restored") | monthly | — |

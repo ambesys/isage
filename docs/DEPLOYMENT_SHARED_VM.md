@@ -630,10 +630,17 @@ Then run the checklist in section 6, and enter the brand in Admin → Settings &
 
 **Owner, first:**
 
-1. At Backblaze B2 (approved 2026-12-27), turn on two-factor sign-in and create a **private** bucket with **Object Lock** enabled.
-2. Set the bucket's default retention to **30 days** before the first upload: it only covers files uploaded afterwards. Until it ends, a stolen key cannot delete a backup.
-3. Add a custom lifecycle rule for all files: hide after **35 days**, delete 1 day later. Copies are therefore gone after about 36 days.
-4. Create an application key limited to that bucket, with read and write access and no expiry. Reading is needed for the restore test.
+1. At Backblaze B2 (approved 2026-12-27), turn on two-factor sign-in and create **two private buckets** with **Object Lock** enabled: one for nightly copies, one for hourly copies. A locked file cannot be deleted, and a bucket has one default lock period, so copies kept for different times need different buckets.
+2. Set each bucket's default retention before the first upload, because it only covers files uploaded afterwards. Until it ends, a stolen key cannot delete a backup.
+3. Add a custom lifecycle rule for all files to each bucket:
+
+   | Bucket | Holds | Default lock | Hide after | Delete after hiding |
+   |---|---|---|---|---|
+   | Nightly | `db-full/`, `files/` | 30 days | 35 days | 1 day |
+   | Hourly | `db-hourly/` | 7 days | 7 days | 1 day |
+
+   The nightly copy is the one daily copy that is kept for 35 days. Lifecycle rules run once a day, so a copy can last a day or two longer.
+4. Create one application key for each bucket, limited to that bucket, with read and write access and no expiry. Reading is needed to check each upload and for the restore test.
 5. On your own computer, run `age-keygen`. Save the **private** key (`AGE-SECRET-KEY-…`) in the password manager. Only the **public** key (`age1…`) goes on the server.
 
 **On the server,** from a copy of `deploy/`:
@@ -646,10 +653,11 @@ sudo install -d -o isage -g isage -m 700 /srv/isage.org/backups/outgoing
 sudo install -o root -g root -m 700 host/isage-backup host/isage-restore-test /usr/local/sbin/
 sudo install -o root -g root -m 600 /dev/null $D/secrets/backup.conf
 sudo install -o isage -g isage -m 400 /dev/null $D/secrets/rclone.conf
-sudo nano $D/secrets/backup.conf      # DEST=offsite:bucket-name and RECIPIENT=age1...
-sudo nano $D/secrets/rclone.conf      # the [offsite] section below
+sudo nano $D/secrets/backup.conf      # DEST=offsite:nightly-bucket, DEST_HOURLY=hourly:hourly-bucket and RECIPIENT=age1...
+sudo nano $D/secrets/rclone.conf      # the two sections below
 sudo isage-dc build --pull backup
 sudo isage-backup full                # must end with "Backup finished"
+sudo isage-backup                     # the same, for the hourly bucket
 sudo isage-restore-test               # asks for the private key
 sudo install -o root -g root -m 644 host/cron-isage-backup /etc/cron.d/isage-backup
 sudo isage-check
@@ -660,8 +668,13 @@ sudo isage-check
 ```ini
 [offsite]
 type = b2
-account = <keyID>
-key = <applicationKey>
+account = <keyID of the nightly bucket's key>
+key = <its applicationKey>
+
+[hourly]
+type = b2
+account = <keyID of the hourly bucket's key>
+key = <its applicationKey>
 ```
 
 Backups are encrypted on the server before they are uploaded. The setup is finished only when `isage-restore-test` has passed with a real copy from the bucket.
