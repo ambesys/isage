@@ -45,8 +45,10 @@ class LeadsController
                 'waiting' => $query->whereNotNull('invite_queued_at'),
                 default => $query->where('status', $show),
             })
-            // Not joined first; then the fewest invitations; then the newest.
-            ->orderByDesc('status')->orderBy('invites_sent')->orderByDesc('updated_at')->orderByDesc('id')
+            // Not joined first; then the fewest invitations, where one that waits counts as sent;
+            // then whoever was asked longest ago; then the newest.
+            ->orderByDesc('status')->orderByRaw('invites_sent + case when invite_queued_at is null then 0 else 1 end')
+            ->orderByRaw('coalesce(invite_queued_at, last_invited_at)')->orderByDesc('updated_at')->orderByDesc('id')
             ->paginate((int) ($filters['per_page'] ?? self::PER_PAGE[0]))->withQueryString();
         $page = array_values($leads->pluck('ulid')->all());
         $eligible = $invitations->eligible()->whereIn('ulid', $page)->whereNull('invite_queued_at')->pluck('ulid')->flip();

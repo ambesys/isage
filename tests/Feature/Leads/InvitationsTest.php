@@ -173,6 +173,10 @@ it('lists the fewest invitations first, then the newest, and people who joined l
     $this->mock(MailDomains::class)->shouldReceive('receivesMail')->andReturnTrue();
     $this->artisan('leads:check-domains');
     expect($order())->toBe(['new', 'old', 'once', 'twice', 'joined']);
+
+    // In the queue: behind everyone who was not asked yet, at once.
+    ($this->invite)(Lead::query()->where('email', 'new@example.org')->sole());
+    expect($order())->toBe(['old', 'once', 'new', 'twice', 'joined']);
 });
 
 it('can cancel the queue, and undoing an import keeps people we wrote to', function () {
