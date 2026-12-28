@@ -4,9 +4,9 @@
 <svg {{ $attributes }} viewBox="0 0 480 340" role="img" aria-label="Sample membership certificate showing a name, {{ id_label() }}, verification code, QR code and seal" font-family="var(--font-sans)">
     <rect width="480" height="340" rx="6" fill="#fff" stroke="var(--color-line)"/>
     <rect x="18" y="18" width="444" height="304" fill="var(--color-paper-alt)" stroke="var(--color-brand)" stroke-width="8"/><rect x="23" y="23" width="434" height="294" fill="none" stroke="var(--color-accent)" stroke-width="2.5"/>
-    @php($left = 240 - (38 + mb_strlen((string) brand('name')) * 9.5) / 2)
+    @php($left = 240 - (38 + mb_strlen((string) brand('name')) * 11.5) / 2)
     <image href="{{ settings()->assetUrl('logo_light') }}" x="{{ $left }}" y="30" width="26" height="26"/>
-    <text x="{{ $left + 36 }}" y="49" font-size="20" font-weight="600" font-family="var(--font-serif)" fill="var(--color-brand)">{{ brand('name') }}</text>
+    <text x="{{ $left + 36 }}" y="50" font-size="24" font-weight="700" font-family="var(--font-serif)" fill="var(--color-brand)">{{ brand('name') }}</text>
     <text x="240" y="67" text-anchor="middle" font-size="9.5" font-style="italic" font-family="var(--font-serif)" fill="#7d6426">{{ brand('tagline') }}</text>
     <g text-anchor="middle">
         <text x="240" y="93" font-size="24" font-weight="600" font-family="var(--font-serif)" fill="var(--color-brand)">Certificate of Membership</text>

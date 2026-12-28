@@ -15,7 +15,7 @@
     .head table { margin: 0 auto; border-collapse: collapse; }
     .head td { padding: 0; vertical-align: middle; }
     .head img { height: 12.5mm; width: auto; max-width: 60mm; }
-    .head .brand { padding-left: {{ $logo ? '4mm' : '0' }}; font-size: 26pt; line-height: 0.75; color: {{ $primary }}; }
+    .head .brand { padding-left: {{ $logo ? '4mm' : '0' }}; font-size: 31pt; font-weight: bold; line-height: 0.7; color: {{ $primary }}; }
     .head .tagline { margin-top: 1.5mm; font-size: 14pt; line-height: 0.9; font-style: italic; color: {{ $goldText }}; }
     .contact { position: absolute; left: 29mm; right: 29mm; top: 176mm; text-align: center; font-size: 10pt; line-height: 0.95; color: {{ $primary }}; }
     .contact .dot { color: {{ $accent }}; }
@@ -36,6 +36,12 @@
     .signature { position: absolute; left: 195mm; top: 145mm; width: 56mm; text-align: center; line-height: 0.9; }
     .signature .who { height: 8mm; font-size: {{ mb_strlen($signerName) > 24 ? 10 : 14 }}pt; color: #14171f; }
     .signature .role { border-top: 0.75pt solid {{ $accent }}; padding-top: 2mm; font-size: 9.5pt; color: #4a4f5c; }
+    /* A scanned signature stands on the line, with the name below it. */
+    .signature.scanned { top: 136mm; }
+    .signature.scanned table { width: 100%; border-collapse: collapse; }
+    .signature.scanned td { height: 17mm; padding: 0 0 0.5mm; vertical-align: bottom; text-align: center; }
+    .signature.scanned img { max-width: 50mm; max-height: 16mm; }
+    .signature .person { margin-bottom: 1mm; font-size: 11pt; color: #14171f; }
     .footrule { position: absolute; left: 88.5mm; width: 120mm; top: 182mm; border-top: 0.5pt solid {{ $accent }}; }
     /* Still 7 pt when a printer shrinks the page a little to fit. */
     .disclaimer { position: absolute; left: 22mm; right: 22mm; top: 184mm; font-size: 7.5pt; line-height: 0.85; color: #4a4f5c; text-align: center; }
@@ -64,7 +70,12 @@
     <div class="code">{{ $certificateId }}</div>
 </div>
 @if ($seal)<div class="seal"><img src="{{ $seal }}" alt=""></div>@endif
-@if ($signerName !== '')
+@if ($signature)
+<div class="signature scanned">
+    <table><tr><td><img src="{{ $signature }}" alt="Signature"></td></tr></table>
+    <div class="role">@if ($signerName !== '')<div class="person">{{ $signerName }}</div>@endif{{ $signerTitle ?: 'Authorized signatory' }}</div>
+</div>
+@elseif ($signerName !== '')
 <div class="signature">
     <div class="who display">{{ $signerName }}</div>
     <div class="role">{{ $signerTitle ?: 'Authorized signatory' }}</div>

@@ -11,7 +11,7 @@ const darkLogo = computed(() => (props.dark ? assets.value.logo_dark : null) ?? 
 
 <template>
     <span class="inline-flex items-center gap-2.5">
-        <img :src="darkLogo ?? assets.logo_light" alt="" class="h-9 w-auto max-w-40" :class="{ 'rounded bg-paper p-1': props.dark && !darkLogo }" />
-        <span class="font-serif text-2xl font-semibold leading-none" :class="props.dark ? 'text-white' : 'text-ink'">{{ page.props.platform.settings.brand.name }}</span>
+        <img :src="darkLogo ?? assets.logo_light" alt="" class="h-9 w-auto sm:h-11 max-w-40" :class="{ 'rounded bg-paper p-1': props.dark && !darkLogo }" />
+        <span class="font-serif text-2xl sm:text-3xl font-semibold leading-none" :class="props.dark ? 'text-white' : 'text-ink'">{{ page.props.platform.settings.brand.name }}</span>
     </span>
 </template>

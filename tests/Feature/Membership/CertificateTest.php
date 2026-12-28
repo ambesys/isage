@@ -22,6 +22,7 @@ use Modules\Membership\Services\LatestCertificate;
 use Modules\Membership\Services\MembershipPresenter;
 use Modules\Notifications\Notifications\PlatformNotice;
 use Modules\Platform\Services\BrandImages;
+use Modules\Platform\Services\SignatureImage;
 use Modules\Shared\Enums\PublicIdKind;
 use Modules\Shared\Support\PublicId;
 
@@ -50,7 +51,7 @@ it('renders the brand from the database, the QR SVG and the mandatory disclaimer
     $certificate = membershipOf($user)->currentCertificate()->firstOrFail();
 
     $html = view('membership::certificate.pdf', [
-        'brandName' => brand('name'), 'tagline' => 'A tagline', 'formalName' => '', 'website' => 'example.test', 'contact' => 'hello@example.test', 'art' => 'x', 'rule' => 'x', 'primary' => '#18284A', 'accent' => '#B8954A', 'goldText' => '#866a2e', 'signerName' => '', 'signerTitle' => '', 'logo' => null, 'seal' => null, 'name' => 'X', 'nameSize' => 26, 'nameLines' => ['X'], 'idLabel' => id_label(), 'memberId' => 'N',
+        'brandName' => brand('name'), 'tagline' => 'A tagline', 'formalName' => '', 'website' => 'example.test', 'contact' => 'hello@example.test', 'art' => 'x', 'rule' => 'x', 'primary' => '#18284A', 'accent' => '#B8954A', 'goldText' => '#866a2e', 'signature' => null, 'signerName' => '', 'signerTitle' => '', 'logo' => null, 'seal' => null, 'name' => 'X', 'nameSize' => 26, 'nameLines' => ['X'], 'idLabel' => id_label(), 'memberId' => 'N',
         'issued' => 'today', 'certificateId' => $certificate->displayId(),
         'body' => 'b', 'disclaimer' => strtr(CertificateTemplate::activeFor(HolderType::Individual)->disclaimer_text, ['{brand}' => brand('name'), '{verify_page}' => 'u']),
         'qr' => 'data:image/svg+xml;base64,x',
@@ -258,7 +259,7 @@ it('opens the previous PDF when a new one cannot be made', function () {
     $user = issuedMember(['name' => 'Before Name']);
     $certificate = membershipOf($user)->currentCertificate()->firstOrFail();
     $user->forceFill(['name' => 'After Name'])->save();
-    $renderer = Mockery::mock(CertificateRenderer::class, [app(BrandImages::class), new CertificateArt, new CertificateNameFit])->makePartial();
+    $renderer = Mockery::mock(CertificateRenderer::class, [app(BrandImages::class), new CertificateArt, new CertificateNameFit, app(SignatureImage::class)])->makePartial();
     $renderer->shouldReceive('render')->andThrow(new RuntimeException('no PDF'));
     $this->instance(CertificateRenderer::class, $renderer);
 
@@ -393,6 +394,14 @@ it('prints a typed name and title on the signature line, or no signature line at
     [$data, $pages] = printedCertificate('Ada Lovelace');
     expect(view('membership::certificate.pdf', $data)->render())->toContain('Grace &lt;Example&gt;')->toContain('President')
         ->and($pages)->toBe(1);
+});
+
+it('stays on one page with a scanned signature and a very long name', function () {
+    settings()->set(['membership.signer_name' => 'Grace Example', 'membership.signature_style' => 'image']);
+    $dot = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    app()->instance(SignatureImage::class, Mockery::mock(SignatureImage::class, ['dataUri' => $dot]));
+    [$data, $pages] = printedCertificate(trim(str_repeat('Maximiliana Bartholomea ', 5)));
+    expect(view('membership::certificate.pdf', $data)->render())->toContain('signature scanned')->toContain('Grace Example')->and($pages)->toBe(1);
 });
 
 it('updates the standard wording, leaves wording that staff changed, and keeps every ID and issue date', function () {

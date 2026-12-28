@@ -14,6 +14,7 @@ use Carbon\CarbonInterface;
 use Modules\Membership\Models\CertificateTemplate;
 use Modules\Membership\Models\Membership;
 use Modules\Platform\Services\BrandImages;
+use Modules\Platform\Services\SignatureImage;
 use Modules\Shared\Support\PublicId;
 
 /**
@@ -24,7 +25,7 @@ class CertificateRenderer
 {
     private const FONTS = 'fonts/certificate';
 
-    public function __construct(private BrandImages $images, private CertificateArt $art, private CertificateNameFit $nameFit) {}
+    public function __construct(private BrandImages $images, private CertificateArt $art, private CertificateNameFit $nameFit, private SignatureImage $signature) {}
 
     /**
      * Canonical form: uppercase, no dashes. Works for people, organizations and credentials.
@@ -94,7 +95,8 @@ class CertificateRenderer
             'primary' => (string) brand('primary_color'),
             'accent' => (string) brand('accent_color'),
             'goldText' => $this->art->readable((string) brand('accent_color')),
-            // Typed, never an image. Without a name there is no signature line (PRD 4.4).
+            // A typed name or a scanned signature. Without either there is no signature line (PRD 4.4).
+            'signature' => settings('membership.signature_style') === 'image' ? $this->signature->dataUri() : null,
             'signerName' => trim((string) settings('membership.signer_name')),
             'signerTitle' => trim((string) settings('membership.signer_title')),
             'logo' => $this->images->dataUri('logo_light'),

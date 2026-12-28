@@ -575,7 +575,7 @@ Certificate contents:
 - Verification URL.
 - QR code.
 - Verification code (the public ID of the certificate).
-- Signature line: typed name and title from Admin → Settings, never an image. No line until a name is set.
+- Signature line, chosen in Admin → Settings: a typed name (the default) or a scanned signature with the name below it, and a title. No line until a name or an image is set. The scan is kept in private storage and has no web address, but it can be copied from any certificate. It needs the consent of the person who signs.
 
 Generate PDF certificates.
 

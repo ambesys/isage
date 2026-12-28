@@ -3,8 +3,9 @@ import { useForm } from '@inertiajs/vue3';
 import AdminLayout from '../../layouts/AdminLayout.vue';
 import BrandImages from '../../components/BrandImages.vue';
 import Field from '../../components/Field.vue';
+import SignatureUpload from '../../components/SignatureUpload.vue';
 
-const props = defineProps({ groups: Object, assets: Object, uploaded: Array, secrets: Object, canBrand: Boolean });
+const props = defineProps({ groups: Object, assets: Object, uploaded: Array, secrets: Object, signature: String, canBrand: Boolean });
 const values = {};
 Object.values(props.groups).flat().forEach((s) => (values[s.key] = s.value));
 const form = useForm({ values });
@@ -22,10 +23,13 @@ const groupHelp = {
             <section v-for="(rows, group) in groups" :key="group" class="form-card space-y-4">
                 <h2 class="text-xl font-semibold">{{ groupTitles[group] ?? group }}</h2>
                 <p v-if="groupHelp[group]" class="text-sm text-ink-muted">{{ groupHelp[group] }}</p>
-                <div v-for="s in rows" :key="s.key" class="flex items-end gap-3">
-                    <div class="flex-1"><Field v-model="form.values[s.key]" :type="inputType[s.type] ?? 'text'" :label="s.label" :help="s.missingKeys ? 'Not active: the keys are not in the server settings (.env) yet.' : null" :error="form.errors[`values.${s.key}`] || form.errors[s.key]" /></div>
+                <template v-for="s in rows" :key="s.key">
+                <div class="flex items-end gap-3">
+                    <div class="flex-1"><Field v-model="form.values[s.key]" :type="s.options ? 'select' : (inputType[s.type] ?? 'text')" :options="s.options" :label="s.label" :help="s.missingKeys ? 'Not active: the keys are not in the server settings (.env) yet.' : null" :error="form.errors[`values.${s.key}`] || form.errors[s.key]" /></div>
                     <span v-if="s.type === 'color'" class="mb-1 h-9 w-9 rounded border border-line" :style="{ background: form.values[s.key] }" aria-hidden="true" />
                 </div>
+                <SignatureUpload v-if="s.key === 'membership.signature_style' && form.values[s.key] === 'image'" :image="signature" />
+                </template>
             </section>
             <button class="btn-primary" :disabled="form.processing">Save settings</button>
         </form>

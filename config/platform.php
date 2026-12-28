@@ -84,7 +84,8 @@ return [
         'email.from_address' => ['type' => 'email', 'default' => 'no-reply@example.invalid', 'public' => false, 'label' => 'E-mail sender address (must be authorised with the mail provider)'],
 
         // Membership
-        'membership.signer_name' => ['type' => 'string', 'default' => '', 'public' => false, 'optional' => true, 'max_length' => 60, 'label' => 'Name printed on the signature line of certificates (blank = no signature line)'],
+        'membership.signature_style' => ['type' => 'string', 'default' => 'typed', 'public' => false, 'options' => ['typed' => 'Typed name', 'image' => 'Signature image, with the name below it'], 'label' => 'Signature on certificates'],
+        'membership.signer_name' => ['type' => 'string', 'default' => '', 'public' => false, 'optional' => true, 'max_length' => 60, 'label' => 'Name of the person or office that signs (blank = no typed signature)'],
         'membership.signer_title' => ['type' => 'string', 'default' => '', 'public' => false, 'optional' => true, 'max_length' => 60, 'label' => 'Title below that name (blank = "Authorized signatory")'],
         'membership.certificate_regenerations_per_30_days' => ['type' => 'int', 'default' => 3, 'public' => false, 'label' => 'Certificate replacements a member may request per 30 days', 'min' => 1, 'max' => 20],
 
