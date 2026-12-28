@@ -2308,7 +2308,7 @@ Added 2026-12-27 by the owner. For after launch.
 - It never states a status itself, because a copied image cannot change. The linked page shows the current one.
 - Offered as a file to copy, so that iSage does not learn who visits the other website. No script.
 
-**iSage membership card.** A PDF to download, in card size and on A4.
+**iSage membership card (built 2026-12-27).** A PDF to download, in card size and on A4. Until membership levels exist (Phase 7) it shows the membership category.
 
 - **Shows:** name, a photo if the member adds one, iSage ID, membership level, member since, verified affiliations only, issue date, and a QR code to `/verify/{iSage ID}`.
 - **Small print:** "Photo provided by the member. iSage does not verify legal identity."

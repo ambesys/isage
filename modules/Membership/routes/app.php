@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Membership\Http\Controllers\MembershipController;
+use Modules\Membership\Services\MembershipCard;
 
 Route::middleware(['auth', 'verified'])->group(function () {
     // Viewing and downloading stay available to restricted accounts (read-only).
@@ -10,6 +11,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/membership/certificates/{certificate}/download', [MembershipController::class, 'download'])->name('membership.certificates.download');
 
     Route::middleware('account.active')->group(function () {
+        Route::get('/membership/card/{format}', [MembershipController::class, 'card'])->whereIn('format', MembershipCard::FORMATS)->middleware('throttle:30,60')->name('membership.card');
         Route::put('/membership/{membership}', [MembershipController::class, 'update'])->middleware('throttle:20,60')->name('membership.update');
         Route::post('/membership/{membership}/prepare', [MembershipController::class, 'prepare'])->middleware('throttle:10,60')->name('membership.prepare');
         Route::post('/membership/{membership}/replace', [MembershipController::class, 'replace'])->middleware('throttle:10,60')->name('membership.replace');

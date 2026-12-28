@@ -38,6 +38,7 @@ class MembershipPresenter
             'public_name_on_verify' => $membership->public_name_on_verify,
             'certificate_name_latin' => $membership->certificate_name_latin,
             'needs_printable_name' => $membership->public_id !== null && CertificateName::forMembership($membership) === null,
+            'has_card' => MembershipCard::available($membership),
             'verify_url' => $membership->public_id ? CertificateRenderer::verifyUrl($membership->public_id) : null,
             'regenerations_left' => max(0, $allowed - RateLimiter::attempts(self::regenerateKey($membership))),
             'certificate' => $certificate ? [
