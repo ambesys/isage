@@ -8,6 +8,10 @@ use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Identity\Models\User;
+use Modules\Integrations\Journals\JournalList;
+use Modules\Integrations\Models\LinkedIdentifier;
+use Modules\Integrations\Ror\RorDirectory;
+use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Organizations\Actions\ClaimOrganization;
 use Modules\Organizations\Actions\ProposeOrganization;
 use Modules\Organizations\Http\Requests\ClaimOrganizationRequest;
@@ -45,11 +49,16 @@ class MyOrganizationsController
         ]);
     }
 
-    public function create(): Response
+    /** "?issn=" fills in a journal from our copy of Crossref's list. */
+    public function create(Request $request, JournalList $journals): Response
     {
+        $issn = $request->query('issn');
+        $issn = is_string($issn) ? IdentifierTypes::organization()->normalise('issn_print', $issn) : null;
+
         return Inertia::render('App/Organizations/Propose', [
             'types' => OrganizationType::query()->orderBy('sort_order')->get(['id', 'name', 'code']),
             'countries' => Countries::getNames(),
+            'journal' => $issn !== null ? $journals->find($issn) : null,
         ]);
     }
 
@@ -63,18 +72,37 @@ class MyOrganizationsController
     }
 
     /** The form to ask for a page that already exists, or that ROR knows. */
-    public function claim(Request $request): Response
+    public function claim(Request $request, RorDirectory $ror): Response
     {
         $ulid = $request->query('organization');
         $organization = is_string($ulid) ? Organization::query()->public()->with('type')->where('ulid', $ulid)->first() : null;
 
+        // From the directory: an institution that has no page here yet. Sending the form makes one.
+        $rorId = $request->query('ror');
+        $rorId = is_string($rorId) ? IdentifierTypes::organization()->normalise('ror', $rorId) : null;
+        $record = $organization === null && $rorId !== null ? $ror->find($rorId) : null;
+        if ($record !== null && ($holder = LinkedIdentifier::holderOf('ror', $record->ror_id)) !== null) {
+            $organization = Organization::query()->public()->with('type')->find($holder->organization_id);
+            $record = null;
+        }
+        if ($record !== null && ($record->status !== 'active' || $record->country_code === null)) {
+            $record = null;
+        }
+
         return Inertia::render('App/Organizations/Claim', [
             'organization' => $organization ? [
                 'ulid' => $organization->ulid,
+                'ror_id' => null,
                 'name' => $organization->official_name,
                 'type' => $organization->type->name,
                 'place' => implode(', ', array_filter([$organization->city, $organization->countryName()])),
-            ] : null,
+            ] : ($record ? [
+                'ulid' => null,
+                'ror_id' => $record->ror_id,
+                'name' => $record->name,
+                'type' => 'Listed in ROR',
+                'place' => implode(', ', array_filter([$record->city, Countries::exists($record->country_code) ? Countries::getName($record->country_code) : $record->country_code])),
+            ] : null),
         ]);
     }
 

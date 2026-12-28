@@ -25,7 +25,7 @@ Google Tag Manager loads Google Analytics, which sets:
 - **_ga.** A random number that tells one browser from another. Ends after 2 years at the latest.
 - **A cookie whose name starts with "_ga_".** Remembers that several pages belong to one visit. Ends after 2 years at the latest.
 
-They are used only on general public pages and never while you are signed in. The [privacy policy](/privacy) says what Google receives.
+They are used only on general public pages, also while you are signed in, and never in your member area. The [privacy policy](/privacy) says what Google receives.
 
 ## Cookies Cloudflare may set
 

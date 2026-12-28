@@ -28,7 +28,7 @@ class RorDirectory
      *
      * @return Collection<int, RorRecord>
      */
-    public function search(string $text, int $limit = 10): Collection
+    public function search(string $text, int $limit = 10, ?string $country = null): Collection
     {
         $text = trim(mb_substr($text, 0, 100));
         if (mb_strlen($text) < 2) {
@@ -40,12 +40,12 @@ class RorDirectory
             fn (string $w) => mb_strlen($w) >= 3 && ! in_array($w, self::NOT_INDEXED, true),
         ));
 
-        $found = $this->active()->whereRaw("name like ? escape '!'", [$this->escape($text).'%'])->orderByDesc('relation_count')->limit(self::CANDIDATES)->get();
+        $found = $this->active($country)->whereRaw("name like ? escape '!'", [$this->escape($text).'%'])->orderByDesc('relation_count')->limit(self::CANDIDATES)->get();
         if ($words !== []) {
             // Whole words as well as beginnings, or "MIT" would drown in "Mitsubishi".
-            $found = $found->merge($this->withWords($words, false))->merge($this->withWords($words, true));
+            $found = $found->merge($this->withWords($words, false, $country))->merge($this->withWords($words, true, $country));
         } elseif (preg_match('/[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]/u', $text)) {
-            $found = $found->merge($this->active()->whereRaw("names_search like ? escape '!'", ['%'.$this->escape($text).'%'])->limit(self::CANDIDATES)->get());
+            $found = $found->merge($this->active($country)->whereRaw("names_search like ? escape '!'", ['%'.$this->escape($text).'%'])->limit(self::CANDIDATES)->get());
         }
 
         $wanted = mb_strtolower($text);
@@ -64,18 +64,18 @@ class RorDirectory
     }
 
     /** @return Builder<RorRecord> */
-    private function active(): Builder
+    private function active(?string $country): Builder
     {
-        return RorRecord::query()->where('status', 'active')->select(['ror_id', 'status', 'name', 'names_search', 'country_code', 'city', 'relation_count']);
+        return RorRecord::query()->where('status', 'active')->when($country !== null, fn (Builder $q) => $q->where('country_code', $country))->select(['ror_id', 'status', 'name', 'names_search', 'country_code', 'city', 'relation_count']);
     }
 
     /**
      * @param  array<int, string>  $words
      * @return Collection<int, RorRecord>
      */
-    private function withWords(array $words, bool $beginnings): Collection
+    private function withWords(array $words, bool $beginnings, ?string $country): Collection
     {
-        $query = $this->active();
+        $query = $this->active($country);
         if (DB::getDriverName() === 'mysql') {
             $query->whereRaw('match(names_search) against(? in boolean mode)', [implode(' ', array_map(fn ($w) => '+'.$w.($beginnings ? '*' : ''), $words))]);
         } else {

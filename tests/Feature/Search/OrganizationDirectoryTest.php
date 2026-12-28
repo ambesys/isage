@@ -132,3 +132,69 @@ it('has no people page for a hidden organization, and follows an old address', f
     $this->get('/organization/alpha-university/people')->assertOk()->assertSee('Nothing is listed here yet');
     $this->get('/organization/alpha-university')->assertOk()->assertDontSee('id="people"', false);
 });
+
+it('also searches the full list of institutions, without making pages', function () {
+    rorTestRecord('https://ror.org/013meh722', ['name' => 'University of Testbridge', 'city' => 'Testbridge']);
+    rorTestRecord('https://ror.org/02mhbdp94', ['name' => 'Universidad de Testbridge', 'country_code' => 'CO', 'city' => 'Bogota']);
+    rorTestRecord('https://ror.org/05dxps055', ['name' => 'Closed Testbridge College', 'status' => 'inactive']);
+    commitForSearch();
+
+    $this->get('/institutions')->assertSee('You can also search 2 entries from ROR')->assertDontSee('Testbridge')->assertViewHas('robots', 'noindex,follow');
+    $this->get('/institutions?q=testbridge')->assertOk()->assertSee('University of Testbridge')->assertSee('Universidad de Testbridge')->assertDontSee('Closed Testbridge')
+        ->assertSee('Testbridge, United Kingdom')->assertSee('href="https://ror.org/013meh722"', false)->assertSee('/app/organizations/claim?ror=013meh722', false)
+        ->assertDontSee('Nothing matches this search')->assertViewHas('robots', 'noindex,follow');
+    $this->get('/institutions?q=testbridge&country=CO')->assertSee('Universidad de Testbridge')->assertDontSee('University of Testbridge');
+    $this->get('/institutions?q=https://ror.org/013meh722')->assertSee('University of Testbridge')->assertDontSee('Universidad');
+    foreach (['/institutions?q=testbridge&status=verified', '/institutions?q=testbridge&type=university', '/institutions?q=nowhere', '/universities?q=testbridge', '/institutions?q=05dxps055'] as $url) {
+        $this->get($url)->assertOk()->assertDontSee('University of Testbridge')->assertDontSee('Closed Testbridge')->assertSee('Nothing matches this search');
+    }
+    expect(Organization::query()->count())->toBe(0);
+});
+
+it('shows an institution once, as soon as it has a page here, and not at all while that page is hidden', function () {
+    rorTestRecord('https://ror.org/013meh722', ['name' => 'University of Testbridge']);
+    $org = ($this->org)('University of Testbridge', 'university');
+    $org->identifiers()->create(['type' => 'ror', 'value' => 'https://ror.org/013meh722', 'status' => 'imported', 'source' => 'registry', 'exclusive_key' => 'ror:https://ror.org/013meh722']);
+    commitForSearch();
+
+    $this->get('/institutions?q=testbridge')->assertSee('/organization/university-of-testbridge')->assertDontSee('id="registry"', false);
+    $org->forceFill(['status' => 'suspended'])->save();
+    commitForSearch();
+    $this->get('/institutions?q=testbridge')->assertDontSee('id="registry"', false)->assertDontSee('/organization/university-of-testbridge');
+});
+
+it('also searches the full list of journals by title and ISSN', function () {
+    DB::table('crossref_journals')->insert([
+        ['id' => 1, 'title' => 'Annals of Testing', 'publisher' => 'Any Press', 'issn_print' => '2049-3630', 'issn_online' => null],
+        ['id' => 2, 'title' => 'Testing Letters', 'publisher' => 'Other Press', 'issn_print' => null, 'issn_online' => '0028-0836'],
+    ]);
+    commitForSearch();
+
+    $this->get('/journals?q=testing')->assertSee('Annals of Testing')->assertSee('Any Press')->assertSee('ISSN 2049-3630')->assertSee('Testing Letters')
+        ->assertSee('/app/organizations/propose?issn=2049-3630', false)->assertViewHas('robots', 'noindex,follow');
+    $this->get('/journals?q=0028-0836')->assertSee('Testing Letters')->assertDontSee('Annals of Testing');
+
+    // The print and online number of a journal are one kind of number.
+    $journal = ($this->org)('My Letters', 'academic_journal');
+    $journal->identifiers()->create(['type' => 'issn_print', 'value' => '0028-0836', 'status' => 'self_reported', 'source' => 'member', 'exclusive_key' => IdentifierTypes::organization()->exclusiveKey('issn_print', '0028-0836')]);
+    $this->get('/journals?q=testing')->assertSee('Annals of Testing')->assertDontSee('Testing Letters');
+});
+
+it('opens the claim and registration forms with the chosen entry', function () {
+    rorTestRecord('https://ror.org/013meh722', ['name' => 'University of Testbridge', 'city' => 'Testbridge']);
+    rorTestRecord('https://ror.org/05dxps055', ['name' => 'Closed College', 'status' => 'inactive']);
+    DB::table('crossref_journals')->insert(['id' => 1, 'title' => 'Annals of Testing', 'publisher' => 'Any Press', 'issn_print' => '2049-3630', 'issn_online' => null]);
+
+    $this->get('/app/organizations/claim?ror=013meh722')->assertRedirect('/login');
+    $this->actingAs(issuedMember());
+    $this->get('/app/organizations/claim?ror=013meh722')->assertInertia(fn ($p) => $p->where('organization.ror_id', 'https://ror.org/013meh722')->where('organization.ulid', null)->where('organization.place', 'Testbridge, United Kingdom'));
+    foreach (['05dxps055', 'nonsense', '02mhbdp94'] as $id) {
+        $this->get('/app/organizations/claim?ror='.$id)->assertOk()->assertInertia(fn ($p) => $p->where('organization', null));
+    }
+    $this->get('/app/organizations/propose?issn=2049-3630')->assertInertia(fn ($p) => $p->where('journal.name', 'Annals of Testing')->where('journal.issn_print', '2049-3630'));
+    $this->get('/app/organizations/propose?issn=1234-5678')->assertInertia(fn ($p) => $p->where('journal', null));
+    expect(Organization::query()->count())->toBe(0);
+
+    $this->post('/app/organizations/claim', ['organization' => ['ulid' => null, 'ror_id' => 'https://ror.org/013meh722', 'name' => 'University of Testbridge'], 'claimant_position' => 'Registrar', 'statement' => 'I run the registry office.', 'authority_confirmed' => true])->assertSessionHasNoErrors();
+    $this->get('/app/organizations/claim?ror=013meh722')->assertInertia(fn ($p) => $p->where('organization.ror_id', null)->whereNot('organization.ulid', null));
+});

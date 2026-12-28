@@ -7,7 +7,7 @@ import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 import RegistryLookup from '../../../components/RegistryLookup.vue';
 
-const props = defineProps({ types: Array, countries: Object });
+const props = defineProps({ types: Array, countries: Object, journal: Object });
 const form = useForm({
     official_name: '', short_name: '', organization_type_id: null, description: '', country_code: null, region: '', city: '',
     website_url: '', public_email: '', address: '', established_year: null,
@@ -29,6 +29,12 @@ function use(result) {
         form.identifiers.issn_print = result.issn_print ?? '';
         form.identifiers.issn_online = result.issn_online ?? '';
     }
+}
+
+// From the journal directory: start with the journal that was chosen there.
+if (props.journal) {
+    form.organization_type_id = props.types.find((t) => t.code === 'academic_journal')?.id ?? null;
+    use(props.journal);
 }
 
 // Only the numbers that fit the chosen type are sent.

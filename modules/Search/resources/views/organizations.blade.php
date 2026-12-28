@@ -17,13 +17,19 @@
             @endif
         </header>
 
-        @include('partials.directory-filters', ['noun' => 'organization', 'nobody' => 'Nothing matches this search', 'empty' => 'Organizations appear here when they join, or when a member names them on a profile.'])
+        @include('partials.directory-filters', ['noun' => 'organization', 'nobody' => 'Nothing matches this search', 'elsewhere' => $listings !== [],
+            'where' => $registrySize > 0 ? ' on '.brand('name') : '',
+            'empty' => 'Organizations appear here when they join, or when a member names them on a profile.'.($registrySize > 0 ? ' You can also search '.number_format($registrySize).' entries from '.$source.' above, by name or number.' : '')])
 
         @if ($cards->isNotEmpty())
             @include('search::_organizations')
         @endif
 
         @include('partials.pages')
+
+        @if ($listings !== [])
+            @include('search::_registry')
+        @endif
 
         <p class="text-center text-sm text-ink-subtle">
             Listed by name. Being listed does not mean endorsement, accreditation or a quality rating.

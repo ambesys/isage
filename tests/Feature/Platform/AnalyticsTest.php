@@ -21,22 +21,33 @@ it('loads nothing from Google and asks once, until the visitor decides', functio
 it('loads Tag Manager on general pages after a yes, with only the addresses it needs', function () {
     $this->from('/')->post('/cookie-choice', ['choice' => 'yes'])->assertRedirect('/')->assertCookie(Analytics::COOKIE, 'yes');
     $this->withCookie(Analytics::COOKIE, 'yes');
-    foreach (['/', '/about', '/privacy', '/join', '/topics', '/universities', '/?utm_source=mail'] as $url) {
+    foreach (['/', '/about', '/privacy', '/join', '/topics', '/universities', '/?utm_source=mail', '/?gtm_debug=1735400000'] as $url) {
         $page = $this->get($url)->assertOk()->assertSee('<meta name="gtm-container" content="GTM-MM2SF994">', false)->assertSee('googletagmanager.com/ns.html?id=GTM-MM2SF994', false)->assertDontSee('May we count visits?');
         expect(policyOf($page))->toContain("script-src 'self' https://www.googletagmanager.com;", 'https://*.google-analytics.com')->not->toContain('unsafe-eval');
     }
 });
 
-it('never loads on pages with personal data, codes or forms, or for members', function () {
+it('never loads on pages with personal data, codes or forms, or in the member area', function () {
     $user = issuedMember();
     $this->withCookie(Analytics::COOKIE, 'yes');
     foreach ([profileOf($user)->publicUrl(), '/verify', '/verify/'.membershipOf($user)->public_id, '/search?q=ada', '/researchers', '/contact', '/login', '/register', '/forgot-password', '/reset-password/secret?email=a@example.org', '/?code=secret', '/no-such-page'] as $url) {
         $page = $this->get($url)->assertDontSee('googletagmanager', false)->assertDontSee('May we count visits?');
         expect(policyOf($page))->not->toContain('google');
     }
-    foreach (['/', '/about', '/app'] as $url) {
-        expect($this->actingAs($user)->get($url)->assertOk()->assertDontSee('googletagmanager', false)->getContent())->not->toContain('gtm-container');
+    $this->actingAs($user);
+    foreach (['/app', '/app/profile', '/app/settings', profileOf($user)->publicUrl(), '/researchers'] as $url) {
+        expect($this->get($url)->assertDontSee('googletagmanager', false)->getContent())->not->toContain('gtm-container');
     }
+});
+
+it('counts members on general pages like other visitors, after the same question', function () {
+    $user = issuedMember();
+    $this->actingAs($user)->get('/about')->assertSee('May we count visits?')->assertDontSee('googletagmanager', false);
+
+    $page = $this->withCookie(Analytics::COOKIE, 'yes')->get('/about')->assertOk()->assertSee('gtm-container', false);
+    $tag = $page->getContent();
+    expect(preg_match('/<meta name="gtm-container"[^>]*>/', $tag, $m))->toBe(1)->and($m[0])->not->toContain((string) $user->id)
+        ->and(file_get_contents(resource_path('js/analytics.js')))->not->toContain('user_id');
 });
 
 it('takes a yes back on the cookie page and deletes the cookies of Google', function () {

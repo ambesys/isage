@@ -2257,6 +2257,7 @@ Added 2026-12-25. See also 11.5.
 ## Journal list (approved 2026-12-26)
 
 - A local copy of journal names and ISSNs from Crossref, like the ROR copy. It is used only for suggestions while typing and for ISSN checks.
+- The journal directory also searches this copy, and the institution directory the ROR copy (owner, 2026-12-28). Results that have no page here are shown apart, as "Not on … yet", with name, place or publisher, ROR ID or ISSN, and a button to claim or add. They appear only as answers to a search, are never indexed, and are ordered by how well they match.
 - Metadata only. No public journal page exists until a member links or claims the journal, and unclaimed pages are never indexed.
 - Every publisher is treated the same.
 - **Not decided:** importing the articles of a journal. If it is ever built, a journal's representative opts in, on equal terms for any publisher.
@@ -2432,14 +2433,14 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 **Visit statistics (owner, 2026-12-28).** Google Tag Manager, container in Admin → Settings → Search engines (`seo.gtm_id`, blank = off):
 
 - A banner asks with two equal buttons. Nothing is loaded from Google before "Accept"; Consent Mode v2 starts with everything denied, and only statistics are ever allowed, never advertising. The answer lasts 180 days and can be changed on the cookie page, which also deletes Google's cookies.
-- Only on general pages: home, join, information and policy pages, topics, organization lists, the tools overview. Never on profiles, search, verification, contact or account pages, never for signed-in members, and never when the address has parameters other than `utm_`.
+- Only on general pages: home, join, information and policy pages, topics, organization lists, the tools overview. Never on profiles, search, verification, contact or account pages, never in `/app` or `/admin`, and never when the address has parameters other than `utm_…` and `gtm_debug` (Google's test tool). Signed-in members are counted on general pages after the same question (owner, 2026-12-28). Google is not told who they are.
 - Google gets the previous page only when it was another site.
 - The content security policy lets Google's addresses through only on pages where the script really runs.
 - Changes inside the container are not reviewed here. A new tag there needs a check of the privacy and cookie pages first.
 
 **E-mail tracking (owner, 2026-12-28).** Opens and clicks are not tracked. Any future tracking needs a change of the privacy policy and the cookie page first. Transactional e-mails (confirmation, password, security, account and membership notices) always stay untracked.
 
-**Policy pages.** Seven pages have a version and a date. Privacy and cookies are version 1.2, terms 1.1 and the others 1.0, all of 28 December 2026: privacy, terms, cookies, code of conduct and acceptable use, verification, reports and takedowns, accessibility. They describe what the code does. A test fails when a built-in text changes without a new version, because consents are stored with the version.
+**Policy pages.** Seven pages have a version and a date. Privacy and cookies are version 1.3, terms 1.1 and the others 1.0, all of 28 December 2026: privacy, terms, cookies, code of conduct and acceptable use, verification, reports and takedowns, accessibility. They describe what the code does. A test fails when a built-in text changes without a new version, because consents are stored with the version.
 
 **For the lawyer's privacy review:**
 
