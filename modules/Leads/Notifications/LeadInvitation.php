@@ -33,15 +33,15 @@ class LeadInvitation extends Notification
             'A free account gives you an academic profile, a permanent ID and a membership certificate that anyone can check. There are no fees.',
         ], $this->lead->name ?: 'colleague')
             ->action('Create a free account', URL::signedRoute('invitation.open', ['lead' => $this->lead->ulid]))
-            ->line('You do not have an account, and we did not create one for you. [Why am I getting this?]('.url('/privacy').'#people-we-may-invite)')
+            ->line('You do not have an account, and we did not create one for you.')
             ->line(trim((string) preg_replace('/\s+/u', ' ', $brand.', '.settings('invitations.postal_address'))))
             ->mailer(self::MAILER)
             ->replyTo((string) settings('contact.public_email'))
             ->withSymfonyMessage(function (Email $message) use ($stop): void {
                 $message->getHeaders()->addTextHeader('List-Unsubscribe', "<{$stop}>")->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
             });
-        // The template shows it as a link under the message.
-        $mail->viewData = ['stopUrl' => $stop];
+        // The template shows them as links under the message.
+        $mail->viewData = ['stopUrl' => $stop, 'whyUrl' => url('/privacy').'#people-we-may-invite'];
 
         return $mail;
     }
