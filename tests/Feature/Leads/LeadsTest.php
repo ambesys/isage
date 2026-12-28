@@ -152,7 +152,7 @@ it('searches and filters the list', function () {
     }
 });
 
-it('imports contacts of a business with the same founder, but nobody who may be in Europe', function () {
+it('imports contacts of a business with the same founder, but nobody whose country or address is European', function () {
     $file = tempnam(sys_get_temp_dir(), 'leads');
     file_put_contents($file, "email,name,country,source\nasha@example.org,Asha,IN,user\nberlin@example.org,B,DE,user\nunknown@example.org,U,,user\nx@uni.example.fr,X,IN,user\nweb@example.org,W,IN,scraper\n");
     $run = fn (string $source = 'Test Press members', ?string $staff = null) => $this->artisan('leads:import-related', ['file' => $file, 'source' => $source, 'staff' => $staff ?? $this->super->email]);
@@ -164,8 +164,8 @@ it('imports contacts of a business with the same founder, but nobody who may be 
     expect(Lead::query()->count())->toBe(0);
 
     $run()->assertSuccessful();
-    expect(Lead::query()->sole()->email)->toBe('asha@example.org')
-        ->and(LeadImport::query()->sole()->only(['label', 'basis', 'counts']))->toEqual(['label' => 'Test Press members', 'basis' => 'related', 'counts' => ['added' => 1, 'europe' => 3, 'collected' => 1]]);
+    expect(Lead::query()->orderBy('email')->pluck('country_code', 'email')->all())->toBe(['asha@example.org' => 'IN', 'unknown@example.org' => null])
+        ->and(LeadImport::query()->sole()->only(['label', 'basis', 'counts']))->toEqual(['label' => 'Test Press members', 'basis' => 'related', 'counts' => ['added' => 2, 'europe' => 2, 'collected' => 1]]);
     $this->get('/privacy')->assertSee('one of our partner journals or publishers')->assertSee('/conflict-of-interest', false);
     $this->get('/conflict-of-interest')->assertSee('Test Press');
     unlink($file);

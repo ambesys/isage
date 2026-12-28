@@ -72,7 +72,7 @@ The [free tools](/tools) work without an account. We do not store what you type 
 We may keep a list of people we would like to invite: e-mail address, name, affiliation, country and where the address came from. You can be on it for one of two reasons:
 
 - **You asked** to hear from us.
-- **You have an account with, or published in, one of our partner journals or publishers.** We may then receive the details above from that partner, once, to tell you about {brand}. Partners include journals that the founder of {brand} also operates; the [conflict of interest page](/conflict-of-interest) names that business. We leave out everyone who unsubscribed there, and everyone who is in the European Economic Area, the United Kingdom or Switzerland or whose country we do not know.
+- **You have an account with, or published in, one of our partner journals or publishers.** We may then receive the details above from that partner, once, to tell you about {brand}. Partners include journals that the founder of {brand} also operates; the [conflict of interest page](/conflict-of-interest) names that business. We leave out everyone who unsubscribed there, and everyone whose country or e-mail address shows that they are in the European Economic Area, the United Kingdom or Switzerland.
 
 {brand} is separate from its partners. Joining or not joining has no effect on anything you do with them. If you ask, we tell you which partner your address came from. We do not buy addresses or collect them from web pages.
 

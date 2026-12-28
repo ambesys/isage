@@ -37,7 +37,7 @@ it('gets a new version number whenever a built-in policy text changes', function
         'verification-policy' => '1.0 164e453393cb',
         'conflict-of-interest' => '1.0 55c1392e0b09',
         'accessibility' => '1.0 b57fe4d54c39',
-        'privacy' => '1.4 afdd9f3a7632',
+        'privacy' => '1.4 9d2e2d237cb0',
         'terms' => '1.1 e46c868ca668',
         'cookies' => '1.3 712dffe68210',
         'community-guidelines' => '1.0 cbf0d9f3783f',

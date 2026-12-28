@@ -76,7 +76,7 @@ class LeadImporter
     }
 
     /**
-     * People who did not ask us are left out when they are, or could be, in Europe.
+     * People who did not ask us are left out when their country or the ending of their address is European.
      *
      * @param  array<string, string>  $row
      */
@@ -85,7 +85,7 @@ class LeadImporter
         $country = $this->country($row['country'] ?? '');
         $ending = mb_strtoupper(Str::afterLast($email, '.'));
 
-        return $country === null || in_array($country, LeadImport::EUROPE, true) || in_array($ending, [...LeadImport::EUROPE, 'UK', 'EU'], true) ? 'europe' : null;
+        return in_array($country, LeadImport::EUROPE, true) || in_array($ending, [...LeadImport::EUROPE, 'UK', 'EU'], true) ? 'europe' : null;
     }
 
     /**
