@@ -37,7 +37,7 @@ it('sends an invitation from the queue, through its own mailer', function () {
     $html = html_entity_decode($message->getHtmlBody());
     expect($message->getHeaders()->get('List-Unsubscribe-Post')->getBodyAsString())->toBe('List-Unsubscribe=One-Click')
         ->and($message->getSubject())->toContain(brand('name'))
-        ->and($html)->toContain('may be interested in joining', 'href="'.url('/privacy').'#people-we-may-invite"', '1 Test Street, Testville', 'Stop invitations')->not->toContain('Internal label', 'asked to hear')
+        ->and($html)->toContain('Dear Asha', 'may be interested in joining', 'Join free and download your certificate', 'does not judge your qualifications', 'href="'.url('/privacy').'#people-we-may-invite"', '1 Test Street, Testville', 'Stop invitations')->not->toContain('Internal label', 'asked to hear', 'href="https://evil.example')
         ->and($lead->fresh())->invites_sent->toBe(1)->invite_queued_at->toBeNull()->last_invited_at->not->toBeNull();
     expect(Mail::mailer()->getSymfonyTransport()->messages())->toHaveCount(0);
 
