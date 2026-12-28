@@ -77,11 +77,12 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
 
             <section v-if="m.has_card" class="card space-y-3" aria-labelledby="mcard-h">
                 <h2 id="mcard-h" class="text-xl font-semibold">Membership card</h2>
-                <p class="text-sm text-ink-muted">Shows your name, {{ idLabel }}, category, and your latest confirmed affiliation. The A4 page lists up to six. The QR code opens your current status. It is not proof of identity.</p>
+                <p class="text-sm text-ink-muted">Shows your name, {{ idLabel }}, category, and your latest confirmed affiliation. The back lists up to three. The QR code opens your current status. It is not proof of identity.</p>
                 <label v-if="hasPhoto" class="flex items-center gap-2 text-sm"><input v-model="withPhoto" type="checkbox" /> Show my profile photo</label>
                 <p v-else class="text-sm text-ink-muted">Without a photo, the card shows your initials. To add one, upload it to <a href="/app/profile" class="text-brand underline">your profile</a> first.</p>
                 <div class="flex flex-wrap gap-2">
                     <a :href="cardUrl('card')" target="_blank" rel="noopener" class="btn-primary">Open card (PDF)<span class="sr-only">, opens in a new window</span></a>
+                    <a :href="cardUrl('phone')" target="_blank" rel="noopener" class="btn-secondary">Picture for your phone (PNG)<span class="sr-only">, opens in a new window</span></a>
                     <a :href="cardUrl('a4')" target="_blank" rel="noopener" class="btn-secondary">A4 page to print, cut out and fold<span class="sr-only">, opens in a new window</span></a>
                 </div>
             </section>

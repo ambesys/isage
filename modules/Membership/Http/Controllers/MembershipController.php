@@ -144,8 +144,8 @@ class MembershipController
         abort_unless($membership && MembershipCard::available($membership), 404);
 
         return response($card->render($membership, $format, $request->boolean('photo', true)), 200, [
-            'Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store',
-            'Content-Disposition' => 'inline; filename="'.MembershipCard::fileName($membership).'"',
+            'Content-Type' => $format === 'phone' ? 'image/png' : 'application/pdf', 'Cache-Control' => 'private, no-store',
+            'Content-Disposition' => 'inline; filename="'.MembershipCard::fileName($membership, $format).'"',
         ]);
     }
 

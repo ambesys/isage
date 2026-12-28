@@ -96,6 +96,44 @@ it('shows only affiliations that are confirmed, current and still valid', functi
     expect(($this->html)())->not->toContain('Example University');
 });
 
+it('gives the front as a picture for a phone', function () {
+    $this->actingAs($this->user)->post('/app/profile/photo', ['photo' => fakePng('me.png', 300, 200)])->assertSessionHasNoErrors();
+    ($this->confirmed)('Example University');
+    $response = $this->actingAs($this->user)->get('/app/membership/card/phone')->assertOk()->assertHeader('Content-Type', 'image/png');
+    $size = getimagesizefromstring($response->getContent());
+
+    expect([$size[0], $size[1], $size['mime']])->toBe([1712, 1080, 'image/png'])
+        ->and($response->headers->get('Cache-Control'))->toContain('no-store')
+        ->and($response->headers->get('Content-Disposition'))->toContain('.png');
+});
+
+it('is marked as not valid everywhere except in production', function () {
+    $draw = fn () => app(MembershipCard::class)->render($this->membership->fresh(), 'phone', false);
+    $marked = $draw();
+    expect(substr_count(($this->html)(), 'STAGING · NOT VALID'))->toBe(2)->and(substr_count(($this->html)('a4'), 'STAGING · NOT VALID'))->toBe(2);
+
+    app()->detectEnvironment(fn () => 'production');
+    expect(($this->html)())->not->toContain('NOT VALID')->and($draw())->not->toBe($marked);
+});
+
+it('prints nothing smaller than 6 pt', function () {
+    settings()->set(['brand.formal_name' => 'International Society of Academics for Global Engagement', 'contact.public_email' => 'contact@example.org']);
+    foreach (range(1, 3) as $n) {
+        ($this->confirmed)("Sample Institute for Advanced Interdisciplinary Studies in the Humanities, Social Sciences and Public Policy {$n}");
+    }
+    $html = ($this->html)();
+    preg_match_all('/font-size: ([\d.]+)pt/', $html, $sizes);
+
+    expect(min(array_diff(array_map(floatval(...), $sizes[1]), [1.0])))->toBeGreaterThanOrEqual(6.0) // 1 pt is the empty page break
+        ->and($html)->toContain('International Society of Academics for Global Engagement</div>')->toContain('/verify · contact@example.org</div>');
+});
+
+it('counts affiliations whose letters the fonts do not have, instead of printing empty boxes', function () {
+    ($this->confirmed)('東京大学');
+
+    expect(($this->html)())->not->toContain('東京大学')->toContain('+1 more not listed here');
+});
+
 it('lists three affiliations on the back and counts the others', function () {
     foreach (range(1, 5) as $n) {
         ($this->confirmed)("Example University {$n}");
