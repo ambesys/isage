@@ -6,9 +6,9 @@ import AdminLayout from '../../../layouts/AdminLayout.vue';
 import EmptyState from '../../../components/EmptyState.vue';
 import Pagination from '../../../components/Pagination.vue';
 
-const props = defineProps({ leads: Object, filters: Object, totals: Object, invitations: Object, keepMonths: Number });
-const f = reactive({ q: props.filters.q ?? '', show: props.filters.show ?? '' });
-const search = () => router.get('/admin/leads', { q: f.q || undefined, show: f.show || undefined, import: props.filters.import || undefined }, { preserveState: true });
+const props = defineProps({ leads: Object, filters: Object, sizes: Array, totals: Object, invitations: Object, keepMonths: Number });
+const f = reactive({ q: props.filters.q ?? '', show: props.filters.show ?? '', size: props.leads.per_page });
+const search = () => router.get('/admin/leads', { q: f.q || undefined, show: f.show || undefined, import: props.filters.import || undefined, per_page: f.size === props.sizes[0] ? undefined : f.size }, { preserveState: true });
 
 const form = useForm({ leads: [] });
 const ids = computed(() => props.leads.data.map((l) => l.ulid));
@@ -20,7 +20,9 @@ const invitable = computed(() => props.leads.data.filter((l) => l.can_invite && 
 const invite = async () => {
     const n = invitable.value.length;
     const who = invitable.value.slice(0, 5).map((l) => l.email).join('\n') + (n > 5 ? `\nand ${n - 5} more` : '');
-    if (await ask(`Send an invitation to ${n === 1 ? '1 person' : `${n} people`}?\n${who}`, 'Send')) form.transform(() => ({ leads: invitable.value.map((l) => l.ulid) })).post('/admin/leads/invite', { preserveScroll: true, onSuccess: () => { form.leads = []; }, onFinish: () => form.transform((d) => d) });
+    const days = Math.ceil(n / props.invitations.per_day);
+    const pace = days > 1 ? `\n\nAt most ${props.invitations.per_day} go out in 24 hours, so this takes about ${days} days.` : '';
+    if (await ask(`Send an invitation to ${n === 1 ? '1 person' : `${n} people`}?\n${who}${pace}`, 'Send')) form.transform(() => ({ leads: invitable.value.map((l) => l.ulid) })).post('/admin/leads/invite', { preserveScroll: true, onSuccess: () => { form.leads = []; }, onFinish: () => form.transform((d) => d) });
 };
 const cancel = async () => { if (await ask('Cancel all invitations that are still waiting?', 'Cancel invitations', { no: 'Keep them' })) router.post('/admin/leads/invite/cancel', {}, { preserveScroll: true }); };
 watch(() => ids.value.join(), () => { form.leads = []; });
@@ -47,6 +49,9 @@ watch(() => ids.value.join(), () => { form.leads = []; });
                     <option value="">Everyone</option><option value="new">Not joined yet</option><option value="waiting">Waiting to be sent</option><option value="joined">Joined</option><option value="no_mail">Cannot receive e-mail</option>
                 </select>
                 <button class="btn-secondary">Search</button>
+                <label class="flex items-center gap-2 text-sm">Per page
+                    <select v-model.number="f.size" class="rounded-md border border-line px-3 py-2 text-sm" @change="search"><option v-for="n in sizes" :key="n" :value="n">{{ n.toLocaleString() }}</option></select>
+                </label>
             </form>
             <Link href="/admin/leads/import" class="btn-primary">Add leads</Link>
             <button type="button" class="btn-primary disabled:opacity-50" :disabled="!invitable.length || invitations.missing.length > 0 || form.processing" @click="invite">Send invitation<template v-if="invitable.length"> ({{ invitable.length }})</template></button>

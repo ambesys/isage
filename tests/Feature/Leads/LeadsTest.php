@@ -5,6 +5,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Modules\Identity\Models\User;
 use Modules\Leads\Models\Lead;
 use Modules\Leads\Models\LeadImport;
@@ -169,4 +170,19 @@ it('imports contacts of a business with the same founder, but nobody whose count
     $this->get('/privacy')->assertSee('one of our partner journals or publishers')->assertSee('/conflict-of-interest', false);
     $this->get('/conflict-of-interest')->assertSee('Test Press');
     unlink($file);
+});
+
+it('shows as many leads on a page as staff choose', function () {
+    $import = LeadImport::query()->create(['label' => 'Many', 'method' => 'file', 'basis' => 'asked', 'counts' => []]);
+    Lead::query()->insert(array_map(fn (int $i) => ['ulid' => (string) Str::ulid(), 'email' => "p{$i}@example.org", 'email_domain' => 'example.org', 'lead_import_id' => $import->id, 'status' => 'new', 'created_at' => now(), 'updated_at' => now()], range(1, 120)));
+    $this->actingAs($this->super);
+
+    $this->get('/admin/leads')->assertInertia(fn ($p) => $p->has('leads.data', 50)->where('sizes', [50, 100, 250, 500, 1000]));
+    $this->get('/admin/leads?per_page=100')->assertInertia(fn ($p) => $p->has('leads.data', 100)->where('leads.next_page_url', fn (string $url) => str_contains($url, 'per_page=100')));
+    $this->get('/admin/leads?per_page=1000')->assertInertia(fn ($p) => $p->has('leads.data', 120));
+    $this->from('/admin/leads')->get('/admin/leads?per_page=5000')->assertSessionHasErrors('per_page');
+
+    // Everyone on a long page can be chosen at once.
+    $this->post('/admin/leads/remove', ['leads' => Lead::query()->pluck('ulid')->all()])->assertSessionHasNoErrors();
+    expect(Lead::query()->count())->toBe(0);
 });
