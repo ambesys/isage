@@ -1,8 +1,4 @@
 <x-mail::message>
-@isset($banner)
-<img src="{{ $banner }}" width="520" alt="" style="display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto 24px;">
-
-@endisset
 {{-- Greeting --}}
 @if (! empty($greeting))
 # {{ \Modules\Notifications\Support\MailText::plain($greeting) }}
@@ -20,19 +16,6 @@
 
 @endforeach
 
-{{-- What the reader gets, with an icon each. The words are enough when pictures are blocked. --}}
-@isset($perks)
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin: 0 0 16px;">
-@foreach ($perks as [$icon, $heading, $text])
-<tr><td width="60" valign="top" style="padding: 8px 0;"><img src="{{ asset("images/mail/{$icon}.png") }}" width="44" height="44" alt="" style="display: block;"></td>
-<td valign="middle" style="padding: 8px 0; line-height: 1.5;"><strong>{{ $heading }}</strong><br>
-{{ $text }}</td></tr>
-@endforeach
-</table>
-
-{{ \Modules\Notifications\Support\MailText::plain($perksNote) }}
-
-@endisset
 {{-- Action Button --}}
 @isset($actionText)
 <?php
@@ -59,12 +42,6 @@
 @lang('Regards,')<br>
 {{ brand('name') }}
 @endif
-
-{{-- Only in invitations: people without an account have no settings page --}}
-@isset($stopUrl)
-
-@isset($whyUrl)[Why am I getting this?]({{ $whyUrl }}) · @endisset[Stop invitations]({{ $stopUrl }})
-@endisset
 
 {{-- Subcopy --}}
 @isset($actionText)

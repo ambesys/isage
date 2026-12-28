@@ -22,5 +22,4 @@ Drawn for this project as SVG on 2026-12-25; no third-party material.
 | `resources/views/components/art/certificate.blade.php` | Home, Membership. Placeholder name, IDs that fail the ID check, QR code that opens `/verify` |
 | `resources/views/components/art/scene.blade.php` | Home steps, `/verify` steps, How we verify, error pages |
 | `resources/views/components/art/picture.blade.php` (2026-12-28): 16 flat pictures in the brand colours; the people are invented | Home, About, sign-in and sign-up pages, Contact, Membership, Get involved, Independent scholars, directories, search, Free tools |
-| `public/images/mail/*.png` (2026-12-28): the wide picture from About, and three Tabler icons (listed above) on a circle | Invitation e-mail |
 | `resources/js/components/EmptyState.vue` | Empty lists in the member area |
