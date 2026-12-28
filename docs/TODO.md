@@ -28,7 +28,7 @@
 
 **Development**
 
-- [ ] Merge and publish the institutions page, the header and the breadcrumbs (#125 and the one after it)
+- [ ] Publish the institutions page, the header and the breadcrumbs (#125 and #126, merged) after the owner's yes
 - [ ] Security review of everything added since the last one
 - [ ] Full tests on GitHub for the version that launches (the last full run was before the latest changes)
 - [ ] Load test on the server, at a quiet time
@@ -41,7 +41,7 @@
 ## 2. Soon after launch
 
 - [ ] **High priority, owner:** name the operating entity, with address and governing law, in Admin → Settings → Policy
-- [ ] **High priority:** nightly encrypted backups outside the server, one of them restored, and the privacy policy updated first
+- [ ] **High priority:** nightly encrypted backups outside the server, one of them restored, and the privacy policy updated first. After that restore the owner locks the retention rule, which cannot be undone
 - [ ] Every week, owner: download the encrypted backup
 - [ ] Lawyer: all policy pages, data processing agreements, the DBA question and the US copyright contact
 - [ ] After 14 days: delete the old staging data, after asking the owner
@@ -127,6 +127,7 @@
 ## 6. Ideas for later (not promised)
 
 - **Growth:** newsletter, "invite a colleague", ambassadors, yearly report, digest e-mails
+- **AI answers:** `/llms.txt`, clear question-and-answer sections on public pages, and an "Ask AI" button on general pages only. Proposed 2026-12-28, not approved yet
 - **Tools:** UGC API score calculator, badge for other websites, "Sign in with iSage"
 - **Signing in:** LinkedIn, a code by e-mail, institutional login (eduGAIN or InAcademia)
 - **Display:** members by country, co-author graph, quick facts, brochures, image library in Admin
