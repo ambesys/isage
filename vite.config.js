@@ -7,7 +7,7 @@ export default defineConfig({
     plugins: [
         laravel({
             // public.js → Blade public pages (no Vue); app.js → Inertia member/admin area.
-            input: ['resources/css/app.css', 'resources/js/public.js', 'resources/js/app.js'],
+            input: ['resources/css/app.css', 'resources/js/public.js', 'resources/js/analytics.js', 'resources/js/app.js'],
             refresh: ['resources/views/**', 'modules/**/resources/views/**', 'modules/**/routes/**'],
         }),
         tailwindcss(),

@@ -1,10 +1,14 @@
-Only cookies the site needs
-No advertising, analytics or tracking
-Nothing to accept or refuse
+Statistics cookies only if you accept
+No advertising cookies
+You can change your choice here at any time
 
 ===
 
-A cookie is a small text that a site stores in your browser. {brand} uses only cookies that it needs to work. That is why we do not ask you to accept them.
+A cookie is a small text that a site stores in your browser. {brand} uses some cookies that it needs to work. Statistics cookies are used only if you accept them.
+
+## Your choice about statistics
+
+{cookie_choice}
 
 ## Cookies we set
 
@@ -12,6 +16,16 @@ A cookie is a small text that a site stores in your browser. {brand} uses only c
 - **XSRF-TOKEN.** Protects forms, so that another site cannot send one in your name. Ends after 2 hours without activity.
 - **"Keep me signed in"** (its name starts with "remember_web"). Set only if you tick that box when you sign in. Ends when you sign out, or after 400 days at the latest.
 - **known_device.** Set when you sign in. It lets us recognise this browser, so that we warn you by e-mail only about sign-ins from a new one. Ends after 400 days.
+- **cookie_choice.** Remembers whether you accepted or rejected statistics cookies. Ends after 180 days, and then we ask again.
+
+## Statistics cookies, only if you accept
+
+Google Tag Manager loads Google Analytics, which sets:
+
+- **_ga.** A random number that tells one browser from another. Ends after 2 years at the latest.
+- **A cookie whose name starts with "_ga_".** Remembers that several pages belong to one visit. Ends after 2 years at the latest.
+
+They are used only on general public pages and never while you are signed in. The [privacy policy](/privacy) says what Google receives.
 
 ## Cookies Cloudflare may set
 
@@ -19,13 +33,13 @@ Cloudflare protects the site. If it suspects an attack or a bot, it may set a co
 
 ## What we do not use
 
-- No analytics, advertising or social media cookies, and no tracking pixels.
+- No advertising or social media cookies.
 - No buttons from social networks that load by themselves. A "Share" link contacts another site only when you click it.
 - No tracking of whether you open our e-mails or click a link in them.
 
 If you sign in with Google or ORCID, you visit their site for a moment, and their own cookie rules apply there.
 
-## Your choices
+## Cookies in your browser
 
 You can delete or block cookies in your browser. Public pages then still work. Signing in and sending forms do not, because they need the first two cookies.
 
@@ -33,4 +47,4 @@ More about your data is in the [privacy policy](/privacy).
 
 ## Changes
 
-If we ever want to use a cookie that is not needed for the site to work, we will update this page and ask you first.
+If we want to use another cookie that is not needed for the site to work, we will update this page and ask you first.

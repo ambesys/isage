@@ -97,8 +97,7 @@ class CertificateRenderer
             'goldText' => $this->art->readable((string) brand('accent_color')),
             // A typed name or a scanned signature. Without either there is no signature line (PRD 4.4).
             'signature' => settings('membership.signature_style') === 'image' ? $this->signature->dataUri() : null,
-            'signerName' => trim((string) settings('membership.signer_name')),
-            'signerTitle' => trim((string) settings('membership.signer_title')),
+            ...$this->signer(),
             'logo' => $this->images->dataUri('logo_light'),
             'seal' => $this->images->dataUri('certificate_seal'),
             'name' => $certificate['name'],
@@ -110,6 +109,23 @@ class CertificateRenderer
             'body' => nl2br(strtr(e($template->body_text), ['{category}' => '<span class="category">'.e(self::titleCase($certificate['category'])).'</span>'] + array_map(e(...), $replace))),
             'disclaimer' => strtr($template->disclaimer_text, $replace),
         ];
+    }
+
+    /**
+     * Without a name in the settings, the membership office issues the certificate.
+     * An uploaded signature belongs to a person, so the office is not printed below it.
+     *
+     * @return array{signerName: string, signerTitle: string}
+     */
+    private function signer(): array
+    {
+        $name = trim((string) settings('membership.signer_name'));
+        $title = trim((string) settings('membership.signer_title'));
+        $scanned = settings('membership.signature_style') === 'image' && $this->signature->exists();
+
+        return $name === '' && ! $scanned
+            ? ['signerName' => brand('name').' Membership Office', 'signerTitle' => $title ?: 'Issuing office']
+            : ['signerName' => $name, 'signerTitle' => $title ?: 'Authorized signatory'];
     }
 
     /** Capital letters as in a title: "Independent Researcher", "Academic Society or Association". Other letters stay as they are. */

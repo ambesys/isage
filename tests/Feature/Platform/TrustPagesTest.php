@@ -3,25 +3,23 @@
 use Illuminate\Support\Facades\File;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Platform\Http\Controllers\PageController;
-use Modules\Platform\Pages\PageCatalog;
-use Modules\Platform\Pages\PageTexts;
 use Modules\Profiles\Services\ProfileCompleteness;
 
-test('the leadership placeholder stays out of search engines until staff publish the names', function () {
-    settings()->set(['seo.allow_indexing' => true]);
-    app()->detectEnvironment(fn () => 'production');
-    $this->get('/leadership')->assertOk()->assertSee('The names are not published yet')->assertSee('noindex,follow');
-    $this->get('/accessibility')->assertDontSee('noindex');
-    expect(PageController::indexable(app(PageTexts::class)))->toContain('accessibility', 'about')->not->toContain('leadership');
+test('the leadership page gives roles and a contact address, and claims nobody', function () {
+    settings()->set(['contact.public_email' => 'hello@example.org']);
+    $this->get('/leadership')->assertOk()->assertSee('Membership office')->assertSee('hello@example.org')->assertSee('is not named here yet')
+        ->assertSee('There are no advisory members yet')->assertDontSee('{operator}');
+    expect(PageController::indexable())->toContain('accessibility', 'about', 'leadership');
 
-    app()->detectEnvironment(fn () => 'testing'); // production also asks staff for two-factor sign-in
-    $this->actingAs(staff('super_admin'));
-    $this->put('/admin/pages/leadership', [...PageCatalog::builtIn('leadership'), 'body' => 'Our director is A. Person.', 'revision' => 0])->assertSessionHasNoErrors();
-    $this->get('/leadership')->assertSee('noindex,follow')->assertDontSee('A. Person');
-    $this->post('/admin/pages/leadership/publish', ['revision' => 1])->assertSessionHasNoErrors();
-    app()->detectEnvironment(fn () => 'production');
-    $this->get('/leadership')->assertSee('A. Person')->assertDontSee('noindex');
-    expect(PageController::indexable(app(PageTexts::class)))->toContain('leadership');
+    settings()->set(['policy.operator_name' => 'Tests Ltd', 'policy.operator_address' => '1 Test Street']);
+    $this->get('/leadership')->assertSee('is operated by Tests Ltd, 1 Test Street')->assertDontSee('is not named here yet');
+});
+
+test('the conflict of interest page names the other businesses of the founder from the settings', function () {
+    $this->get('/conflict-of-interest')->assertSee('This part is not complete yet')->assertSee('gives no publisher preferential treatment');
+    settings()->set(['policy.founder_businesses' => 'Example <b>Press</b> and Example Labs']);
+    $this->get('/conflict-of-interest')->assertSee('also operates Example <b>Press</b> and Example Labs.')->assertDontSee('not complete yet')
+        ->assertDontSee('{founder_interests}')->assertSee('are handled by an independent reviewer when one is available')->assertSee('There are no entries yet')->assertDontSee('{founder_businesses}');
 });
 
 test('the membership page says there are no fees and gives the criteria in force', function () {

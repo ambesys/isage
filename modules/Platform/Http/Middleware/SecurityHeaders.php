@@ -5,6 +5,7 @@ namespace Modules\Platform\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Vite;
+use Modules\Platform\Services\Analytics;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -17,6 +18,11 @@ use Symfony\Component\HttpFoundation\Response;
 class SecurityHeaders
 {
     private const TURNSTILE = 'https://challenges.cloudflare.com';
+
+    private const TAG_MANAGER = 'https://www.googletagmanager.com';
+
+    /** Where Google Analytics sends its counts. */
+    private const ANALYTICS = 'https://*.google-analytics.com https://*.analytics.google.com';
 
     /** 30 days. Raise it to a year once the site has run on HTTPS without trouble. */
     private const HTTPS_ONLY_SECONDS = 2592000;
@@ -37,7 +43,7 @@ class SecurityHeaders
 
         // The local development server sends scripts from another port.
         if (! Vite::isRunningHot()) {
-            $defaults['Content-Security-Policy'] = $isPage ? $this->pagePolicy() : "frame-ancestors 'self'";
+            $defaults['Content-Security-Policy'] = $isPage ? $this->pagePolicy($request->attributes->getBoolean(Analytics::LOADED)) : "frame-ancestors 'self'";
         }
 
         if ($request->isSecure()) {
@@ -59,18 +65,20 @@ class SecurityHeaders
         return str_contains((string) $response->headers->get('Content-Type', 'text/html'), 'text/html');
     }
 
-    private function pagePolicy(): string
+    private function pagePolicy(bool $analytics): string
     {
         $turnstile = filled(config('services.turnstile.site_key')) ? ' '.self::TURNSTILE : '';
 
+        [$tags, $counts] = $analytics ? [' '.self::TAG_MANAGER, ' '.self::ANALYTICS] : ['', ''];
+
         return implode('; ', [
             "default-src 'self'",
-            "script-src 'self'".$turnstile,
+            "script-src 'self'".$turnstile.$tags,
             "style-src 'self' 'unsafe-inline'",
-            "img-src 'self' data: blob:",
+            "img-src 'self' data: blob:".$tags.$counts,
             "font-src 'self'",
-            "connect-src 'self'",
-            "frame-src 'self'".$turnstile,
+            "connect-src 'self'".$tags.$counts,
+            "frame-src 'self'".$turnstile.$tags,
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",

@@ -262,7 +262,7 @@ A member sees who confirmed or declined an affiliation, and can dispute a declin
 - **Admin → Dashboard → Needs attention** (2026-12-28, `Attention` service): every queue with waiting work, how old the oldest item is, and a link. Staff see only the queues they may open, and never a report about themselves. Order: server problems, urgent reports, late items, then the oldest. Late after (editable in Admin → Settings, "Late after"): urgent reports 24 hours, other reports 2 days, appeals 7 days, verification 14 days, everything else 5 days (owner, 2026-12-28). Requests that wait for the member's answer do not count.
 - **Admin → Dashboard → Before launch**, and `php artisan launch:check` on the server: what is ready and what is missing, as far as the application can see it. Below it is a list that only the owner can confirm. The panel disappears once search engines may show the site.
 - When a launch blocker is added to the PRD, add it here too: `LaunchReadiness`.
-- **Cloudflare Web Analytics must stay off** for this domain. Cloudflare can add its script to pages by itself. The security policy blocks it, but the privacy page promises no tracking.
+- **Cloudflare Web Analytics must stay off** for this domain. Cloudflare can add its script to pages by itself. The security policy blocks it, but the privacy page names every statistics tool, and this one is not named.
 
 ## Load test (launch hardening story 8)
 
@@ -413,8 +413,10 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 - **Admin, before launch:** editable pages, email templates, feature switches, announcements banner, directory visibility switches, formal-name setting, secrets status (PRD 11.5).
 - **Admin, later:** badge catalogue (Phase 6); levels and nominations, awards and spotlights, partners and sponsors (Phase 7).
 - **Launch blocker added 2026-12-26:** the About and Membership pages show named leadership, criteria for every level that exists, "free, no fees", and a source for every claim.
-- **Legal entity (2026-12-28, owner's decision):** the site is operated by IORO Publications LLC (Texas, USA), which is responsible for the data. Its name and business address are entered in Admin → Settings → Policy and appear in the privacy policy and the terms. They are never written in the code. The conflict of interest page must name the company and its other businesses. While the setting is empty, the policies name only the site. After launch: a lawyer considers an assumed name (DBA).
-- **Launch blockers:** enter the legal entity; publish a conflict-of-interest policy that discloses the owner's link to IORO; SPF, DKIM and DMARC for @isage.org before any mail is sent.
+- **Operating entity (2026-12-28, owner's decision, replaces the one of the same day):** no company is named yet. A new entity will be added later. Its name, address and governing law are entered in Admin → Settings → Policy, never in the code. Until then the policies say that it is not named yet. The site launches publicly without a soft launch; naming the entity follows soon after, with high priority.
+- **Visit statistics (2026-12-28):** Google Tag Manager after consent, built. See PRD, "Visit statistics". The conflict of interest page has a public decision record, which staff edit in Admin → Pages.
+- **Trust pages (2026-12-28):** the Leadership page gives roles and a contact address, no names. The conflict of interest page (version 1.0) takes the founder's other businesses from the setting `policy.founder_businesses`; the value for iSage is "IORO Publications". Certificates without an entered signatory carry "… Membership Office" and "Issuing office".
+- **Launch blockers:** publish a conflict-of-interest policy that discloses the owner's link to IORO; SPF, DKIM and DMARC for @isage.org before any mail is sent.
 - **Launch hardening:** Set iSage branding in admin before the first real certificate is issued.
 - **Scope:** Peer Review Recognition added to Phase 6. Senior Members, Fellows, awards, chapters, courses, Open Badges and an optional supporter tier added to Phases 6–7.
 - **Tests:** 292 passed (1,439 assertions). Larastan, Pint and the build are OK. The MySQL suite and a full browser review have not been run.

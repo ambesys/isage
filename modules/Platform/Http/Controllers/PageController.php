@@ -24,18 +24,15 @@ class PageController
         'get-involved' => ['title' => 'Get involved', 'description' => 'Ways to take part in this academic network today, from reporting a mistake to setting up a page for your institution.'],
         'help' => ['title' => 'Help', 'description' => 'Answers about your account, profile, membership and verification, and how to reach us.'],
         'leadership' => ['title' => 'Leadership', 'description' => 'The people responsible for this network, and their roles.'],
-        'conflict-of-interest' => ['title' => 'Conflict of interest policy', 'description' => 'How this network deals with the other interests of its owner and staff.', 'draft' => true],
+        'conflict-of-interest' => ['title' => 'Conflict of interest policy', 'description' => 'How this network deals with the other interests of its owner and staff.'],
         'accessibility' => ['title' => 'Accessibility', 'description' => 'What we do to make this site usable for everyone, known limits and how to report a problem.'],
         'privacy' => ['title' => 'Privacy policy', 'description' => 'What data we collect, why, who handles it, how long we keep it and your rights.'],
         'terms' => ['title' => 'Terms of service', 'description' => 'The terms that apply to using the network.'],
-        'cookies' => ['title' => 'Cookies', 'description' => 'Every cookie this site uses, what it is for and how long it stays. No tracking.'],
+        'cookies' => ['title' => 'Cookies', 'description' => 'Every cookie this site uses, what it is for and how long it stays, and your choice about statistics.'],
         'community-guidelines' => ['title' => 'Code of conduct and acceptable use', 'description' => 'How members and organizations treat each other, and what is not allowed.'],
         'reports-and-takedowns' => ['title' => 'Reports and takedowns', 'description' => 'How to report a member, illegal content or a copyright problem, and what happens next.'],
         'credits' => ['title' => 'Data sources & credits', 'description' => 'Where the public data, images and icons on this site come from, and their licences.'],
     ];
-
-    /** Pages that only announce their content until staff publish the real text. Search engines get them after that. */
-    private const UNFINISHED = ['leadership'];
 
     public function __construct(private PageTexts $texts, private PageRenderer $renderer) {}
 
@@ -49,16 +46,16 @@ class PageController
     }
 
     /** @return array<int, string> pages for the sitemap */
-    public static function indexable(PageTexts $texts): array
+    public static function indexable(): array
     {
-        return array_values(array_filter(array_keys(self::PAGES), fn (string $slug) => ! in_array($slug, self::UNFINISHED, true) || $texts->live($slug) !== null));
+        return array_keys(self::PAGES);
     }
 
     /** Also used for previews, so staff see exactly what visitors will see. */
     public function render(string $slug, ?PageVersion $version, ?string $preview = null): View
     {
         $content = $this->texts->content($slug, $version);
-        $page = self::PAGES[$slug] + ['slug' => $slug, 'preview' => $preview, 'robots' => ! $version && in_array($slug, self::UNFINISHED, true) ? 'noindex,follow' : null];
+        $page = self::PAGES[$slug] + ['slug' => $slug, 'preview' => $preview];
         [$number, $date] = PageCatalog::PAGES[$slug]['version'] ?? [null, null];
         if ($version) {
             $page['draft'] = $version->legal_draft;

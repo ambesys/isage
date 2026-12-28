@@ -5,7 +5,6 @@ namespace Modules\Admin\Services;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\Identity\Models\User;
-use Modules\Platform\Pages\PageTexts;
 
 /**
  * What still has to be done before the public launch, as far as the application
@@ -18,9 +17,10 @@ class LaunchReadiness
     private const TURNSTILE_TEST_KEY = '/^[123]x0{10}/';
 
     public const OWNER_CONFIRMS = [
-        'The conflict of interest page names the company that operates the site, and its other businesses.',
+        'The conflict of interest page names every other business of the founder.',
         'The privacy policy still matches what the site and its providers do.',
         'Open and click tracking is off at the e-mail provider (confirmed by the owner on 2026-12-28).',
+        'Google Analytics: automatic collection of user-provided data is off, Google signals are off, data is kept for 2 months, and the data processing terms are accepted.',
         'The name and the logo have had a trademark check.',
         'Everyone on the Leadership page has agreed in writing.',
         'The code on GitHub was made private, and the checks and a deploy still worked afterwards.',
@@ -42,14 +42,13 @@ class LaunchReadiness
     /** The owner decided on 2026-12-28 to launch before this. */
     public const AFTER_LAUNCH = [
         'Every week: the encrypted copy is still downloaded to the owner\'s computer.',
+        'High priority: the entity that operates the site is named in Admin → Settings → Policy, with its address and the governing law. Until then the policies say that it is not named yet.',
         'High priority: encrypted backups go to storage outside the server every night, and one has been restored. Then the privacy policy must name that storage.',
         'A lawyer has read the terms, the privacy policy, the cookie page, the code of conduct, the reports and takedowns page and the conflict of interest policy.',
         'The data processing agreements with the companies that handle data are signed and filed.',
         'A lawyer has considered registering the name of the site as an assumed name (DBA) of the company that operates it.',
         'If the site is offered to people in the US: a contact for copyright notices is registered with the US Copyright Office.',
     ];
-
-    public function __construct(private readonly PageTexts $pages) {}
 
     /** @return array<int, array{label: string, ok: bool, todo: string, url: ?string}> */
     public function checks(): array
@@ -60,12 +59,8 @@ class LaunchReadiness
 
         return [
             $this->check('Formal name', filled(settings('brand.formal_name')), 'Enter the formal name for the footer and the legal pages.', $settings),
-            $this->check('Legal entity', filled(settings('policy.operator_name')) && filled(settings('policy.operator_address')), 'Enter the company that operates the site, with its business address. The privacy policy and the terms name it.', $settings),
-            $this->check('Governing law', filled(settings('policy.governing_law')), 'Enter the governing law / jurisdiction. Until then the terms say "to be confirmed".', $settings),
             $this->check('Public contact e-mail', $email !== '' && ! Str::endsWith($email, ['.invalid', '.test', '.example']), 'Enter an address that somebody reads.', $settings),
-            $this->check('Name on certificates', filled(settings('membership.signer_name')), 'Enter a person or an office, such as a membership office, who issues the certificates.', $settings),
-            $this->check('Leadership page', ! $this->says('leadership', 'are not published yet'), 'Publish the names and roles.', '/admin/pages/leadership'),
-            $this->check('Conflict of interest page', ! $this->says('conflict-of-interest', 'is not complete yet'), 'Publish the interests of the owner and the people who run the network.', '/admin/pages/conflict-of-interest'),
+            $this->check('Conflict of interest page', filled(settings('policy.founder_businesses')), 'Enter the other businesses that the founder operates. The conflict of interest page names them.', $settings),
             $this->check('Second Super Administrator', $admins >= 2, 'Give a second person this role, with two-step sign-in. One lost phone must not lock everybody out.', '/admin/members'),
             $this->check('E-mail sending', config('mail.default') === 'smtp' && filled(config('mail.mailers.smtp.username')) && filled(config('mail.mailers.smtp.password')), 'Set up the mail service on the server.'),
             $this->check('Bot check', $this->turnstileIsReal(), 'Use real Turnstile keys on the server, and switch it on in the settings.', $settings),
@@ -84,11 +79,6 @@ class LaunchReadiness
             ['label' => 'New people can create an account', 'on' => (bool) settings('registration.open')],
             ['label' => 'Search engines may show the site', 'on' => (bool) settings('seo.allow_indexing')],
         ];
-    }
-
-    private function says(string $page, string $unfinished): bool
-    {
-        return str_contains(implode("\n", $this->pages->content($page)), $unfinished);
     }
 
     private function turnstileIsReal(): bool

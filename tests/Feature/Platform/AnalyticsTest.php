@@ -1,0 +1,69 @@
+<?php
+
+use Illuminate\Testing\TestResponse;
+use Modules\Platform\Services\Analytics;
+
+function policyOf(TestResponse $page): string
+{
+    return (string) $page->headers->get('Content-Security-Policy');
+}
+
+it('loads nothing from Google and asks once, until the visitor decides', function () {
+    $page = $this->get('/')->assertSee('May we count visits?')->assertSee('value="yes" class="btn-secondary"', false)->assertSee('value="no" class="btn-secondary"', false);
+    expect($page->getContent())->not->toContain('googletagmanager')->not->toContain('gtm-container')->and(policyOf($page))->not->toContain('google');
+
+    $this->from('/about')->post('/cookie-choice', ['choice' => 'no'])->assertRedirect('/about')->assertCookie(Analytics::COOKIE, 'no');
+    $page = $this->withCookie(Analytics::COOKIE, 'no')->get('/')->assertDontSee('May we count visits?')->assertDontSee('gtm-container', false);
+    expect(policyOf($page))->not->toContain('google');
+    $this->from('/about')->post('/cookie-choice', ['choice' => 'maybe'])->assertSessionHasErrors('choice');
+});
+
+it('loads Tag Manager on general pages after a yes, with only the addresses it needs', function () {
+    $this->from('/')->post('/cookie-choice', ['choice' => 'yes'])->assertRedirect('/')->assertCookie(Analytics::COOKIE, 'yes');
+    $this->withCookie(Analytics::COOKIE, 'yes');
+    foreach (['/', '/about', '/privacy', '/join', '/topics', '/universities', '/?utm_source=mail'] as $url) {
+        $page = $this->get($url)->assertOk()->assertSee('<meta name="gtm-container" content="GTM-MM2SF994">', false)->assertSee('googletagmanager.com/ns.html?id=GTM-MM2SF994', false)->assertDontSee('May we count visits?');
+        expect(policyOf($page))->toContain("script-src 'self' https://www.googletagmanager.com;", 'https://*.google-analytics.com')->not->toContain('unsafe-eval');
+    }
+});
+
+it('never loads on pages with personal data, codes or forms, or for members', function () {
+    $user = issuedMember();
+    $this->withCookie(Analytics::COOKIE, 'yes');
+    foreach ([profileOf($user)->publicUrl(), '/verify', '/verify/'.membershipOf($user)->public_id, '/search?q=ada', '/researchers', '/contact', '/login', '/register', '/forgot-password', '/reset-password/secret?email=a@example.org', '/?code=secret', '/no-such-page'] as $url) {
+        $page = $this->get($url)->assertDontSee('googletagmanager', false)->assertDontSee('May we count visits?');
+        expect(policyOf($page))->not->toContain('google');
+    }
+    foreach (['/', '/about', '/app'] as $url) {
+        expect($this->actingAs($user)->get($url)->assertOk()->assertDontSee('googletagmanager', false)->getContent())->not->toContain('gtm-container');
+    }
+});
+
+it('takes a yes back on the cookie page and deletes the cookies of Google', function () {
+    $this->get('/cookies')->assertSee('you have not decided, so they are off');
+    $this->withCookie(Analytics::COOKIE, 'yes')->get('/cookies')->assertSee('you accepted them');
+
+    $response = $this->withUnencryptedCookies(['_ga' => 'GA1.1.1.1', '_ga_HL8VPY1HS3' => 'GS2.1', 'other' => 'x'])->post('https://www.example.org/cookie-choice', ['choice' => 'no']);
+    $gone = collect($response->headers->getCookies())->filter(fn ($c) => str_starts_with($c->getName(), '_ga'));
+    expect($gone->map->getName()->unique()->sort()->values()->all())->toBe(['_ga', '_ga_HL8VPY1HS3'])
+        ->and($gone->map->getDomain()->unique()->values()->all())->toBe([null, '.www.example.org', '.example.org'])
+        ->and($gone->every(fn ($c) => $c->isCleared()))->toBeTrue()
+        ->and(collect($response->headers->getCookies())->map->getName())->not->toContain('other');
+});
+
+it('neither asks nor loads without a container, and accepts only container numbers', function () {
+    $this->actingAs(staff('super_admin'))->put('/admin/settings', ['values' => ['seo.gtm_id' => 'G-HL8VPY1HS3']])->assertSessionHasErrors();
+    auth()->logout();
+    $this->flushSession();
+    settings()->set(['seo.gtm_id' => '']);
+    $this->get('/')->assertDontSee('May we count visits?');
+    $this->withCookie(Analytics::COOKIE, 'yes')->get('/')->assertDontSee('googletagmanager', false);
+});
+
+it('denies everything first and never allows advertising', function () {
+    $script = file_get_contents(resource_path('js/analytics.js'));
+    expect($script)->toContain("ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied'")
+        ->and(substr_count($script, "'granted'"))->toBe(1)
+        ->and(strpos($script, "'default'"))->toBeLessThan(strpos($script, "'update'"))
+        ->and(strpos($script, "'update'"))->toBeLessThan(strpos($script, 'gtm.js?id='));
+});

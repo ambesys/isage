@@ -17,12 +17,11 @@ it('serves every informational page server-rendered with unique titles', functio
     expect(array_unique($titles))->toHaveCount(count($titles));
 });
 
-it('shows the version and date on every policy, and marks only unfinished ones as a draft', function () {
-    foreach (['/privacy', '/terms', '/cookies', '/community-guidelines', '/verification-policy', '/reports-and-takedowns', '/accessibility'] as $url) {
-        $version = in_array($url, ['/privacy', '/terms'], true) ? '1.1' : '1.0';
+it('shows the version and date on every policy', function () {
+    foreach (['/privacy', '/terms', '/cookies', '/community-guidelines', '/verification-policy', '/reports-and-takedowns', '/accessibility', '/conflict-of-interest'] as $url) {
+        $version = ['/privacy' => '1.2', '/cookies' => '1.2', '/terms' => '1.1'][$url] ?? '1.0';
         $this->get($url)->assertSee("Version {$version}, 28 December 2026")->assertDontSee('Draft pending legal review');
     }
-    $this->get('/conflict-of-interest')->assertSee('Draft pending legal review');
     $this->get('/about')->assertDontSee('Draft pending legal review')->assertDontSee('Version ');
 });
 
@@ -36,22 +35,23 @@ it('gets a new version number whenever a built-in policy text changes', function
     }
     expect($texts)->toBe([
         'verification-policy' => '1.0 164e453393cb',
+        'conflict-of-interest' => '1.0 55c1392e0b09',
         'accessibility' => '1.0 b57fe4d54c39',
-        'privacy' => '1.1 2abc3f4f94fe',
+        'privacy' => '1.2 87575cf2fc86',
         'terms' => '1.1 e46c868ca668',
-        'cookies' => '1.0 dc1211592c0a',
+        'cookies' => '1.2 785f942be765',
         'community-guidelines' => '1.0 cbf0d9f3783f',
         'reports-and-takedowns' => '1.0 50ae3e6444c2',
     ]);
 });
 
-it('names the legal entity in the privacy policy and the terms, or only the site until there is one', function () {
+it('names the legal entity in the privacy policy and the terms, or says that it is not named yet', function () {
     foreach (['/privacy', '/terms'] as $url) {
-        $this->get($url)->assertSee('runs this site and is responsible for your data');
+        $this->get($url)->assertSee('is not named here yet');
     }
     settings()->set(['policy.operator_name' => 'Society of <b>Tests</b>', 'policy.operator_address' => '1 Test Street, Testville']);
     foreach (['/privacy', '/terms'] as $url) {
-        $this->get($url)->assertSee('is operated by Society of <b>Tests</b>, 1 Test Street, Testville, which is responsible for your data')->assertDontSee('runs this site');
+        $this->get($url)->assertSee('is operated by Society of <b>Tests</b>, 1 Test Street, Testville, which is responsible for your data')->assertDontSee('is not named here yet');
     }
 });
 
