@@ -143,7 +143,7 @@ class MembershipController
         $membership = Membership::query()->where('user_id', $request->user()->id)->first();
         abort_unless($membership && MembershipCard::available($membership), 404);
 
-        return response($card->render($membership, $format, $request->boolean('photo')), 200, [
+        return response($card->render($membership, $format, $request->boolean('photo', true)), 200, [
             'Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store',
             'Content-Disposition' => 'inline; filename="'.MembershipCard::fileName($membership).'"',
         ]);

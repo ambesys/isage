@@ -19,10 +19,15 @@ class MembershipCard
 {
     public const FORMATS = ['card', 'a4'];
 
-    /** Bank card size in mm. */
-    private const WIDTH = 85.6;
+    /** Bank card size in mm, upright. */
+    private const WIDTH = 54.0;
 
-    private const HEIGHT = 54.0;
+    private const HEIGHT = 85.6;
+
+    private const TEXT_WIDTH = 46.0;
+
+    /** Where there is no photo: a plain head and shoulders. */
+    private const PERSON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ece7d9"/><circle cx="50" cy="38" r="17" fill="%1$s"/><path d="M16 100 C16 74 31 62 50 62 C69 62 84 74 84 100 Z" fill="%1$s"/></svg>';
 
     private const POINTS = 72 / 25.4;
 
@@ -41,21 +46,20 @@ class MembershipCard
         $pdf->getDomPDF()->getFontMetrics()->loadFontFamilies();
         $photo = $withPhoto ? $this->details->photo((int) $membership->user_id) : null;
         $affiliations = $this->details->affiliations((int) $membership->user_id);
-        $textWidth = $photo ? 37.0 : 57.0;
         $fit = fn (string $text, float $width, float $largest, float $smallest, int $lines, string $font = 'certificate text') => $this->fit($pdf->getDomPDF(), $text, $width, $largest, $smallest, $lines, $font);
 
-        $name = $fit((string) CertificateName::forMembership($membership), $textWidth, 13, 7, 2, 'certificate display');
+        $name = $fit((string) CertificateName::forMembership($membership), self::TEXT_WIDTH, 14, 8, 2, 'certificate display');
 
         return $pdf->loadView('membership::card.pdf', [
             'a4' => $format === 'a4',
-            'textWidth' => $textWidth,
             'brandName' => (string) brand('name'),
             'tagline' => (string) brand('tagline'),
             'primary' => (string) brand('primary_color'),
             'accent' => (string) brand('accent_color'),
             'goldText' => $this->art->readable((string) brand('accent_color')),
             'logo' => $this->images->dataUri('logo_dark'),
-            'photo' => $photo ? 'data:image/jpeg;base64,'.base64_encode($photo) : null,
+            'hasPhoto' => $photo !== null,
+            'picture' => $photo !== null ? 'data:image/jpeg;base64,'.base64_encode($photo) : 'data:image/svg+xml;base64,'.base64_encode(sprintf(self::PERSON, '#8d93a3')),
             'name' => $name,
             'category' => CertificateRenderer::titleCase($membership->type->name),
             'idLabel' => id_label(),
@@ -64,8 +68,8 @@ class MembershipCard
             'issued' => now()->format('j F Y'),
             // One on the card, because there is no room for more. The A4 page lists all of them.
             'affiliation' => $affiliations === [] ? null : [
-                'organization' => $fit($affiliations[0]['organization'], $textWidth, 6.5, 5.5, count($name['lines']) > 1 ? 1 : 2),
-                'checked' => $fit($affiliations[0]['checked'], $textWidth, 5, 4.6, 2),
+                'organization' => $fit($affiliations[0]['organization'], self::TEXT_WIDTH, 7, 5.5, count($name['lines']) > 1 ? 1 : 2),
+                'checked' => $fit($affiliations[0]['checked'], self::TEXT_WIDTH, 5, 4.6, 2),
             ],
             'affiliations' => $affiliations,
             'qr' => 'data:image/svg+xml;base64,'.base64_encode($this->certificates->qrSvg(CertificateRenderer::verifyUrl((string) $membership->public_id))),

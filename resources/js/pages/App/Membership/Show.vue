@@ -6,8 +6,8 @@ import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
 const props = defineProps({ membership: Object, manage: Boolean, organization: Object, shareUrl: String, hasPhoto: Boolean });
-const withPhoto = ref(false);
-const cardUrl = (format) => `/app/membership/card/${format}${withPhoto.value ? '?photo=1' : ''}`;
+const withPhoto = ref(true);
+const cardUrl = (format) => `/app/membership/card/${format}${props.hasPhoto && !withPhoto.value ? '?photo=0' : ''}`;
 const m = computed(() => props.membership);
 const page = usePage();
 const idLabel = computed(() => `${page.props.platform.settings.brand.short_name} ID`);
@@ -78,8 +78,8 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
             <section v-if="m.has_card" class="card space-y-3" aria-labelledby="mcard-h">
                 <h2 id="mcard-h" class="text-xl font-semibold">Membership card</h2>
                 <p class="text-sm text-ink-muted">Shows your name, {{ idLabel }}, category, and your latest confirmed affiliation. The A4 page lists up to six. The QR code opens your current status. It is not proof of identity.</p>
-                <label v-if="hasPhoto" class="flex items-center gap-2 text-sm"><input v-model="withPhoto" type="checkbox" /> Add my profile photo</label>
-                <p v-else class="text-sm text-ink-muted">To add a photo, upload one to <a href="/app/profile" class="text-brand underline">your profile</a> first.</p>
+                <label v-if="hasPhoto" class="flex items-center gap-2 text-sm"><input v-model="withPhoto" type="checkbox" /> Show my profile photo</label>
+                <p v-else class="text-sm text-ink-muted">Without a photo, the card shows a plain figure. To add one, upload it to <a href="/app/profile" class="text-brand underline">your profile</a> first.</p>
                 <div class="flex flex-wrap gap-2">
                     <a :href="cardUrl('card')" target="_blank" rel="noopener" class="btn-primary">Open card (PDF)<span class="sr-only">, opens in a new window</span></a>
                     <a :href="cardUrl('a4')" target="_blank" rel="noopener" class="btn-secondary">A4 page to print and cut out<span class="sr-only">, opens in a new window</span></a>

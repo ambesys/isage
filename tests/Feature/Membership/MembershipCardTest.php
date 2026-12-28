@@ -24,7 +24,7 @@ beforeEach(function () {
         });
         app(MembershipCard::class)->render($this->membership->fresh(), $format, $photo);
 
-        return $seen;
+        return str_replace('<br>', ' ', $seen); // long lines are broken by the card itself
     };
     $this->confirmed = function (string $name): VerificationClaim {
         $rep = member(['name' => 'Rina Registrar']);
@@ -65,15 +65,17 @@ it('prints the plain name, the member ID and the required small print, and never
         ->not->toContain('Photo provided by the member');
 });
 
-it('adds the photo only when the member asks for it', function () {
+it('shows the profile photo, a plain figure without one, and lets the member leave the photo out', function () {
     $this->actingAs($this->user)->get('/app/membership')->assertInertia(fn ($p) => $p->where('hasPhoto', false)->where('membership.has_card', true));
-    expect(($this->html)('card', true))->not->toContain('image/jpeg');
+    expect(($this->html)('card', true))->not->toContain('image/jpeg')->toContain('class="photo" src="data:image/svg+xml');
 
     $this->post('/app/profile/photo', ['photo' => fakePng('me.png', 300, 200)])->assertSessionHasNoErrors();
     $this->get('/app/membership')->assertInertia(fn ($p) => $p->where('hasPhoto', true));
 
     expect(($this->html)())->not->toContain('image/jpeg')
         ->and(($this->html)('card', true))->toContain('data:image/jpeg')->toContain('Photo provided by the member.');
+    expect($this->get('/app/membership/card/card')->assertOk()->getContent())->toContain('/Subtype /Image')
+        ->and($this->get('/app/membership/card/card?photo=0')->assertOk()->getContent())->not->toContain('/Width 480');
     expect(array_slice(getimagesizefromstring(app(MemberCardDetails::class)->photo($this->user->id)), 0, 2))->toBe([480, 480]);
 });
 

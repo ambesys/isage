@@ -2316,6 +2316,7 @@ Added 2026-12-27 by the owner. For after launch.
 **iSage membership card (built 2026-12-27).** A PDF to download, in card size and on A4. Until membership levels exist (Phase 7) it shows the membership category.
 
 - **Shows:** name, a photo if the member adds one, iSage ID, membership level, member since, verified affiliations only, issue date, and a QR code to `/verify/{iSage ID}`.
+- **Design (owner, 2026-12-27):** upright, in bank card size. From the top: brand, photo, name, category, latest confirmed affiliation, then the ID and dates beside the QR code. The profile photo is used if there is one, otherwise a plain figure. The member can leave the photo out.
 - **Small print:** "Photo provided by the member. iSage does not verify legal identity."
 - Never called an ID card or proof of identity, on the card or anywhere else. It must not look like an official or government document.
 - A suspended member cannot download it. A card saved earlier cannot be withdrawn, so the verify page always shows the current status.
