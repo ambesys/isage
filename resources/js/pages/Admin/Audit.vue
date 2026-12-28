@@ -21,7 +21,7 @@ const filter = () => router.get('/admin/audit', { action: action.value || undefi
                 <tbody class="divide-y divide-line align-top">
                     <tr v-for="e in entries.data" :key="e.ulid">
                         <td class="p-3 whitespace-nowrap">{{ e.at }}</td><td class="font-mono">{{ e.action }}</td>
-                        <td>{{ e.actor_type }}<span v-if="e.actor_user_id"> #{{ e.actor_user_id }}</span></td><td>{{ e.subject ?? '—' }}</td>
+                        <td>{{ e.actor_type }}<span v-if="e.actor_user_id"> #{{ e.actor_user_id }}</span><span v-if="e.actor_name" class="block">{{ e.actor_name }}</span></td><td>{{ e.subject ?? '—' }}</td>
                         <td><pre v-if="e.changes" class="max-w-md overflow-x-auto text-xs">{{ JSON.stringify(e.changes) }}</pre></td>
                     </tr>
                 </tbody>

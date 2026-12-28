@@ -92,6 +92,7 @@ class ReviewClaim
             'Your request has been approved: '.$request->claims()->value('claim_summary').'.',
             'What was confirmed: '.$scopeNote,
         ]);
+        $this->tellOrganization($request, 'confirmed the affiliation, after checking what the member sent');
     }
 
     public function reject(VerificationRequest $request, User $reviewer, string $reasonCode, ?string $publicReason, ?string $internalNote = null): void
@@ -120,6 +121,7 @@ class ReviewClaim
             'Reason: '.$message,
             'You can submit a new request with different evidence.',
         ]);
+        $this->tellOrganization($request, 'did not confirm the affiliation either');
     }
 
     public function requestInfo(VerificationRequest $request, User $reviewer, ?string $reasonCode, string $message, ?string $internalNote = null): void
@@ -167,6 +169,16 @@ class ReviewClaim
             'The verification of "'.$claim->claim_summary.'" has been revoked and its badge removed.',
             'Reason: '.$message,
         ]);
+    }
+
+    /** After a dispute, the organization hears the result but never what the member sent. */
+    private function tellOrganization(VerificationRequest $request, string $result): void
+    {
+        foreach ($request->claims()->with('events')->get()->filter(fn (VerificationClaim $c) => $c->isDisputed()) as $claim) {
+            $this->notifier->toRepresentatives($claim, 'Dispute decided', [
+                $request->requester->name.', '.$claim->claim_summary.': our staff '.$result.'.',
+            ]);
+        }
     }
 
     private function guard(VerificationRequest $request, User $reviewer): void
