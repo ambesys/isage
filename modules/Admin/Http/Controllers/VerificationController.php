@@ -41,7 +41,7 @@ class VerificationController
         $kind = $request->query('kind');
         $assigned = $request->query('assigned');
 
-        $requests = VerificationRequest::query()->with(['claims', 'requester', 'reviewer'])
+        $requests = VerificationRequest::query()->with(['claims.events', 'requester', 'reviewer'])
             ->when($status === 'open', fn ($q) => $q->whereIn('status', [RequestStatus::Submitted, RequestStatus::UnderReview, RequestStatus::MoreInfoRequested]))
             ->when($status !== 'open' && is_string($status) && RequestStatus::tryFrom($status), fn ($q) => $q->where('status', $status))
             ->when(is_string($kind) && $kind !== '', fn ($q) => $q->where('kind', $kind))
@@ -58,6 +58,7 @@ class VerificationController
                 'summary' => $r->claims->pluck('claim_summary')->unique()->implode(' · '),
                 'types' => $r->claims->map(fn ($c) => $c->claim_type->label())->unique()->values(),
                 'requester' => $r->requester->name,
+                'disputed' => $r->claims->contains(fn (VerificationClaim $c) => $c->isDisputed()),
                 'reviewer' => $r->reviewer?->name,
                 'age_days' => (int) $r->submitted_at?->diffInDays(now()),
                 'overdue' => $r->sla_due_at?->isPast() && $r->status->isOpen(),
@@ -112,6 +113,11 @@ class VerificationController
                 'scope_note' => $c->scope_note,
                 'expires_at' => $c->expires_at?->toDateString(),
                 'authorship' => $this->authorship($c),
+                'dispute' => $c->isDisputed() ? [
+                    'by' => User::query()->find($c->organizationDecision()?->actor_user_id)?->name,
+                    'name_hidden' => ($c->organizationDecision()?->meta['shown_as'] ?? null) !== 'name',
+                    'at' => $c->organizationDecision()?->created_at->toFormattedDateString(),
+                ] : null,
                 'evidence' => $c->evidence->map(fn (VerificationEvidence $e) => [
                     'ulid' => $e->ulid,
                     'type' => $e->evidence_type,

@@ -2294,11 +2294,12 @@ Added 2026-12-27 by the owner. For after launch.
 
 **Directory:** browse by subject, with icons.
 
-**Affiliations confirmed by an organization.** Built: the member asks, an owner or administrator of the organization confirms or declines, nobody confirms their own, it lasts 12 months, it is free, and each decision is in the claim's history. To add:
+**Affiliations confirmed by an organization.** Built: the member asks, an owner or administrator of the organization confirms or declines, nobody confirms their own, it lasts 12 months, it is free, and each decision is in the claim's history. Added 2026-12-28:
 
-- The member sees which representative decided, and when. Representatives are told this before they decide. The public sees only the organization's name.
-- The member can dispute a decision. Staff decide, and both sides are told.
-- Declined requests also go in the audit log. Today only confirmations do.
+- The member sees when the decision was made and who made it: the representative's name, or only "organization administrator". The representative chooses before deciding, and the choice is remembered. Staff and the audit log always have the real name. The public sees only the organization's name.
+- The member can dispute a declined request. Staff decide, and both sides are told. The organization never sees what the member sent. A staff member who decided for the organization cannot decide the dispute. Someone who disagrees with a confirmation removes or corrects the entry on their profile.
+- Declined requests are in the audit log, as confirmations are.
+- Decisions made before this change do not show a name, because those representatives were not told.
 
 **Badge for other websites.** An SVG that links to `/verify/{iSage ID}`.
 
