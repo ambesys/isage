@@ -3,7 +3,10 @@
 @section('content')
     <div class="container-page space-y-6 py-8">
         <header>
-            <h1 class="text-3xl font-semibold sm:text-4xl">{{ $title }}</h1>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <h1 class="text-3xl font-semibold sm:text-4xl">{{ $title }}</h1>
+                @if ($results->total() > 0 || $listings === [])<x-count :number="$results->total()" noun="{{ $noun }}" :found="$chosen !== []" />@endif
+            </div>
             <p class="mt-2 max-w-reading text-ink-muted">{{ $intro }}</p>
             @php($lists = array_filter(\Modules\Platform\Services\Navigation::ORGANIZATIONS, fn ($label, $href) => page_exists($href), ARRAY_FILTER_USE_BOTH))
             @if (count($lists) > 1)
@@ -18,7 +21,6 @@
         </header>
 
         @include('partials.directory-filters', ['noun' => $noun, 'nobody' => 'Nothing matches this search', 'elsewhere' => $listings !== [],
-            'where' => $registrySize > 0 ? ' on '.brand('name') : '',
             'start' => $source === 'ROR' && $registrySize > 0 ? 'Choose a country to start' : null,
             'empty' => $source === 'ROR' && $registrySize > 0 ? 'You see its universities and colleges from A to Z. Or search all '.number_format($registrySize).' institutions above, by name or number.' : 'Organizations appear here when they join, or when a member names them on a profile.'.($registrySize > 0 ? ' You can also search '.number_format($registrySize).' entries from '.$source.' above, by name or number.' : '')])
 

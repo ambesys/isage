@@ -5,7 +5,10 @@
     <div class="container-page space-y-6 py-8">
         <header class="flex flex-wrap items-end justify-between gap-4">
             <div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <h1 class="text-3xl font-semibold sm:text-4xl">Collaboration requests</h1>
+                <x-count :number="$results->total()" noun="request" :found="$chosen !== []" />
+            </div>
                 <p class="mt-2 max-w-reading text-ink-muted">Members looking for co-authors, partners and expertise.{{ auth()->check() ? '' : ' Signed-in members see more requests.' }}</p>
             </div>
             <a href="{{ route('app.network.collaborations.create') }}" class="btn-primary">Post a request</a>

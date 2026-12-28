@@ -216,7 +216,7 @@ it('starts with an A to Z list of the visitor\'s country while few organizations
     foreach (range(1, 24) as $n) {
         ($this->org)("Own University {$n}", 'university');
     }
-    $this->get('/institutions', ['CF-IPCountry' => 'IN'])->assertSee('24 institutions on')->assertDontSee('id="registry"', false)->assertViewHas('robots', null);
+    $this->get('/institutions', ['CF-IPCountry' => 'IN'])->assertSee('24 institutions')->assertDontSee('id="registry"', false)->assertViewHas('robots', null);
 });
 
 it('goes through a long list page by page', function () {
@@ -246,6 +246,6 @@ it('says what the registry knows about an institution, and skips what is not usa
     rorTestRecord('https://ror.org/02mhbdp94', ['name' => 'Testbridge Fund', 'types' => ['funder'], 'website' => 'javascript:alert(1)']);
     commitForSearch();
 
-    $this->get('/institutions?q=testbridge')->assertSee('(TIT)')->assertDontSee('Instituto de Testbridge')->assertSee('Education</p>', false)
+    $this->get('/institutions?q=testbridge')->assertSee('TIT · Education')->assertDontSee('Instituto de Testbridge')
         ->assertSee('href="https://www.testbridge.example/en"', false)->assertSee('testbridge.example</a>', false)->assertSee('Testbridge Fund')->assertDontSee('javascript:', false);
 });

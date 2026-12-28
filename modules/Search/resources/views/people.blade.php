@@ -5,7 +5,10 @@
     <div class="container-page space-y-6 py-8">
         <header>
             @isset($organization)<p class="text-sm"><a href="{{ route('organizations.show', $organization->slug) }}" class="text-brand underline">Back to {{ $organization->official_name }}</a></p>@endisset
-            <h1 class="text-3xl font-semibold sm:text-4xl">{{ $title }}</h1>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <h1 class="text-3xl font-semibold sm:text-4xl">{{ $title }}</h1>
+                <x-count :number="$results->total()" noun="member" :found="$chosen !== []" />
+            </div>
             <p class="mt-2 max-w-reading text-ink-muted">{{ $intro }}</p>
         </header>
 
