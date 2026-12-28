@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Notification;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
 use Laravel\Fortify\Events\TwoFactorAuthenticationDisabled;
 use Modules\Identity\Events\DataRequestUpdated;
+use Modules\Identity\Events\NameChangeDecided;
 use Modules\Identity\Events\PasswordChanged;
 use Modules\Identity\Events\SignInAccountChanged;
 use Modules\Identity\Models\User;
@@ -87,6 +88,14 @@ class SendAccountNotifications
         $event->connected
             ? $this->securityAlert($event->user, "{$company} sign-in was connected", "Your account can now be opened with a {$company} account.")
             : $this->securityAlert($event->user, "{$company} sign-in was disconnected", "Your account can no longer be opened with {$company}.");
+    }
+
+    public function nameChangeDecided(NameChangeDecided $event): void
+    {
+        $name = $event->change->fullName();
+        $event->change->user->notify($event->approved()
+            ? new PlatformNotice('account_status', 'Your name was changed', ["Your profile, certificate and membership card now show {$name}.", 'Your '.id_label().' and verification code stay the same.'], 'View your membership', url('/app/membership'))
+            : new PlatformNotice('account_status', 'We did not change your name', ["You asked us to change your name to {$name}.", 'Our reason: '.$event->change->note, 'You can send a new request with more details.'], 'Open your profile', url('/app/profile#h-name')));
     }
 
     public function dataRequest(DataRequestUpdated $event): void

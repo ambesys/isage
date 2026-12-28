@@ -12,6 +12,7 @@ This policy explains what personal data {brand} processes and the choices you ha
 ## What we collect
 
 - **Account data:** name, e-mail address, password (stored only as a secure hash), country, academic roles and a confirmation that you meet the minimum age. We do not store your date of birth.
+- **Your name:** you choose it when you join. If you ask us to change it, we store the old name, the new name, your reason and our decision for as long as you have your account. Only you and the staff who check it see them.
 - **Profile data you add:** headline, biography, photo, affiliations, experience, qualifications, awards, memberships, interests, links and contact details.
 - **Security data:** sign-in times and IP addresses, used only to protect accounts and prevent abuse. Our web server logs hold full IP addresses. Everywhere else we keep only a keyed one-way code made from the address, never the address itself. We do not show IP addresses to anyone or use them to find your city.
 - **Consent records:** which version of the terms and privacy policy you accepted, and when. The IP address is kept only as a keyed one-way code.

@@ -589,7 +589,12 @@ Design rules (owner, 2026-12-27):
 - The plain name only. Titles and degrees (Dr., Prof., PhD) are left out, because no title is verified today. Names of organizations are never changed.
 - No details table. The ID and the issue date are in small grey letters under the sentence. Categories are printed in title case. Nothing is said twice, and the disclaimer ends with the address of the verification page, without the code.
 - The disclaimer is never smaller than 7 pt.
-- Names in scripts the PDF engine cannot draw (Chinese, Arabic, Devanagari and others) are printed in the Latin version the member gives.
+- Names in scripts the PDF engine cannot draw (Chinese, Arabic, Devanagari and others) are printed in a Latin version that staff approved.
+- **The name is locked** (owner, 2026-12-27). A member chooses it on the sign-up form, also when Google filled it in. After that it changes only by request, because it is printed on the certificate and the card.
+  - The request holds the new name, a version in Latin letters if the name needs one, and a reason. Staff who decide verifications approve or decline it, and nobody decides their own.
+  - Until then the old name stays everywhere. Without an approved Latin version, a certificate that needs one waits.
+  - Once approved, the profile, account, certificate and card use the new name. The IDs stay the same. A declined request tells the member why.
+  - The audit log records the request, not the names. The export contains the requests, and deleting the account deletes them.
 
 Support configurable templates.
 
@@ -2311,6 +2316,8 @@ Added 2026-12-27 by the owner. For after launch.
 **iSage membership card (built 2026-12-27).** A PDF to download, in card size and on A4. Until membership levels exist (Phase 7) it shows the membership category.
 
 - **Shows:** name, a photo if the member adds one, iSage ID, membership level, member since, verified affiliations only, issue date, and a QR code to `/verify/{iSage ID}`.
+- **Design (owner, 2026-12-27):** horizontal, bank card size (85.6 × 54 mm), front and back. Front: brand band, photo or initials, name, category, one affiliation, ID, dates and QR code. Back: what the card means, up to three affiliations with what was checked, how many more there are, the verify address, formal name and contact. The A4 sheet has both sides next to each other with cut and fold marks. The front is also offered as a PNG for phones. Text is at least 6 pt, and the QR code has a white margin. Outside production every version is marked "STAGING · NOT VALID". The member can leave the photo out.
+- **Wording of checks:** "Confirmed by the organization", "Reviewed by iSage staff" or "Email at {domain} confirmed", each with month and year. An affiliation supported only by a work e-mail is labelled "Work e-mail" on the front. Extra affiliations are only counted, because the verify page does not list affiliations.
 - **Small print:** "Photo provided by the member. iSage does not verify legal identity."
 - Never called an ID card or proof of identity, on the card or anywhere else. It must not look like an official or government document.
 - A suspended member cannot download it. A card saved earlier cannot be withdrawn, so the verify page always shows the current status.

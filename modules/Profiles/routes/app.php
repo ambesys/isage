@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Profiles\Http\Controllers\DashboardController;
+use Modules\Profiles\Http\Controllers\NameChangeController;
 use Modules\Profiles\Http\Controllers\OrcidController;
 use Modules\Profiles\Http\Controllers\ProfileController;
 use Modules\Profiles\Http\Controllers\ProfileItemController;
@@ -22,6 +23,8 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
         Route::get('/', [ProfileController::class, 'edit'])->name('edit');
         Route::get('/preview', [ProfileController::class, 'preview'])->name('preview');
         Route::put('/basics', [ProfileController::class, 'updateBasics'])->name('basics');
+        Route::post('/name-change', [NameChangeController::class, 'store'])->middleware('throttle:5,1440')->name('name-change');
+        Route::delete('/name-change', [NameChangeController::class, 'destroy'])->name('name-change.withdraw');
         Route::put('/username', [ProfileController::class, 'updateUsername'])->name('username');
         Route::put('/roles', [ProfileController::class, 'updateRoles'])->name('roles');
         Route::put('/subjects', [ProfileController::class, 'updateSubjects'])->name('subjects');

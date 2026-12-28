@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
+use Modules\Identity\Models\NameChange;
 use Modules\Membership\Actions\ChangeMembershipStatus;
 use Modules\Membership\Actions\IssueMembership;
 use Modules\Membership\Enums\CertificateStatus;
@@ -169,11 +170,12 @@ it('waits for a Latin-script name before printing names the PDF engine cannot sh
 
     $this->actingAs($user)->get('/app/membership')->assertInertia(fn ($p) => $p->where('membership.needs_printable_name', true));
 
-    $this->actingAs($user)->put("/app/membership/{$membership->ulid}", ['public_name_on_verify' => false, 'certificate_name_latin' => 'अदिति'])
-        ->assertSessionHasErrors('certificate_name_latin');
-    $this->actingAs($user)->put("/app/membership/{$membership->ulid}", ['public_name_on_verify' => false, 'certificate_name_latin' => 'Aditi Sharma'])
-        ->assertSessionHasNoErrors();
+    // The old field is ignored: only a name that staff approved is printed.
+    $this->put("/app/membership/{$membership->ulid}", ['public_name_on_verify' => false, 'certificate_name_latin' => 'Somebody Else'])->assertSessionHasNoErrors();
+    $this->post('/app/profile/name-change', ['given_name' => 'अदिति', 'family_name' => 'शर्मा', 'name_latin' => 'Aditi Sharma', 'reason' => 'My name in Latin letters.'])->assertSessionHasNoErrors();
+    expect(MembershipCertificate::query()->count())->toBe(0)->and($membership->fresh()->certificate_name_latin)->toBeNull();
 
+    $this->actingAs(staff('verification_officer'))->post('/admin/name-changes/'.NameChange::query()->sole()->ulid.'/approve')->assertSessionHasNoErrors();
     expect(MembershipCertificate::query()->sole()->name_on_certificate)->toBe('Aditi Sharma');
 });
 
