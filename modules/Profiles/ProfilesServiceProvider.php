@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\View;
 use Inertia\Inertia;
+use Modules\Identity\Events\EmailChangeUndone;
 use Modules\Identity\Events\IndividualRegistered;
 use Modules\Identity\Events\NameChangeDecided;
 use Modules\Organizations\Events\OrganizationsMerged;
@@ -19,6 +20,7 @@ use Modules\Profiles\Contracts\ProfilePublications;
 use Modules\Profiles\Contracts\RelatedProfiles;
 use Modules\Profiles\Listeners\ApplyApprovedName;
 use Modules\Profiles\Listeners\CreateProfileForNewMember;
+use Modules\Profiles\Listeners\EndOrcidSignIn;
 use Modules\Profiles\Listeners\MoveProfileItemsToMergedOrganization;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Services\NoBlocks;
@@ -66,6 +68,7 @@ class ProfilesServiceProvider extends ModuleServiceProvider
 
         Event::listen(IndividualRegistered::class, CreateProfileForNewMember::class);
         Event::listen(IndividualRegistered::class, [OrcidSignIn::class, 'connectNewMember']); // after the profile
+        Event::listen(EmailChangeUndone::class, EndOrcidSignIn::class);
         Event::listen(NameChangeDecided::class, ApplyApprovedName::class);
         Event::listen(OrganizationsMerged::class, MoveProfileItemsToMergedOrganization::class);
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {

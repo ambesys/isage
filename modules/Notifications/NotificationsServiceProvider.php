@@ -11,11 +11,15 @@ use Inertia\Inertia;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
 use Laravel\Fortify\Events\TwoFactorAuthenticationDisabled;
 use Modules\Identity\Events\DataRequestUpdated;
+use Modules\Identity\Events\EmailChanged;
+use Modules\Identity\Events\EmailChangeRequested;
+use Modules\Identity\Events\EmailChangeUndone;
 use Modules\Identity\Events\NameChangeDecided;
 use Modules\Identity\Events\PasswordChanged;
 use Modules\Identity\Events\SignInAccountChanged;
 use Modules\Identity\Models\User;
 use Modules\Notifications\Listeners\SendAccountNotifications;
+use Modules\Notifications\Listeners\SendEmailChangeNotices;
 use Modules\Notifications\Listeners\TellStaffAboutContactMessage;
 use Modules\Notifications\Services\NotificationsPersonalData;
 use Modules\Platform\Events\ContactMessageReceived;
@@ -43,6 +47,9 @@ class NotificationsServiceProvider extends ModuleServiceProvider
         Event::listen(TwoFactorAuthenticationDisabled::class, [SendAccountNotifications::class, 'twoFactorDisabled']);
         Event::listen(NameChangeDecided::class, [SendAccountNotifications::class, 'nameChangeDecided']);
         Event::listen(SignInAccountChanged::class, [SendAccountNotifications::class, 'signInAccountChanged']);
+        Event::listen(EmailChangeRequested::class, [SendEmailChangeNotices::class, 'requested']);
+        Event::listen(EmailChanged::class, [SendEmailChangeNotices::class, 'changed']);
+        Event::listen(EmailChangeUndone::class, [SendEmailChangeNotices::class, 'undone']);
         Event::listen(DataRequestUpdated::class, [SendAccountNotifications::class, 'dataRequest']);
         Event::listen(ContactMessageReceived::class, TellStaffAboutContactMessage::class);
 

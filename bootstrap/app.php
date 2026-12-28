@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        // A new password signs out every other device.
+        $middleware->authenticateSessions();
         $middleware->alias(['throttle' => ThrottlePerRoute::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -5,8 +5,9 @@
 | Area | Control |
 |---|---|
 | Passwords | `Hash` (argon2id if available, else bcrypt cost 12). Breached-password check (`Password::uncompromised()`). Min 10 chars. |
-| Sessions | Redis, `secure`, `httpOnly`, `SameSite=Lax`. Regenerate on login. Idle timeout 2h for admin. "Log out other sessions". |
+| Sessions | Redis, `secure`, `httpOnly`, `SameSite=Lax`. Regenerate on login. Idle timeout 2h for admin. "Log out other sessions". A new password ends every other session (`AuthenticateSession`). |
 | 2FA | TOTP via Fortify. **Mandatory** for staff (`admin.access`), optional for members. Admin actions re-confirm the password after 15 min. |
+| E-mail address change | Password and, when on, a two-factor code. Nothing changes until the signed link at the new address is confirmed (24 h, same member). The old address gets a "This wasn't me" link (7 days) that restores it, ends all sessions, the password, Google and ORCID sign-in and any two-factor added since. Opening a link does nothing by itself, because mail scanners open links. Taken addresses are not revealed. 5 requests/day/member, 3/day/address, one completed change per 7 days. |
 | CSRF / XSS / SQLi | Laravel CSRF. Blade escaping. Vue text binding (no `v-html` except sanitized via HTMLPurifier for rich text). Eloquent/bound queries only, with a lint rule banning raw string concatenation in queries. |
 | Rich text | Markdown subset → sanitized HTML server-side. Links `rel="ugc nofollow noopener"`. |
 | Authorization | Policies on every model. `authorizeResource` in controllers. API Resources whitelist fields. Feature tests for cross-account access on every write route (generated test matrix). |

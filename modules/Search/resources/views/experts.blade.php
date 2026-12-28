@@ -10,7 +10,7 @@
             <a href="{{ url('/app/settings/privacy') }}" class="btn-secondary">{{ array_filter(auth()->user()->preferences->only(['open_to_review', 'open_to_expert_requests'])) ? 'Change my listing' : 'List me here' }}</a>
         </header>
 
-        @include('partials.directory-filters', ['title' => 'Reviewers and experts', 'noun' => 'member', 'textLabel' => 'Name, topic or keyword', 'nobody' => 'Nobody matches this search', 'empty' => 'Members appear here when they choose it under Settings → Privacy.'])
+        @include('partials.directory-filters', ['title' => 'Reviewers and experts', 'noun' => 'member', 'textLabel' => 'Name, topic or keyword', 'nobody' => 'Nobody matches this search', 'empty' => 'Members appear here when they choose it under Edit profile → Visibility.'])
 
         @if ($cards->isNotEmpty())
             @include('search::_people', ['showOpenTo' => true])

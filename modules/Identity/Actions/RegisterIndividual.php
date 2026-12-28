@@ -9,6 +9,7 @@ use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 use Modules\Identity\Events\IndividualRegistered;
 use Modules\Identity\Models\AcademicRole;
+use Modules\Identity\Models\EmailChange;
 use Modules\Identity\Models\User;
 use Modules\Identity\Models\UserConsent;
 use Modules\Identity\Rules\PasswordRules;
@@ -45,7 +46,12 @@ class RegisterIndividual implements CreatesNewUsers
         $data = Validator::make($input, [
             'given_name' => ['required', 'string', 'max:100'],
             'family_name' => ['nullable', 'string', 'max:100'],
-            'email' => ['required', 'string', 'email:rfc', 'max:254', Rule::unique(User::class, 'email')],
+            'email' => ['required', 'string', 'email:rfc', 'max:254', Rule::unique(User::class, 'email'), function (string $attribute, mixed $value, callable $fail): void {
+                // Its owner just changed to another address and can still go back.
+                if (is_string($value) && EmailChange::reserves($value)) {
+                    $fail(__('validation.unique', ['attribute' => 'email']));
+                }
+            }],
             'password' => PasswordRules::rules(),
             'country_code' => ['required', 'string', Rule::in(Countries::getCountryCodes())],
             'roles' => ['required', 'array', 'min:1', 'max:10'],

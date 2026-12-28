@@ -491,13 +491,14 @@ Support:
 Sign-in rules (added 2026-12-25):
 
 - Members sign in with their email address, never with an iSage ID, because IDs are printed on certificates.
+- **A member can change the address** (owner, 2026-12-28): password and two-factor code first, then a link to the new address. The old address can undo it for 7 days. An affiliation badge for an e-mail address ends when the domain changes, and comes back only through the normal check of an address at the new domain.
 - A code sent by email may be added later as an option. It never replaces two-factor sign-in for staff.
 - **Google sign-in is built** (owner, 2026-12-27) and has its own switch. Google always asks which account to use. LinkedIn is backlog.
   - It replaces the password and nothing else: two-factor codes are still asked for, and every account keeps a password.
-  - An existing account opens only if the member connected Google, or if both sides proved the same address (Gmail or Google Workspace, and confirmed here). Gmail addresses that differ only in dots are the same mailbox. Otherwise the member signs in once and connects it under Settings → Security.
+  - An existing account opens only if the member connected Google, or if both sides proved the same address (Gmail or Google Workspace, and confirmed here). Gmail addresses that differ only in dots are the same mailbox. Otherwise the member signs in once and connects it under Settings → Account.
   - New people still fill in the sign-up form, for the roles, the age and the terms. A Gmail or Workspace address needs no second confirmation.
   - Only Google's account number is stored: no address, picture or access token.
-- ORCID sign-in is built (owner, 2026-12-27) and uses the same switch as connecting an iD. Google and ORCID are connected and disconnected in one place, Settings → Security, after the password. Using it on the public site still depends on ORCID's terms (D8).
+- ORCID sign-in is built (owner, 2026-12-27) and uses the same switch as connecting an iD. Google and ORCID are connected and disconnected in one place, Settings → Account, after the password. Using it on the public site still depends on ORCID's terms (D8).
 
 Country pre-fill (added 2026-12-25): the country field starts with Cloudflare's guess (`CF-IPCountry`), and the person can change it. An unknown country (`XX`) or Tor (`T1`) leaves it blank. Only the country the person submits is stored, never the guess.
 
@@ -2515,7 +2516,7 @@ Backlog, an owner idea of 2026-12-27: other sites can offer "Sign in with iSage"
 - Use the open standards (OAuth 2.0 and OpenID Connect) and a maintained library, never our own protocol.
 - The member sees which site asks and for what, and agrees first. The smallest request is the iSage ID and name. The e-mail address and verified claims are asked for separately.
 - A verified claim is passed on exactly as it was checked, with its date, never as a general "verified".
-- Settings → Security lists the connected sites, and the member can remove each one. Suspended and deleted accounts stop working everywhere.
+- Settings → Account lists the connected sites, and the member can remove each one. Suspended and deleted accounts stop working everywhere.
 - Every site registers with a name, an owner, a privacy page and exact return addresses, and staff approve it. The same rules apply to every site, with no special treatment.
 - Needed first: a live site with real members, an outside security review, terms for the sites that use it, and monitoring, because an outage here would lock people out elsewhere.
 
