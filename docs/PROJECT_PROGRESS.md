@@ -407,6 +407,8 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 
 ### Backlog
 
+- **Production settings to enter and check before launch:** formal name "International Society of Academics for Global Engagement" and public contact contact@isage.org. Both are printed on certificates and membership cards.
+- **Name lock (built 2026-12-27):** a name is chosen at sign-up and then changes only when staff approve it (PRD, certificate design rules). Later: let the member add a document to the request; until then staff judge by the reason and by what is already verified.
 - **Member area:** audit and proposed structure in `docs/design/MEMBER_AREA_UX.md` (2026-12-27). Waiting for the owner's approval; nothing is built.
 - After launch (PRD, "Backlog: newsletter, governance and growth"): newsletter, governance ladder, bulk actions for more staff lists, invitations, ambassadors, mentorship, webinars and a yearly report.
 - After launch: rules for any recognition list or metrics-based award (PRD, "Recognition lists and metrics-based awards"). None is planned.

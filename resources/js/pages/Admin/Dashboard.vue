@@ -4,7 +4,7 @@ import AdminLayout from '../../layouts/AdminLayout.vue';
 defineProps({ launch: Object, stats: Object, byRoleGroup: Object, recentAudit: Array, server: Array });
 const labels = {
     members_total: 'Accounts', members_active: 'Active members', members_unverified: 'E-mail not verified', members_suspended: 'Suspended',
-    registrations_7d: 'New in last 7 days', organizations_active: 'Active organizations', claims_pending: 'Organization requests pending', publication_reports: 'Publication reports open', collaborations_pending: 'Collaboration requests to check', moderation_open: 'Reported members and appeals', support_open: 'Open contact messages',
+    registrations_7d: 'New in last 7 days', organizations_active: 'Active organizations', claims_pending: 'Organization requests pending', name_changes: 'Name changes to check', publication_reports: 'Publication reports open', collaborations_pending: 'Collaboration requests to check', moderation_open: 'Reported members and appeals', support_open: 'Open contact messages',
 };
 </script>
 
