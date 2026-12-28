@@ -249,7 +249,6 @@ A member sees who confirmed or declined an affiliation, and can dispute a declin
 ## Launch check
 
 - **Checklist extended (owner, 2026-12-28):** the table is in the PRD, "Launch blockers". New: a Help page (`/help`, editable) and a slim footer on every signed-in page.
-
 - **Admin → Dashboard → Before launch**, and `php artisan launch:check` on the server: what is ready and what is missing, as far as the application can see it. Below it is a list that only the owner can confirm. The panel disappears once search engines may show the site.
 - When a launch blocker is added to the PRD, add it here too: `LaunchReadiness`.
 - **Cloudflare Web Analytics must stay off** for this domain. Cloudflare can add its script to pages by itself. The security policy blocks it, but the privacy page promises no tracking.

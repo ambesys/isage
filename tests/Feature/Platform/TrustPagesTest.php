@@ -98,7 +98,7 @@ test('every link on the help page leads somewhere', function () {
     foreach ($public as $link) {
         expect($this->get($link)->status())->toBe(200, $link);
     }
-    $this->actingAs(issuedMember());
+    $this->actingAs(issuedMember())->withSession(['auth.password_confirmed_at' => time()]); // Security asks for the password first
     foreach ($private as $link) {
         expect($this->get($link)->status())->toBe(200, $link);
     }
