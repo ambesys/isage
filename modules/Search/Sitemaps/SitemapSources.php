@@ -44,6 +44,9 @@ class SitemapSources
             yield [url($slug), null];
         }
         yield [route('contact'), null];
+        foreach (['tools', 'tools.h-index', 'tools.citation'] as $tool) {
+            yield [route($tool), null];
+        }
 
         // An empty directory is "noindex", and a closed one does not exist.
         foreach (array_keys(OrganizationDirectoryController::DIRECTORIES) as $directory) {

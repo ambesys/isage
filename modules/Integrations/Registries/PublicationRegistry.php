@@ -11,7 +11,7 @@ use Modules\Integrations\Support\IdentifierTypes;
  * out: most are under copyright. The names in an author list are facts about
  * the publication and never become profiles.
  *
- * @phpstan-type Author array{name: string, orcid: string|null}
+ * @phpstan-type Author array{name: string, orcid: string|null, inverted?: string}
  * @phpstan-type Record array{doi: string, source: string, type: string, title: string, container: string|null, publisher: string|null, published_on: string|null, year: int|null, volume: string|null, issue: string|null, pages: string|null, language: string|null, license: string|null, license_url: string|null, is_retracted: bool, role: string, authors: list<Author>}
  */
 final class PublicationRegistry
@@ -76,6 +76,7 @@ final class PublicationRegistry
 
         $people = fn (string $key) => $this->authors($this->rows($work[$key] ?? [])->map(fn (array $a) => [
             'name' => ($a['name'] ?? null) ?: trim(($a['given'] ?? '').' '.($a['family'] ?? '')), 'orcid' => $a['ORCID'] ?? null,
+            'family' => ($a['name'] ?? null) ? null : $a['family'] ?? null, 'given' => $a['given'] ?? null,
         ])->all());
         $authors = $people('author');
         $parts = $work['issued']['date-parts'][0] ?? [];
@@ -117,6 +118,7 @@ final class PublicationRegistry
             'authors' => $this->authors($this->rows($item['creators'] ?? [])->map(fn (array $a) => [
                 'name' => trim(($a['givenName'] ?? '').' '.($a['familyName'] ?? '')) ?: ($a['name'] ?? null),
                 'orcid' => $this->rows($a['nameIdentifiers'] ?? [])->firstWhere('nameIdentifierScheme', 'ORCID')['nameIdentifier'] ?? null,
+                'family' => $a['familyName'] ?? null, 'given' => $a['givenName'] ?? null,
             ])->all()),
         ] + $date + $this->license($this->rows($item['rightsList'] ?? [])->pluck('rightsUri')->all());
     }
@@ -140,7 +142,10 @@ final class PublicationRegistry
         $authors = [];
         foreach (array_slice($people, 0, self::MAX_AUTHORS) as $person) {
             if ($name = RegistryClient::text($person['name'] ?? null)) {
-                $authors[] = ['name' => $name, 'orcid' => is_string($person['orcid'] ?? null) ? IdentifierTypes::person()->normalise('orcid', $person['orcid']) : null];
+                [$family, $given] = [RegistryClient::text($person['family'] ?? null), RegistryClient::text($person['given'] ?? null)];
+                $authors[] = ['name' => $name, 'orcid' => is_string($person['orcid'] ?? null) ? IdentifierTypes::person()->normalise('orcid', $person['orcid']) : null]
+                    // For reference lists, "Family, Given". A name alone does not say where the family name starts.
+                    + ($family !== null && $given !== null ? ['inverted' => "{$family}, {$given}"] : []);
             }
         }
 
