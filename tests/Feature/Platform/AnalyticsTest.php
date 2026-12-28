@@ -77,3 +77,30 @@ it('denies everything first and never allows advertising', function () {
         ->and(strpos($script, "'default'"))->toBeLessThan(strpos($script, "'update'"))
         ->and(strpos($script, "'update'"))->toBeLessThan(strpos($script, 'gtm.js?id='));
 });
+
+it('asks first only where consent is needed or the country is unknown', function () {
+    foreach (['DE', 'GB', 'CH', 'IN', 'BR', 'CA', 'XX', 'T1', '', 'nonsense'] as $country) {
+        $page = $this->withHeader('CF-IPCountry', $country)->get('/')->assertSee('May we count visits?')->assertDontSee('gtm-container', false);
+        expect(policyOf($page))->not->toContain('google');
+    }
+    foreach (['US', 'JP', 'AU'] as $country) {
+        $this->withHeader('CF-IPCountry', $country)->get('/')->assertDontSee('May we count visits?')->assertSee('gtm-container', false);
+    }
+    $this->withHeader('CF-IPCountry', 'US')->get('/cookies')->assertSee('Statistics cookies: on.');
+    $this->get('/verify')->assertDontSee('gtm-container', false);
+});
+
+it('takes a no and the privacy signal of the browser seriously in every country', function () {
+    $this->withHeaders(['CF-IPCountry' => 'US', 'Sec-GPC' => '1']);
+    $this->get('/')->assertDontSee('May we count visits?')->assertDontSee('gtm-container', false);
+    $this->get('/cookies')->assertSee('your browser asks sites not to track you');
+    $this->withHeader('CF-IPCountry', 'DE')->get('/')->assertDontSee('May we count visits?')->assertDontSee('gtm-container', false);
+    $this->withCookie(Analytics::COOKIE, 'yes')->get('/')->assertSee('gtm-container', false);
+
+    $this->withHeaders(['CF-IPCountry' => 'US', 'Sec-GPC' => '0']);
+    $this->withCookie(Analytics::COOKIE, 'no')->get('/')->assertDontSee('gtm-container', false)->assertDontSee('May we count visits?');
+
+    // Nobody is asked again there, so a no must not end early.
+    $kept = $this->from('/')->post('/cookie-choice', ['choice' => 'no'])->getCookie(Analytics::COOKIE);
+    expect($kept->getExpiresTime())->toBeGreaterThan(now()->addDays(390)->timestamp);
+});

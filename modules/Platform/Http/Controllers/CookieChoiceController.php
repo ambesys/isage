@@ -13,7 +13,7 @@ class CookieChoiceController
     {
         $data = $request->validate(['choice' => ['required', 'in:yes,no']]);
         $response = redirect()->back(fallback: route('pages.cookies'))
-            ->withCookie(cookie(Analytics::COOKIE, $data['choice'], Analytics::CHOICE_MINUTES));
+            ->withCookie(cookie(Analytics::COOKIE, $data['choice'], $data['choice'] === 'yes' ? Analytics::YES_MINUTES : Analytics::NO_MINUTES));
         if ($data['choice'] === 'no') {
             foreach ($analytics->forget($request) as $cookie) {
                 $response->withCookie($cookie);

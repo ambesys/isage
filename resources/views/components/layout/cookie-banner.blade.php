@@ -1,4 +1,4 @@
-{{-- Asks once, before anything of Google is loaded. Both answers look the same. A plain form, so it works without JavaScript. --}}
+{{-- Asks once, before anything of Google is loaded, where consent is needed first (Analytics). Both answers look the same. A plain form, so it works without JavaScript. --}}
 @if (app(\Modules\Platform\Services\Analytics::class)->asks(request()))
     <section aria-labelledby="cookie-question" class="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-50 border-t-2 border-brand bg-paper shadow-lg lg:bottom-0 print:hidden">
         <div class="container-page flex flex-col gap-4 py-4 lg:flex-row lg:items-center lg:justify-between">

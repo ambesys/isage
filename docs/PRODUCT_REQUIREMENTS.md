@@ -2436,15 +2436,16 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 
 **Visit statistics (owner, 2026-12-28).** Google Tag Manager, container in Admin → Settings → Search engines (`seo.gtm_id`, blank = off):
 
-- A banner asks with two equal buttons. Nothing is loaded from Google before "Accept"; Consent Mode v2 starts with everything denied, and only statistics are ever allowed, never advertising. The answer lasts 180 days and can be changed on the cookie page, which also deletes Google's cookies.
-- Only on general pages: home, join, information and policy pages, topics, organization lists, the tools overview. Never on profiles, search, verification, contact or account pages, never in `/app` or `/admin`, and never when the address has parameters other than `utm_…` and `gtm_debug` (Google's test tool). Signed-in members are counted on general pages after the same question (owner, 2026-12-28). Google is not told who they are.
+- **By country (owner, 2026-12-28):** a banner asks first in the EU and EEA, the UK, Switzerland, India, Brazil, Canada and other countries with consent-based laws (list in `Analytics::CONSENT_FIRST`), and when Cloudflare gives no country. Elsewhere, such as the US, statistics are on until the visitor rejects them on the cookie page. The browser signal Global Privacy Control counts as a no. The list needs a lawyer's check.
+- The banner has two equal buttons, and where it asks, nothing is loaded from Google before "Accept". Consent Mode v2 starts with everything denied, and only statistics are ever allowed, never advertising. A yes lasts 180 days, a no 400 days. It can be changed on the cookie page, which also deletes Google's cookies.
+- Only on general pages: home, join, information and policy pages, topics, organization lists, the tools overview. Never on profiles, search, verification, contact or account pages, never in `/app` or `/admin`, and never when the address has parameters other than `utm_…` and `gtm_debug` (Google's test tool). Signed-in members are counted on general pages under the same rules (owner, 2026-12-28). Google is not told who they are.
 - Google gets the previous page only when it was another site.
 - The content security policy lets Google's addresses through only on pages where the script really runs.
 - Changes inside the container are not reviewed here. A new tag there needs a check of the privacy and cookie pages first.
 
 **E-mail tracking (owner, 2026-12-28).** Opens and clicks are not tracked. Any future tracking needs a change of the privacy policy and the cookie page first. Transactional e-mails (confirmation, password, security, account and membership notices) always stay untracked.
 
-**Policy pages.** Seven pages have a version and a date. Privacy and cookies are version 1.3, terms 1.1 and the others 1.0, all of 28 December 2026: privacy, terms, cookies, code of conduct and acceptable use, verification, reports and takedowns, accessibility. They describe what the code does. A test fails when a built-in text changes without a new version, because consents are stored with the version.
+**Policy pages.** Seven pages have a version and a date. Privacy is version 1.5, cookies 1.4, terms 1.1 and the others 1.0, all of 28 December 2026: privacy, terms, cookies, code of conduct and acceptable use, verification, reports and takedowns, accessibility. They describe what the code does. A test fails when a built-in text changes without a new version, because consents are stored with the version.
 
 **For the lawyer's privacy review:**
 
