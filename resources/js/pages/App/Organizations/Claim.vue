@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import Breadcrumbs from '../../../components/Breadcrumbs.vue';
 import AuthorityFields from '../../../components/AuthorityFields.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import OrgPicker from '../../../components/OrgPicker.vue';
@@ -16,6 +17,7 @@ const orgError = computed(() => form.errors.organization ?? form.errors['organiz
 
 <template>
     <AppLayout title="Claim an organization page">
+        <template #trail><Breadcrumbs :trail="[{ label: 'Dashboard', href: '/app' }, { label: 'My organizations', href: '/app/organizations' }, { label: 'Claim a page' }]" /></template>
         <form class="space-y-6" @submit.prevent="form.post('/app/organizations/claim')">
             <section class="form-card space-y-5">
                 <h2 class="text-xl font-semibold">Organization</h2>

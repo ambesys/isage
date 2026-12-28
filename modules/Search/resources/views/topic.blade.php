@@ -4,7 +4,7 @@
 @section('content')
     <div class="container-page space-y-6 py-8">
         <header>
-            <nav aria-label="Breadcrumb" class="text-sm text-ink-subtle"><a href="{{ route('topics.index') }}" class="underline">Topics</a>@foreach ($above as $broader) / <a href="{{ route('topics.show', $broader->slug) }}" class="underline">{{ $broader->name }}</a>@endforeach</nav>
+            <x-layout.breadcrumbs :trail="['Home' => url('/'), 'Topics' => route('topics.index')] + collect($above)->mapWithKeys(fn ($broader) => [$broader->name => route('topics.show', $broader->slug)])->all() + [$subject->name => '']" />
             <h1 class="mt-2 flex items-center gap-3 text-3xl font-semibold sm:text-4xl"><x-icon :name="\Modules\Search\Support\SubjectIcon::for($subject)" class="size-9 shrink-0 text-brand" /><span class="min-w-0">{{ $subject->name }}</span></h1>
         </header>
 

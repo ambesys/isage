@@ -42,9 +42,11 @@ One list of menu items for the whole site: `Modules\Platform\Services\Navigation
 
 | Place | Members | Visitors |
 |---|---|---|
-| **Top bar** | Home · Directory ▾ · Institutions · search · bell · Me ▾ | Directory ▾ · Institutions · Membership · About · search · Sign in · Join free |
-| **Bottom bar on phones** | Home · Directory · Institutions · Alerts · Me | Home · Search · Verify · Membership · Sign in (and "Menu" at the top) |
+| **Top bar** | Directory ▾ · Institutions · Membership · About · search · bell · Dashboard · Me ▾ | Directory ▾ · Institutions · Membership · About · search · Sign in · Join free |
+| **Bottom bar on phones** | Dashboard · Directory · Institutions · Alerts · Me | Home · Search · Verify · Membership · Sign in (and "Menu" at the top) |
 
+- **The public places are the same for everybody** (owner, 2026-12-28). Signing in only adds the bell, Dashboard and Me. The logo opens the public home page; Dashboard opens `/app`. There is no second menu bar. On phones the Directory menu also lists Institutions, Membership and About.
+- **Breadcrumbs:** on pages below a list (profiles, organizations, publications, topics, information pages) and in the organization workspace (`Breadcrumbs.vue`). Not on top-level pages.
 - **Directory:** Researchers, Educators, Reviewers and experts (members only), Publications, Topics, Collaborations.
 - **Institutions:** opens the first open list and has that list's name (owner, 2026-12-28). Links at the top lead to universities, colleges, research organizations, journals and publishers.
 - **Me:** View profile, Edit profile, Membership & certificates, My network, My organizations, Settings, Help, Staff area (staff only), Sign out.

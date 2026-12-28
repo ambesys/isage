@@ -22,6 +22,7 @@ class Navigation
     /**
      * @return array{
      *     home: array{label: string, href: string, active: bool},
+     *     about: list<array{label: string, href: string, active: bool}>,
      *     directory: list<list<array{label: string, href: string, active: bool}>>,
      *     directoryActive: bool,
      *     organizations: array{label: string, href: string, active: bool}|null,
@@ -61,13 +62,15 @@ class Navigation
         ] : [];
 
         return [
-            'home' => $item('Home', $user ? '/app' : '/'),
+            'home' => $user ? $item('Dashboard', '/app') : $item('Home', '/'),
+            // The same for everybody: signing in adds things on the right and never takes a public page away.
+            'about' => [$item('Membership', '/membership'), $item('About', '/about')],
             'directory' => $directory,
             'directoryActive' => collect($directory)->flatten(1)->contains('active', true),
             'organizations' => $organizations ? ['active' => collect($organizations)->contains(fn (string $href) => $this->isAt($request, $href)) || $request->is('organization/*')] + $item($organizations[0] === '/institutions' ? 'Institutions' : self::ORGANIZATIONS[$organizations[0]], $organizations[0]) : null,
             'alertsActive' => $request->is('app/notifications'),
             'me' => $me,
-            // Every member page belongs to "Me", except Home and the notifications.
+            // Every member page belongs to "Me", except the dashboard and the notifications.
             'meActive' => $user && $request->is('app/*', 'admin', 'admin/*') && ! $request->is('app/notifications'),
             'initials' => $user ? $this->initials((string) $user->name) : '',
         ];

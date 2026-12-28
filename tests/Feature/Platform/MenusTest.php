@@ -27,7 +27,7 @@ it('shows members the same menus on public pages and in the member area', functi
 
     $this->get('/app')->assertInertia(fn (AssertableInertia $p) => $p
         ->where('nav.me', fn ($groups) => collect($groups)->flatten(1)->pluck('href', 'label')->all() === array_diff_key($me, ['View profile' => 1]))
-        ->where('nav.directory', fn ($groups) => collect($groups)->flatten(1)->pluck('href', 'label')->all() === $directory)
+        ->where('nav.directory', fn ($groups) => collect($groups)->flatten(1)->pluck('href', 'label')->all() === array_diff_key($directory, ['Institutions' => 1, 'Membership' => 1, 'About' => 1]))
         ->where('nav.home.active', true)->where('nav.meActive', false)
         ->where('profileUrl', profileOf($user)->publicUrl()));
 
@@ -68,3 +68,18 @@ it('marks where the member is', function (string $path, string $place) {
     ['/app/organizations', 'My organizations'],
     ['/app/settings/data', 'Settings'],
 ]);
+
+it('keeps the public places in the menu after signing in, and calls the private start page Dashboard', function () {
+    $top = function (string $html): array {
+        $page = new DOMDocument;
+        @$page->loadHTML('<?xml encoding="utf-8">'.$html);
+
+        return array_map(fn ($a) => trim($a->textContent), iterator_to_array((new DOMXPath($page))->query("//header//nav[@aria-label='Primary']//a")));
+    };
+    $visitor = $this->get('/about')->getContent();
+    $member = $this->actingAs(member())->get('/about')->assertSee('href="'.url('/app').'"', false)->getContent();
+
+    expect($top($visitor))->toBe(['Institutions', 'Membership', 'About'])->and($top($member))->toBe($top($visitor))
+        ->and(menuLinks($member, 'directory-menu'))->toHaveKeys(['Institutions', 'Membership', 'About'])->not->toHaveKey('Sign in');
+    $this->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('nav.home.label', 'Dashboard')->where('nav.about.0.href', '/membership')->where('nav.about.1.href', '/about'));
+});

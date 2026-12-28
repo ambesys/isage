@@ -78,7 +78,7 @@ class RorDirectory
     /** @return Builder<RorRecord> */
     private function active(?string $country): Builder
     {
-        return RorRecord::query()->where('status', 'active')->when($country !== null, fn (Builder $q) => $q->where('country_code', $country))->select(['ror_id', 'status', 'name', 'names_search', 'country_code', 'city', 'relation_count']);
+        return RorRecord::query()->where('status', 'active')->when($country !== null, fn (Builder $q) => $q->where('country_code', $country))->select(['ror_id', 'status', 'name', 'names_search', 'country_code', 'city', 'types', 'links', 'relation_count']);
     }
 
     /**

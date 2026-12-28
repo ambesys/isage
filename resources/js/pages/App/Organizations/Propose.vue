@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
+import Breadcrumbs from '../../../components/Breadcrumbs.vue';
 import AuthorityFields from '../../../components/AuthorityFields.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
@@ -46,6 +47,7 @@ const submit = () => form.transform((data) => ({
 
 <template>
     <AppLayout title="Register an organization">
+        <template #trail><Breadcrumbs :trail="[{ label: 'Dashboard', href: '/app' }, { label: 'My organizations', href: '/app/organizations' }, { label: 'Register an organization' }]" /></template>
         <form class="space-y-6" @submit.prevent="submit">
             <p class="form-card text-sm">Universities and research institutes are often here already. <Link href="/app/organizations/claim" class="text-brand underline">Look for yours first and claim its page</Link>.</p>
             <section class="form-card space-y-5">

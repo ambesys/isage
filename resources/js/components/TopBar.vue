@@ -23,6 +23,8 @@ const tabs = computed(() => [
     { label: 'Alerts', href: '/app/notifications', icon: 'bell', active: nav.value.alertsActive },
     { label: 'Me', menu: 'me-menu', look: 'me-tab', icon: 'user', active: nav.value.meActive },
 ].filter(Boolean));
+// The bar at the top: the same places for everybody. What belongs to the member is on the right.
+const places = computed(() => [...tabs.value.filter((t) => t.look === 'directory-tab' || t.icon === 'building-bank'), ...nav.value.about]);
 
 // Pages of the member area and admin load inside this one. Public pages load as a whole.
 const Go = ({ to }, { slots }) => h(/^\/(app|admin)(\/|$)/.test(to.href) ? Link : 'a', { href: to.href, 'aria-current': to.active ? 'page' : undefined }, slots);
@@ -39,7 +41,7 @@ const item = (i) => ['block rounded px-3 py-2 hover:bg-paper-alt', { 'font-semib
                 <a href="/" aria-label="Public site" class="shrink-0"><BrandMark dark /></a>
                 <span v-if="props.admin" class="eyebrow text-white/85">Staff area</span>
                 <nav aria-label="Primary" class="ml-auto hidden items-center gap-1 text-sm lg:flex">
-                    <template v-for="t in tabs.slice(0, -2)" :key="t.label">
+                    <template v-for="t in places" :key="t.label">
                         <button v-if="t.menu" type="button" :popovertarget="t.menu" class="directory-toggle rounded-md px-3 py-2 font-medium hover:bg-white/10 hover:text-white" :class="t.active ? 'bg-white/15 text-white' : 'text-white/85'">Directory <span aria-hidden="true">▾</span></button>
                         <Go v-else :to="t" class="rounded-md px-3 py-2 font-medium hover:bg-white/10 hover:text-white" :class="t.active ? 'bg-white/15 text-white' : 'text-white/85'">{{ t.label }}</Go>
                     </template>
@@ -50,6 +52,7 @@ const item = (i) => ['block rounded px-3 py-2 hover:bg-paper-alt', { 'font-semib
                         <NavIcon name="bell" class="size-5" /><span class="sr-only">Notifications</span>
                         <span v-if="unread" class="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-paper-alt px-1 text-center text-xs font-semibold leading-5 text-brand">{{ unread > 99 ? '99+' : unread }}<span class="sr-only"> unread</span></span>
                     </Link>
+                    <Go :to="nav.home" class="hidden rounded-md px-3 py-2 text-sm font-medium hover:bg-white/10 hover:text-white lg:block" :class="nav.home.active ? 'bg-white/15 text-white' : 'text-white/85'">{{ nav.home.label }}</Go>
                     <button type="button" popovertarget="me-menu" class="me-toggle hidden items-center gap-2 rounded-md p-1 pr-2 text-sm font-semibold hover:bg-white/10 lg:flex" aria-label="Me: your profile, membership and settings">
                         <span aria-hidden="true" class="flex size-9 items-center justify-center rounded-full bg-paper-alt font-serif text-sm text-brand">{{ nav.initials }}</span>
                         <span aria-hidden="true">Me ▾</span>
@@ -70,6 +73,10 @@ const item = (i) => ['block rounded px-3 py-2 hover:bg-paper-alt', { 'font-semib
                         <hr v-if="n" class="my-1 border-line" />
                         <Go v-for="i in group" :key="i.href" :to="i" :class="item(i)">{{ i.label }}</Go>
                     </template>
+                    <div class="lg:hidden">
+                        <hr class="my-1 border-line" />
+                        <Go v-for="i in [nav.organizations, ...nav.about].filter(Boolean)" :key="i.href" :to="i" :class="item(i)">{{ i.label }}</Go>
+                    </div>
                 </nav>
             </div>
             <div id="me-menu" popover class="nav-menu bg-paper" @click="close">

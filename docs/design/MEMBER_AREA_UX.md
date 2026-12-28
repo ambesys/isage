@@ -53,6 +53,8 @@ Without a screenshot, because the test data has no example: an appeal, editing a
 
 ![Menus](member-area/wireframes/menus.png)
 
+> **Changed on 2026-12-28:** the top bar has the same public places for everybody, and "Home" became "Dashboard" on the right. The current menus are in [NAVIGATION_AND_PERMISSIONS.md](../NAVIGATION_AND_PERMISSIONS.md).
+
 **Top bar:** Home, Directory, Organizations, Notifications (bell), Me. Search stays as an icon. The same bar is used on public pages and in the member area. On a phone, the same five places form the bottom bar.
 
 - **Directory** lists researchers, educators, reviewers and experts, publications, topics and collaborations.

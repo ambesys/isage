@@ -25,6 +25,7 @@ const brandName = computed(() => page.props.platform.settings.brand.name);
             <p class="container-page py-3 text-sm text-bad">Your account is restricted. You can view your information but cannot make changes. <a href="/app/settings/account/decisions" class="underline">See why, and how to appeal</a>.</p>
         </div>
         <main id="main" class="container-page w-full grow py-8 pb-12">
+            <slot name="trail" />
             <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div class="min-w-0"><h1 class="text-3xl font-semibold break-words">{{ heading ?? title }}</h1><p v-if="subtitle" class="mt-1 text-sm text-ink-muted">{{ subtitle }}</p></div>
                 <slot name="actions" />

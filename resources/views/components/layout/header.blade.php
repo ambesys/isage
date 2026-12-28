@@ -4,8 +4,7 @@
     $user = auth()->user();
     $nav = app(\Modules\Platform\Services\Navigation::class)->for(request());
     $unread = $user?->unreadNotifications()->count() ?? 0;
-    $places = array_filter([$user ? $nav['home'] : null, 'directory' => $nav['directory'] ? true : null, $nav['organizations'],
-        ...($user ? [] : [['label' => 'Membership', 'href' => '/membership', 'active' => request()->is('membership')], ['label' => 'About', 'href' => '/about', 'active' => request()->is('about')]])]);
+    $places = array_filter(['directory' => $nav['directory'] ? true : null, $nav['organizations'], ...$nav['about']]);
     $searchable = page_exists('/search') && ! request()->is('search'); // The search page has a larger box of its own.
     $link = 'block rounded px-3 py-2 hover:bg-paper-alt';
 @endphp
@@ -37,6 +36,7 @@
                     <x-icon name="bell" class="size-5" /><span class="sr-only">Notifications</span>
                     @if ($unread)<span class="absolute -right-1.5 -top-1.5 min-w-5 rounded-full bg-paper-alt px-1 text-center text-xs font-semibold leading-5 text-brand">{{ $unread > 99 ? '99+' : $unread }}<span class="sr-only"> unread</span></span>@endif
                 </a>
+                <a href="{{ url($nav['home']['href']) }}" class="hidden rounded-md px-3 py-2 text-sm font-medium text-white/85 hover:bg-white/10 hover:text-white lg:block">{{ $nav['home']['label'] }}</a>
                 <button type="button" popovertarget="me-menu" class="me-toggle hidden items-center gap-2 rounded-md p-1 pr-2 text-sm font-semibold hover:bg-white/10 lg:flex" aria-label="Me: your profile, membership and settings">
                     <span aria-hidden="true" class="flex size-9 items-center justify-center rounded-full bg-paper-alt font-serif text-sm text-brand">{{ $nav['initials'] }}</span>
                     <span aria-hidden="true">Me ▾</span>
@@ -61,15 +61,13 @@
                     <a href="{{ url($item['href']) }}" @class([$link, 'font-semibold text-brand' => $item['active']]) @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a>
                 @endforeach
             @endforeach
-            @guest
-                <div class="lg:hidden">
-                    <hr class="my-1 border-line">
-                    @foreach ($places as $key => $place)
-                        @if ($key !== 'directory')<a href="{{ url($place['href']) }}" class="{{ $link }}">{{ $place['label'] }}</a>@endif
-                    @endforeach
-                    <a href="{{ route('login') }}" class="{{ $link }}">Sign in</a>
-                </div>
-            @endguest
+            <div class="lg:hidden">
+                <hr class="my-1 border-line">
+                @foreach ($places as $key => $place)
+                    @if ($key !== 'directory')<a href="{{ url($place['href']) }}" class="{{ $link }}">{{ $place['label'] }}</a>@endif
+                @endforeach
+                @guest<a href="{{ route('login') }}" class="{{ $link }}">Sign in</a>@endguest
+            </div>
         </nav>
     </div>
     @auth

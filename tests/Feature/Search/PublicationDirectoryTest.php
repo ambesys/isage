@@ -100,6 +100,7 @@ it('gives a topic a page only once enough members and works belong to it', funct
     ($this->see)($url, [$this->topic->name, 'First work', profileOf($this->ada)->display_name, $this->topic->parent->name, 'noindex']);
     ($this->see)("/topics/{$this->topic->parent->parent->slug}", ['First work', 'Narrower topics']);
     ($this->see)('/topics', [$this->topic->name, $this->topic->parent->parent->name]);
+    $this->get("/topics/{$this->topic->slug}")->assertSeeInOrder(['aria-label="Breadcrumb"', 'Home</a>', 'Topics</a>', e($this->topic->parent->name).'</a>', 'aria-current="page">'.e($this->topic->name)], false);
     ($this->see)('/search', ['Browse by subject', route('topics.show', $this->topic->parent->parent->slug)]);
     ($this->see)('/publications', ['Browse by topic']);
     $this->get('/topics/nonsense')->assertNotFound();
