@@ -1,11 +1,13 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Platform\Http\Controllers\MovedPageController;
 use Modules\Profiles\Http\Controllers\DashboardController;
 use Modules\Profiles\Http\Controllers\NameChangeController;
 use Modules\Profiles\Http\Controllers\OrcidController;
 use Modules\Profiles\Http\Controllers\ProfileController;
 use Modules\Profiles\Http\Controllers\ProfileItemController;
+use Modules\Profiles\Support\ProfileSections;
 
 // Also the way back for people who are not signed in (OrcidController::signIn). One address, because each one must be registered at ORCID.
 Route::get('/orcid/callback', [OrcidController::class, 'callback'])->middleware('throttle:10,1')->name('orcid.callback');
@@ -20,7 +22,18 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
     });
 
     Route::prefix('/profile')->name('profile.')->group(function () {
-        Route::get('/', [ProfileController::class, 'edit'])->name('edit');
+        // The tabs. Publications and Verification are in their own modules.
+        Route::get('/basics', [ProfileController::class, 'basics'])->name('edit');
+        Route::get('/affiliations', [ProfileController::class, 'affiliations'])->name('affiliations');
+        Route::get('/linked-ids', [ProfileController::class, 'linkedIds'])->name('linked-ids');
+        Route::get('/visibility', [ProfileController::class, 'visibility'])->name('visibility.edit');
+
+        // Old addresses.
+        Route::get('/', MovedPageController::class)->defaults('to', '/app/profile/basics');
+        foreach (['experience', 'qualifications', 'certifications', 'awards', 'memberships', 'projects', 'patents', 'theses', 'contact', 'links'] as $old) {
+            Route::get('/'.$old, MovedPageController::class)->defaults('to', ProfileSections::editUrl($old));
+        }
+
         Route::get('/preview', [ProfileController::class, 'preview'])->name('preview');
         Route::put('/basics', [ProfileController::class, 'updateBasics'])->name('basics');
         Route::post('/name-change', [NameChangeController::class, 'store'])->middleware('throttle:5,1440')->name('name-change');
@@ -34,9 +47,10 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
         Route::post('/photo', [ProfileController::class, 'uploadPhoto'])->middleware('throttle:20,60')->name('photo');
         Route::delete('/photo', [ProfileController::class, 'deletePhoto'])->name('photo.destroy');
 
-        Route::get('/{section}', [ProfileItemController::class, 'index'])->name('section');
-        Route::post('/{section}', [ProfileItemController::class, 'store'])->name('section.store');
-        Route::put('/{section}/{ulid}', [ProfileItemController::class, 'update'])->name('section.update');
-        Route::delete('/{section}/{ulid}', [ProfileItemController::class, 'destroy'])->name('section.destroy');
+        Route::whereIn('section', array_keys(ProfileSections::items()))->group(function () {
+            Route::post('/{section}', [ProfileItemController::class, 'store'])->name('section.store');
+            Route::put('/{section}/{ulid}', [ProfileItemController::class, 'update'])->name('section.update');
+            Route::delete('/{section}/{ulid}', [ProfileItemController::class, 'destroy'])->name('section.destroy');
+        });
     });
 });

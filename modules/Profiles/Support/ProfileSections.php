@@ -49,13 +49,23 @@ final class ProfileSections
         return $section === 'contact' ? Visibility::Private : Visibility::Public;
     }
 
-    /** Where the member edits a section, or null when it is edited on the profile page itself. */
-    public static function editUrl(string $section): ?string
+    /** Lists of entries on the tabs of Edit profile. "links" has the tab "Linked IDs", "contact" is under Basics. */
+    public const TABS = [
+        'affiliations' => ['affiliations', 'experience', 'qualifications', 'certifications', 'awards', 'memberships'],
+        'publications' => ['projects', 'patents', 'theses'],
+    ];
+
+    /** Where the member edits a section. */
+    public static function editUrl(string $section): string
     {
-        return match (true) {
-            $section === 'publications' => '/app/publications',
-            self::isItemSection($section) => '/app/profile/'.$section,
-            default => null,
+        return '/app/profile/'.match (true) {
+            $section === 'links' => 'linked-ids',
+            $section === 'contact' => 'basics#contact',
+            $section === 'about' => 'basics#h-basics',
+            in_array($section, ['roles', 'subjects', 'interests'], true) => 'basics#h-'.$section,
+            in_array($section, ['affiliations', 'publications'], true) => $section,
+            in_array($section, self::TABS['publications'], true) => 'publications#'.$section,
+            default => 'affiliations#'.$section,
         };
     }
 
@@ -122,7 +132,7 @@ final class ProfileSections
             'qualifications' => [
                 'model' => AcademicQualification::class,
                 'label' => 'Qualification',
-                'help' => 'Self-reported until reviewed. Credential review (with documents) arrives in a later release.',
+                'help' => 'Self-reported until our staff have checked your documents.',
                 'fields' => [
                     ['name' => 'degree_level', 'type' => 'select', 'label' => 'Level', 'required' => true, 'options' => [
                         'doctorate' => 'Doctorate', 'masters' => "Master's", 'bachelors' => "Bachelor's", 'diploma' => 'Diploma / certificate', 'other' => 'Other',

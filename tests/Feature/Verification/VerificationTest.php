@@ -96,7 +96,7 @@ it('only lets members verify their own items, once at a time', function () {
 it('hides other members\' requests', function () {
     $request = submitDegree($this, member());
 
-    $this->actingAs(member())->get("/app/verification/{$request->ulid}")->assertNotFound();
+    $this->actingAs(member())->get("/app/profile/verification/{$request->ulid}")->assertNotFound();
     $this->actingAs(member())->post("/app/verification/{$request->ulid}/withdraw", ['purge_now' => true])->assertNotFound();
 });
 
@@ -136,7 +136,7 @@ it('rejects with a member-visible reason and keeps internal notes private', func
         'reason_code' => 'name_mismatch', 'internal_note' => 'INTERNAL-ONLY-NOTE',
     ])->assertSessionHasNoErrors();
 
-    $this->actingAs($user)->get("/app/verification/{$request->ulid}")->assertOk()
+    $this->actingAs($user)->get("/app/profile/verification/{$request->ulid}")->assertOk()
         ->assertInertia(fn ($p) => $p->where('claims.0.status', 'rejected')
             ->where('claims.0.reasons.0.text', 'The name on the document does not match the name on your account.'))
         ->assertDontSee('INTERNAL-ONLY-NOTE');

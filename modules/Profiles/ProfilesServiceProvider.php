@@ -27,6 +27,7 @@ use Modules\Profiles\Services\NoConnections;
 use Modules\Profiles\Services\NoPublications;
 use Modules\Profiles\Services\NoRelatedProfiles;
 use Modules\Profiles\Services\OrcidSignInMethod;
+use Modules\Profiles\Services\ProfileEditor;
 use Modules\Profiles\Services\ProfilesPersonalData;
 use Modules\Shared\ModuleServiceProvider;
 
@@ -58,6 +59,9 @@ class ProfilesServiceProvider extends ModuleServiceProvider
         // The member's own public page, for "View profile" in the "Me" menu of both top bars.
         $profileUrl = fn (): ?string => Auth::check() ? IndividualProfile::query()->firstWhere('user_id', Auth::id())?->publicUrl() : null;
         Inertia::share('profileUrl', $profileUrl);
+        // Beside every tab of Edit profile, also the tabs of other modules.
+        Inertia::share('profileProgress', fn (): ?array => Auth::check() && request()->is('app/profile/*')
+            && ($profile = IndividualProfile::query()->firstWhere('user_id', Auth::id())) ? app(ProfileEditor::class)->progress($profile) : null);
         View::composer('components.layout.header', fn ($view) => $view->with('profileUrl', $profileUrl()));
 
         Event::listen(IndividualRegistered::class, CreateProfileForNewMember::class);

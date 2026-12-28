@@ -42,7 +42,7 @@ beforeEach(function () {
     };
     $this->publish = function (User $user, string $title): void {
         $this->actingAs($user)->post('/app/publications/manual', ['type' => 'thesis', 'title' => $title, 'role' => 'author', 'authors' => ['Ada Lovelace'], 'author' => 0, 'container' => 'Example University', 'year' => 1998])
-            ->assertSessionHasNoErrors()->assertRedirect('/app/publications');
+            ->assertSessionHasNoErrors()->assertRedirect('/app/profile/publications');
     };
 });
 

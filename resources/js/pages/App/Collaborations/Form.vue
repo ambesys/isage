@@ -20,7 +20,7 @@ const subjectError = () => form.errors.subjects ?? Object.entries(form.errors).f
     <AppLayout :title="p ? 'Edit your request' : 'Post a collaboration request'">
         <div v-if="!p && props.hidden" class="form-card space-y-5">
             <p>Others need to see who is asking. Make your profile visible to members first.</p>
-            <Link href="/app/profile" class="btn-primary">Your profile</Link>
+            <Link href="/app/profile/basics" class="btn-primary">Your profile</Link>
         </div>
         <form v-else class="form-card space-y-5" @submit.prevent="submit">
             <p v-if="p?.note" class="border-l-2 border-warn pl-4"><strong>Please change this:</strong> <span class="whitespace-pre-line">{{ p.note }}</span></p>

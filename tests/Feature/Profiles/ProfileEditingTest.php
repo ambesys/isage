@@ -10,9 +10,9 @@ beforeEach(function () {
 });
 
 it('renders the profile editor', function () {
-    $this->actingAs($this->user)->get('/app/profile')
+    $this->actingAs($this->user)->get('/app/profile/basics')
         ->assertOk()
-        ->assertInertia(fn ($page) => $page->component('App/Profile/Edit')->where('profile.username', $this->profile->username)->has('sections', 16));
+        ->assertInertia(fn ($page) => $page->component('App/Profile/Basics')->where('profile.username', $this->profile->username)->where('contact.key', 'contact'));
 });
 
 it('updates basic information and recomputes completeness', function () {

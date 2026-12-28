@@ -7,7 +7,7 @@ beforeEach(function () {
     Http::preventStrayRequests();
     $this->ada = issuedMember([], ['headline' => 'Glaciers']);
     $this->org = organization(['official_name' => 'Glaciers University', 'slug' => 'glaciers-university']);
-    $this->actingAs($this->ada)->post('/app/publications/manual', ['type' => 'thesis', 'title' => 'Moving glaciers', 'role' => 'author', 'authors' => ['Ada Lovelace'], 'author' => 0, 'container' => 'Example University', 'year' => 1998])->assertRedirect('/app/publications');
+    $this->actingAs($this->ada)->post('/app/publications/manual', ['type' => 'thesis', 'title' => 'Moving glaciers', 'role' => 'author', 'authors' => ['Ada Lovelace'], 'author' => 0, 'container' => 'Example University', 'year' => 1998])->assertRedirect('/app/profile/publications');
     auth()->logout();
     $this->search = function (string $query, ?User $as = null) {
         commitForSearch();

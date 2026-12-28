@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { useForm, Link } from '@inertiajs/vue3';
-import AppLayout from '../../../layouts/AppLayout.vue';
+import ProfileEditor from '../../../components/ProfileEditor.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
@@ -31,11 +31,11 @@ const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.err
 </script>
 
 <template>
-    <AppLayout title="Verify an item">
+    <ProfileEditor tab="Verification" title="Verify an item">
         <form class="form-card space-y-5" @submit.prevent="submit">
             <Field v-model="docs.claim_type" type="select" label="What would you like verified?" :options="types" @update:model-value="docs.target = null; method = 'documents'" />
             <Field v-model="docs.target" type="select" label="Which item on your profile?" :options="items.map((i) => ({ value: i.ulid, label: i.label }))" placeholder="Choose an item" :error="errors.target" />
-            <p v-if="!items.length" class="text-sm text-ink-muted">You have no items of this kind yet. <Link :href="authorship ? '/app/publications' : '/app/profile'" class="text-brand underline">Add them to your profile</Link> first.</p>
+            <p v-if="!items.length" class="text-sm text-ink-muted">You have no items of this kind yet. <Link :href="authorship ? '/app/profile/publications' : '/app/profile/affiliations'" class="text-brand underline">Add them to your profile</Link> first.</p>
 
             <fieldset v-if="docs.claim_type === 'affiliation' && selected" class="space-y-2">
                 <legend class="text-sm font-medium">How should we confirm it?</legend>
@@ -70,5 +70,5 @@ const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.err
             </InfoCard>
             <InfoCard title="Your documents"><p>Encrypted, seen only by verification staff and deleted after the decision.</p></InfoCard>
         </template>
-    </AppLayout>
+    </ProfileEditor>
 </template>

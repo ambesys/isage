@@ -630,9 +630,11 @@ Then run the checklist in section 6, and enter the brand in Admin → Settings &
 
 **Owner, first:**
 
-1. Create a private bucket at a provider or region other than this server's, with a rule that deletes objects after 35 days. If the provider offers it, turn on object lock or versioning so that a stolen key cannot delete backups.
-2. Create an access key for that bucket only.
-3. On your own computer, run `age-keygen`. Save the **private** key (`AGE-SECRET-KEY-…`) in the password manager. Only the **public** key (`age1…`) goes on the server.
+1. At Backblaze B2 (approved 2026-12-27), turn on two-factor sign-in and create a **private** bucket with **Object Lock** enabled.
+2. Set the bucket's default retention to **30 days** before the first upload: it only covers files uploaded afterwards. Until it ends, a stolen key cannot delete a backup.
+3. Add a custom lifecycle rule for all files: hide after **35 days**, delete 1 day later. Copies are therefore gone after about 36 days.
+4. Create an application key limited to that bucket, with read and write access and no expiry. Reading is needed for the restore test.
+5. On your own computer, run `age-keygen`. Save the **private** key (`AGE-SECRET-KEY-…`) in the password manager. Only the **public** key (`age1…`) goes on the server.
 
 **On the server,** from a copy of `deploy/`:
 
@@ -645,13 +647,24 @@ sudo install -o root -g root -m 700 host/isage-backup host/isage-restore-test /u
 sudo install -o root -g root -m 600 /dev/null $D/secrets/backup.conf
 sudo install -o isage -g isage -m 400 /dev/null $D/secrets/rclone.conf
 sudo nano $D/secrets/backup.conf      # DEST=offsite:bucket-name and RECIPIENT=age1...
-sudo nano $D/secrets/rclone.conf      # the [offsite] section, see https://rclone.org/s3/
+sudo nano $D/secrets/rclone.conf      # the [offsite] section below
 sudo isage-dc build --pull backup
 sudo isage-backup full                # must end with "Backup finished"
 sudo isage-restore-test               # asks for the private key
 sudo install -o root -g root -m 644 host/cron-isage-backup /etc/cron.d/isage-backup
 sudo isage-check
 ```
+
+`rclone.conf`, typed on the server and never sent to anyone:
+
+```ini
+[offsite]
+type = b2
+account = <keyID>
+key = <applicationKey>
+```
+
+Backups are encrypted on the server before they are uploaded. The setup is finished only when `isage-restore-test` has passed with a real copy from the bucket.
 
 Then set `BACKUPS_EXPECTED=true` in iSage's `.env` and release again. The new `compose.yml` also gives MySQL's slow query log a fixed name, which restarts MySQL at the next `isage-dc up`: do it at a quiet time.
 

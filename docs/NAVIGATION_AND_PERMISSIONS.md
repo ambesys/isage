@@ -56,16 +56,18 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 
 ```
 /app                         Dashboard: profile completeness, membership card, verification status, suggestions, notifications
-/app/profile                 Edit profile (tabs: Identity · Roles · Affiliations · Experience · Qualifications · Interests ·
-                             Publications · Links & identifiers · Contact) — each section has a visibility selector
+/app/profile/basics          Edit profile: photo, name, about, address, roles, subjects, interests, contact
+/app/profile/affiliations    Affiliations, experience, qualifications, certifications, awards, memberships
+/app/profile/linked-ids      ORCID and other links. ORCID is connected under /app/settings/security (when enabled; also `/login/orcid` for visitors)
+/app/profile/publications    List · Import by DOI · Suggestions · Add manually (/new) · projects, patents, theses
+/app/profile/visibility      Who sees the profile and each section, search engines, directories
+/app/profile/verification    My claims: status per claim, submit new (/new), respond to "more info"
+                             Old addresses (/app/profile, /app/profile/{section}, /app/publications, /app/verification) redirect
 /app/profile/name-change     Ask staff to change the name, or withdraw the request (form only)
 /app/profile/preview         Preview as: Public / Member / Connection
 /app/membership              iSage ID, status, certificate download/rebuild/replace, verification link
 /app/membership/card/{card|a4|phone}  Membership card as a PDF, or its front as a PNG (phone), own membership only and while active
-/app/verification            My claims: status per claim, submit new, respond to "more info"
-/app/publications            List · Add manually (/manual) · Import by DOI · Suggestions to confirm · Claims · Corrections
 /login/google                Sign in or sign up with Google (when enabled; also `/login/google/callback`, and connected under /app/settings/security)
-/app/profile/links           External profile links. ORCID is connected under /app/settings/security (when enabled; also `/login/orcid` for visitors)
 /app/network                 My network, opens the connections (built)
 /app/network/connections     Requests to answer, connections, requests sent (built)
 /app/network/following       Following members and organizations, followers (built)

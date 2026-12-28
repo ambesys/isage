@@ -36,8 +36,8 @@ it('shows a patent and refuses unsafe addresses', function () {
 });
 
 it('shows a guided thesis, has no place for the student, and creates nobody', function () {
-    $this->actingAs($this->user)->get('/app/profile/theses')->assertInertia(fn ($p) => $p->where('section.help', fn (string $help) => str_contains($help, "student's name"))
-        ->where('section.fields', fn ($fields) => collect($fields)->pluck('name')->every(fn (string $name) => ! str_contains($name, 'student'))));
+    $this->actingAs($this->user)->get('/app/profile/publications')->assertInertia(fn ($p) => $p->where('sections.2.help', fn (string $help) => str_contains($help, "student's name"))
+        ->where('sections.2.fields', fn ($fields) => collect($fields)->pluck('name')->every(fn (string $name) => ! str_contains($name, 'student'))));
     [$users, $profiles] = [User::query()->count(), IndividualProfile::query()->count()];
 
     $this->actingAs($this->user)->post('/app/profile/theses', [

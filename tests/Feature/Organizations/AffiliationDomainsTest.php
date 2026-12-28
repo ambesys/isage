@@ -76,7 +76,7 @@ it('refuses alumni, free and unrelated addresses without asking staff', function
 it('asks staff once about a website domain, then works for everyone there', function () {
     $page = ($this->page)([]);
     $second = member();
-    ($this->send)($page, 'ada@test-uni.ac.uk')->assertSessionHasNoErrors()->assertRedirect('/app/verification');
+    ($this->send)($page, 'ada@test-uni.ac.uk')->assertSessionHasNoErrors()->assertRedirect('/app/profile/verification');
     ($this->send)($page, 'bob@test-uni.ac.uk', $second)->assertSessionHasNoErrors();
 
     $row = AffiliationDomain::query()->sole();

@@ -95,8 +95,8 @@ it('applies the stricter of the link and section setting', function () {
 it('tells the member who can see each link', function () {
     ($this->add)(['type' => 'github', 'value' => 'maya', 'visibility' => 'members']);
 
-    $this->get('/app/profile/links')->assertInertia(fn ($page) => $page
-        ->where('items.0.summary.subtitle', 'maya')->where('items.0.summary.meta', 'Self-reported · Members only'));
+    $this->get('/app/profile/linked-ids')->assertInertia(fn ($page) => $page
+        ->where('section.items.0.summary.subtitle', 'maya')->where('section.items.0.summary.meta', 'Self-reported · Members only'));
     $this->get('/profile/'.$this->profile->username)->assertDontSee('Self-reported · Members only');
 });
 

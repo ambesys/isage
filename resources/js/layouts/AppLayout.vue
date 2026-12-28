@@ -6,7 +6,8 @@ import Announcement from '../components/Announcement.vue';
 import SlimFooter from '../components/SlimFooter.vue';
 import TopBar from '../components/TopBar.vue';
 
-defineProps({ title: { type: String, required: true } });
+// heading: when the title in the browser tab says more than the heading on the page
+defineProps({ title: { type: String, required: true }, heading: { type: String, default: null } });
 const page = usePage();
 const auth = computed(() => page.props.auth);
 const brandName = computed(() => page.props.platform.settings.brand.name);
@@ -24,7 +25,11 @@ const brandName = computed(() => page.props.platform.settings.brand.name);
             <p class="container-page py-3 text-sm text-bad">Your account is restricted. You can view your information but cannot make changes. <a href="/app/decisions" class="underline">See why, and how to appeal</a>.</p>
         </div>
         <main id="main" class="container-page w-full grow py-8 pb-12">
-            <h1 class="mb-6 text-3xl font-semibold">{{ title }}</h1>
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <h1 class="min-w-0 text-3xl font-semibold break-words">{{ heading ?? title }}</h1>
+                <slot name="actions" />
+            </div>
+            <slot name="tabs" />
             <FlashMessages />
             <div v-if="$slots.aside" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <div class="min-w-0"><slot /></div>

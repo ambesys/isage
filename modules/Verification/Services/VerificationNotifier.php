@@ -23,7 +23,7 @@ class VerificationNotifier
         }
 
         $type = $request->isOrganization() && $type === 'verification_update' ? 'organization_update' : $type;
-        $user->notify(new PlatformNotice($type, $title, $lines, 'View request', url('/app/verification/'.$request->ulid)));
+        $user->notify(new PlatformNotice($type, $title, $lines, 'View request', route('app.verification.show', $request)));
     }
 
     /**

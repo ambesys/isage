@@ -6,6 +6,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -16,6 +17,7 @@ use Modules\Identity\Models\NameChange;
 use Modules\Identity\Models\User;
 use Modules\Identity\Support\PrintableName;
 use Modules\Integrations\Models\SubjectArea;
+use Modules\Integrations\Orcid\OrcidClient;
 use Modules\Integrations\Subjects\SubjectDirectory;
 use Modules\Platform\Models\AuditLog;
 use Modules\Platform\Services\Audit;
@@ -24,9 +26,11 @@ use Modules\Platform\Services\Slugs;
 use Modules\Profiles\Contracts\ProfilePublications;
 use Modules\Profiles\Events\ProfileChanged;
 use Modules\Profiles\Models\IndividualProfile;
+use Modules\Profiles\Models\ProfileLink;
 use Modules\Profiles\Models\ProfileSectionVisibility;
 use Modules\Profiles\Models\ResearchInterest;
 use Modules\Profiles\Services\ProfileCompleteness;
+use Modules\Profiles\Services\ProfileEditor;
 use Modules\Profiles\Services\ProfilePresenter;
 use Modules\Profiles\Services\ProfileSubjects;
 use Modules\Profiles\Services\ProfileVisibility;
@@ -37,29 +41,28 @@ use Symfony\Component\Intl\Countries;
 use Symfony\Component\Intl\Languages;
 
 /**
- * Member's own profile editor (/app/profile). Every action works on the
+ * Member's own profile editor (/app/profile/…, one address for each tab). The tabs Publications
+ * and Verification belong to their own modules. Every action works on the
  * authenticated member's own profile only — there is no profile id in the URL.
  */
 class ProfileController
 {
-    public function __construct(private readonly ProfileCompleteness $completeness) {}
+    public function __construct(private readonly ProfileCompleteness $completeness, private readonly ProfileEditor $editor) {}
 
     private function profile(Request $request): IndividualProfile
     {
         return IndividualProfile::query()->with(['photo', 'sectionVisibility'])->where('user_id', $request->user()->id)->firstOrFail();
     }
 
-    public function edit(Request $request): Response
+    public function basics(Request $request): Response
     {
         $profile = $this->profile($request);
         $user = $request->user()->load('academicRoles');
 
-        return Inertia::render('App/Profile/Edit', [
+        return Inertia::render('App/Profile/Basics', [
             'profile' => [
                 ...$profile->only(['username', 'given_name', 'family_name', 'headline', 'bio', 'country_code', 'city', 'primary_language']),
-                'visibility' => $profile->visibility->value,
                 'photo_url' => $profile->photo?->url(),
-                'public_url' => $profile->publicUrl(),
             ],
             'name' => $this->name($user),
             'roles' => [
@@ -72,6 +75,37 @@ class ProfileController
             'interests' => DB::table('profile_research_interests')
                 ->join('research_interests', 'research_interests.id', '=', 'research_interest_id')
                 ->where('user_id', $user->id)->orderBy('sort_order')->pluck('name'),
+            'contact' => $this->editor->sections($profile, ['contact'])[0],
+            'countries' => Countries::getNames(),
+            'languages' => Languages::getNames(),
+        ]);
+    }
+
+    public function affiliations(Request $request): Response
+    {
+        return Inertia::render('App/Profile/Affiliations', [
+            'sections' => $this->editor->sections($this->profile($request), ProfileSections::TABS['affiliations']),
+            'countries' => Countries::getNames(),
+        ]);
+    }
+
+    public function linkedIds(Request $request, OrcidClient $orcid): Response
+    {
+        return Inertia::render('App/Profile/LinkedIds', [
+            'section' => $this->editor->sections($this->profile($request), ['links'])[0],
+            'orcid' => [
+                'available' => $orcid->isEnabled(),
+                'connected' => ProfileLink::query()->where('user_id', $request->user()->id)->where('type', 'orcid')->where('status', 'verified')->value('value'),
+            ],
+        ]);
+    }
+
+    public function visibility(Request $request): Response
+    {
+        $profile = $this->profile($request);
+
+        return Inertia::render('App/Profile/Visibility', [
+            'visibility' => $profile->visibility->value,
             'sections' => collect(ProfileSections::SECTIONS)->map(fn ($label, $key) => [
                 'key' => $key,
                 'label' => $label,
@@ -79,10 +113,7 @@ class ProfileController
                 'edit_url' => ProfileSections::editUrl($key),
             ])->values(),
             'visibilityOptions' => Visibility::options(),
-            'countries' => Countries::getNames(),
-            'languages' => Languages::getNames(),
-            'checklist' => $this->completeness->checklist($profile),
-            'score' => $profile->completeness_score,
+            'preferences' => $request->user()->preferences->only(['indexing_opt_in', 'show_in_directories', 'open_to_review', 'open_to_expert_requests']),
         ]);
     }
 
@@ -108,7 +139,6 @@ class ProfileController
             'country_code' => ['nullable', Rule::in(Countries::getCountryCodes())],
             'city' => ['nullable', 'string', 'max:100'],
             'primary_language' => ['nullable', Rule::in(array_keys(Languages::getNames()))],
-            'visibility' => ['required', Rule::in(['public', 'members', 'private'])],
         ]);
 
         $profile = $this->profile($request);
@@ -222,11 +252,13 @@ class ProfileController
     public function updateVisibility(Request $request): RedirectResponse
     {
         $data = $request->validate([
+            'visibility' => ['sometimes', Rule::in(['public', 'members', 'private'])],
             'sections' => ['required', 'array'],
             'sections.*' => [Rule::enum(Visibility::class)],
         ]);
 
         $profile = $this->profile($request);
+        $profile->update(Arr::only($data, 'visibility'));
         foreach ($data['sections'] as $section => $visibility) {
             abort_unless(ProfileSections::exists($section), 422);
             ProfileSectionVisibility::set($profile->id, $section, Visibility::from($visibility));

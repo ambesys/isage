@@ -12,7 +12,7 @@ const form = useForm({ reason: null });
         <div v-if="props.obstacle" class="form-card space-y-5">
             <p>{{ props.obstacle }}</p>
             <div class="flex flex-wrap gap-3">
-                <a href="/app/profile" class="btn-primary">Your profile</a>
+                <a href="/app/profile/basics" class="btn-primary">Your profile</a>
                 <a :href="`/profile/${props.username}`" class="btn-secondary">Back</a>
             </div>
         </div>

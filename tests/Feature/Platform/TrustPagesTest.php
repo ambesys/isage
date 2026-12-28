@@ -82,7 +82,7 @@ test('help and the legal pages open from every signed-in page', function () {
     }
     foreach (File::allFiles(resource_path('js/pages')) as $page) {
         if (! str_starts_with($page->getRelativePathname(), 'Dev/')) {
-            expect($page->getContents())->toMatch('/<(App|Admin)Layout/', $page->getRelativePathname());
+            expect($page->getContents())->toMatch('/<((App|Admin)Layout|ProfileEditor)/', $page->getRelativePathname());
         }
     }
 });

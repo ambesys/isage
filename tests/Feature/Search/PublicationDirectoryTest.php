@@ -17,7 +17,7 @@ beforeEach(function () {
     /** A work on this member's profile, with registry-like details. */
     $this->work = function (User $user, string $title, array $attrs = [], array $subjects = []): Publication {
         $this->actingAs($user)->post('/app/publications/manual', ['type' => 'thesis', 'title' => $title, 'role' => 'author', 'authors' => ['Ada Lovelace', 'Ben Sample'], 'author' => 0, 'container' => 'Example University', 'year' => 1998])
-            ->assertSessionHasNoErrors()->assertRedirect('/app/publications');
+            ->assertSessionHasNoErrors()->assertRedirect('/app/profile/publications');
         $work = Publication::query()->where('title', $title)->sole();
         $work->subjects()->sync(collect($subjects)->pluck('id')->all());
         $work->forceFill($attrs + ['language' => 'en'])->save();

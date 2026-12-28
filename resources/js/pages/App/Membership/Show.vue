@@ -50,11 +50,11 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
             <section class="card space-y-3" aria-labelledby="cert-h">
                 <h2 id="cert-h" class="text-xl font-semibold">Certificate</h2>
                 <p v-if="m.needs_printable_name" role="alert" class="text-sm text-warn">
-                    The name uses a writing system our PDF generator cannot print correctly. <template v-if="organization">Add the name in Latin letters below and we will create the certificate.</template><template v-else><a href="/app/profile#h-name" class="underline">Add your name in Latin letters to your profile</a>. We create the certificate once our staff have approved it.</template> The verification page always shows the name as entered.
+                    The name uses a writing system our PDF generator cannot print correctly. <template v-if="organization">Add the name in Latin letters below and we will create the certificate.</template><template v-else><a href="/app/profile/basics#h-name" class="underline">Add your name in Latin letters to your profile</a>. We create the certificate once our staff have approved it.</template> The verification page always shows the name as entered.
                 </p>
                 <template v-if="m.certificate">
                     <p class="text-sm text-ink-muted">Verification code <span class="font-mono">{{ m.certificate.public_id }}</span>, issued {{ m.certificate.issued_at }} to <strong>{{ m.certificate.name }}</strong>.</p>
-                    <p class="text-sm text-ink-muted">It opens in a new window, where you can save or print it. This page and share links always give the latest version, with your current name. Titles such as Dr. or Prof. are not printed.<template v-if="!organization"> Is the name wrong? <a href="/app/profile#h-name" class="text-brand underline">Ask for a change</a>.</template></p>
+                    <p class="text-sm text-ink-muted">It opens in a new window, where you can save or print it. This page and share links always give the latest version, with your current name. Titles such as Dr. or Prof. are not printed.<template v-if="!organization"> Is the name wrong? <a href="/app/profile/basics#h-name" class="text-brand underline">Ask for a change</a>.</template></p>
                     <div class="flex flex-wrap gap-2">
                         <a :href="`/app/membership/certificates/${m.certificate.ulid}/download`" target="_blank" rel="noopener" class="btn-primary">Open certificate (PDF)<span class="sr-only">, opens in a new window</span></a>
                         <button v-if="manage" type="button" class="btn-secondary" @click="share">Create 7-day share link</button>
@@ -79,7 +79,7 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
                 <h2 id="mcard-h" class="text-xl font-semibold">Membership card</h2>
                 <p class="text-sm text-ink-muted">Shows your name, {{ idLabel }}, category, and your latest confirmed affiliation. The back lists up to three. The QR code opens your current status. It is not proof of identity.</p>
                 <label v-if="hasPhoto" class="flex items-center gap-2 text-sm"><input v-model="withPhoto" type="checkbox" /> Show my profile photo</label>
-                <p v-else class="text-sm text-ink-muted">Without a photo, the card shows your initials. To add one, upload it to <a href="/app/profile" class="text-brand underline">your profile</a> first.</p>
+                <p v-else class="text-sm text-ink-muted">Without a photo, the card shows your initials. To add one, upload it to <a href="/app/profile/basics#h-photo" class="text-brand underline">your profile</a> first.</p>
                 <div class="flex flex-wrap gap-2">
                     <a :href="cardUrl('card')" target="_blank" rel="noopener" class="btn-primary">Open card (PDF)<span class="sr-only">, opens in a new window</span></a>
                     <a :href="cardUrl('phone')" target="_blank" rel="noopener" class="btn-secondary">Picture for your phone (PNG)<span class="sr-only">, opens in a new window</span></a>

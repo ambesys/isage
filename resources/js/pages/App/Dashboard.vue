@@ -39,7 +39,7 @@ const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((
                         <li v-if="card.email_confirmed"><span class="mark-ok"><NavIcon name="check" class="size-3.5 shrink-0" />E-mail</span></li>
                         <li v-for="b in card.badges" :key="b"><span class="mark-ok"><NavIcon name="check" class="size-3.5 shrink-0" />{{ b }}</span></li>
                     </ul>
-                    <Link href="/app/verification" class="mt-2 inline-block text-sm text-brand underline">All verifications</Link>
+                    <Link href="/app/profile/verification" class="mt-2 inline-block text-sm text-brand underline">All verifications</Link>
                 </div>
                 <div class="mt-4 text-left text-sm">
                     <h3 class="eyebrow font-sans">Profile views</h3>
@@ -73,7 +73,7 @@ const initials = computed(() => props.card.name.split(' ').filter(Boolean).map((
             <section class="card p-5 lg:order-3 xl:order-none" aria-labelledby="suggestions">
                 <h2 id="suggestions" class="text-xl font-semibold">Suggestions</h2>
                 <ul class="mt-1 divide-y divide-line text-sm">
-                    <li v-if="unverifiedItem" class="py-3"><Link href="/app/verification/new" class="font-semibold text-brand underline">Verify an item</Link><p class="mt-0.5 break-words text-ink-muted">"{{ unverifiedItem }}" is still marked as self-reported.</p></li>
+                    <li v-if="unverifiedItem" class="py-3"><Link href="/app/profile/verification/new" class="font-semibold text-brand underline">Verify an item</Link><p class="mt-0.5 break-words text-ink-muted">"{{ unverifiedItem }}" is still marked as self-reported.</p></li>
                     <li v-if="!twoFactorEnabled" class="py-3"><a href="/app/settings/security" class="font-semibold text-brand underline">Turn on two-factor sign-in</a><p class="mt-0.5 text-ink-muted">Protects your account if someone learns your password.</p></li>
                     <li v-if="isOpen('researchers') || isOpen('educators')" class="py-3"><a :href="isOpen('researchers') ? '/researchers' : '/educators'" class="font-semibold text-brand underline">Find other members</a><p class="mt-0.5 text-ink-muted">Browse <DirectoryLink to="/researchers">researchers</DirectoryLink> and <DirectoryLink to="/educators">educators</DirectoryLink> by subject, institution or country.</p></li>
                     <li v-if="isOpen('experts')" class="py-3"><a href="/experts" class="font-semibold text-brand underline">Find a reviewer or expert</a><p class="mt-0.5 text-ink-muted">Members who are open to requests. You can <Link href="/app/settings/privacy" class="underline">list yourself</Link> too.</p></li>
