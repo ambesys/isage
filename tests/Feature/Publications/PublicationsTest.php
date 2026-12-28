@@ -92,7 +92,7 @@ it('adds a publication as self-reported and creates no person', function () {
         ->and(PublicationAuthor::query()->pluck('orcid', 'name')->all())->toBe(['Ada Example' => '0000-0002-1825-0097', 'Ben Sample' => null])
         ->and([User::query()->count(), IndividualProfile::query()->count()])->toBe($people);
 
-    $this->get('/app/publications')->assertInertia(fn (AssertableInertia $p) => $p->has('publications.data', 1));
+    $this->get('/app/profile/publications')->assertInertia(fn (AssertableInertia $p) => $p->has('publications.data', 1));
     auth()->logout();
     $this->get(profileOf($this->member)->publicUrl())->assertOk()->assertSee('Publications')->assertSee('On testing with p < 0.05')->assertSee('Listed as Ada Example')->assertSee('Self-reported');
 });

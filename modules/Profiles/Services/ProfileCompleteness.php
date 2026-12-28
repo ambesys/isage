@@ -33,9 +33,10 @@ class ProfileCompleteness
             ['key' => 'qualification', 'label' => 'Add an academic qualification', 'done' => AcademicQualification::query()->where('user_id', $userId)->exists(), 'weight' => 15],
         ];
 
-        $place = ['headline' => '#h-basics', 'bio' => '#h-basics', 'photo' => '#h-photo', 'country' => '#h-basics', 'affiliation' => '/affiliations', 'interests' => '#h-interests', 'qualification' => '/qualifications'];
+        // "add" opens the empty form of that list.
+        $place = ['headline' => 'basics#h-basics', 'bio' => 'basics#h-basics', 'photo' => 'basics#h-photo', 'country' => 'basics#h-basics', 'affiliation' => 'affiliations?add=affiliations#affiliations', 'interests' => 'basics#h-interests', 'qualification' => 'affiliations?add=qualifications#qualifications'];
 
-        return array_map(fn (array $item) => $item + ['href' => '/app/profile'.$place[$item['key']]], $items);
+        return array_map(fn (array $item) => $item + ['href' => '/app/profile/'.$place[$item['key']]], $items);
     }
 
     public function refresh(IndividualProfile $profile): int

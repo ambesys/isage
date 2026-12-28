@@ -82,7 +82,7 @@ class OrcidConnection
 
     private function tell(ProfileLink $link, string $title, string $line): void
     {
-        $link->user->notify(new PlatformNotice('verification_update', $title, [$line], 'Open your links', route('app.profile.section', 'links')));
+        $link->user->notify(new PlatformNotice('verification_update', $title, [$line], 'Open your links', route('app.profile.linked-ids')));
     }
 
     private function refuse(): never

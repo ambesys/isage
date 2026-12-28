@@ -7,8 +7,8 @@
 
 ## Profile and privacy
 
-- **Change your profile:** [Edit profile](/app/profile).
-- **Choose who can see what:** [Settings → Privacy](/app/settings/privacy). The [privacy policy](/privacy) explains what we store and for how long.
+- **Change your profile:** [Edit profile](/app/profile/basics).
+- **Choose who can see what:** [Edit profile → Visibility](/app/profile/visibility). The [privacy policy](/privacy) explains what we store and for how long.
 
 ## Membership and certificates
 
@@ -20,7 +20,7 @@
 
 - **What is checked, and how:** [How we verify](/verification-policy).
 - **You have no institution:** [How independent scholars can verify](/independent-scholars).
-- **Ask for a check, or see where it stands:** [Verification](/app/verification).
+- **Ask for a check, or see where it stands:** [Verification](/app/profile/verification).
 
 ## Organizations
 

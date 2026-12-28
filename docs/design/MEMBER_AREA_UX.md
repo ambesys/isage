@@ -1,6 +1,6 @@
 # Member area: audit and proposed structure
 
-Status: **proposal, waiting for the owner's approval.** Nothing here is built. Written 2026-12-27.
+Status: **approved 2026-12-28, being built in five steps** (see the end). Written 2026-12-27.
 
 The screenshots use made-up data. They show each page at 1280 px and 375 px wide. Very long pages are cut off.
 
@@ -165,8 +165,8 @@ Two details for the build:
 
 Each step is a separate pull request and leaves the site working.
 
-1. One top bar, Me menu and phone bar for all pages, and the Help page. **Built 2026-12-28.** Until steps 2 and 3, "Edit profile" and "Settings" open today's pages.
-2. Edit profile with its tabs.
+1. One top bar, Me menu and phone bar for all pages, and the Help page. **Built 2026-12-28.** Until step 3, "Settings" opens today's pages.
+2. Edit profile with its tabs. **Built 2026-12-28.** Old addresses redirect; forms still send to the addresses they had.
 3. Settings with its tabs.
 4. Organization workspace with its tabs.
 5. Icons, motion and a last look at each page (backlog, "Look and navigation").

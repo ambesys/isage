@@ -84,7 +84,7 @@ it('adds subjects to a publication and offers them for the profile', function ()
     ($this->add)();
     expect(Publication::query()->sole()->subjects->pluck('source_record_id')->all())->toBe(['T13976']);
     $this->get(Publication::query()->sole()->publicUrl())->assertSee('Web visibility and informetrics')->assertSee('Computer Science › Information Systems');
-    $this->get('/app/profile')->assertInertia(fn (AssertableInertia $p) => $p->where('suggestedSubjects.0.name', 'Information Systems')->has('subjects', 0));
+    $this->get('/app/profile/basics')->assertInertia(fn (AssertableInertia $p) => $p->where('suggestedSubjects.0.name', 'Information Systems')->has('subjects', 0));
 });
 
 it('adds the publication even when OpenAlex is down', function () {

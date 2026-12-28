@@ -3,7 +3,9 @@
 namespace Modules\Verification;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
+use Inertia\Inertia;
 use Modules\Organizations\Events\OrganizationClaimSubmitted;
 use Modules\Organizations\Events\OrganizationsMerged;
 use Modules\Profiles\Contracts\ClaimBadges;
@@ -15,10 +17,12 @@ use Modules\Shared\Contracts\MemberCardDetails;
 use Modules\Shared\ModuleServiceProvider;
 use Modules\Verification\Console\MaintainVerification;
 use Modules\Verification\Console\ScanEvidence;
+use Modules\Verification\Enums\ClaimStatus;
 use Modules\Verification\Listeners\CloseAuthorshipChecks;
 use Modules\Verification\Listeners\CreateOrganizationVerification;
 use Modules\Verification\Listeners\FollowOrcidConnection;
 use Modules\Verification\Listeners\MoveVerificationToMergedOrganization;
+use Modules\Verification\Models\VerificationRequest;
 use Modules\Verification\Services\ApprovedClaimBadges;
 use Modules\Verification\Services\CardDetails;
 use Modules\Verification\Services\VerificationPersonalData;
@@ -39,6 +43,10 @@ class VerificationServiceProvider extends ModuleServiceProvider
 
     protected function bootModule(): void
     {
+        // The number on the tab "Verification": requests where we wait for the member.
+        Inertia::share('verificationWaiting', fn (): int => Auth::check() && request()->is('app/profile/*')
+            ? VerificationRequest::query()->where('requester_user_id', Auth::id())->whereHas('claims', fn ($q) => $q->where('status', ClaimStatus::MoreInfo))->count() : 0);
+
         Event::listen(OrganizationClaimSubmitted::class, CreateOrganizationVerification::class);
         Event::listen(OrganizationsMerged::class, MoveVerificationToMergedOrganization::class);
 

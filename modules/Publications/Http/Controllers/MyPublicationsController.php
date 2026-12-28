@@ -13,17 +13,21 @@ use Modules\Integrations\Registries\PublicationRegistry;
 use Modules\Integrations\Registries\RegistryUnavailable;
 use Modules\Integrations\Support\Doi;
 use Modules\Profiles\Models\IndividualProfile;
+use Modules\Profiles\Services\ProfileEditor;
+use Modules\Profiles\Support\ProfileSections;
 use Modules\Publications\Actions\ManagePublications;
 use Modules\Publications\Models\Publication;
 use Modules\Publications\Models\PublicationClaim;
 use Modules\Publications\Services\MemberPublications;
 use Modules\Publications\Services\PublicationSuggestions;
+use Symfony\Component\Intl\Countries;
 
 class MyPublicationsController
 {
-    public function index(Request $request, MemberPublications $publications, PublicationSuggestions $suggestions): Response
+    public function index(Request $request, MemberPublications $publications, PublicationSuggestions $suggestions, ProfileEditor $editor): Response
     {
         $user = $request->user();
+        $profile = IndividualProfile::query()->where('user_id', $user->id)->firstOrFail();
 
         $page = $publications->query($user->id)->paginate(50);
         $badges = $publications->badgesFor($page->getCollection()->pluck('id')->all());
@@ -31,7 +35,9 @@ class MyPublicationsController
         return Inertia::render('App/Publications/Index', [
             'publications' => $page->through(fn (PublicationClaim $claim) => ['ulid' => $claim->ulid, 'status' => $claim->status, 'note' => $claim->note] + $publications->summary($claim, $badges[$claim->id] ?? [])),
             'orcid' => $suggestions->orcid($user),
-            'visibility' => IndividualProfile::query()->where('user_id', $user->id)->firstOrFail()->visibilityFor('publications')->label(),
+            'visibility' => $profile->visibilityFor('publications')->label(),
+            'sections' => $editor->sections($profile, ProfileSections::TABS['publications']),
+            'countries' => Countries::getNames(),
         ]);
     }
 

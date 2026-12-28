@@ -1,13 +1,14 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
-import AppLayout from '../../../layouts/AppLayout.vue';
+import ProfileEditor from '../../../components/ProfileEditor.vue';
+import SectionEditor from '../../../components/SectionEditor.vue';
 import EmptyState from '../../../components/EmptyState.vue';
 import Field from '../../../components/Field.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Pagination from '../../../components/Pagination.vue';
 
-defineProps({ publications: Object, visibility: String, orcid: String });
+defineProps({ publications: Object, visibility: String, orcid: String, sections: Array, countries: Object });
 const SHOWN = 30;
 const doi = ref('');
 const state = ref('idle');
@@ -73,8 +74,7 @@ const remove = (p) => confirm(`Remove "${p.title}" from your profile?`) && route
 </script>
 
 <template>
-    <AppLayout title="Publications">
-        <p class="mb-4 text-sm"><Link href="/app/profile" class="text-brand underline">← Back to profile</Link></p>
+    <ProfileEditor tab="Publications">
         <div class="space-y-6">
             <section class="form-card space-y-5">
                 <h2 id="h-add" class="scroll-mt-24 text-xl font-semibold">Add a publication</h2>
@@ -83,7 +83,7 @@ const remove = (p) => confirm(`Remove "${p.title}" from your profile?`) && route
                     <button class="btn-secondary" :disabled="state === 'loading' || !doi.trim()">{{ state === 'loading' ? 'Looking…' : 'Find publication' }}</button>
                 </form>
                 <p v-if="messages[state]" class="text-sm" :class="{ 'text-bad': state === 'invalid' }" role="status">{{ messages[state] }}</p>
-                <p v-if="!found" class="text-sm">No DOI? <Link href="/app/publications/manual" class="text-brand underline">Type the details yourself</Link></p>
+                <p v-if="!found" class="text-sm">No DOI? <Link href="/app/profile/publications/new" class="text-brand underline">Type the details yourself</Link></p>
 
                 <form v-if="found" class="space-y-4 border-t border-line pt-5" @submit.prevent="save">
                     <div class="break-words">
@@ -116,7 +116,7 @@ const remove = (p) => confirm(`Remove "${p.title}" from your profile?`) && route
 
             <section class="card" aria-labelledby="h-ideas">
                 <h2 id="h-ideas" class="text-xl font-semibold">Find my publications</h2>
-                <p v-if="!orcid" class="mt-2 max-w-reading text-sm text-ink-muted"><Link href="/app/profile/links" class="text-brand underline">Add your ORCID iD to your profile</Link>, and we can look for your publications in OpenAlex. We never suggest one because of a similar name.</p>
+                <p v-if="!orcid" class="mt-2 max-w-reading text-sm text-ink-muted"><Link href="/app/profile/linked-ids?add=links" class="text-brand underline">Add your ORCID iD to your profile</Link>, and we can look for your publications in OpenAlex. We never suggest one because of a similar name.</p>
                 <template v-else>
                     <p class="mt-2 max-w-reading text-sm text-ink-muted">We look in OpenAlex for works with your ORCID iD, <span class="font-mono">{{ orcid }}</span>. Nothing is added until you choose it.</p>
                     <ul v-if="ideas.works.length" class="mt-4 max-h-[32rem] divide-y divide-line overflow-y-auto border-y border-line text-sm">
@@ -141,22 +141,23 @@ const remove = (p) => confirm(`Remove "${p.title}" from your profile?`) && route
                         <p v-for="b in p.badges" :key="b" class="mt-1 text-sm font-semibold text-ok">{{ b }}</p>
                         <p v-if="p.status === 'disputed'" class="mt-1 text-sm text-warn">Hidden. Another member is confirmed as this author.</p>
                         <p v-if="p.status === 'rejected'" class="mt-1 text-sm text-warn">Hidden by our staff. {{ p.note }}</p>
-                        <p v-if="p.status !== 'confirmed'" class="mt-1 text-sm"><Link :href="`/app/verification/new?type=authorship&target=${p.ulid}`" class="text-brand underline">Ask us to check that you are the author<span class="sr-only"> of {{ p.title }}</span></Link></p>
+                        <p v-if="p.status !== 'confirmed'" class="mt-1 text-sm"><Link :href="`/app/profile/verification/new?type=authorship&target=${p.ulid}`" class="text-brand underline">Ask us to check that you are the author<span class="sr-only"> of {{ p.title }}</span></Link></p>
                     </div>
                     <div class="flex shrink-0 gap-3 text-sm">
-                        <Link v-if="p.typed && p.status !== 'confirmed'" :href="`/app/publications/${p.ulid}/edit`" class="text-brand underline">Edit<span class="sr-only"> {{ p.title }}</span></Link>
+                        <Link v-if="p.typed && p.status !== 'confirmed'" :href="`/app/profile/publications/${p.ulid}/edit`" class="text-brand underline">Edit<span class="sr-only"> {{ p.title }}</span></Link>
                         <button v-if="p.status !== 'rejected'" type="button" class="text-bad underline" @click="remove(p)">Remove<span class="sr-only"> {{ p.title }}</span></button>
                     </div>
                 </li>
             </ul>
             <EmptyState v-else text="No publications on your profile yet." />
             <Pagination :links="publications.links" />
+            <SectionEditor v-for="s in sections" :key="s.key" :section="s" :countries="countries" />
         </div>
         <template #aside>
             <InfoCard title="How this works"><p>We take the details from Crossref or DataCite, so you do not have to type them. You choose which author you are.</p><p>We do not copy the abstract or the full text. Your publication page links to the publisher.</p></InfoCard>
             <InfoCard title="Self-reported or confirmed?"><p>Everything you add is self-reported. If you ask, our staff check that you are the author. Only one member can be confirmed for each author.</p></InfoCard>
-            <InfoCard title="Who sees this"><p><strong class="text-ink">{{ visibility }}</strong> · <a href="/app/profile#h-sections" class="text-brand underline">Change</a></p></InfoCard>
-            <InfoCard title="No DOI?"><p>Many theses, reports and older books have none. <Link href="/app/publications/manual" class="text-brand underline">Type the details yourself</Link>.</p></InfoCard>
+            <InfoCard title="Who sees this"><p><strong class="text-ink">{{ visibility }}</strong> · <a href="/app/profile/visibility" class="text-brand underline">Change</a></p></InfoCard>
+            <InfoCard title="No DOI?"><p>Many theses, reports and older books have none. <Link href="/app/profile/publications/new" class="text-brand underline">Type the details yourself</Link>.</p></InfoCard>
         </template>
-    </AppLayout>
+    </ProfileEditor>
 </template>

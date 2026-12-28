@@ -1,6 +1,6 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
-import AppLayout from '../../../layouts/AppLayout.vue';
+import ProfileEditor from '../../../components/ProfileEditor.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import EmptyState from '../../../components/EmptyState.vue';
 
@@ -9,14 +9,14 @@ const tone = (s) => ({ approved: 'text-ok border-ok', rejected: 'text-bad border
 </script>
 
 <template>
-    <AppLayout title="Verification">
+    <ProfileEditor tab="Verification">
         <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
             <p class="max-w-2xl text-sm text-ink-muted">Verification confirms specific items on your profile, one at a time: an affiliation, a degree, an appointment. Each verified item shows its own badge saying exactly what was checked. Everything else stays marked as self-reported.</p>
-            <Link href="/app/verification/new" class="btn-primary">Verify an item</Link>
+            <Link href="/app/profile/verification/new" class="btn-primary">Verify an item</Link>
         </div>
         <ul class="space-y-3">
             <li v-for="r in requests" :key="r.ulid" class="card">
-                <Link :href="`/app/verification/${r.ulid}`" class="block">
+                <Link :href="`/app/profile/verification/${r.ulid}`" class="block">
                     <div v-for="(c, i) in r.claims" :key="i" class="flex flex-wrap items-start justify-between gap-2">
                         <div><p class="font-semibold">{{ c.summary }}</p><p class="text-xs text-ink-subtle">{{ c.type }}<span v-if="r.submitted_at"> · submitted {{ r.submitted_at }}</span></p>
                             <p v-if="c.badge" class="mt-1 text-xs text-ok">{{ c.badge }}</p></div>
@@ -25,7 +25,7 @@ const tone = (s) => ({ approved: 'text-ok border-ok', rejected: 'text-bad border
                 </Link>
             </li>
         </ul>
-        <EmptyState v-if="!requests.length" art="check" text="You have not asked us to verify anything yet. Start with an item already on your profile."><Link href="/app/profile" class="btn-secondary">Go to my profile</Link></EmptyState>
+        <EmptyState v-if="!requests.length" art="check" text="You have not asked us to verify anything yet. Start with an item already on your profile."><Link href="/app/profile/affiliations" class="btn-secondary">Go to my entries</Link></EmptyState>
         <template #aside>
             <InfoCard title="How a check works">
                 <ol class="list-decimal space-y-1.5 pl-5"><li>You choose one item on your profile.</li><li>You confirm a work e-mail, ask the institution or upload documents.</li><li>The item gets a badge that says what was checked, how and when.</li></ol>
@@ -34,5 +34,5 @@ const tone = (s) => ({ approved: 'text-ok border-ok', rejected: 'text-bad border
             </InfoCard>
             <InfoCard title="Your documents"><p>Encrypted, seen only by verification staff and deleted after the decision.</p></InfoCard>
         </template>
-    </AppLayout>
+    </ProfileEditor>
 </template>

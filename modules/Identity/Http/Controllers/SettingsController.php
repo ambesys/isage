@@ -50,21 +50,16 @@ class SettingsController
         $preferences = $request->user()->preferences;
 
         return Inertia::render('App/Settings/Privacy', [
-            'preferences' => [
-                'indexing_opt_in' => $preferences->indexing_opt_in,
-                'show_in_directories' => $preferences->show_in_directories,
-                'open_to_review' => $preferences->open_to_review,
-                'open_to_expert_requests' => $preferences->open_to_expert_requests,
-                'accepts_connection_requests' => $preferences->accepts_connection_requests,
-            ],
+            'preferences' => ['accepts_connection_requests' => $preferences->accepts_connection_requests],
         ]);
     }
 
+    /** Used by Settings → Privacy and by Edit profile → Visibility. Each sends only its own choices. */
     public function updatePrivacy(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'indexing_opt_in' => ['required', 'boolean'],
-            'show_in_directories' => ['required', 'boolean'],
+            'indexing_opt_in' => ['sometimes', 'boolean'],
+            'show_in_directories' => ['sometimes', 'boolean'],
             'open_to_review' => ['sometimes', 'boolean'],
             'open_to_expert_requests' => ['sometimes', 'boolean'],
             'accepts_connection_requests' => ['sometimes', 'boolean'],
@@ -72,7 +67,7 @@ class SettingsController
 
         $user = $request->user();
         $preferences = $user->preferences;
-        $indexingChanged = $preferences->indexing_opt_in !== (bool) $data['indexing_opt_in'];
+        $indexingChanged = isset($data['indexing_opt_in']) && $preferences->indexing_opt_in !== (bool) $data['indexing_opt_in'];
 
         $user->preferences()->updateOrCreate(['user_id' => $user->id], $data);
 

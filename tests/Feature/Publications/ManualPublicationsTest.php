@@ -23,7 +23,7 @@ beforeEach(function () {
     ];
     $this->add = fn (array $changes = [], ?User $by = null) => $this->actingAs($by ?? $this->member)->post('/app/publications/manual', $changes + $this->data);
     $this->own = function (array $changes = []): PublicationClaim {
-        ($this->add)($changes)->assertSessionHasNoErrors()->assertRedirect('/app/publications');
+        ($this->add)($changes)->assertSessionHasNoErrors()->assertRedirect('/app/profile/publications');
 
         return PublicationClaim::query()->latest('id')->firstOrFail();
     };
@@ -82,12 +82,12 @@ it('refuses the same entry twice, but every member has their own', function () {
 
 it('lets only the owner edit, and only typed records', function () {
     $claim = ($this->own)();
-    $this->actingAs($this->member)->get("/app/publications/{$claim->ulid}/edit")->assertInertia(fn (AssertableInertia $p) => $p->component('App/Publications/Manual')
+    $this->actingAs($this->member)->get("/app/profile/publications/{$claim->ulid}/edit")->assertInertia(fn (AssertableInertia $p) => $p->component('App/Publications/Manual')
         ->where('values.authors', ['Ben Sample', 'Ada Example'])->where('values.author', 1)->where('values.year', 1998));
-    $this->actingAs(member())->get("/app/publications/{$claim->ulid}/edit")->assertNotFound();
+    $this->actingAs(member())->get("/app/profile/publications/{$claim->ulid}/edit")->assertNotFound();
     $this->actingAs(member())->put("/app/publications/{$claim->ulid}", $this->data)->assertNotFound();
 
-    $this->actingAs($this->member)->put("/app/publications/{$claim->ulid}", ['title' => 'On loud libraries', 'authors' => ['Ada Example'], 'author' => 0] + $this->data)->assertSessionHasNoErrors()->assertRedirect('/app/publications');
+    $this->actingAs($this->member)->put("/app/publications/{$claim->ulid}", ['title' => 'On loud libraries', 'authors' => ['Ada Example'], 'author' => 0] + $this->data)->assertSessionHasNoErrors()->assertRedirect('/app/profile/publications');
     expect($claim->refresh()->author->name)->toBe('Ada Example')->and($claim->publication->title)->toBe('On loud libraries')->and($claim->publication->authors()->count())->toBe(1);
 
     $claim->publication->forceFill(['doi' => '10.5555/from.registry'])->save();
@@ -97,7 +97,7 @@ it('lets only the owner edit, and only typed records', function () {
 it('ends an open check when the details change, and is fixed once confirmed', function () {
     $claim = ($this->own)();
     $request = ($this->ask)($claim);
-    $this->actingAs($this->member)->put("/app/publications/{$claim->ulid}", ['title' => 'Another title'] + $this->data)->assertSessionHasNoErrors()->assertRedirect('/app/publications');
+    $this->actingAs($this->member)->put("/app/publications/{$claim->ulid}", ['title' => 'Another title'] + $this->data)->assertSessionHasNoErrors()->assertRedirect('/app/profile/publications');
     expect($request->refresh()->status->isOpen())->toBeFalse();
     ($this->approve)($request);
     expect($claim->refresh()->status)->toBe('self_reported');
@@ -122,7 +122,7 @@ it('lets staff hide wrong details, and the member correct them', function () {
     expect($claim->refresh()->status)->toBe('rejected')->and($report->refresh()->status)->toBe('resolved');
     ($this->page)()->assertNotFound();
 
-    $this->actingAs($this->member)->put("/app/publications/{$claim->ulid}", ['title' => 'The right title'] + $this->data)->assertSessionHasNoErrors()->assertRedirect('/app/publications');
+    $this->actingAs($this->member)->put("/app/publications/{$claim->ulid}", ['title' => 'The right title'] + $this->data)->assertSessionHasNoErrors()->assertRedirect('/app/profile/publications');
     expect($claim->refresh()->status)->toBe('rejected'); // only a staff check shows it again
 });
 

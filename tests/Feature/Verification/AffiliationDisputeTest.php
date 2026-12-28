@@ -31,7 +31,7 @@ function noticesTo($user, string $title): int
 it('shows the member who decided, and nobody else', function (string $how, bool $confirmed) {
     ($this->decide)($how);
 
-    $this->actingAs($this->user)->get($this->page)->assertInertia(fn ($p) => $p
+    $this->actingAs($this->user)->get(str_replace('/app/', '/app/profile/', $this->page))->assertInertia(fn ($p) => $p
         ->where('claims.0.organization_decision.by', 'Rina Registrar')->where('claims.0.organization_decision.confirmed', $confirmed)
         ->where('claims.0.can_dispute', ! $confirmed));
     $this->get('/profile/'.profileOf($this->user)->username)->assertOk()->assertDontSee('Rina Registrar');
@@ -41,7 +41,7 @@ it('shows the member who decided, and nobody else', function (string $how, bool 
 it('shows only the role if the representative prefers that, while staff and the audit log keep the name', function (string $how, ?string $choice) {
     ($this->decide)($how, $choice);
 
-    $this->actingAs($this->user)->get($this->page)->assertDontSee('Rina Registrar')
+    $this->actingAs($this->user)->get(str_replace('/app/', '/app/profile/', $this->page))->assertDontSee('Rina Registrar')
         ->assertInertia(fn ($p) => $p->where('claims.0.organization_decision.by', 'an organization administrator'));
     Notification::assertSentTo($this->user, PlatformNotice::class, fn ($n) => ! str_contains(json_encode($n->toArray($this->user)), 'Rina'));
     expect(DB::table('audit_logs')->whereIn('action', ['verification.auto_approved', 'verification.representative_declined'])->value('actor_user_id'))->toBe($this->rep->id);
@@ -69,11 +69,11 @@ it('gives no name for decisions made before representatives were told, or after 
     $event = VerificationEvent::query()->where('event', 'organization_declined');
 
     DB::table('users')->where('id', $this->rep->id)->update(['status' => 'anonymized']);
-    $this->actingAs($this->user)->get($this->page)->assertInertia(fn ($p) => $p->where('claims.0.organization_decision.by', 'a representative'));
+    $this->actingAs($this->user)->get(str_replace('/app/', '/app/profile/', $this->page))->assertInertia(fn ($p) => $p->where('claims.0.organization_decision.by', 'a representative'));
 
     DB::table('users')->where('id', $this->rep->id)->update(['status' => 'active']);
     $event->toBase()->update(['meta' => null]);
-    $this->get($this->page)->assertInertia(fn ($p) => $p->where('claims.0.organization_decision.by', 'a representative')->where('claims.0.can_dispute', true));
+    $this->get(str_replace('/app/', '/app/profile/', $this->page))->assertInertia(fn ($p) => $p->where('claims.0.organization_decision.by', 'a representative')->where('claims.0.can_dispute', true));
 });
 
 it('sends a dispute to staff and tells the organization, without what the member wrote', function () {

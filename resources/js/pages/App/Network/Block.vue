@@ -17,7 +17,7 @@ const form = useForm({});
                     <li>find each other in search or member lists</li>
                 </ul>
             </div>
-            <p class="border-l-2 border-warn pl-4 text-ink-muted"><strong class="text-ink">One limit:</strong> anyone can see a public profile without signing in, and that includes {{ props.name }}. To prevent this, set your profile to members only on <a href="/app/profile" class="text-brand underline">your profile page</a>.</p>
+            <p class="border-l-2 border-warn pl-4 text-ink-muted"><strong class="text-ink">One limit:</strong> anyone can see a public profile without signing in, and that includes {{ props.name }}. To prevent this, set your profile to members only on <a href="/app/profile/visibility" class="text-brand underline">your profile page</a>.</p>
             <div class="flex flex-wrap gap-3">
                 <button class="btn-primary" :disabled="form.processing">Block this member</button>
                 <a :href="`/profile/${props.username}`" class="btn-secondary">Cancel</a>

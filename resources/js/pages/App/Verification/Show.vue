@@ -1,7 +1,7 @@
 <script setup>
 import { computed, reactive } from 'vue';
 import { useForm, router } from '@inertiajs/vue3';
-import AppLayout from '../../../layouts/AppLayout.vue';
+import ProfileEditor from '../../../components/ProfileEditor.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
@@ -19,7 +19,7 @@ const tone = (s) => ({ approved: 'text-ok', rejected: 'text-bad', revoked: 'text
 </script>
 
 <template>
-    <AppLayout title="Verification request">
+    <ProfileEditor tab="Verification" title="Verification request">
         <div class="grid grid-cols-1 gap-6">
             <section v-for="c in claims" :key="c.ulid" class="card space-y-3">
                 <p class="eyebrow">{{ c.type_label }}</p>
@@ -69,5 +69,5 @@ const tone = (s) => ({ approved: 'text-ok', rejected: 'text-bad', revoked: 'text
             </InfoCard>
             <InfoCard title="Your documents"><p>Encrypted, seen only by verification staff and deleted after the decision.</p></InfoCard>
         </template>
-    </AppLayout>
+    </ProfileEditor>
 </template>

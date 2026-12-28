@@ -48,7 +48,7 @@ class Navigation
 
         $me = $user ? [
             [
-                $item('Edit profile', '/app/profile'),
+                ['active' => $request->is('app/profile/*')] + $item('Edit profile', '/app/profile/basics'),
                 $item('Membership & certificates', '/app/membership'),
                 $item('My network', '/app/network'),
                 ['active' => $request->is('app/organizations*', 'app/org/*')] + $item('My organizations', '/app/organizations'),
