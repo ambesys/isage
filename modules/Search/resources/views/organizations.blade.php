@@ -2,7 +2,7 @@
 
 @section('content')
     <div class="container-page space-y-6 py-8">
-        <header>
+        <x-art.beside :name="request()->is('journals*') ? 'journals' : 'campus'"><header>
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
                 <h1 class="text-3xl font-semibold sm:text-4xl">{{ $title }}</h1>
                 @if ($results->total() > 0 || $listings === [])<x-count :number="$results->total()" noun="{{ $noun }}" :found="$chosen !== []" />@endif
@@ -18,7 +18,7 @@
                     </ul>
                 </nav>
             @endif
-        </header>
+        </header></x-art.beside>
 
         @include('partials.directory-filters', ['noun' => $noun, 'nobody' => 'Nothing matches this search', 'elsewhere' => $listings !== [],
             'start' => $source === 'ROR' && $registrySize > 0 ? 'Choose a country to start' : null,

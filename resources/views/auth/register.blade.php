@@ -1,4 +1,4 @@
-@extends('layouts.auth', ['title' => 'Join as an individual'])
+@extends('layouts.auth', ['title' => 'Join as an individual', 'picture' => 'join'])
 @section('heading', 'Join as an individual')
 @section('intro')
     Free membership. We only ask for the essentials now. You can complete your academic profile after verifying your e-mail.

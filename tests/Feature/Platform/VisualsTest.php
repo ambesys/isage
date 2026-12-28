@@ -92,3 +92,14 @@ it('names the data sources with their licences and links them from the footer', 
         ->assertSee(['https://ror.org', 'Crossref', 'OpenAlex', 'GLEIF', 'https://creativecommons.org/publicdomain/zero/1.0/'], false);
     $this->get('/')->assertSee('Data sources &amp; credits', false);
 });
+
+it('shows a picture on the main public pages, hidden from screen readers and with unique ids', function (string $path) {
+    $html = $this->get($path)->assertOk()->getContent();
+    preg_match_all('/<svg[^>]*viewBox="0 0 480 300"[^>]*>(.*?)<\/svg>/s', $html, $pictures);
+    preg_match_all('/<clipPath id="([^"]+)"/', $html, $ids);
+
+    expect($pictures[0])->not->toBeEmpty()->and($ids[1])->toBe(array_unique($ids[1]));
+    foreach ($pictures[0] as $i => $picture) {
+        expect($picture)->toContain('aria-hidden="true"')->and(trim($pictures[1][$i]))->not->toBe('');
+    }
+})->with(['/', '/join', '/join/organization', '/login', '/register', '/contact', '/membership', '/get-involved', '/independent-scholars', '/institutions', '/journals', '/search', '/tools']);

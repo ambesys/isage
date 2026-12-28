@@ -14,6 +14,7 @@
                 </div>
             </div>
             <x-slot:aside>
+                <x-art.picture :name="$picture ?? 'desk'" class="hidden h-auto w-full lg:block" />
                 @yield('aside')
                 <section class="card">
                     <h2 class="eyebrow">Need help?</h2>

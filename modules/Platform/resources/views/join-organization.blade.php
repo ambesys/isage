@@ -15,6 +15,7 @@
 
             </div></div>
             <x-slot:aside>
+            <x-art.picture name="campus" class="hidden h-auto w-full lg:block" />
                 <section class="card">
                     <h2 class="text-xl font-semibold">Start here</h2>
         <div class="mt-4 flex flex-col items-start gap-3">

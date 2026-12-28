@@ -2,10 +2,10 @@
 
 @section('content')
     <div class="container-page space-y-6 py-8">
-        <header>
+        <x-art.beside name="topics"><header>
             <h1 class="text-3xl font-semibold sm:text-4xl">Topics</h1>
             <p class="mt-2 max-w-reading text-ink-muted">Subjects that our members work on. A topic gets a page once enough members or publications belong to it.</p>
-        </header>
+        </header></x-art.beside>
         @if ($groups->isEmpty())
             <div class="card py-12 text-center">
                 <h2 class="text-xl font-semibold">No topic is large enough yet</h2>
