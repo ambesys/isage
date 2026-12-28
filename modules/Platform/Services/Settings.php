@@ -277,6 +277,10 @@ class Settings
             return 'Has an invalid format.';
         }
 
+        if (isset($definition['options']) && ! array_key_exists((string) $value, $definition['options'])) {
+            return 'Choose one of the options.';
+        }
+
         if (isset($definition['max_length']) && mb_strlen((string) $value) > $definition['max_length']) {
             return "Must be at most {$definition['max_length']} characters.";
         }

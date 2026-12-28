@@ -152,6 +152,8 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
 
     Route::get('/settings', [SettingsController::class, 'edit'])->middleware('can:settings.general')->name('settings.edit');
     Route::put('/settings', [SettingsController::class, 'update'])->middleware('can:settings.general')->name('settings.update');
+    Route::post('/settings/signature', [SettingsController::class, 'uploadSignature'])->middleware('can:settings.general')->name('settings.signature');
+    Route::delete('/settings/signature', [SettingsController::class, 'removeSignature'])->middleware('can:settings.general')->name('settings.signature.destroy');
     Route::post('/settings/assets', [SettingsController::class, 'uploadAsset'])->name('settings.assets');
     Route::delete('/settings/assets/{kind}', [SettingsController::class, 'removeAsset'])->name('settings.assets.destroy');
 

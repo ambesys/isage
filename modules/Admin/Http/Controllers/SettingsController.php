@@ -13,6 +13,7 @@ use Modules\Platform\Services\Audit;
 use Modules\Platform\Services\BrandImages;
 use Modules\Platform\Services\ImageUploader;
 use Modules\Platform\Services\Settings;
+use Modules\Platform\Services\SignatureImage;
 
 /**
  * Admin → Settings: brand identity, contact, e-mail display, membership
@@ -21,7 +22,7 @@ use Modules\Platform\Services\Settings;
  */
 class SettingsController
 {
-    public function edit(Request $request, Settings $settings): Response
+    public function edit(Request $request, Settings $settings, SignatureImage $signature): Response
     {
         $user = $request->user();
         $values = $settings->all();
@@ -33,6 +34,7 @@ class SettingsController
                 'label' => $def['label'] ?? $key,
                 'type' => $def['type'],
                 'value' => $values[$key],
+                'options' => $def['options'] ?? null,
                 'missingKeys' => $settings->isMissingKeys($key),
             ])
             ->groupBy(fn ($row) => strtok($row['key'], '.'))
@@ -43,6 +45,7 @@ class SettingsController
             'assets' => $settings->assets(),
             'uploaded' => array_keys($settings->uploadedAssets()),
             'secrets' => $user->can('settings.general') ? $settings->secrets() : [],
+            'signature' => $user->can('settings.general') ? $signature->dataUri() : null,
             'canBrand' => $user->can('settings.brand'),
         ]);
     }
@@ -89,6 +92,26 @@ class SettingsController
         $audit->record('settings.brand_asset_removed', null, ['kind' => $kind], $request->user()->id, 'admin');
 
         return back()->with('success', 'Image removed. The built-in one is shown again.');
+    }
+
+    /** The scanned signature for certificates. Uploading it also chooses it. */
+    public function uploadSignature(Request $request, SignatureImage $signature, Settings $settings, Audit $audit): RedirectResponse
+    {
+        $request->validate(['file' => ImageUploader::rules()]);
+        $signature->save($request->file('file'));
+        $settings->set(['membership.signature_style' => 'image'], $request->user()->id);
+        $audit->record('settings.signature_uploaded', null, [], $request->user()->id, 'admin');
+
+        return back()->with('success', 'Signature saved. Certificates show it the next time they are opened.');
+    }
+
+    public function removeSignature(Request $request, SignatureImage $signature, Settings $settings, Audit $audit): RedirectResponse
+    {
+        $signature->remove();
+        $settings->set(['membership.signature_style' => 'typed'], $request->user()->id);
+        $audit->record('settings.signature_removed', null, [], $request->user()->id, 'admin');
+
+        return back()->with('success', 'Signature deleted. Certificates show the typed name again.');
     }
 
     private function canEdit(User $user, string $key): bool
