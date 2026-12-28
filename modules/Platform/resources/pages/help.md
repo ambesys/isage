@@ -31,7 +31,7 @@
 ## Report a problem
 
 - **A member, a collaboration request or a publication:** use "Report" on that page.
-- **Anything else:** [write to us](/contact?topic=report). What is allowed here is in the [community guidelines](/community-guidelines).
+- **Anything else:** [write to us](/contact?topic=report). What is allowed here is in the [code of conduct](/community-guidelines).
 - **The site is hard to use:** see [Accessibility](/accessibility).
 
 ## Contact

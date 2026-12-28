@@ -26,12 +26,14 @@ class LeadImport extends Model
 {
     use HasUlids;
 
-    /** Why we may keep these addresses. Bought or collected ones are not an option. */
-    public const BASES = [
-        'asked' => 'They asked to hear from us',
-        'contact' => 'They are existing contacts (for example authors, reviewers or subscribers)',
-        'personal' => 'We know them personally',
-    ];
+    /** Why we may keep these addresses. Only people who asked (owner's rule, 2026-12-28). */
+    public const BASES = ['asked' => 'They asked to hear from us'];
+
+    /** Names of reasons that are no longer accepted, for older imports. Nobody in them is invited. */
+    public const FORMER_BASES = ['contact' => 'Existing contacts (no longer accepted)', 'personal' => 'Personal contacts (no longer accepted)'];
+
+    /** Words in a source that show the people did not ask. */
+    public const REFUSED_SOURCE = '/scrap|crawl|harvest|bought|purchas/i';
 
     protected $fillable = ['label', 'method', 'basis', 'reason', 'counts', 'added_by'];
 

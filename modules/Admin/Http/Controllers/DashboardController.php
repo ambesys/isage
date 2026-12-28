@@ -45,7 +45,7 @@ class DashboardController
             'server' => $staff->can('system.health') ? $health->checks() : null,
             // Until the site is open to search engines, it is not launched.
             'launch' => $staff->can('settings.general') && ! settings('seo.allow_indexing')
-                ? ['checks' => $launch->checks(), 'owner' => LaunchReadiness::OWNER_CONFIRMS, 'switches' => $launch->switches()] : null,
+                ? ['checks' => $launch->checks(), 'owner' => LaunchReadiness::OWNER_CONFIRMS, 'after' => LaunchReadiness::AFTER_LAUNCH, 'switches' => $launch->switches()] : null,
             'byRoleGroup' => $byGroup,
             'recentAudit' => AuditLog::query()->latest('id')->limit(10)->get(['action', 'actor_type', 'created_at'])
                 ->map(fn (AuditLog $a) => ['action' => $a->action, 'actor' => $a->actor_type, 'at' => $a->created_at->diffForHumans()]),

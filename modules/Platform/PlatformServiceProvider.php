@@ -50,6 +50,8 @@ class PlatformServiceProvider extends ModuleServiceProvider
             $schedule->command('audit:purge-ip-hashes')->daily()->withoutOverlapping();
             $schedule->command('seo:purge-missing-pages')->dailyAt('03:40');
             $schedule->command('support:purge')->dailyAt('03:42');
+            // A failed job can contain an e-mail address.
+            $schedule->command('queue:prune-failed', ['--hours' => 30 * 24])->dailyAt('03:43');
         });
 
         if ($this->app->runningInConsole()) {

@@ -8,6 +8,7 @@ use Modules\Verification\Actions\MemberClaimActions;
 use Modules\Verification\Enums\ClaimStatus;
 use Modules\Verification\Enums\RequestStatus;
 use Modules\Verification\Jobs\PurgeVerificationEvidence;
+use Modules\Verification\Models\EmailCode;
 use Modules\Verification\Models\VerificationClaim;
 use Modules\Verification\Models\VerificationRequest;
 use Modules\Verification\Services\ClaimEffects;
@@ -56,6 +57,9 @@ class MaintainVerification extends Command
                 $notifier->toRequester($request, 'Verification request withdrawn', ['We did not receive the requested information in time, so the request was withdrawn. You can submit a new one at any time.']);
                 $withdrawn++;
             });
+
+        // Codes nobody used. A used one still shows staff that the domain was confirmed.
+        EmailCode::query()->whereNull('confirmed_at')->where('expires_at', '<', now()->subDays(30))->delete();
 
         PurgeVerificationEvidence::dispatch();
 

@@ -27,7 +27,7 @@ Nobody has to prove a degree, a position or a publication to join. That is why m
 
 **An organization becomes a member when** a representative asks to register or manage it, and staff have checked that the organization exists and that this person may represent it.
 
-Membership can be suspended or ended when somebody breaks the [community guidelines](/community-guidelines) or gives false information.
+Membership can be suspended or ended when somebody breaks the [code of conduct](/community-guidelines) or gives false information.
 
 ## What is included
 

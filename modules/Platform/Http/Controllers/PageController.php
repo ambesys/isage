@@ -4,6 +4,7 @@ namespace Modules\Platform\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Modules\Platform\Models\PageVersion;
 use Modules\Platform\Pages\PageCatalog;
 use Modules\Platform\Pages\PageRenderer;
@@ -11,23 +12,25 @@ use Modules\Platform\Pages\PageTexts;
 
 /**
  * Informational and policy pages (server-rendered). Staff edit their texts in Admin → Pages.
- * Policy texts are drafts pending legal review and say so on the page.
+ * Policy pages show their version and date.
  */
 class PageController
 {
     public const PAGES = [
         'about' => ['title' => 'About', 'description' => 'About this independent international academic network: mission, independence and governance.'],
         'membership' => ['title' => 'Membership', 'description' => 'Free academic membership: who can join, what is included and what membership does and does not mean.'],
-        'verification-policy' => ['title' => 'How we verify', 'description' => 'How verification works: claim-specific, evidence-based and transparent.'],
+        'verification-policy' => ['title' => 'Verification policy', 'description' => 'How verification works: claim-specific, evidence-based and transparent.'],
         'independent-scholars' => ['title' => 'How independent scholars can verify', 'description' => 'How researchers without an institution can join and have publications, degrees and positions verified.'],
         'get-involved' => ['title' => 'Get involved', 'description' => 'Ways to take part in this academic network today, from reporting a mistake to setting up a page for your institution.'],
         'help' => ['title' => 'Help', 'description' => 'Answers about your account, profile, membership and verification, and how to reach us.'],
         'leadership' => ['title' => 'Leadership', 'description' => 'The people responsible for this network, and their roles.'],
         'conflict-of-interest' => ['title' => 'Conflict of interest policy', 'description' => 'How this network deals with the other interests of its owner and staff.', 'draft' => true],
         'accessibility' => ['title' => 'Accessibility', 'description' => 'What we do to make this site usable for everyone, known limits and how to report a problem.'],
-        'privacy' => ['title' => 'Privacy policy', 'description' => 'How member data is collected, used, protected and controlled.', 'draft' => true],
-        'terms' => ['title' => 'Terms of service', 'description' => 'The terms that apply to using the network.', 'draft' => true],
-        'community-guidelines' => ['title' => 'Community guidelines', 'description' => 'Standards of conduct for members and organizations.', 'draft' => true],
+        'privacy' => ['title' => 'Privacy policy', 'description' => 'What data we collect, why, who handles it, how long we keep it and your rights.'],
+        'terms' => ['title' => 'Terms of service', 'description' => 'The terms that apply to using the network.'],
+        'cookies' => ['title' => 'Cookies', 'description' => 'Every cookie this site uses, what it is for and how long it stays. No tracking.'],
+        'community-guidelines' => ['title' => 'Code of conduct and acceptable use', 'description' => 'How members and organizations treat each other, and what is not allowed.'],
+        'reports-and-takedowns' => ['title' => 'Reports and takedowns', 'description' => 'How to report a member, illegal content or a copyright problem, and what happens next.'],
         'credits' => ['title' => 'Data sources & credits', 'description' => 'Where the public data, images and icons on this site come from, and their licences.'],
     ];
 
@@ -56,10 +59,12 @@ class PageController
     {
         $content = $this->texts->content($slug, $version);
         $page = self::PAGES[$slug] + ['slug' => $slug, 'preview' => $preview, 'robots' => ! $version && in_array($slug, self::UNFINISHED, true) ? 'noindex,follow' : null];
+        [$number, $date] = PageCatalog::PAGES[$slug]['version'] ?? [null, null];
         if ($version) {
             $page['draft'] = $version->legal_draft;
-            $page['version'] = (PageCatalog::PAGES[$slug]['policy'] ?? false) && $version->published_at ? $version->label() : null;
+            [$number, $date] = $number && $version->published_at ? [$version->label(), $version->published_at] : [null, null];
         }
+        $page['version'] = $number ? $number.', '.Carbon::parse($date)->isoFormat('D MMMM YYYY') : null;
 
         return view('platform::pages.text', [
             'page' => $page,

@@ -28,6 +28,10 @@ class CheckLaunch extends Command
             $this->line('Switch on last: '.$switch['label'].' (now '.($switch['on'] ? 'on' : 'off').')');
         }
 
+        foreach (LaunchReadiness::AFTER_LAUNCH as $item) {
+            $this->line("Soon after launch: {$item}");
+        }
+
         return $missing === 0 ? self::SUCCESS : self::FAILURE;
     }
 }

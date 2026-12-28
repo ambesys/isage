@@ -3,11 +3,12 @@
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Platform\Models\SupportTicket;
+use Modules\Platform\Pages\PageCatalog;
 use Modules\Platform\Services\BotProtection;
 
 it('serves every informational page server-rendered with unique titles', function () {
     $titles = [];
-    foreach (['/about', '/membership', '/verification-policy', '/privacy', '/terms', '/community-guidelines', '/independent-scholars', '/get-involved', '/leadership', '/conflict-of-interest', '/accessibility', '/contact', '/join', '/join/organization', '/tools', '/tools/h-index', '/tools/citation'] as $url) {
+    foreach (['/about', '/membership', '/verification-policy', '/privacy', '/terms', '/cookies', '/community-guidelines', '/reports-and-takedowns', '/independent-scholars', '/get-involved', '/leadership', '/conflict-of-interest', '/accessibility', '/contact', '/join', '/join/organization', '/tools', '/tools/h-index', '/tools/citation'] as $url) {
         $html = $this->get($url)->assertOk()->getContent();
         preg_match('#<title>(.*?)</title>#', $html, $m);
         $titles[] = $m[1];
@@ -15,11 +16,57 @@ it('serves every informational page server-rendered with unique titles', functio
     expect(array_unique($titles))->toHaveCount(count($titles));
 });
 
-it('labels draft legal texts as pending legal review', function () {
-    foreach (['/privacy', '/terms', '/community-guidelines', '/conflict-of-interest'] as $url) {
-        $this->get($url)->assertSee('Draft pending legal review');
+it('shows the version and date on every policy, and marks only unfinished ones as a draft', function () {
+    foreach (['/privacy', '/terms', '/cookies', '/community-guidelines', '/verification-policy', '/reports-and-takedowns', '/accessibility'] as $url) {
+        $this->get($url)->assertSee('Version 1.0, 28 December 2026')->assertDontSee('Draft pending legal review');
     }
-    $this->get('/about')->assertDontSee('Draft pending legal review');
+    $this->get('/conflict-of-interest')->assertSee('Draft pending legal review');
+    $this->get('/about')->assertDontSee('Draft pending legal review')->assertDontSee('Version ');
+});
+
+it('gets a new version number whenever a built-in policy text changes', function () {
+    // Consents are stored with the version. Changed a text? Raise its version and date in PageCatalog, then update this list.
+    $texts = [];
+    foreach (PageCatalog::PAGES as $slug => $page) {
+        if (isset($page['version'])) {
+            $texts[$slug] = $page['version'][0].' '.substr(hash_file('sha256', base_path("modules/Platform/resources/pages/{$slug}.md")), 0, 12);
+        }
+    }
+    expect($texts)->toBe([
+        'verification-policy' => '1.0 164e453393cb',
+        'accessibility' => '1.0 b57fe4d54c39',
+        'privacy' => '1.0 6f070fdc6fde',
+        'terms' => '1.0 54ca4de285db',
+        'cookies' => '1.0 dc1211592c0a',
+        'community-guidelines' => '1.0 cbf0d9f3783f',
+        'reports-and-takedowns' => '1.0 50ae3e6444c2',
+    ]);
+});
+
+it('names the legal entity in the privacy policy and the terms, or says that it is missing', function () {
+    foreach (['/privacy', '/terms'] as $url) {
+        $this->get($url)->assertSee('is not named here yet');
+    }
+    settings()->set(['policy.operator_name' => 'Society of <b>Tests</b>', 'policy.operator_address' => '1 Test Street, Testville']);
+    foreach (['/privacy', '/terms'] as $url) {
+        $this->get($url)->assertSee('is run by Society of <b>Tests</b>, 1 Test Street, Testville')->assertDontSee('is not named here yet');
+    }
+});
+
+it('lists every cookie that the site sets', function () {
+    $page = $this->get('/cookies')->getContent();
+    $member = member();
+    $this->post('/logout');
+    $response = $this->post('/login', ['email' => $member->email, 'password' => 'password', 'remember' => '1']);
+    $names = collect($response->headers->getCookies())->map(fn ($c) => preg_replace(['/^.*-session$/', '/^remember_web.*/'], ['-session', 'remember_web'], $c->getName()))->unique();
+    expect($names)->toContain('-session', 'remember_web', 'XSRF-TOKEN');
+    foreach ($names as $name) {
+        expect($page)->toContain($name);
+    }
+});
+
+it('takes a copyright notice through the contact form', function () {
+    $this->get('/contact?topic=copyright')->assertSee('<option value="copyright" selected', false);
 });
 
 it('states that membership is not a qualification', function () {

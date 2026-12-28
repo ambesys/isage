@@ -35,7 +35,7 @@ class DecideCases
             foreach ($case->reports()->with('reporter')->get() as $report) {
                 $report->reporter?->notify(new PlatformNotice('report_result', 'We checked your report', [
                     'Thank you for your report about '.$report->snapshot['name'].'.',
-                    $outcome === 'none' ? 'We found nothing that breaks our community guidelines.' : 'We took action. We do not share the details, to protect the privacy of the member.',
+                    $outcome === 'none' ? 'We found nothing that breaks our code of conduct.' : 'We took action. We do not share the details, to protect the privacy of the member.',
                 ]));
             }
         });

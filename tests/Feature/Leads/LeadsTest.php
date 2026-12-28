@@ -15,7 +15,7 @@ use Modules\Verification\Models\BlockedDomain;
 
 beforeEach(function () {
     $this->super = staff('super_admin');
-    $this->add = fn (array $data) => $this->actingAs($this->super)->from('/admin/leads/import')->post('/admin/leads/import', $data + ['label' => 'Test contacts', 'basis' => 'contact', 'confirmed' => true]);
+    $this->add = fn (array $data) => $this->actingAs($this->super)->from('/admin/leads/import')->post('/admin/leads/import', $data + ['label' => 'Test contacts', 'basis' => 'asked', 'confirmed' => true]);
     $this->csv = fn (string $csv, array $more = []) => ($this->add)($more + ['method' => 'file', 'file' => UploadedFile::fake()->createWithContent('contacts.csv', $csv)]);
 });
 
@@ -72,6 +72,16 @@ it('needs a source, a reason and the confirmation', function () {
     ($this->add)(['method' => 'file', 'file' => fakePng()])->assertSessionHasErrors('file');
     expect(Lead::query()->count())->toBe(0)->and(LeadImport::query()->count())->toBe(0);
 });
+
+it('accepts only people who asked', function (array $data, string $field) {
+    ($this->add)($data + ['method' => 'single', 'email' => 'a@example.org'])->assertSessionHasErrors($field);
+    expect(Lead::query()->count())->toBe(0);
+})->with([
+    'existing contacts' => [['basis' => 'contact'], 'basis'],
+    'personal contacts' => [['basis' => 'personal'], 'basis'],
+    'a scraper' => [['label' => 'Scraper'], 'label'],
+    'a bought list' => [['reason' => 'we purchased your address'], 'reason'],
+]);
 
 it('removes people for good', function () {
     ($this->add)(['method' => 'single', 'email' => 'gone@example.org']);

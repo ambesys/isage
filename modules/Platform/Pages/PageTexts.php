@@ -95,7 +95,7 @@ class PageTexts
     /** The document version stored with a member's consent. */
     public function policyVersion(string $policy): ?string
     {
-        return $this->live($policy)?->label() ?? config("platform.policy_versions.{$policy}");
+        return $this->live($policy)?->label() ?? PageCatalog::PAGES[$policy]['version'][0] ?? null;
     }
 
     /** @param array<string, string> $content */

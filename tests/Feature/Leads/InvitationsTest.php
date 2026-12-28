@@ -20,7 +20,7 @@ beforeEach(function () {
     $this->super = staff('super_admin');
     config(['mail.mailers.invitations' => ['transport' => 'array', 'host' => 'mail.example.org', 'username' => 'u', 'password' => 'p']]);
     settings()->set(['invitations.enabled' => true, 'invitations.postal_address' => '1 Test Street, Testville', 'registration.open' => true]);
-    $this->import = LeadImport::query()->create(['label' => 'Internal label', 'method' => 'file', 'basis' => 'contact', 'counts' => [], 'added_by' => $this->super->id]);
+    $this->import = LeadImport::query()->create(['label' => 'Internal label', 'method' => 'file', 'basis' => 'asked', 'counts' => [], 'added_by' => $this->super->id]);
     $this->lead = fn (string $email, array $more = []) => tap((new Lead)->forceFill($more + ['email' => $email, 'email_domain' => 'example.org', 'domain_check' => 'ok', 'lead_import_id' => $this->import->id, 'status' => 'new']))->save()->refresh();
     $this->invite = fn (Lead ...$leads) => $this->actingAs($this->super)->from('/admin/leads')->post('/admin/leads/invite', ['leads' => array_map(fn (Lead $l) => $l->ulid, $leads)]);
     $this->sent = fn () => Mail::mailer('invitations')->getSymfonyTransport()->messages();
@@ -185,3 +185,12 @@ it('is for Super Administrators only, and members do not see it in their setting
     $this->post('/admin/leads/invite/cancel')->assertForbidden();
     expect(collect(app(NotificationPreferences::class)->forUser(User::query()->first()->id, true))->pluck('type'))->not->toContain('lead_invitation');
 });
+
+it('never invites people from older imports who did not ask', function (string $basis) {
+    $this->import->update(['basis' => $basis]);
+    $lead = ($this->lead)('old@example.org', ['invite_queued_at' => now()]);
+    ($this->invite)($lead);
+    $this->artisan('leads:send-invitations');
+    expect(($this->sent)())->toHaveCount(0)->and($lead->fresh())->invites_sent->toBe(0)->invite_queued_at->toBeNull();
+    $this->get('/admin/leads/import')->assertInertia(fn ($p) => $p->where('imports.0.basis', fn (string $text) => str_contains($text, 'no longer accepted')));
+})->with(['contact', 'personal']);

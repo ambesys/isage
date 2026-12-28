@@ -7,7 +7,7 @@ Canonical detail URLs are singular entity routes. Directories are plural. Everyt
 ```
 /                                   Home
 /about  /membership  /verification-policy  /get-involved  /help  /contact
-/privacy  /terms  /cookies  /community-guidelines  /accessibility
+/privacy  /terms  /cookies  /community-guidelines  /reports-and-takedowns  /accessibility
 /explore                            Hub: all directories + topics
 /experts                           Reviewer and expert finder (signed-in members only)
 /search?q=&type=                    Global search (noindex; canonical to /search)

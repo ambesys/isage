@@ -13,6 +13,8 @@
 | Launch hardening | Code merged except the last items below; setup on the server and the owner's items remain | 2026-12-27 |
 | 5b, 5c, 6, 7 | Not started, after launch | — |
 
+**Policies and lead rules (2026-12-28).** Seven policy pages with a version and date, two of them new: `/cookies` and `/reports-and-takedowns`. New settings name the legal entity and its address, and the launch list checks them. The lawyer's review moved to "Soon after launch" by the owner's decision. New daily deletions so that the privacy page is true: organization invitations after 90 days, failed jobs and unused e-mail codes after 30. Leads: only people who asked.
+
 ---
 
 ## Phase 3 stories (approved 2026-12-25)

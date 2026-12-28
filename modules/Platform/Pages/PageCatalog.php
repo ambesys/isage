@@ -5,21 +5,28 @@ namespace Modules\Platform\Pages;
 /** The pages staff can edit, their fields and the text that each must contain. */
 class PageCatalog
 {
-    /** @var array<string, array{title: string, required?: array<int, string>, legal?: bool, policy?: bool}> */
+    /**
+     * "version" is the number and date of a built-in policy text. Consents are stored with the
+     * number, so change both whenever the text changes.
+     *
+     * @var array<string, array{title: string, required?: array<int, string>, legal?: bool, policy?: bool, version?: array{string, string}}>
+     */
     public const PAGES = [
         'home' => ['title' => 'Home page'],
         'about' => ['title' => 'About'],
         'membership' => ['title' => 'Membership', 'required' => ['disclaimer']],
-        'verification-policy' => ['title' => 'How we verify'],
+        'verification-policy' => ['title' => 'Verification policy', 'version' => ['1.0', '2026-12-28']],
         'independent-scholars' => ['title' => 'How independent scholars can verify'],
         'get-involved' => ['title' => 'Get involved'],
         'help' => ['title' => 'Help'],
         'leadership' => ['title' => 'Leadership'],
         'conflict-of-interest' => ['title' => 'Conflict of interest policy', 'legal' => true],
-        'accessibility' => ['title' => 'Accessibility'],
-        'privacy' => ['title' => 'Privacy policy', 'required' => ['contact_email', 'ai_training'], 'legal' => true, 'policy' => true],
-        'terms' => ['title' => 'Terms of service', 'required' => ['disclaimer'], 'legal' => true, 'policy' => true],
-        'community-guidelines' => ['title' => 'Community guidelines', 'legal' => true],
+        'accessibility' => ['title' => 'Accessibility', 'version' => ['1.0', '2026-12-28']],
+        'privacy' => ['title' => 'Privacy policy', 'required' => ['operator', 'contact_email', 'ai_training'], 'policy' => true, 'version' => ['1.0', '2026-12-28']],
+        'terms' => ['title' => 'Terms of service', 'required' => ['operator', 'disclaimer'], 'policy' => true, 'version' => ['1.0', '2026-12-28']],
+        'cookies' => ['title' => 'Cookies', 'version' => ['1.0', '2026-12-28']],
+        'community-guidelines' => ['title' => 'Code of conduct and acceptable use', 'version' => ['1.0', '2026-12-28']],
+        'reports-and-takedowns' => ['title' => 'Reports and takedowns', 'version' => ['1.0', '2026-12-28']],
     ];
 
     /** Plain-text parts of the home page: label, longest text and built-in text. */
@@ -41,10 +48,12 @@ class PageCatalog
         'id_label' => 'Name of the member ID',
         'contact_email' => 'Public contact address',
         'formal_name' => 'Sentence with the formal name, if one is set',
+        'operator' => 'Who runs the site and is responsible for the data, from the settings',
         'disclaimer' => 'What membership does not mean (fixed wording)',
         'ai_training' => 'Our request to AI companies, according to the setting',
         'min_age' => 'Minimum age to register',
         'evidence_days' => 'Days until documents are deleted',
+        'deletion_days' => 'Days to change your mind after asking for deletion',
         'work_email_months' => 'Months until a work e-mail check expires',
     ];
 
@@ -73,18 +82,23 @@ class PageCatalog
     {
         $brand = (string) brand('name');
         $formal = (string) brand('formal_name');
+        $operator = implode(', ', array_filter([(string) settings('policy.operator_name'), (string) settings('policy.operator_address')]));
 
         return [
             'brand' => $brand,
             'id_label' => id_label(),
             'contact_email' => (string) settings('contact.public_email'),
             'formal_name' => $formal === '' ? '' : "The formal name of {$brand} is {$formal}.",
+            'operator' => $operator === ''
+                ? "The legal entity that runs {$brand} is not named here yet. Until then, the public contact address below reaches the people responsible."
+                : "{$brand} is run by {$operator}. It is responsible for your data (the \"controller\").",
             'disclaimer' => self::DISCLAIMER,
             'ai_training' => settings('seo.allow_ai_training')
                 ? 'Companies that train AI models may collect the pages that search engines may list.'
                 : 'We ask companies that train AI models not to collect any page. This relies on them respecting our request.',
             'min_age' => (string) settings('policy.min_age'),
             'evidence_days' => (string) settings('verification.evidence_retention_days'),
+            'deletion_days' => (string) settings('privacy.deletion_cooling_off_days'),
             'work_email_months' => (string) settings('verification.work_email_valid_months'),
         ];
     }

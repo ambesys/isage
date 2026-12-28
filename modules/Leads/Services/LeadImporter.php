@@ -70,7 +70,7 @@ class LeadImporter
             isset($row['active']) && ($row['active'] === '' || $no($row['active'])) => 'inactive',
             ! in_array(mb_strtolower($row['unsubscribed'] ?? ''), ['', '0', 'no', 'false', 'null'], true) => 'inactive',
             preg_match('/invalid|bounce|inactive|unsubscribed|complain/i', $row['state'] ?? '') === 1 => 'inactive',
-            preg_match('/scrap|crawl|harvest/i', $row['source'] ?? '') === 1 => 'collected',
+            preg_match(LeadImport::REFUSED_SOURCE, $row['source'] ?? '') === 1 => 'collected',
             default => null,
         };
     }

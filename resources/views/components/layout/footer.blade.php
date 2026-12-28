@@ -47,7 +47,9 @@
                 <li><a href="{{ url('/conflict-of-interest') }}" class="text-white/85 hover:text-white hover:underline">Conflict of interest</a></li>
                 <li><a href="{{ url('/privacy') }}" class="text-white/85 hover:text-white hover:underline">Privacy</a></li>
                 <li><a href="{{ url('/terms') }}" class="text-white/85 hover:text-white hover:underline">Terms</a></li>
-                <li><a href="{{ url('/community-guidelines') }}" class="text-white/85 hover:text-white hover:underline">Community guidelines</a></li>
+                <li><a href="{{ url('/cookies') }}" class="text-white/85 hover:text-white hover:underline">Cookies</a></li>
+                <li><a href="{{ url('/community-guidelines') }}" class="text-white/85 hover:text-white hover:underline">Code of conduct</a></li>
+                <li><a href="{{ url('/reports-and-takedowns') }}" class="text-white/85 hover:text-white hover:underline">Reports and takedowns</a></li>
                 <li><a href="{{ url('/accessibility') }}" class="text-white/85 hover:text-white hover:underline">Accessibility</a></li>
                 <li><a href="{{ url('/credits') }}" class="text-white/85 hover:text-white hover:underline">Data sources &amp; credits</a></li>
                 <li><a href="mailto:{{ settings('contact.public_email') }}" class="text-white/85 hover:text-white hover:underline">{{ settings('contact.public_email') }}</a></li>

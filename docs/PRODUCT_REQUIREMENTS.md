@@ -2277,15 +2277,16 @@ Added 2026-12-25.
 Added 2026-12-27. Built: the list, the import, removal and invitations. Sending is off.
 
 - A lead is a person we may invite. It is never a member, a profile or a public page.
-- Staff add leads from a CSV file, pasted text or one at a time, and say where they come from and why we may contact them. Bought addresses and addresses collected from web pages are not allowed.
+- Staff add leads from a CSV file, pasted text or one at a time, say where they come from and confirm that these people asked to hear from us.
 - Other systems hand over a file. The platform never connects to another site's database.
-- **First large import (owner, 2026-12-27): parked until the public site is live.** A one-time job makes the file from the owner's other contact lists (accounts, authors, subscribers). It takes only addresses that were e-mailed before, did not bounce or complain, and are still active. Addresses that were never e-mailed are left out.
+- **Only people who asked (owner, 2026-12-28).** No scraped or bought addresses, no existing contacts and no lists from other organizations. The import refuses other reasons and sources that say otherwise. Older imports with another reason are never invited. Removed people stay on a permanent do-not-contact list, kept as keyed codes.
+- **IORO contacts (owner, 2026-12-28): nothing is imported.** After launch, IORO sends its own contacts one open e-mail with an unsubscribe link. People then join by themselves. This replaces the import planned on 2026-12-27.
 - **Order of the list:** people who have not joined come first, then the fewest invitations, then the latest change.
 - **Invitations:** a Super Administrator selects people; a scheduled job sends slowly within a daily limit (50 at first). Everything is checked again just before each message.
 - **Nobody with an account is invited,** also when the address is not confirmed yet, or when they joined through the link with another address. Such leads are marked in the list.
 - **Limits:** at most 3 invitations per person, at least 14 days apart. Each has a link that stops them for good, and the unsubscribe button of mail programs works too.
 - **Sending cannot be switched on** before a separate sending service is set up on the server. It also needs a postal address and open sign-ups.
-- **Still to do before the first invitation:** a lawyer checks the basis for each source; a sending service that allows invitations; automatic removal after a bounce or complaint, which depends on that service.
+- **Still to do before the first invitation:** a lawyer checks the invitation process; a sending service that allows invitations; automatic removal after a bounce or complaint, which depends on that service.
 - Later: members refer someone (`referrer_id` is ready). The referrer confirms that the person agreed.
 
 ## Backlog: map, tools, card and badge
@@ -2397,8 +2398,7 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 
 | Item | Who |
 |---|---|
-| Legal review done | Owner and lawyer |
-| Legal entity set | Owner |
+| Legal entity set | Owner, in Admin → Settings → Policy. The privacy policy and the terms name it |
 | Trademark clearance | Owner and lawyer |
 | Repository private | Owner |
 | Cloudflare Access on staging | Owner |
@@ -2410,10 +2410,22 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 | Real signatory or office name set | Owner, in Admin → Settings |
 | Privacy, Terms, Help, Contact and Accessibility on every signed-in page | Built 2026-12-28, with a test |
 
+**Soon after launch (owner, 2026-12-28).** The owner decided to launch before the lawyer's review:
+
+| Item | Who |
+|---|---|
+| Legal review of all policy pages | Owner and lawyer |
+| Data processing agreements with Oracle, Cloudflare and Zoho signed and filed | Owner |
+| Contact for copyright notices registered with the US Copyright Office, if the site is offered in the US | Owner |
+
+**Policy pages.** Seven pages have version 1.0 of 28 December 2026: privacy, terms, cookies, code of conduct and acceptable use, verification, reports and takedowns, accessibility. They describe what the code does. A test fails when a built-in text changes without a new version, because consents are stored with the version.
+
 **For the lawyer's privacy review:**
 
+- **The texts were written without a lawyer.** To check first: the legal bases, the liability wording, the missing choice of law and court, the copyright process, transfers to the US, and whether representatives in the EU and UK are needed.
+
 - **Backups are stored in US West (Oracle Object Storage, Phoenix), with a weekly copy on the owner's computer.** Changed 2026-12-28; Backblaze is on the backlog. They hold all member data, including e-mail addresses and uploaded documents, encrypted before upload with a key that Oracle does not have. To check: naming Oracle and the storage location in the privacy page, the transfer of EU and UK members' data to the US, and a data processing agreement.
-- **Deleted data stays in backups for up to about 37 days.** Nightly copies are locked for 30 days, so nobody can remove one person's data from them earlier. The weekly copies on the owner's computer are deleted after 35 days too. To check: whether the privacy page must say more about this for deletion requests.
+- **Deleted data stays in backups for up to about 37 days.** Nightly copies are locked for 30 days, so nobody can remove one person's data from them earlier. The weekly copies on the owner's computer are deleted after 28 days, checked once a week. To check: whether the privacy page must say more about this for deletion requests.
 
 ## Phase 6–7 additions — Recognition, chapters and learning
 

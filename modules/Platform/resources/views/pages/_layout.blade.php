@@ -22,7 +22,7 @@
                 @endif
                 @if (! empty($page['draft']))
                     <p role="note" class="mt-6 max-w-reading rounded-md border-l-4 border-warn bg-paper-alt px-4 py-3 text-sm text-warn">
-                        Draft pending legal review. This text describes how the platform is designed to work and will be finalised before public launch.
+                        Draft pending legal review. This text is not final.
                     </p>
                 @endif
                 <div class="mt-8 max-w-reading space-y-5 leading-relaxed text-ink-muted [&_h2]:mt-10 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-brand [&_li]:ml-5 [&_li]:list-disc [&_ol>li]:list-decimal [&_h3]:mt-8 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:text-ink [&_a]:text-brand [&_a]:underline">
