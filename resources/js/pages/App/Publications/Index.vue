@@ -1,4 +1,5 @@
 <script setup>
+import { ask } from '../../../ask.js';
 import { computed, reactive, ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import ProfileEditor from '../../../components/ProfileEditor.vue';
@@ -70,7 +71,7 @@ function save() {
     form.author_name = found.value.authors[form.author]?.name ?? '';
     form.post('/app/publications', { preserveScroll: true, onSuccess: () => { drop(found.value.doi); found.value = null; state.value = 'idle'; doi.value = ''; form.reset(); } });
 }
-const remove = (p) => confirm(`Remove "${p.title}" from your profile?`) && router.delete(`/app/publications/${p.ulid}`, { preserveScroll: true });
+const remove = async (p) => (await ask(`Remove "${p.title}" from your profile?`, 'Remove', { danger: true })) && router.delete(`/app/publications/${p.ulid}`, { preserveScroll: true });
 </script>
 
 <template>

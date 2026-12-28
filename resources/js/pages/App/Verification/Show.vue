@@ -1,4 +1,5 @@
 <script setup>
+import { ask } from '../../../ask.js';
 import { computed, reactive } from 'vue';
 import { useForm, router } from '@inertiajs/vue3';
 import ProfileEditor from '../../../components/ProfileEditor.vue';
@@ -12,8 +13,8 @@ const orgEmail = useForm({ email: '' });
 const codes = reactive({});
 const codeErrors = reactive({});
 const sendCode = (c) => router.post(`/app/verification/claims/${c.ulid}/code`, { code: codes[c.ulid] ?? '' }, { preserveScroll: true, onError: (e) => (codeErrors[c.ulid] = e.code) });
-const withdraw = (purge) => {
-    if (confirm(purge ? 'Withdraw and delete your documents now?' : 'Withdraw this request?')) router.post(`/app/verification/${props.request.ulid}/withdraw`, { purge_now: purge }, { preserveScroll: true });
+const withdraw = async (purge) => {
+    if (await ask(purge ? 'Withdraw and delete your documents now?' : 'Withdraw this request?', 'Withdraw', { danger: true })) router.post(`/app/verification/${props.request.ulid}/withdraw`, { purge_now: purge }, { preserveScroll: true });
 };
 const tone = (s) => ({ approved: 'text-ok', rejected: 'text-bad', revoked: 'text-bad' })[s] ?? 'text-ink';
 </script>

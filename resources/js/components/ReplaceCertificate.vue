@@ -1,10 +1,11 @@
 <script setup>
+import { ask } from '../ask.js';
 import { useForm } from '@inertiajs/vue3';
 
 const props = defineProps({ membership: { type: Object, required: true } });
 const form = useForm({});
-const replace = () => {
-    if (confirm('Replace this certificate with a new ID?\n\nThe link and QR code on every copy of the old certificate will show "replaced". You cannot undo this. You will need to download and share the new certificate.')) form.post(`/app/membership/${props.membership.ulid}/replace`, { preserveScroll: true });
+const replace = async () => {
+    if (await ask('Replace this certificate with a new ID?\nThe link and QR code on every copy of the old certificate will show "replaced". You cannot undo this. You will need to download and share the new certificate.', 'Replace certificate', { danger: true })) form.post(`/app/membership/${props.membership.ulid}/replace`, { preserveScroll: true });
 };
 </script>
 

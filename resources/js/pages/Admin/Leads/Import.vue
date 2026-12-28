@@ -1,4 +1,5 @@
 <script setup>
+import { ask } from '../../../ask.js';
 import { ref } from 'vue';
 import { Link, router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
@@ -12,7 +13,7 @@ const submit = () => form.post('/admin/leads/import', {
     preserveScroll: true,
     onSuccess: () => { form.reset('label', 'file', 'text', 'email', 'name', 'affiliation', 'confirmed'); if (picker.value) picker.value.value = ''; },
 });
-const undo = (i) => { if (confirm(`Undo "${i.label}"? This deletes its leads. People who joined or were already invited stay.`)) router.delete(`/admin/leads/imports/${i.ulid}`, { preserveScroll: true }); };
+const undo = async (i) => { if (await ask(`Undo "${i.label}"?\nThis deletes its leads. People who joined or were already invited stay.`, 'Undo import', { danger: true })) router.delete(`/admin/leads/imports/${i.ulid}`, { preserveScroll: true }); };
 </script>
 
 <template>

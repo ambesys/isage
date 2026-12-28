@@ -1,5 +1,6 @@
 <script setup>
 // Admin → Settings → Membership: the scanned signature for certificates.
+import { ask } from '../ask.js';
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 
@@ -12,7 +13,7 @@ function upload(event) {
     event.target.value = '';
     if (file) router.post('/admin/settings/signature', { file }, { ...options, forceFormData: true });
 }
-const remove = () => confirm('Delete this signature image? Certificates will show the typed name again.') && router.delete('/admin/settings/signature', options);
+const remove = async () => (await ask('Delete this signature image?\nCertificates will show the typed name again.', 'Delete image', { danger: true })) && router.delete('/admin/settings/signature', options);
 </script>
 
 <template>

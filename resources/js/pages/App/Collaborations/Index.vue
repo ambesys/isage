@@ -1,4 +1,5 @@
 <script setup>
+import { ask } from '../../../ask.js';
 import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
@@ -14,8 +15,8 @@ const states = { pending: 'Being checked by our staff', open: 'Online', closed: 
 const answers = { sent: 'Waiting for an answer', accepted: 'Accepted', declined: 'The author decided not to go ahead', withdrawn: 'Withdrawn' };
 const base = '/app/network/collaborations';
 const send = (method, url) => router.visit(url, { method, preserveScroll: true, onStart: () => { busy.value = true; error.value = null; }, onError: (e) => { error.value = e.post; }, onFinish: () => { busy.value = false; } });
-const withdraw = (r) => confirm('Withdraw your reply? You cannot reply to this request again.') && send('delete', `${base}/replies/${r.id}`);
-const remove = (p) => confirm(p.replies ? `Delete "${p.title}" and its replies? You will no longer see addresses you got through it.` : `Delete "${p.title}"?`) && send('delete', `${base}/${p.id}`);
+const withdraw = async (r) => (await ask('Withdraw your reply?\nYou cannot reply to this request again.', 'Withdraw', { danger: true })) && send('delete', `${base}/replies/${r.id}`);
+const remove = async (p) => (await ask(p.replies ? `Delete "${p.title}" and its replies?\nYou will no longer see addresses you got through it.` : `Delete "${p.title}"?`, 'Delete', { danger: true })) && send('delete', `${base}/${p.id}`);
 </script>
 
 <template>

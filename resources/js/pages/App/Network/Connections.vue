@@ -1,4 +1,5 @@
 <script setup>
+import { ask } from '../../../ask.js';
 import { ref } from 'vue';
 import { router } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
@@ -14,7 +15,7 @@ const lists = [
     { key: 'sent', title: 'Requests you sent', gone: 'A profile you can no longer see', empty: 'No requests are waiting for an answer.', when: 'Asked' },
 ];
 const send = (method, url) => router.visit(`/app/network/${url}`, { method, preserveScroll: true, onStart: () => { busy.value = true; }, onFinish: () => { busy.value = false; } });
-const remove = (p) => confirm(`Remove ${p.name ?? 'this member'} from your connections?`) && send('delete', `connections/${p.id}`);
+const remove = async (p) => (await ask(`Remove ${p.name ?? 'this member'} from your connections?`, 'Remove', { danger: true })) && send('delete', `connections/${p.id}`);
 </script>
 
 <template>
