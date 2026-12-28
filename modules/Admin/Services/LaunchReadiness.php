@@ -23,20 +23,25 @@ class LaunchReadiness
         'Open and click tracking is off at the e-mail provider (confirmed by the owner on 2026-12-28).',
         'The name and the logo have had a trademark check.',
         'Everyone on the Leadership page has agreed in writing.',
-        'On launch day: the code on GitHub was made private, and a deploy to the test site still worked afterwards.',
+        'The code on GitHub was made private, and the checks and a deploy still worked afterwards.',
         'Reports and moderation, account deletion and data export work on the public site (all checked in development on 2026-12-27).',
-        'The security review was repeated for everything added after 2026-12-27.',
+        'Every ID and certificate code from the test site was reserved before the first account was made.',
+        'The security review was repeated for everything added after 2026-12-27, before the site opened.',
         'The public server has passed a load test at a quiet time.',
         'Privacy, Terms, Help, Contact and Accessibility open from every signed-in page.',
         'An encrypted copy of the site is downloaded to the owner\'s computer every week, and one has been restored as a test.',
-        'E-mails pass SPF, DKIM and DMARC.',
+        'E-mails from the public site pass SPF, DKIM and DMARC, and arrive in Gmail and Outlook inboxes.',
+        'The virus scanner refused a harmless test file, and let a normal document through.',
+        'The bot check works on the sign-up and contact forms.',
+        'A service outside the server checks the site every few minutes and sends the owner an e-mail when it is down.',
         'The server has had its updates and enough disk space of its own.',
-        'The test site can be opened only through Cloudflare Access.',
+        'The old test address leads to the public site.',
         'A few real people have tried the site.',
     ];
 
     /** The owner decided on 2026-12-28 to launch before this. */
     public const AFTER_LAUNCH = [
+        'Every week: the encrypted copy is still downloaded to the owner\'s computer.',
         'High priority: encrypted backups go to storage outside the server every night, and one has been restored. Then the privacy policy must name that storage.',
         'A lawyer has read the terms, the privacy policy, the cookie page, the code of conduct, the reports and takedowns page and the conflict of interest policy.',
         'The data processing agreements with the companies that handle data are signed and filed.',
@@ -66,7 +71,7 @@ class LaunchReadiness
             $this->check('Virus scanner', filled(config('services.clamav.address')), 'Install the scanner on the server.'),
             $this->check('Institution list', DB::table('ror_records')->exists(), 'Import the ROR list on the server.'),
             $this->check('Journal list', DB::table('crossref_journals')->exists(), 'Import the journal list on the server.'),
-            $this->check('Public site', app()->isProduction() && ! config('app.debug') && str_starts_with((string) config('app.url'), 'https://'), 'This is a test site. The public site still has to be set up.'),
+            $this->check('Public site', app()->isProduction() && ! config('app.debug') && str_starts_with((string) config('app.url'), 'https://'), 'This is still the test site. It becomes the public site on launch day.'),
             $this->check('No test accounts', User::query()->where('is_demo', true)->doesntExist(), 'Test accounts must not be on the public site.', '/admin/members'),
         ];
     }

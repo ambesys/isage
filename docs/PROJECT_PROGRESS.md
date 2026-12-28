@@ -180,12 +180,16 @@ Built in this order. The numbers are those of the list the owner approved.
 - **Server files moved out of the repository (2026-12-28):** the setup guides, scripts and web server files are in the owner's private operations notes.
 - **Staging deploy key replaced (2026-12-28):** it is now an ordinary repository secret, so deploys keep working in a private repository.
 
-## Public site prepared (owner, 2026-12-27)
+## Staging becomes the public site (owner, 2026-12-28)
 
-- **Decision:** production runs next to staging and shares nothing with it: own Linux user, folders, disk, containers, database user, Redis, queue, storage, keys and deploy login. Nothing is installed yet.
-- **Deploys** to the public site start only by hand, and only with a version that staging already ran. The release script still requires off-server backups; the owner can override this for a limited time, with a reason that is logged (2026-12-28).
+- **Decision:** no separate production setup. On launch day staging is converted into production on `isage.org`, and `staging.isage.org` leads there. This replaces the plan of 2026-12-27 to run both next to each other.
+- **What stays:** the server, folders, Linux user, containers and Cloudflare certificate. **What is new:** an empty database, all files, `APP_KEY`, passwords and service keys.
+- **IDs:** every ID and certificate code from staging is reserved first (`public-ids:export`, then `public-ids:reserve` on the empty site). They are never issued again, and `/verify` does not find them.
+- **Deploys after launch:** only when the owner starts "Deploy production", never on a merge. It takes a version from `main` that passed CI and the full tests. The tests run on the developer's computer with the server's PHP and MySQL versions and leave the mark `full-tests` on the commit. The repository variable `LAUNCHED` switches staging deploys off and these on.
+- **What this gives up:** no online test site after launch. New versions are tried on the developer's computer first.
+- **The steps** are in the owner's private operations notes. Each step on the server needs the owner's approval.
 - **Journal list on staging:** first import on 2026-12-27: 142,608 journals in 31 seconds, 53.7 MB. 43,802 entries without a valid ISSN were left out. It is one file, downloaded with a contact address.
-- **ORCID on staging:** test keys are stored, and the switch is off. It needs the callback address `https://staging.isage.org/app/orcid/callback` at ORCID and the date on which the owner reviewed the terms.
+- **ORCID:** the public site needs a new client secret and the callback address `https://isage.org/app/orcid/callback`. The switch in the settings also needs the date on which the owner reviewed ORCID's terms.
 
 ## Admin controls (launch hardening story 3)
 

@@ -1,8 +1,10 @@
 name: Deploy production
 
 # Never runs by itself. The owner starts it: Actions, Deploy production, Run workflow.
-# It releases only a version that is on main, passed CI and is already on staging.
-# Off until the repository variable PRODUCTION_DEPLOY_ENABLED is "true".
+# It releases only a version that is on main, passed CI and passed the full tests on the
+# developer's computer. Those tests leave the mark "full-tests" on the tested commit.
+# Off until launch day, when the repository variable LAUNCHED becomes "true". The server and
+# its deploy login are the ones staging used, so the names still say STAGING.
 on:
   workflow_dispatch:
     inputs:
@@ -16,6 +18,7 @@ on:
 permissions:
   contents: read
   actions: read
+  statuses: read
 
 concurrency:
   group: deploy-production
@@ -23,14 +26,11 @@ concurrency:
 
 jobs:
   deploy:
-    if: vars.PRODUCTION_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && inputs.confirm == 'isage.org'
+    if: vars.LAUNCHED == 'true' && github.ref == 'refs/heads/main' && inputs.confirm == 'isage.org'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    environment:
-      name: production
-      url: https://isage.org
     steps:
-      - name: Only a version that staging already runs
+      - name: Only a tested version
         env:
           GH_TOKEN: ${{ github.token }}
           COMMIT: ${{ inputs.commit }}
@@ -41,9 +41,15 @@ jobs:
           case "$place" in identical|ahead) ;; *) echo "::error::$sha is not on main."; exit 1 ;; esac
           ci=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$sha&event=push&status=success" --jq .total_count)
           [ "$ci" -gt 0 ] || { echo "::error::CI has not passed for $sha."; exit 1; }
-          tested=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=staging&sha=$sha" --jq '.[].id' |
-            while read -r id; do gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '.[].state'; done | grep -c '^success$' || true)
-          [ "$tested" -gt 0 ] || { echo "::error::$sha was never released on staging."; exit 1; }
+          # The tests ran on the last commit of the pull request. It counts for the merge only if the files are the same.
+          tested=no
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$sha" --jq .tree.sha)
+          for c in "$sha" $(gh api "repos/$GITHUB_REPOSITORY/git/commits/$sha" --jq '.parents[].sha'); do
+            [ "$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$c" --jq .tree.sha)" = "$tree" ] || continue
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$c/status" --jq '[.statuses[]|select(.context=="full-tests")][0].state')
+            [ "$state" != success ] || tested=yes
+          done
+          [ "$tested" = yes ] || { echo "::error::The full tests have not passed for exactly the files of $sha."; exit 1; }
           echo "SHA=$sha" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v7
@@ -64,13 +70,13 @@ jobs:
           echo "REL=$(date -u +%Y%m%d%H%M%S)-$(git rev-parse HEAD | cut -c1-7)" >> "$GITHUB_ENV"
           tar -czf "$RUNNER_TEMP/release.tgz" app bootstrap config database modules public resources routes artisan composer.json composer.lock
 
-      # The server backs up the database, here and outside the server, before it changes anything.
+      # The server backs up the database, also encrypted, before it changes anything.
       - name: Release on the server
         env:
-          SSH_KEY: ${{ secrets.PRODUCTION_SSH_KEY }}
-          KNOWN_HOSTS: ${{ vars.PRODUCTION_KNOWN_HOSTS }}
-          HOST: ${{ vars.PRODUCTION_HOST }}
-          DEPLOY_USER: ${{ vars.PRODUCTION_DEPLOY_USER }}
+          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          KNOWN_HOSTS: ${{ vars.STAGING_KNOWN_HOSTS }}
+          HOST: ${{ vars.STAGING_HOST }}
+          DEPLOY_USER: ${{ vars.STAGING_DEPLOY_USER }}
         run: |
           umask 077
           printf '%s\n' "$SSH_KEY" > "$RUNNER_TEMP/key"
