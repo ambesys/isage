@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Modules\Platform\Models\SupportTicket;
 use Modules\Platform\Pages\PageCatalog;
 use Modules\Platform\Services\BotProtection;
@@ -99,9 +100,23 @@ it('drops contact messages from bots without telling them', function () {
     expect(SupportTicket::query()->count())->toBe(0);
 });
 
+it('tells a person who missed the check that nothing was sent, and keeps the text', function () {
+    config(['services.turnstile' => ['site_key' => 'site', 'secret' => 'secret']]);
+    settings()->set(['features.turnstile' => true]);
+    Http::fake(['challenges.cloudflare.com/*' => Http::sequence()->push(['success' => false])->push(['success' => true])]);
+    $message = ['name' => 'Ada', 'email' => 'ada@example.org', 'category' => 'general', 'subject' => 'A question', 'body' => 'I would like to know more about membership.'];
+
+    $this->post('/contact', $message)->assertRedirect(url('/contact').'#bot-check');
+    expect(SupportTicket::query()->count())->toBe(0);
+    $this->get('/contact')->assertSee(BotProtection::message())->assertSee('I would like to know more about membership.')->assertSee('A question')->assertDontSee('has been received');
+
+    $this->post('/contact', $message + [BotProtection::ANSWER_FIELD => 'token'])->assertSessionHas('success');
+    expect(SupportTicket::query()->count())->toBe(1);
+});
+
 it('rate-limits the contact form', function () {
     $payload = ['name' => 'V', 'email' => 'v@example.org', 'category' => 'general', 'subject' => 'S', 'body' => 'A message that is long enough.'];
-    foreach (range(1, 3) as $i) {
+    foreach (range(1, 6) as $i) {
         $this->post('/contact', $payload);
     }
     $this->post('/contact', $payload)->assertStatus(429);

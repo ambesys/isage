@@ -38,9 +38,14 @@ class ContactController
             'body' => ['required', 'string', 'min:20', 'max:5000'],
         ]);
 
-        if (! $bots->passes($request)) {
+        if ($bots->caught($request)) {
             // Silently accept to avoid teaching bots; nothing is stored.
             return redirect()->route('contact')->with('success', 'Thank you. Your message has been received.');
+        }
+
+        if (! $bots->passes($request)) {
+            // This can be a person, so say that nothing was sent and keep what they wrote.
+            return redirect()->to(route('contact').'#bot-check')->withInput()->withErrors([BotProtection::ANSWER_FIELD => BotProtection::message()]);
         }
 
         ContactMessageReceived::dispatch(SupportTicket::query()->create($data + ['user_id' => $request->user()?->id, 'status' => 'open']));
