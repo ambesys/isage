@@ -6,7 +6,8 @@ use Modules\Shared\Enums\PublicIdKind;
 use Modules\Shared\Support\PublicId;
 
 /**
- * Draws random, well-formed IDs that contain no offensive word. Uniqueness is
+ * Draws random, well-formed IDs that contain no offensive word and no
+ * character that is easily misread. Uniqueness is
  * the allocator's job. The word list applies to new IDs only.
  */
 class PublicIdGenerator
@@ -28,9 +29,15 @@ class PublicIdGenerator
     {
         do {
             $id = $this->candidate($kind);
-        } while (! PublicId::wellFormed($kind, $id) || self::offensive($id));
+        } while (! PublicId::wellFormed($kind, $id) || ! self::clear($id) || self::offensive($id));
 
         return $id;
+    }
+
+    /** The check character can be any of the 32, so the whole ID is tested. */
+    private static function clear(string $id): bool
+    {
+        return strspn($id, PublicId::CLEAR) === strlen($id);
     }
 
     public static function offensive(string $id): bool
@@ -48,7 +55,7 @@ class PublicIdGenerator
     {
         $body = '';
         for ($i = 1; $i < $kind->length(); $i++) {
-            $body .= PublicId::ALPHABET[random_int(0, 31)];
+            $body .= PublicId::CLEAR[random_int(0, strlen(PublicId::CLEAR) - 1)];
         }
 
         return $body.PublicId::checkCharacter($body);

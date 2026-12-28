@@ -13,10 +13,18 @@ use Modules\Shared\Enums\PublicIdKind;
  */
 final class PublicId
 {
+    /** Every character an ID may contain, and the base of the check. */
     public const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 
+    /**
+     * The characters new IDs are drawn from: no 0 or 1, and no B, S or Z, which
+     * people read as 8, 5 and 2. IDs issued before format 3 may contain them
+     * and stay valid.
+     */
+    public const CLEAR = '23456789ACDEFGHJKMNPQRTVWXY';
+
     /** Bump when the format changes. Issued IDs never change. */
-    public const FORMAT_VERSION = 2;
+    public const FORMAT_VERSION = 3;
 
     /** Uppercase, no spaces or dashes; O reads as 0, I and L as 1. */
     public static function normalise(string $input): string

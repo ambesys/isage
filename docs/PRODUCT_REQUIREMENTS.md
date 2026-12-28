@@ -531,8 +531,10 @@ Amended 2026-12-24. Replaces prefixed, sequential membership numbers.
 | Organization (all types) | 4-4 (7 random + check) | On an approved claim or membership, never for unclaimed ROR imports |
 | Credential (certificates, badges, recognitions, awards, attendance) | 4-4-4-4 (15 random + check) | With each credential |
 
-- Alphabet: Crockford Base32 (0-9 and A-Z without I, L, O and U), uppercase. The last character is a Luhn mod 32 check.
-- Accepted gap: the check does not notice a neighbouring 0 and Z being swapped. It catches every other swap of neighbours and every single wrong character.
+- Characters in new IDs (format 3, 2026-12-28): 2-9 and A-Z without B, I, L, O, S, U and Z. That leaves out 0 and 1, and the letters people read as 8, 5 and 2.
+- IDs issued before format 3 used all of Crockford Base32 (also 0, 1, B, S and Z). They stay valid and never change.
+- The last character is a Luhn mod 32 check over Crockford Base32, the same for both formats.
+- Accepted gap, only in IDs from before format 3: the check does not notice a neighbouring 0 and Z being swapped. It catches every other swap of neighbours and every single wrong character.
 - Input is accepted in any case, with or without dashes; O is read as 0, and I and L as 1. IDs are stored in uppercase without dashes and shown with dashes.
 - At least 2 letters and 2 digits. Candidates containing offensive words are discarded.
 - No prefix, category or year. Type, category and membership level are fields and never change the ID.
@@ -545,11 +547,11 @@ Strength (usable IDs measured with the real generator, after all rules):
 
 | Kind | Usable IDs | Guesses per hit with 1 million issued | One address at 300 a day |
 |---|---|---|---|
-| Person | about 870 billion | about 870,000 | about 8 years per hit |
-| Organization | about 26 billion | about 26,000 | about 3 months per hit; organization names are public anyway |
-| Credential | about 3.7 × 10^22 | about 3.7 × 10^16 | not practical |
+| Person | about 190 billion | about 190,000 | about 21 months per hit |
+| Organization | about 6.5 billion | about 6,500 | about 3 weeks per hit; organization names are public anyway |
+| Credential | about 2.4 × 10^21 | about 2.4 × 10^15 | not practical |
 
-Limits count an IPv6 /64 network as one visitor. Site-wide, after 1,000 failed person or organization lookups in an hour those lookups pause, so even many networks together need about 36 days per hit on a person. Certificate lookups are never paused.
+Limits count an IPv6 /64 network as one visitor. Site-wide, after 1,000 failed person or organization lookups in an hour those lookups pause, so even many networks together need about 8 days per hit on a person. Certificate lookups are never paused.
 
 A hit on a person's ID shows the category and status, and the name only if the member allows it (D4).
 
