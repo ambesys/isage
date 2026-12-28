@@ -13,6 +13,7 @@ class PageCatalog
         'verification-policy' => ['title' => 'How we verify'],
         'independent-scholars' => ['title' => 'How independent scholars can verify'],
         'get-involved' => ['title' => 'Get involved'],
+        'help' => ['title' => 'Help'],
         'leadership' => ['title' => 'Leadership'],
         'conflict-of-interest' => ['title' => 'Conflict of interest policy', 'legal' => true],
         'accessibility' => ['title' => 'Accessibility'],

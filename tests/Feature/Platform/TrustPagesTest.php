@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\File;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Platform\Http\Controllers\PageController;
 use Modules\Platform\Pages\PageCatalog;
@@ -64,4 +65,41 @@ test('the page about getting involved promises nothing and leads to the right co
         expect($this->get($odd)->assertOk()->getContent())->not->toContain(' selected');
     }
     $this->post('/contact', ['name' => 'V', 'email' => 'v@example.org', 'category' => 'help', 'subject' => 'Talks', 'body' => 'I could give a short online talk.'])->assertSessionHasNoErrors();
+});
+
+test('help and the legal pages open from every signed-in page', function () {
+    $links = ['/help', '/contact', '/privacy', '/terms', '/accessibility'];
+    $footer = file_get_contents(resource_path('js/components/SlimFooter.vue'));
+    $public = $this->actingAs(member())->get('/')->getContent();
+    foreach ($links as $link) {
+        expect($footer)->toContain("'{$link}'")->and($public)->toContain('href="'.url($link).'"');
+        $this->get($link)->assertOk();
+    }
+
+    // Every page behind the sign-in uses one of the two layouts, and both have the footer.
+    foreach (['App', 'Admin'] as $layout) {
+        expect(file_get_contents(resource_path("js/layouts/{$layout}Layout.vue")))->toContain('<SlimFooter');
+    }
+    foreach (File::allFiles(resource_path('js/pages')) as $page) {
+        if (! str_starts_with($page->getRelativePathname(), 'Dev/')) {
+            expect($page->getContents())->toMatch('/<(App|Admin)Layout/', $page->getRelativePathname());
+        }
+    }
+});
+
+test('every link on the help page leads somewhere', function () {
+    $html = $this->get('/help')->assertOk()->assertDontSee('{contact_email}')->assertDontSee('{id_label}')->getContent();
+    preg_match_all('#<article.*?</article>#s', $html, $article);
+    preg_match_all('#href="([^"\#]+)"#', $article[0][0], $links);
+    $links = array_unique(array_map(html_entity_decode(...), $links[1]));
+    expect(count($links))->toBeGreaterThan(15);
+
+    [$private, $public] = collect($links)->reject(fn (string $link) => str_starts_with($link, 'mailto:'))->partition(fn (string $link) => str_contains($link, '/app/'));
+    foreach ($public as $link) {
+        expect($this->get($link)->status())->toBe(200, $link);
+    }
+    $this->actingAs(issuedMember())->withSession(['auth.password_confirmed_at' => time()]); // Security asks for the password first
+    foreach ($private as $link) {
+        expect($this->get($link)->status())->toBe(200, $link);
+    }
 });
