@@ -4,13 +4,13 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
 import Field from '../../../components/Field.vue';
 
-defineProps({ bases: Object, imports: Array });
+defineProps({ imports: Array });
 const METHODS = { file: 'CSV file', text: 'Pasted text', single: 'One person' };
-const form = useForm({ method: 'file', label: '', basis: null, reason: '', confirmed: false, file: null, text: '', email: '', name: '', affiliation: '' });
+const form = useForm({ method: 'file', label: '', confirmed: false, file: null, text: '', email: '', name: '', affiliation: '' });
 const picker = ref(null);
 const submit = () => form.post('/admin/leads/import', {
     preserveScroll: true,
-    onSuccess: () => { form.reset('file', 'text', 'email', 'name', 'affiliation', 'confirmed'); if (picker.value) picker.value.value = ''; },
+    onSuccess: () => { form.reset('label', 'file', 'text', 'email', 'name', 'affiliation', 'confirmed'); if (picker.value) picker.value.value = ''; },
 });
 const undo = (i) => { if (confirm(`Undo "${i.label}"? This deletes its leads. People who joined or were already invited stay.`)) router.delete(`/admin/leads/imports/${i.ulid}`, { preserveScroll: true }); };
 </script>
@@ -40,9 +40,7 @@ const undo = (i) => { if (confirm(`Undo "${i.label}"? This deletes its leads. Pe
                     <Field v-model="form.affiliation" label="Affiliation" :maxlength="190" :error="form.errors.affiliation" />
                 </template>
 
-                <Field v-model="form.label" label="Where they come from" required :maxlength="120" help="We tell them this if they ask. For example: “Newsletter sign-up form, March 2027”." :error="form.errors.label" />
-                <Field v-model="form.basis" type="select" label="Why we may contact them" required :options="bases" :error="form.errors.basis" />
-                <Field v-model="form.reason" label="Reason shown in the invitation" :maxlength="160" help="Ends the sentence “You get this e-mail because …”. For example: “you signed up for news at our conference in March 2027”. Blank: a general reason." :error="form.errors.reason" />
+                <Field v-model="form.label" label="Where they come from (optional)" :maxlength="120" help="Helps you answer “how did you get my address?”. For example: “Sign-up form, March 2027”." :error="form.errors.label" />
                 <Field v-model="form.confirmed" type="checkbox" label="Every one of these people asked to hear from us. None of the addresses were bought, scraped or taken over from another organization." :error="form.errors.confirmed" />
                 <button class="btn-primary" :disabled="form.processing">{{ form.processing ? 'Adding…' : 'Add leads' }}</button>
             </form>

@@ -26,8 +26,13 @@ class LeadImport extends Model
 {
     use HasUlids;
 
+    public const ASKED = 'asked';
+
+    /** Shown when staff left the source empty. */
+    public const NO_SOURCE = 'Source not noted';
+
     /** Why we may keep these addresses. Only people who asked (owner's rule, 2026-12-28). */
-    public const BASES = ['asked' => 'They asked to hear from us'];
+    public const BASES = [self::ASKED => 'They asked to hear from us'];
 
     /** Names of reasons that are no longer accepted, for older imports. Nobody in them is invited. */
     public const FORMER_BASES = ['contact' => 'Existing contacts (no longer accepted)', 'personal' => 'Personal contacts (no longer accepted)'];
