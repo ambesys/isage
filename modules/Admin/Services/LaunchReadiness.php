@@ -23,7 +23,7 @@ class LaunchReadiness
         'Open and click tracking is off at the e-mail provider (confirmed by the owner on 2026-12-28).',
         'The name and the logo have had a trademark check.',
         'Everyone on the Leadership page has agreed in writing.',
-        'The code on GitHub is private.',
+        'On launch day: the code on GitHub was made private, and a deploy to the test site still worked afterwards.',
         'Reports and moderation, account deletion and data export work on the public site (all checked in development on 2026-12-27).',
         'The security review was repeated for everything added after 2026-12-27.',
         'The public server has passed a load test at a quiet time.',
