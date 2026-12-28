@@ -176,7 +176,7 @@ it('lists the fewest invitations first, then the newest, and people who joined l
 
     // In the queue: behind everyone who was not asked yet, at once.
     ($this->invite)(Lead::query()->where('email', 'new@example.org')->sole());
-    expect($order())->toBe(['old', 'once', 'new', 'twice', 'joined']);
+    expect($order())->toBe(['old', 'new', 'once', 'twice', 'joined']);
 });
 
 it('can cancel the queue, and undoing an import keeps people we wrote to', function () {
