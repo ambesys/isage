@@ -87,8 +87,14 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /app/settings/data           Download, delete the account
                              Old addresses (/app/settings/security, /app/decisions, /app/network/blocked, /app/network/notifications) redirect
 /app/organizations           Orgs I represent · Claim an organization · Register a new organization
-/app/org/{org}/...           Org workspace: Profile · Departments · Representatives · Affiliated members (confirm) ·
-                             Journal/Publisher details · Events · Opportunities · Verification
+/app/org/{org}               One organization, for its representatives. Tabs: Overview (to do, ID, certificate)
+/app/org/{org}/edit          Edit page: details, logo, identifiers, units ("Page details", read-only, for viewers)
+/app/org/{org}/affiliations  Affiliation requests and earlier decisions (owners and admins)
+/app/org/{org}/representatives  People, roles, invitations
+/app/org/{org}/ror           New details from ROR, to accept or decline (owners, admins, editors)
+/app/org/{org}/settings      Printed name, replace the certificate (owners and admins), leave the organization
+                             The old address /app/org/{org}/membership redirects to Overview
+                             Later: Events, Opportunities
 ```
 
 ## 3. Admin area (`/admin`, Inertia, 2FA required)

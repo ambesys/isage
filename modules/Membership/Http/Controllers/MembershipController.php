@@ -29,7 +29,7 @@ use Modules\Shared\Contracts\MemberCardDetails;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Member area: /app/membership and /app/org/{organization}/membership.
+ * Member area: /app/membership. An organization's membership is part of its workspace (OrganizationMembershipPart).
  * Certificates are only ever streamed through here (or a signed share link).
  */
 class MembershipController
@@ -38,22 +38,7 @@ class MembershipController
     {
         return Inertia::render('App/Membership/Show', [
             'membership' => $presenter->present(Membership::query()->where('user_id', $request->user()->id)->first()),
-            'manage' => true,
-            'organization' => null,
             'hasPhoto' => $details->hasPhoto($request->user()->id),
-            'shareUrl' => session('share_url'),
-        ]);
-    }
-
-    public function showOrganization(Request $request, Organization $organization, MembershipPresenter $presenter): Response
-    {
-        $role = $organization->roleOf($request->user());
-        abort_if($role === null, 404);
-
-        return Inertia::render('App/Membership/Show', [
-            'membership' => $presenter->present(Membership::query()->where('organization_id', $organization->id)->first()),
-            'manage' => $role->atLeast(OrgRole::Admin),
-            'organization' => ['ulid' => $organization->ulid, 'name' => $organization->official_name],
             'shareUrl' => session('share_url'),
         ]);
     }

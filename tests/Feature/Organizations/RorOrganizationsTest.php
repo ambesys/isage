@@ -149,7 +149,7 @@ it('changes a claimed page only where the representative agrees, and does not as
     $url = "/app/org/{$org->ulid}/ror-updates/{$proposal->ulid}";
 
     $this->actingAs(member())->post($url, ['accept' => ['city']])->assertForbidden();
-    $this->actingAs($owner)->get("/app/org/{$org->ulid}")->assertInertia(fn (AssertableInertia $p) => $p->where('rorUpdate.ulid', $proposal->ulid)->has('rorUpdate.fields', 2));
+    $this->actingAs($owner)->get("/app/org/{$org->ulid}/ror")->assertInertia(fn (AssertableInertia $p) => $p->where('rorUpdate.ulid', $proposal->ulid)->has('rorUpdate.fields', 2));
     $this->post($url, ['accept' => ['slug']])->assertSessionHasErrors();
     $this->post($url, ['accept' => ['city']])->assertSessionHasNoErrors();
     $this->post($url, ['accept' => ['official_name']])->assertSessionHasErrors('proposal');

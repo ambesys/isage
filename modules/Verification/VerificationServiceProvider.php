@@ -26,6 +26,7 @@ use Modules\Verification\Listeners\FollowEmailChange;
 use Modules\Verification\Listeners\FollowOrcidConnection;
 use Modules\Verification\Listeners\MoveVerificationToMergedOrganization;
 use Modules\Verification\Models\VerificationRequest;
+use Modules\Verification\Services\AffiliationRequestsPart;
 use Modules\Verification\Services\ApprovedClaimBadges;
 use Modules\Verification\Services\CardDetails;
 use Modules\Verification\Services\VerificationPersonalData;
@@ -42,6 +43,7 @@ class VerificationServiceProvider extends ModuleServiceProvider
         $this->app->bind(ClaimBadges::class, ApprovedClaimBadges::class);
         $this->app->bind(MemberCardDetails::class, CardDetails::class);
         $this->app->tag([VerificationPersonalData::class], 'personal-data');
+        $this->app->tag([AffiliationRequestsPart::class], 'organization-workspace');
     }
 
     protected function bootModule(): void

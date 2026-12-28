@@ -78,6 +78,6 @@ class MembershipNotifier
 
     private function membershipUrl(Membership $membership): string
     {
-        return $membership->isIndividual() ? url('/app/membership') : url('/app/org/'.$membership->organization?->ulid.'/membership');
+        return $membership->isIndividual() ? url('/app/membership') : url('/app/org/'.$membership->organization?->ulid);
     }
 }

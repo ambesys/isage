@@ -80,7 +80,7 @@ it('hides a competing claim and does not tell the claimant', function () {
 
     $claim = $other->identifiers()->sole();
     expect($claim->status)->toBe('disputed');
-    $this->get('/app/org/'.$other->ulid)->assertInertia(fn (AssertableInertia $p) => $p->where('identifiers.items.0.state', 'Waiting for a staff check'))->assertDontSee('University of Testing');
+    $this->get('/app/org/'.$other->ulid.'/edit')->assertInertia(fn (AssertableInertia $p) => $p->where('identifiers.items.0.state', 'Waiting for a staff check'))->assertDontSee('University of Testing');
     $this->get('/organization/'.$other->slug)->assertDontSee(LEI);
 
     // Never moved by accident, only on purpose.
@@ -109,7 +109,7 @@ it('shows a declined identifier only in the workspace, with the reason', functio
     ($this->decide)($identifier, 'reject')->assertSessionHasErrors('reason');
     ($this->decide)($identifier, 'reject', ['reason' => 'The record names another city.'])->assertSessionHasNoErrors();
 
-    $this->actingAs($this->owner)->get($this->base)->assertInertia(fn (AssertableInertia $p) => $p->where('identifiers.items.0.state', 'Not accepted: The record names another city.'));
+    $this->actingAs($this->owner)->get($this->base.'/edit')->assertInertia(fn (AssertableInertia $p) => $p->where('identifiers.items.0.state', 'Not accepted: The record names another city.'));
     $this->get('/organization/'.$this->org->slug)->assertDontSee(LEI);
     $this->delete("{$this->base}/identifiers/{$identifier->ulid}")->assertSessionHasNoErrors();
     expect(LinkedIdentifier::query()->count())->toBe(0);

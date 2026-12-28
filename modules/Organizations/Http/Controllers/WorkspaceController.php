@@ -23,6 +23,7 @@ use Modules\Organizations\Models\OrganizationType;
 use Modules\Organizations\Models\RorUpdateProposal;
 use Modules\Organizations\Ror\DecideRorProposal;
 use Modules\Organizations\Ror\RorFields;
+use Modules\Organizations\Services\Workspace;
 use Modules\Platform\Services\Audit;
 use Modules\Platform\Services\ImageUploader;
 use Symfony\Component\Intl\Countries;
@@ -32,44 +33,95 @@ use Symfony\Component\Intl\Countries;
  */
 class WorkspaceController
 {
+    public function __construct(private readonly Workspace $workspace) {}
+
+    /** Tab "Overview". */
     public function show(Request $request, Organization $organization): Response
     {
         Gate::authorize('workspace', $organization);
-        $organization->load(['type', 'logo', 'departments', 'representatives.user']);
-        $user = $request->user();
+        $ror = Gate::allows('update', $organization) ? $this->workspace->rorProposal($organization) : null;
 
-        return Inertia::render('App/Org/Workspace', [
-            'organization' => [
-                ...$organization->only(['ulid', 'slug', 'official_name', 'short_name', 'organization_type_id', 'description', 'country_code', 'region', 'city', 'website_url', 'public_email', 'address', 'established_year', 'verification_status']),
-                'status' => $organization->status->value,
-                'type' => $organization->type->name,
+        return $this->page('Overview', $request, $organization, [
+            'summary' => [
                 'logo_url' => $organization->logo?->url(),
-                'public_url' => $organization->isPublic() ? route('organizations.show', $organization->slug) : null,
+                'website_url' => $organization->website_url,
+                'has_description' => trim((string) $organization->description) !== '',
+                'departments' => $organization->departments()->count(),
+                'identifiers' => $organization->identifiers()->count(),
             ],
-            'rorUpdate' => Gate::allows('update', $organization) ? $this->rorUpdate($organization) : null,
+            'rorFields' => $ror ? array_column(RorFields::describe($ror->changes), 'label') : [],
+            'representatives' => $this->workspace->roleCounts($organization),
+            'others' => $this->workspace->others($organization, $request->user()),
+            'parts' => $this->workspace->data($organization, $request->user()),
+        ]);
+    }
+
+    /** Tab "Edit page", or "Page details" for viewers. */
+    public function edit(Request $request, Organization $organization): Response
+    {
+        Gate::authorize('workspace', $organization);
+        $organization->load(['logo', 'departments']);
+
+        return $this->page('Edit', $request, $organization, [
+            'organization' => [
+                ...$organization->only(['official_name', 'short_name', 'organization_type_id', 'description', 'country_code', 'region', 'city', 'website_url', 'public_email', 'address', 'established_year']),
+                'logo_url' => $organization->logo?->url(),
+            ],
             'identifiers' => $this->identifiers($organization),
             'departments' => $organization->departments->map(fn (OrganizationDepartment $d) => $d->only(['ulid', 'kind', 'name', 'description'])),
-            'representatives' => $organization->representatives->map(fn (OrganizationMember $m) => [
-                'id' => $m->id,
-                'name' => $m->user->name,
-                'role' => $m->role,
-                'is_me' => $m->user_id === $user->id,
+            'types' => OrganizationType::query()->orderBy('sort_order')->get(['id', 'name']),
+            'countries' => Countries::getNames(),
+            'departmentKinds' => OrganizationDepartment::KINDS,
+        ]);
+    }
+
+    public function representatives(Request $request, Organization $organization): Response
+    {
+        Gate::authorize('workspace', $organization);
+        $canManage = Gate::allows('manageRepresentatives', $organization);
+
+        return $this->page('Representatives', $request, $organization, [
+            'representatives' => $organization->representatives()->with('user')->get()->map(fn (OrganizationMember $m) => [
+                'id' => $m->id, 'name' => $m->user->name, 'role' => $m->role, 'is_me' => $m->user_id === $request->user()->id,
             ]),
-            'invitations' => Gate::allows('manageRepresentatives', $organization)
+            'invitations' => $canManage
                 ? $organization->invitations()->pending()->latest('id')->get()->map(fn (OrganizationInvitation $i) => [
                     'ulid' => $i->ulid, 'email' => $i->email_enc, 'role' => $i->role, 'expires_at' => $i->expires_at->toFormattedDateString(),
                 ])
                 : [],
-            'myRole' => $organization->roleOf($user)?->value,
-            'can' => [
-                'update' => Gate::allows('update', $organization),
-                'manageRepresentatives' => Gate::allows('manageRepresentatives', $organization),
-            ],
-            'types' => OrganizationType::query()->orderBy('sort_order')->get(['id', 'name']),
-            'countries' => Countries::getNames(),
-            'departmentKinds' => OrganizationDepartment::KINDS,
+            'canManage' => $canManage,
             'roles' => array_map(fn (OrgRole $r) => ['value' => $r->value, 'label' => $r->label()], OrgRole::cases()),
         ]);
+    }
+
+    public function ror(Request $request, Organization $organization): Response
+    {
+        Gate::authorize('workspace', $organization);
+        Gate::authorize('update', $organization);
+        $proposal = $this->workspace->rorProposal($organization);
+
+        return $this->page('Ror', $request, $organization, [
+            'rorUpdate' => $proposal === null ? null : ['ulid' => $proposal->ulid, 'fields' => RorFields::describe($proposal->changes)],
+            'hasRor' => $organization->identifiers()->where('type', 'ror')->exists(),
+        ]);
+    }
+
+    public function settings(Request $request, Organization $organization): Response
+    {
+        Gate::authorize('workspace', $organization);
+        $me = $organization->representatives()->where('user_id', $request->user()->id)->firstOrFail();
+
+        return $this->page('Settings', $request, $organization, [
+            'memberId' => $me->id,
+            'onlyOwner' => $me->role === OrgRole::Owner->value && ($this->workspace->roleCounts($organization)[OrgRole::Owner->value] ?? 0) === 1,
+            'parts' => $this->workspace->data($organization, $request->user()),
+        ]);
+    }
+
+    /** @param array<string, mixed> $props */
+    private function page(string $page, Request $request, Organization $organization, array $props): Response
+    {
+        return Inertia::render('App/Org/'.$page, ['workspace' => $this->workspace->frame($organization, $request->user())] + $props);
     }
 
     public function update(OrganizationRequest $request, Organization $organization, Audit $audit): RedirectResponse
@@ -96,17 +148,6 @@ class WorkspaceController
         $decide->fields($proposal, $request->user(), $data['accept']);
 
         return back()->with('success', $data['accept'] === [] ? 'Your current details were kept.' : 'The chosen details were updated from ROR.');
-    }
-
-    /** @return array{ulid: string, fields: array<int, array{field: string, label: string, from: string|null, to: string}>}|null */
-    private function rorUpdate(Organization $organization): ?array
-    {
-        $proposal = RorUpdateProposal::query()->pending()->where('organization_id', $organization->id)->where('audience', 'representative')->latest('id')->first();
-
-        return $proposal === null ? null : [
-            'ulid' => $proposal->ulid,
-            'fields' => RorFields::describe($proposal->changes),
-        ];
     }
 
     /** @return array<string, mixed> */

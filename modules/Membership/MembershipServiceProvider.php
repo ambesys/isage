@@ -22,6 +22,7 @@ use Modules\Membership\Listeners\MembershipLifecycleListener;
 use Modules\Membership\Models\Membership;
 use Modules\Membership\Services\CurrentMemberships;
 use Modules\Membership\Services\MembershipPersonalData;
+use Modules\Membership\Services\OrganizationMembershipPart;
 use Modules\Organizations\Events\OrganizationApproved;
 use Modules\Organizations\Events\OrganizationsMerged;
 use Modules\Organizations\Events\OrganizationTypeChanged;
@@ -40,6 +41,7 @@ class MembershipServiceProvider extends ModuleServiceProvider
     {
         $this->app->bind(ActiveMemberships::class, CurrentMemberships::class);
         $this->app->tag([MembershipPersonalData::class], 'personal-data');
+        $this->app->tag([OrganizationMembershipPart::class], 'organization-workspace');
     }
 
     protected function bootRoutes(): void

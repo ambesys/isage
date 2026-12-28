@@ -7,6 +7,17 @@ use Modules\Organizations\Http\Controllers\MyOrganizationsController;
 use Modules\Organizations\Http\Controllers\OrganizationLookupController;
 use Modules\Organizations\Http\Controllers\RegistryLookupController;
 use Modules\Organizations\Http\Controllers\WorkspaceController;
+use Modules\Platform\Http\Controllers\MovedPageController;
+
+// Restricted accounts can read the workspace and open the certificate, but change nothing.
+Route::middleware(['auth', 'verified'])->prefix('/org/{organization}')->name('org.')->controller(WorkspaceController::class)->group(function () {
+    Route::get('/', 'show')->name('show');
+    Route::get('/edit', 'edit')->name('edit');
+    Route::get('/representatives', 'representatives')->name('representatives');
+    Route::get('/ror', 'ror')->name('ror');
+    Route::get('/settings', 'settings')->name('settings');
+});
+Route::get('/org/{organization}/membership', MovedPageController::class)->middleware(['auth', 'verified'])->defaults('to', '/app/org/{organization}');
 
 Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
     Route::get('/lookup/organizations', OrganizationLookupController::class)->middleware('throttle:60,1')->name('lookup.organizations');
@@ -23,7 +34,6 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
     Route::post('/invitations/{token}/decline', [InvitationsController::class, 'decline'])->where('token', '[A-Za-z0-9]{48}')->name('invitations.decline');
 
     Route::prefix('/org/{organization}')->name('org.')->group(function () {
-        Route::get('/', [WorkspaceController::class, 'show'])->name('show');
         Route::put('/', [WorkspaceController::class, 'update'])->name('update');
         Route::post('/ror-updates/{proposal}', [WorkspaceController::class, 'decideRorUpdate'])->name('ror-updates.decide');
         Route::post('/identifiers', [IdentifiersController::class, 'store'])->middleware('throttle:20,60')->name('identifiers.store');

@@ -7,7 +7,7 @@ import SlimFooter from '../components/SlimFooter.vue';
 import TopBar from '../components/TopBar.vue';
 
 // heading: when the title in the browser tab says more than the heading on the page
-defineProps({ title: { type: String, required: true }, heading: { type: String, default: null } });
+defineProps({ title: { type: String, required: true }, heading: { type: String, default: null }, subtitle: { type: String, default: null } });
 const page = usePage();
 const auth = computed(() => page.props.auth);
 const brandName = computed(() => page.props.platform.settings.brand.name);
@@ -26,7 +26,7 @@ const brandName = computed(() => page.props.platform.settings.brand.name);
         </div>
         <main id="main" class="container-page w-full grow py-8 pb-12">
             <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <h1 class="min-w-0 text-3xl font-semibold break-words">{{ heading ?? title }}</h1>
+                <div class="min-w-0"><h1 class="text-3xl font-semibold break-words">{{ heading ?? title }}</h1><p v-if="subtitle" class="mt-1 text-sm text-ink-muted">{{ subtitle }}</p></div>
                 <slot name="actions" />
             </div>
             <slot name="tabs" />
