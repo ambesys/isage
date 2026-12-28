@@ -329,7 +329,9 @@ Measured on 2026-12-27 on a development computer, with 20,000 made-up members, 2
 - **Before every pull request, locally:** the full suite on SQLite and on MySQL, including `tests/Concurrency`, plus Larastan, Pint and the build. The pull request states the result.
 - **On GitHub, for pull requests and `main`:** the build, code style, static analysis and dependency audit on PHP 8.4, in about a minute. This is the required check "PHP 8.4", and staging deploys only after it passes on `main`.
 - **What this gives up:** nothing stops a merge or a deploy when a test fails or was not run. The local MySQL is newer than the server's 8.4, and the local PHP is 8.5.
-- **Full tests on GitHub, by hand:** Actions → CI → Run workflow (PHP 8.4 and 8.5, SQLite and MySQL 8.4). Run it before launch, and before larger database changes.
+- **Full tests on GitHub, by hand:** Actions → CI → Run workflow (PHP 8.4 and 8.5, SQLite and MySQL 8.4). Run it before launch, and before larger database changes. One run takes a noticeable part of the monthly allowance once the repository is private.
+- **After launch (owner, 2026-12-28):** the private repository has 2,000 free minutes a month. Stay within them, and report the use every month. One merged pull request takes about 4 minutes: its check, the check on `main` and the staging deploy. That allows about 500 a month. From 1,500 minutes on, put small changes together in one pull request.
+- **Merging:** GitHub's free plan does not protect `main` in a private repository. Merge only pull requests reported as "Ready to merge: yes".
 
 ## Public IDs (2026-12-24, D3/D4 amended)
 
@@ -395,7 +397,7 @@ Rules are in PRD 3.4, 4.1, 5.1, 6.3, 6.5 and 14.2, and `INTEGRATION_SPECIFICATIO
 
 - **Brand:** iSage, isage.org. To be entered in admin; `config/platform.php` keeps its placeholders.
 - **D11 amended:** same Oracle VM as ioro.org, fully isolated. See "Staging is live" above.
-- **Repository:** private, `github.com/ambesys/isage`.
+- **Repository:** `github.com/ambesys/isage`. Public until launch day, then private on GitHub's free plan (owner, 2026-12-28; no GitHub Pro for now).
 - **Platform plan review:** the owner approved all 17 recommendations. The resulting rules are in PRD 2.2, 2.4, 4.3, 5.1, 11.5 and Part 20. Unchanged:
   - URLs: `/profile/{username}`, `/researchers` and `/educators`. `/verify` stays separate from profiles (D4).
   - The OpenAlex subject taxonomy (D9).

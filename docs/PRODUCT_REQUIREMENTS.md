@@ -2401,7 +2401,7 @@ Added 2026-12-24. The platform must not launch until all of these are done:
 | Legal entity set | Owner, in Admin → Settings → Policy. The privacy policy and the terms name it |
 | Governing law / jurisdiction set | Owner, in Admin → Settings → Policy |
 | Trademark clearance | Owner and lawyer |
-| Repository private | Owner |
+| Make the repository private, on launch day before the site opens | Owner. A staging deploy is tested straight afterwards |
 | Cloudflare Access on staging | Owner |
 | Reports and moderation complete | Checked in development 2026-12-27; repeat on the public site |
 | Account deletion and data export complete | Checked in development 2026-12-27; repeat on the public site |
