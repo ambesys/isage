@@ -15,7 +15,7 @@ use Modules\Verification\Models\BlockedDomain;
 
 beforeEach(function () {
     $this->super = staff('super_admin');
-    $this->add = fn (array $data) => $this->actingAs($this->super)->from('/admin/leads/import')->post('/admin/leads/import', $data + ['label' => 'Test contacts', 'basis' => 'asked', 'confirmed' => true]);
+    $this->add = fn (array $data) => $this->actingAs($this->super)->from('/admin/leads/import')->post('/admin/leads/import', $data + ['label' => 'Test contacts', 'confirmed' => true]);
     $this->csv = fn (string $csv, array $more = []) => ($this->add)($more + ['method' => 'file', 'file' => UploadedFile::fake()->createWithContent('contacts.csv', $csv)]);
 });
 
@@ -66,21 +66,23 @@ it('picks addresses and names out of text', function () {
     expect(Lead::query()->orderBy('email')->pluck('name', 'email')->all())->toBe(['asha@example.org' => 'Dr. Asha Test Rao', 'ben@example.org' => 'Ben Sample', 'carla@example.org' => null]);
 });
 
-it('needs a source, a reason and the confirmation', function () {
-    $this->actingAs($this->super)->post('/admin/leads/import', ['method' => 'single', 'email' => 'a@example.org', 'basis' => 'bought'])->assertSessionHasErrors(['label', 'basis', 'confirmed']);
+it('needs the confirmation, and works without a source', function () {
+    $this->actingAs($this->super)->post('/admin/leads/import', ['method' => 'single', 'email' => 'a@example.org'])->assertSessionHasErrors(['confirmed'])->assertSessionDoesntHaveErrors(['label']);
     ($this->csv)("name,phone\nA,1\n")->assertSessionHasErrors('file');
     ($this->add)(['method' => 'file', 'file' => fakePng()])->assertSessionHasErrors('file');
     expect(Lead::query()->count())->toBe(0)->and(LeadImport::query()->count())->toBe(0);
+
+    ($this->add)(['method' => 'single', 'email' => 'a@example.org', 'label' => ''])->assertSessionHasNoErrors();
+    expect(LeadImport::query()->sole()->only(['label', 'basis', 'reason']))->toBe(['label' => 'Source not noted', 'basis' => 'asked', 'reason' => null]);
 });
 
 it('accepts only people who asked', function (array $data, string $field) {
     ($this->add)($data + ['method' => 'single', 'email' => 'a@example.org'])->assertSessionHasErrors($field);
     expect(Lead::query()->count())->toBe(0);
 })->with([
-    'existing contacts' => [['basis' => 'contact'], 'basis'],
-    'personal contacts' => [['basis' => 'personal'], 'basis'],
+    'no confirmation' => [['confirmed' => false], 'confirmed'],
     'a scraper' => [['label' => 'Scraper'], 'label'],
-    'a bought list' => [['reason' => 'we purchased your address'], 'reason'],
+    'a bought list' => [['label' => 'Purchased list'], 'label'],
 ]);
 
 it('removes people for good', function () {

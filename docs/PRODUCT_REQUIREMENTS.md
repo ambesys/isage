@@ -2282,9 +2282,9 @@ Added 2026-12-25.
 Added 2026-12-27. Built: the list, the import, removal and invitations. Sending is off.
 
 - A lead is a person we may invite. It is never a member, a profile or a public page.
-- Staff add leads from a CSV file, pasted text or one at a time, say where they come from and confirm that these people asked to hear from us.
+- Staff add leads from a CSV file, pasted text or one at a time, and confirm that these people asked to hear from us. Where they come from is optional (2026-12-28).
 - Other systems hand over a file. The platform never connects to another site's database.
-- **Only people who asked (owner, 2026-12-28).** No scraped or bought addresses, no existing contacts and no lists from other organizations. The import refuses other reasons and sources that say otherwise. Older imports with another reason are never invited. Removed people stay on a permanent do-not-contact list, kept as keyed codes.
+- **Only people who asked (owner, 2026-12-28).** No scraped or bought addresses, no existing contacts and no lists from other organizations. The import needs that confirmation and refuses sources that say otherwise. Older imports with another reason are never invited. Removed people stay on a permanent do-not-contact list, kept as keyed codes.
 - **IORO contacts (owner, 2026-12-28): nothing is imported.** After launch, IORO sends its own contacts one open e-mail with an unsubscribe link. People then join by themselves. This replaces the import planned on 2026-12-27.
 - **Order of the list:** people who have not joined come first, then the fewest invitations, then the latest change.
 - **Invitations:** a Super Administrator selects people; a scheduled job sends slowly within a daily limit (50 by default, editable in Admin → Settings → Invitations). Everything is checked again just before each message.

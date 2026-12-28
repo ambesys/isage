@@ -68,7 +68,6 @@ class LeadsController
     public function create(): Response
     {
         return Inertia::render('Admin/Leads/Import', [
-            'bases' => LeadImport::BASES,
             'imports' => LeadImport::query()->with('addedBy')->withCount(['leads', 'leads as joined_count' => fn ($q) => $q->where('status', 'joined')])->latest('id')->limit(20)->get()
                 ->map(fn (LeadImport $i) => [
                     'ulid' => $i->ulid, 'label' => $i->label, 'basis' => (LeadImport::BASES + LeadImport::FORMER_BASES)[$i->basis] ?? $i->basis, 'added_by' => $i->addedBy?->name, 'at' => $i->created_at->toDateString(),
@@ -81,9 +80,7 @@ class LeadsController
     {
         $data = $request->validate([
             'method' => ['required', Rule::in(['file', 'text', 'single'])],
-            'label' => ['required', 'string', 'min:3', 'max:120', 'not_regex:'.LeadImport::REFUSED_SOURCE],
-            'basis' => ['required', Rule::in(array_keys(LeadImport::BASES))],
-            'reason' => ['nullable', 'string', 'max:160', 'not_regex:'.LeadImport::REFUSED_SOURCE],
+            'label' => ['nullable', 'string', 'min:3', 'max:120', 'not_regex:'.LeadImport::REFUSED_SOURCE],
             'confirmed' => ['accepted'],
             'file' => ['exclude_unless:method,file', 'required', 'file', 'extensions:csv,txt', 'mimetypes:text/plain,text/csv,application/csv', 'max:8192'],
             'text' => ['exclude_unless:method,text', 'required', 'string', 'max:500000'],
@@ -98,7 +95,7 @@ class LeadsController
             default => [['email' => $data['email'], 'name' => $data['name'] ?? '', 'affiliation' => $data['affiliation'] ?? '']],
         };
         set_time_limit(120);
-        $import = $importer->import($rows, $data['label'], $data['method'], $data['basis'], $request->user(), reason: $data['reason'] ?? null);
+        $import = $importer->import($rows, $data['label'] ?? LeadImport::NO_SOURCE, $data['method'], LeadImport::ASKED, $request->user()); // confirmed above
 
         return back()->with($import->counts['added'] > 0 ? 'success' : 'warning', $this->describe($import->counts));
     }
