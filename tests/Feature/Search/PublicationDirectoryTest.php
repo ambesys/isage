@@ -5,8 +5,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Modules\Identity\Models\User;
 use Modules\Integrations\Models\SubjectArea;
+use Modules\Integrations\Subjects\SubjectDirectory;
 use Modules\Platform\Services\Settings;
 use Modules\Publications\Models\Publication;
+use Modules\Search\Support\SubjectIcon;
 
 beforeEach(function () {
     Http::preventStrayRequests();
@@ -91,12 +93,14 @@ it('gives a topic a page only once enough members and works belong to it', funct
     $this->get($url)->assertNotFound();
     $this->get('/topics')->assertOk()->assertSee('No topic is large enough yet');
     $this->get('/publications')->assertDontSee('Browse by topic');
+    $this->get('/search')->assertOk()->assertDontSee('Browse by subject');
 
     $this->actingAs($this->ada)->put('/app/profile/subjects', ['subjects' => [$this->topic->slug]])->assertRedirect();
     Cache::flush();
     ($this->see)($url, [$this->topic->name, 'First work', profileOf($this->ada)->display_name, $this->topic->parent->name, 'noindex']);
     ($this->see)("/topics/{$this->topic->parent->parent->slug}", ['First work', 'Narrower topics']);
     ($this->see)('/topics', [$this->topic->name, $this->topic->parent->parent->name]);
+    ($this->see)('/search', ['Browse by subject', route('topics.show', $this->topic->parent->parent->slug)]);
     ($this->see)('/publications', ['Browse by topic']);
     $this->get('/topics/nonsense')->assertNotFound();
 });
@@ -131,4 +135,15 @@ it('needs no more questions to the database for a longer list', function () {
     auth()->logout();
     $this->get('/publications')->assertSee('Work number 8');
     expect($count())->toBeLessThanOrEqual($few + 1);
+});
+
+it('has its own icon for every broad field, and narrower subjects share it', function () {
+    app(SubjectDirectory::class)->load();
+    $icons = SubjectArea::query()->where('level', SubjectArea::FIELD)->get()->map(fn (SubjectArea $s) => SubjectIcon::for($s));
+
+    expect($icons)->toHaveCount(26)->and($icons->unique())->toHaveCount(26)->not->toContain('books');
+    foreach ($icons as $icon) {
+        expect(Blade::render('<x-icon :name="$n" />', ['n' => $icon]))->toContain('<path');
+    }
+    expect(SubjectIcon::for($this->topic->load('parent.parent')))->toBe(SubjectIcon::for($this->topic->parent->parent));
 });

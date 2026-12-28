@@ -15,6 +15,7 @@
             <div class="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
                 @foreach ($groups as $group)
                     <section class="card p-5">
+                        <x-icon :name="\Modules\Search\Support\SubjectIcon::for($group['field'])" class="mb-3 size-8 text-brand" />
                         <h2 class="text-lg font-semibold"><a href="{{ route('topics.show', $group['field']->slug) }}" class="hover:underline">{{ $group['field']->name }}</a></h2>
                         @if ($group['topics']->isNotEmpty())
                             <ul class="mt-2 text-sm">@foreach ($group['topics'] as $topic)<li><a href="{{ route('topics.show', $topic->slug) }}" class="block py-1 text-brand underline">{{ $topic->name }}</a></li>@endforeach</ul>

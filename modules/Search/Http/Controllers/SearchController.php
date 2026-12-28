@@ -4,11 +4,13 @@ namespace Modules\Search\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Modules\Integrations\Models\SubjectArea;
 use Modules\Platform\Http\Support\DirectoryInput;
 use Modules\Search\Services\OrganizationCards;
 use Modules\Search\Services\PersonCards;
 use Modules\Search\Services\PublicationCards;
 use Modules\Search\Services\Search;
+use Modules\Search\Services\Topics;
 use Modules\Search\Support\Audience;
 use Modules\Search\Support\EntityType;
 use Modules\Search\Support\SearchQuery;
@@ -24,7 +26,7 @@ class SearchController
         'publications' => ['type' => EntityType::PUBLICATION, 'label' => 'Publications', 'few' => 4, 'many' => 20],
     ];
 
-    public function __invoke(Request $request, Search $search, PersonCards $people, OrganizationCards $organizations, PublicationCards $publications): View
+    public function __invoke(Request $request, Search $search, PersonCards $people, OrganizationCards $organizations, PublicationCards $publications, Topics $topics): View
     {
         $chosen = DirectoryInput::chosen($request, ['q', 'type']);
         $text = $chosen['q'] ?? '';
@@ -56,6 +58,7 @@ class SearchController
         return view('search::search', [
             'text' => $text,
             'only' => $only,
+            'fields' => $text === '' && page_exists('/topics') ? $topics->all()->where('level', SubjectArea::FIELD)->values() : collect(),
             'groups' => $groups,
             'total' => array_sum(array_map(fn (array $g) => $g['results']->total(), $groups)),
             // Never looked up here: /verify limits how many IDs a visitor can try.

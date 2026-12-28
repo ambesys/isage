@@ -2292,7 +2292,7 @@ Added 2026-12-27 by the owner. For after launch.
 - **h-index calculator**, from numbers the visitor types or pastes. It is never stored, shown on a profile or used to sort people.
 - **Citation generator**, from a DOI or typed details.
 
-**Directory:** browse by subject, with icons.
+**Directory (built 2026-12-27):** browse by subject, with icons, on `/topics` and on the empty `/search` page. Only subjects large enough for a page of their own are listed.
 
 **Affiliations confirmed by an organization.** Built: the member asks, an owner or administrator of the organization confirms or declines, nobody confirms their own, it lasts 12 months, it is free, and each decision is in the claim's history. Added 2026-12-28:
 
