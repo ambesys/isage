@@ -8,6 +8,7 @@ use Modules\Organizations\Models\Organization;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\OrganizationAffiliation;
 use Modules\Shared\Contracts\MemberCardDetails;
+use Modules\Shared\Enums\Visibility;
 use Modules\Verification\Enums\ClaimType;
 use Modules\Verification\Models\VerificationClaim;
 
@@ -18,6 +19,17 @@ class CardDetails implements MemberCardDetails
     public function hasPhoto(int $userId): bool
     {
         return IndividualProfile::query()->where('user_id', $userId)->whereNotNull('photo_media_id')->exists();
+    }
+
+    public function profile(int $userId): ?array
+    {
+        $profile = IndividualProfile::query()->with('photo')->firstWhere('user_id', $userId);
+
+        return $profile ? [
+            'url' => $profile->publicUrl(),
+            'visibility' => ($profile->hidden_at === null ? $profile->visibility : Visibility::Private)->value,
+            'photo_url' => $profile->photo?->url(),
+        ] : null;
     }
 
     public function photo(int $userId): ?string

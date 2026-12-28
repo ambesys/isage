@@ -88,6 +88,7 @@ return [
         'membership.signer_name' => ['type' => 'string', 'default' => '', 'public' => false, 'optional' => true, 'max_length' => 60, 'label' => 'Name of the person or office that signs (blank = no typed signature)'],
         'membership.signer_title' => ['type' => 'string', 'default' => '', 'public' => false, 'optional' => true, 'max_length' => 60, 'label' => 'Title below that name (blank = "Authorized signatory")'],
         'membership.certificate_regenerations_per_30_days' => ['type' => 'int', 'default' => 3, 'public' => false, 'label' => 'Certificate replacements a member may request per 30 days', 'min' => 1, 'max' => 20],
+        'membership.linkedin_page_id' => ['type' => 'string', 'default' => '144319897', 'optional' => true, 'pattern' => '#^\d{1,20}$#', 'label' => 'LinkedIn page number (digits only; links certificates that members add to LinkedIn to our page)'],
 
         // Verification
         'verification.evidence_retention_days' => ['type' => 'int', 'default' => 90, 'public' => false, 'label' => 'Delete verification documents this many days after the final decision', 'min' => 7, 'max' => 730],

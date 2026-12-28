@@ -26,6 +26,7 @@ use Modules\Organizations\Enums\OrgRole;
 use Modules\Organizations\Models\Organization;
 use Modules\Platform\Services\Audit;
 use Modules\Shared\Contracts\MemberCardDetails;
+use Modules\Shared\Contracts\MemberPass;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -34,10 +35,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class MembershipController
 {
-    public function show(Request $request, MembershipPresenter $presenter, MemberCardDetails $details): Response
+    public function show(Request $request, MembershipPresenter $presenter, MemberCardDetails $details, MemberPass $pass): Response
     {
         return Inertia::render('App/Membership/Show', [
             'membership' => $presenter->present(Membership::query()->where('user_id', $request->user()->id)->first()),
+            'pass' => $pass->for($request->user()->id),
             'hasPhoto' => $details->hasPhoto($request->user()->id),
             'shareUrl' => session('share_url'),
         ]);

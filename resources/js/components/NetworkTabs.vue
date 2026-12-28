@@ -1,5 +1,7 @@
 <script setup>
-import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { usePage } from '@inertiajs/vue3';
+import TabRow from './TabRow.vue';
 
 const page = usePage();
 const tabs = [
@@ -7,11 +9,9 @@ const tabs = [
     { label: 'Following', href: '/app/network/following' },
     { label: 'Collaborations', href: '/app/network/collaborations' },
 ];
-const current = (href) => `${page.url.split(/[?#]/)[0]}/`.startsWith(`${href}/`);
+const current = computed(() => tabs.find((t) => `${page.url.split(/[?#]/)[0]}/`.startsWith(`${t.href}/`))?.label ?? '');
 </script>
 
 <template>
-    <nav aria-label="My network" class="mb-6 flex flex-wrap gap-2 text-sm font-medium">
-        <Link v-for="t in tabs" :key="t.href" :href="t.href" class="rounded-md border px-3 py-2" :class="current(t.href) ? 'border-brand bg-brand text-white' : 'border-line bg-paper hover:text-brand'" :aria-current="current(t.href) ? 'page' : undefined">{{ t.label }}</Link>
-    </nav>
+    <TabRow label="My network" :tabs="tabs" :current="current" />
 </template>

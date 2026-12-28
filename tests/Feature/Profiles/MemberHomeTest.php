@@ -39,3 +39,68 @@ it('never shows the member ID on a public profile', function () {
 
     $this->get(route('profiles.show', profileOf($member)->username))->assertOk()->assertDontSee($id)->assertDontSee(str_replace('-', '', $id));
 });
+
+it('puts the ID, certificate, card and photo of the member on Home and on the membership page', function (string $page) {
+    Storage::fake('local');
+    Storage::fake('public');
+    $member = issuedMember(['name' => 'Mia Member']);
+    $membership = membershipOf($member);
+    $profile = profileOf($member);
+
+    $this->actingAs($member)->get($page)->assertOk()->assertInertia(fn (AssertableInertia $p) => $p
+        ->where('pass.name', 'Mia Member')
+        ->where('pass.profile', ['url' => $profile->publicUrl(), 'visibility' => $profile->visibility->value, 'photo_url' => null])
+        ->where('pass.public_id', $membership->displayId())
+        ->where('pass.status', 'active')
+        ->where('pass.has_card', true)
+        ->where('pass.certificate_ulid', $membership->currentCertificate?->ulid)
+        ->has('pass.seal_url'));
+
+    $this->post('/app/profile/photo', ['photo' => fakePng()])->assertSessionHasNoErrors();
+    $this->get($page)->assertInertia(fn (AssertableInertia $p) => $p->where('pass.profile.photo_url', $profile->fresh()->photo->url()));
+})->with(['/app', '/app/membership']);
+
+it('offers no card on Home while the membership is suspended', function () {
+    $member = issuedMember();
+    membershipOf($member)->forceFill(['status' => 'suspended'])->save();
+
+    $this->actingAs($member)->get('/app')->assertOk()->assertInertia(fn (AssertableInertia $p) => $p
+        ->where('pass.status', 'suspended')->where('pass.status_label', 'Inactive')->where('pass.has_card', false));
+});
+
+it('tells the panel when nobody else can open the profile', function () {
+    $member = issuedMember();
+    profileOf($member)->forceFill(['hidden_at' => now()])->save();
+
+    $this->actingAs($member)->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('pass.profile.visibility', 'private'));
+});
+
+it('offers "Add to LinkedIn" with the certificate, by page number, or by name without one', function () {
+    Storage::fake('local');
+    $member = issuedMember();
+    $certificate = membershipOf($member)->currentCertificate;
+    $link = function () use ($member): array {
+        $pass = $this->actingAs($member)->get('/app')->assertOk()->inertiaProps('pass');
+        parse_str((string) parse_url($pass['linkedin']['url'], PHP_URL_QUERY), $query);
+
+        return [$pass, $query];
+    };
+
+    settings()->set(['membership.linkedin_page_id' => '']);
+    [$pass, $query] = $link();
+    expect($pass['linkedin']['url'])->toStartWith('https://www.linkedin.com/profile/add?')
+        ->and($query)->toBe([
+            'startTask' => 'CERTIFICATION_NAME', 'name' => brand('name').' Membership', 'organizationName' => brand('name'),
+            'issueYear' => (string) $certificate->issued_at->year, 'issueMonth' => (string) $certificate->issued_at->month,
+            'certUrl' => url('/verify/'.$certificate->public_id), 'certId' => $certificate->displayId(),
+        ])
+        ->and($pass['linkedin']['details']['Credential ID'])->toBe($certificate->displayId())
+        ->and($pass['verify_url'])->toEndWith('/verify/'.membershipOf($member)->public_id);
+
+    settings()->set(['membership.linkedin_page_id' => '12345']);
+    [, $query] = $link();
+    expect($query)->toHaveKey('organizationId', '12345')->not->toHaveKey('organizationName');
+
+    membershipOf($member)->forceFill(['status' => 'suspended'])->save();
+    expect($this->get('/app')->inertiaProps('pass')['linkedin'])->toBeNull();
+});

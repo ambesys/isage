@@ -115,7 +115,11 @@
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
     font-weight: var(--font-weight-semibold);
-    transition: background-color 150ms, filter 150ms;
+    transition: background-color 150ms, filter 150ms, transform 100ms;
+
+    &:active:not(:disabled) {
+        transform: translateY(1px);
+    }
 }
 
 @utility btn-primary {
@@ -131,12 +135,40 @@
     @apply btn bg-paper text-brand hover:bg-paper-alt;
 }
 
+@utility btn-outline-light {
+    @apply btn border border-white/70 text-white hover:bg-white/10;
+}
+
 @utility card {
     border-radius: var(--radius-card);
     border: 1px solid var(--color-line);
     background-color: var(--color-paper);
     padding: --spacing(6);
     box-shadow: var(--shadow-card);
+}
+
+/* Choosing files: the browser's own button, in our style. */
+@utility file-field {
+    display: block;
+    max-width: 100%;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    color: var(--color-ink-muted);
+
+    &::file-selector-button {
+        margin-right: --spacing(3);
+        cursor: pointer;
+        border: 1px solid var(--color-secondary);
+        border-radius: var(--radius-md);
+        background: var(--color-paper);
+        padding: --spacing(2) --spacing(4);
+        font-weight: var(--font-weight-semibold);
+        color: var(--color-secondary);
+    }
+
+    &:hover::file-selector-button {
+        background: var(--color-sage-tint);
+    }
 }
 
 /* A card whose text and fields stop at the form width. */
@@ -271,7 +303,11 @@ a.text-brand:hover {
 }
 :root:has(#site-search:popover-open) .search-toggle { background: var(--color-paper-alt); border-color: var(--color-brand); color: var(--color-brand); }
 @media (prefers-reduced-motion: no-preference) {
-    .search-bar:popover-open { animation: search-bar-in 150ms ease-out; }
+    .search-bar:popover-open, .nav-menu:popover-open { animation: search-bar-in 150ms ease-out; }
+    .page-in { animation: page-in 180ms ease-out; }
+    .progress-fill { animation: progress-fill 600ms ease-out; }
+    @keyframes page-in { from { opacity: 0; } }
+    @keyframes progress-fill { from { width: 0; } }
     @keyframes search-bar-in { from { opacity: 0; transform: translateY(-0.5rem); } }
 }
 /* A row of tabs that scrolls sideways on phones. */

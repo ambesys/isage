@@ -12,10 +12,11 @@ use Modules\Profiles\Services\ProfileCompleteness;
 use Modules\Profiles\Services\ProfilePresenter;
 use Modules\Profiles\Services\ProfileViews;
 use Modules\Profiles\Support\ViewerContext;
+use Modules\Shared\Contracts\MemberPass;
 
 class DashboardController
 {
-    public function __invoke(Request $request, ProfileCompleteness $completeness, ProfilePresenter $presenter, ProfileViews $views): Response
+    public function __invoke(Request $request, ProfileCompleteness $completeness, ProfilePresenter $presenter, ProfileViews $views, MemberPass $pass): Response
     {
         $user = $request->user();
         $profile = IndividualProfile::query()->where('user_id', $user->id)->firstOrFail();
@@ -29,9 +30,8 @@ class DashboardController
 
         return Inertia::render('App/Dashboard', [
             'name' => $profile->given_name,
+            'pass' => $pass->for($user->id),
             'card' => [
-                'name' => $profile->display_name,
-                'photo_url' => $page['photo_url'],
                 'headline' => $profile->headline ?? $page['primary_role'],
                 'email_confirmed' => $user->hasVerifiedEmail(),
                 'badges' => $items->pluck('badges')->collapse()->values(),

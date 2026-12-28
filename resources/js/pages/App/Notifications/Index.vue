@@ -11,9 +11,9 @@ const open = (n) => router.post(`/app/notifications/${n.id}/read`);
 
 <template>
     <AppLayout title="Notifications">
-        <div class="mb-4 flex justify-end empty:hidden">
+        <template #actions>
             <button v-if="notifications.data.some((n) => !n.read)" type="button" class="btn-secondary" @click="router.post('/app/notifications/read-all', {}, { preserveScroll: true })">Mark all as read</button>
-        </div>
+        </template>
         <ul class="space-y-3">
             <li v-for="n in notifications.data" :key="n.id" class="card flex items-start justify-between gap-4" :class="n.read ? 'opacity-75' : ''">
                 <div class="min-w-0 break-words">

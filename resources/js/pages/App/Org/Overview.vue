@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
+import NavIcon from '../../../components/NavIcon.vue';
 import OrgWorkspace from '../../../components/OrgWorkspace.vue';
 import CertificateCard from '../../../components/CertificateCard.vue';
 
@@ -10,9 +11,9 @@ const idLabel = computed(() => `${usePage().props.platform.settings.brand.short_
 const m = computed(() => props.parts.membership?.membership);
 const waiting = computed(() => props.parts.affiliations?.waiting ?? 0);
 const todo = computed(() => [
-    waiting.value && { title: waiting.value === 1 ? 'A member asks you to confirm an affiliation' : `${waiting.value} members ask you to confirm their affiliation`, text: `Oldest: ${props.parts.affiliations.oldest}`, href: `${base}/affiliations`, action: 'Open' },
-    props.rorFields.length && { title: 'ROR has new details', text: props.rorFields.join(', '), href: `${base}/ror`, action: 'Compare' },
-    m.value?.needs_printable_name && props.parts.membership.manage && { title: 'The certificate needs the name in Latin letters', text: 'Our PDF generator cannot print the current writing system.', href: `${base}/settings`, action: 'Add it' },
+    waiting.value && { title: waiting.value === 1 ? 'A member asks you to confirm an affiliation' : `${waiting.value} members ask you to confirm their affiliation`, text: `Oldest: ${props.parts.affiliations.oldest}`, href: `${base}/affiliations`, action: 'Open', icon: 'clipboard-check' },
+    props.rorFields.length && { title: 'ROR has new details', text: props.rorFields.join(', '), href: `${base}/ror`, action: 'Compare', icon: 'replace' },
+    m.value?.needs_printable_name && props.parts.membership.manage && { title: 'The certificate needs the name in Latin letters', text: 'Our PDF generator cannot print the current writing system.', href: `${base}/settings`, action: 'Add it', icon: 'file-text' },
 ].filter(Boolean));
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const people = computed(() => Object.entries(props.representatives).map(([role, n]) => plural(n, role)).join(' · '));
@@ -25,8 +26,9 @@ const missing = computed(() => [!props.summary.logo_url && 'logo', !props.summar
             <section class="card" aria-labelledby="todo-h">
                 <h2 id="todo-h" class="text-xl font-semibold">To do</h2>
                 <ul v-if="todo.length" class="mt-2 divide-y divide-line">
-                    <li v-for="t in todo" :key="t.href" class="flex items-center justify-between gap-4 py-3">
-                        <div class="min-w-0"><p class="font-semibold">{{ t.title }}</p><p class="text-sm text-ink-muted">{{ t.text }}</p></div>
+                    <li v-for="t in todo" :key="t.href" class="flex items-center gap-4 py-3">
+                        <NavIcon :name="t.icon" class="hidden size-6 shrink-0 text-secondary sm:block" />
+                        <div class="min-w-0 flex-1"><p class="font-semibold">{{ t.title }}</p><p class="text-sm text-ink-muted">{{ t.text }}</p></div>
                         <Link :href="t.href" class="btn-secondary shrink-0">{{ t.action }}<span class="sr-only">: {{ t.title }}</span></Link>
                     </li>
                 </ul>

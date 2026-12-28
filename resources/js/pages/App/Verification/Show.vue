@@ -50,7 +50,7 @@ const tone = (s) => ({ approved: 'text-ok', rejected: 'text-bad', revoked: 'text
                 <h2 class="text-lg font-semibold">{{ disputing ? 'Dispute this decision' : request.status === 'more_info_requested' ? 'Send the requested information' : 'Add documents' }}</h2>
                 <p v-if="disputing" class="text-sm text-ink-muted">Say why the affiliation is right, or add a document that shows it, such as an appointment letter. Our staff check it and decide. The organization is told that you dispute the decision, and the result. It never sees your note or documents.</p>
                 <form class="space-y-3" @submit.prevent="respond.post(`/app/verification/${request.ulid}/evidence`, { forceFormData: true, preserveScroll: true, onSuccess: () => respond.reset() })">
-                    <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-label="Documents" class="block max-w-full text-sm" @change="(e) => (respond.files = Array.from(e.target.files ?? []))" />
+                    <input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" aria-label="Documents" class="file-field" @change="(e) => (respond.files = Array.from(e.target.files ?? []))" />
                     <p v-if="respond.errors.files || respond.errors['files.0']" class="text-sm text-bad">{{ respond.errors.files || respond.errors['files.0'] }}</p>
                     <Field v-model="respond.note" type="textarea" :label="disputing ? 'Your reasons' : 'Note (optional)'" :maxlength="2000" />
                     <button class="btn-primary" :disabled="respond.processing">{{ disputing ? 'Send to staff' : 'Send' }}</button>

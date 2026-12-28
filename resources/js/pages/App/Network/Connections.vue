@@ -19,7 +19,7 @@ const remove = (p) => confirm(`Remove ${p.name ?? 'this member'} from your conne
 
 <template>
     <AppLayout title="My network">
-        <NetworkTabs />
+        <template #tabs><NetworkTabs /></template>
         <div class="space-y-6">
             <section v-for="l in lists" :key="l.key" class="card" :aria-labelledby="l.key">
                 <h2 :id="l.key" class="text-xl font-semibold">{{ l.title }}<span v-if="props[l.key].total" class="font-sans text-base font-normal text-ink-subtle"> ({{ props[l.key].total.toLocaleString('en') }})</span></h2>

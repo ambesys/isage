@@ -13,7 +13,7 @@ const answer = (r, how) => router.post(`/app/network/collaborations/replies/${r.
 
 <template>
     <AppLayout title="My network">
-        <NetworkTabs />
+        <template #tabs><NetworkTabs /></template>
         <section class="card" aria-labelledby="replies">
             <p class="text-sm"><Link href="/app/network/collaborations" class="text-brand underline">Your collaboration requests</Link></p>
             <h2 id="replies" class="mt-3 break-words text-xl font-semibold">Replies to "{{ props.post.title }}"</h2>

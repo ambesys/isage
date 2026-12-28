@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '../layouts/AppLayout.vue';
+import ProgressBar from './ProgressBar.vue';
 import TabRow from './TabRow.vue';
 
 const props = defineProps({ tab: { type: String, required: true }, title: { type: String, default: null } });
@@ -29,7 +30,7 @@ const progress = computed(() => page.props.profileProgress);
         <template #aside>
             <section v-if="progress" class="card" aria-labelledby="progress-h">
                 <div class="flex items-baseline justify-between gap-2"><h2 id="progress-h" class="eyebrow">Profile {{ progress.score }}% complete</h2><span class="text-xs text-ink-subtle">Only you see this</span></div>
-                <div class="mt-3 h-2 overflow-hidden rounded-full bg-line" aria-hidden="true"><div class="h-full bg-secondary" :style="{ width: `${progress.score}%` }"></div></div>
+                <ProgressBar class="mt-3" :value="progress.score" label="Profile completeness" />
                 <ul v-if="progress.missing.length" class="mt-3 space-y-1 text-sm">
                     <li v-for="m in progress.missing.slice(0, 3)" :key="m.label"><Link :href="m.href" class="text-brand underline">{{ m.label }}</Link></li>
                 </ul>

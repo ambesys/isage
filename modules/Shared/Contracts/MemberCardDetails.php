@@ -7,6 +7,13 @@ interface MemberCardDetails
 {
     public function hasPhoto(int $userId): bool;
 
+    /**
+     * For the member's own pages. `visibility` is who can open the address, "private" also when staff hid the profile.
+     *
+     * @return array{url: string, visibility: string, photo_url: ?string}|null
+     */
+    public function profile(int $userId): ?array;
+
     /** The member's profile photo as the bytes of a square JPEG. */
     public function photo(int $userId): ?string;
 
