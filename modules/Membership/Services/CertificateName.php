@@ -2,12 +2,14 @@
 
 namespace Modules\Membership\Services;
 
+use Modules\Identity\Support\PrintableName;
 use Modules\Membership\Models\Membership;
 
 /**
  * The PDF engine (DomPDF) cannot shape complex scripts (Arabic, Indic, …) and
  * ships no CJK font. Names in Latin, Greek or Cyrillic print as entered;
- * anything else needs the member's Latin-script version before a PDF is made.
+ * anything else needs a version in Latin letters before a PDF is made. For a
+ * person, staff approve it first (Identity, NameChanges).
  * The /verify page (HTML) always shows the real name.
  */
 class CertificateName
@@ -28,7 +30,7 @@ class CertificateName
 
     public static function printable(string $name): bool
     {
-        return $name !== '' && preg_match('/^[\p{Latin}\p{Greek}\p{Cyrillic}\p{Common}\p{Inherited}]+$/u', $name) === 1;
+        return PrintableName::check($name);
     }
 
     public static function forMembership(Membership $membership): ?string
@@ -39,7 +41,7 @@ class CertificateName
             return $name;
         }
 
-        $latin = $plain($membership->certificate_name_latin);
+        $latin = $plain($membership->isIndividual() ? $membership->user?->name_latin : $membership->certificate_name_latin);
 
         return self::printable($latin) ? $latin : null;
     }

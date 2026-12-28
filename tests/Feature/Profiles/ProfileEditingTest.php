@@ -17,14 +17,12 @@ it('renders the profile editor', function () {
 
 it('updates basic information and recomputes completeness', function () {
     $this->actingAs($this->user)->put('/app/profile/basics', [
-        'given_name' => 'Ada', 'family_name' => 'King', 'headline' => 'Mathematician', 'bio' => str_repeat('Analytical engines. ', 10),
+        'headline' => 'Mathematician', 'bio' => str_repeat('Analytical engines. ', 10),
         'country_code' => 'GB', 'city' => 'London', 'visibility' => 'public',
     ])->assertRedirect()->assertSessionHasNoErrors();
 
     $profile = $this->profile->fresh();
-    expect($profile->display_name)->toBe('Ada King')
-        ->and($profile->completeness_score)->toBeGreaterThan(0)
-        ->and($this->user->fresh()->name)->toBe('Ada King');
+    expect($profile->headline)->toBe('Mathematician')->and($profile->completeness_score)->toBeGreaterThan(0);
 });
 
 it('requires the primary role to be one of the selected roles', function () {
@@ -138,7 +136,7 @@ it('rejects uploads that are not real images', function (UploadedFile $file) {
 
 it('stores only country and city for people, never a region', function () {
     $this->actingAs($this->user)->put('/app/profile/basics', [
-        'given_name' => 'Ada', 'country_code' => 'GB', 'region' => 'Surrey', 'city' => 'London', 'visibility' => 'public',
+        'country_code' => 'GB', 'region' => 'Surrey', 'city' => 'London', 'visibility' => 'public',
     ])->assertSessionHasNoErrors();
 
     expect($this->profile->fresh()->getAttributes())->not->toHaveKey('region')->toHaveKey('city', 'London');

@@ -12,6 +12,9 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Identity\Events\AcademicRolesChanged;
 use Modules\Identity\Models\AcademicRole;
+use Modules\Identity\Models\NameChange;
+use Modules\Identity\Models\User;
+use Modules\Identity\Support\PrintableName;
 use Modules\Integrations\Models\SubjectArea;
 use Modules\Integrations\Subjects\SubjectDirectory;
 use Modules\Platform\Models\AuditLog;
@@ -58,6 +61,7 @@ class ProfileController
                 'photo_url' => $profile->photo?->url(),
                 'public_url' => $profile->publicUrl(),
             ],
+            'name' => $this->name($user),
             'roles' => [
                 'selected' => $user->academicRoles->pluck('code'),
                 'primary' => $user->primaryRole()?->code,
@@ -82,11 +86,23 @@ class ProfileController
         ]);
     }
 
+    /** @return array<string, mixed> */
+    private function name(User $user): array
+    {
+        $last = NameChange::query()->where('user_id', $user->id)->where('status', '!=', 'withdrawn')->latest('id')->first();
+
+        return [
+            'full' => $user->name,
+            'latin' => $user->name_latin,
+            'needs_latin' => $user->name_latin === null && ! PrintableName::check($user->name),
+            'pending' => $last?->status === 'pending' ? ['name' => $last->fullName(), 'latin' => $last->name_latin, 'since' => $last->created_at->toFormattedDateString()] : null,
+            'declined' => $last?->status === 'declined' ? ['name' => $last->fullName(), 'note' => $last->note] : null,
+        ];
+    }
+
     public function updateBasics(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'given_name' => ['required', 'string', 'max:100'],
-            'family_name' => ['nullable', 'string', 'max:100'],
             'headline' => ['nullable', 'string', 'max:220'],
             'bio' => ['nullable', 'string', 'max:5000'],
             'country_code' => ['nullable', Rule::in(Countries::getCountryCodes())],
@@ -96,8 +112,7 @@ class ProfileController
         ]);
 
         $profile = $this->profile($request);
-        $profile->update($data + ['display_name' => trim($data['given_name'].' '.($data['family_name'] ?? ''))]);
-        $request->user()->forceFill(['name' => $profile->display_name])->save();
+        $profile->update($data);
         $this->completeness->refresh($profile);
 
         return back()->with('success', 'Profile saved.');

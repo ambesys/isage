@@ -9,6 +9,7 @@ use Illuminate\Support\Str;
 use Modules\Identity\Enums\AccountStatus;
 use Modules\Identity\Models\AccountDeletionRequest;
 use Modules\Identity\Models\DataExportRequest;
+use Modules\Identity\Models\NameChange;
 use Modules\Identity\Models\SignInAccount;
 use Modules\Identity\Models\User;
 use Modules\Identity\Models\UserConsent;
@@ -31,6 +32,8 @@ class IdentityPersonalData implements PersonalDataContributor
 
         return [
             'name' => $user->name,
+            'name_in_latin_letters' => $user->name_latin,
+            'name_changes' => NameChange::query()->where('user_id', $userId)->orderBy('id')->get()->map(fn (NameChange $c) => ['from' => $c->previous_name, 'to' => $c->fullName(), 'latin' => $c->name_latin, 'reason' => $c->reason, 'status' => $c->status, 'note' => $c->note, 'asked_at' => $c->created_at->toIso8601String()])->all(),
             'email' => $user->email,
             'email_verified_at' => $user->email_verified_at?->toIso8601String(),
             'status' => $user->status->value,
@@ -57,6 +60,7 @@ class IdentityPersonalData implements PersonalDataContributor
         $user = User::query()->findOrFail($userId);
 
         SignInAccount::query()->where('user_id', $userId)->delete();
+        NameChange::query()->where('user_id', $userId)->delete();
         $user->academicRoles()->detach();
         $user->preferences()->delete();
         $user->syncRoles([]);
@@ -74,6 +78,7 @@ class IdentityPersonalData implements PersonalDataContributor
 
         $user->forceFill([
             'name' => 'Former member',
+            'name_latin' => null,
             'email' => 'deleted-'.strtolower($user->ulid).'@deleted.invalid',
             'password' => Hash::make(Str::random(64)),
             'remember_token' => null,
