@@ -1,11 +1,13 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useForm, usePage, router } from '@inertiajs/vue3';
 import AppLayout from '../../../layouts/AppLayout.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 
-const props = defineProps({ membership: Object, manage: Boolean, organization: Object, shareUrl: String });
+const props = defineProps({ membership: Object, manage: Boolean, organization: Object, shareUrl: String, hasPhoto: Boolean });
+const withPhoto = ref(false);
+const cardUrl = (format) => `/app/membership/card/${format}${withPhoto.value ? '?photo=1' : ''}`;
 const m = computed(() => props.membership);
 const page = usePage();
 const idLabel = computed(() => `${page.props.platform.settings.brand.short_name} ID`);
@@ -73,12 +75,23 @@ const tone = (s) => ({ active: 'text-ok border-ok', revoked: 'text-bad border-ba
                 <p v-if="regen.errors.certificate" role="alert" class="text-sm text-bad">{{ regen.errors.certificate }}</p>
             </section>
 
+            <section v-if="m.has_card" class="card space-y-3" aria-labelledby="mcard-h">
+                <h2 id="mcard-h" class="text-xl font-semibold">Membership card</h2>
+                <p class="text-sm text-ink-muted">Shows your name, {{ idLabel }}, category, and your latest confirmed affiliation. The A4 page lists up to six. The QR code opens your current status. It is not proof of identity.</p>
+                <label v-if="hasPhoto" class="flex items-center gap-2 text-sm"><input v-model="withPhoto" type="checkbox" /> Add my profile photo</label>
+                <p v-else class="text-sm text-ink-muted">To add a photo, upload one to <a href="/app/profile" class="text-brand underline">your profile</a> first.</p>
+                <div class="flex flex-wrap gap-2">
+                    <a :href="cardUrl('card')" target="_blank" rel="noopener" class="btn-primary">Open card (PDF)<span class="sr-only">, opens in a new window</span></a>
+                    <a :href="cardUrl('a4')" target="_blank" rel="noopener" class="btn-secondary">A4 page to print and cut out<span class="sr-only">, opens in a new window</span></a>
+                </div>
+            </section>
+
             <section v-if="manage" class="card" aria-labelledby="set-h">
                 <h2 id="set-h" class="text-xl font-semibold">Verification page and printed name</h2>
                 <form class="mt-4 max-w-form space-y-4" @submit.prevent="save">
                     <template v-if="!organization">
                         <Field v-model="form.public_name_on_verify" type="checkbox" label="Show my name on the public verification page" />
-                        <p class="-mt-3 text-sm text-ink-muted">Off by default. When off, people who look up your {{ idLabel }} only see that the membership is valid. People who scan the QR code or enter its verification code always see the name printed on it.</p>
+                        <p class="-mt-3 text-sm text-ink-muted">Off by default. When off, people who look up your {{ idLabel }} only see that the membership is valid. People who scan a certificate's QR code or enter its verification code always see the name printed on it.</p>
                     </template>
                     <Field v-model="form.certificate_name_latin" label="Name on certificate in Latin letters (optional)" :maxlength="200" :error="form.errors.certificate_name_latin || form.errors.certificate"
                         help="Only needed if the name uses a script such as Arabic, Devanagari, Chinese or Japanese. Your certificate shows it the next time it is opened." />

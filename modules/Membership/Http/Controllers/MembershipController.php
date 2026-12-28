@@ -4,6 +4,7 @@ namespace Modules\Membership\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -18,10 +19,12 @@ use Modules\Membership\Models\Membership;
 use Modules\Membership\Models\MembershipCertificate;
 use Modules\Membership\Services\CertificateName;
 use Modules\Membership\Services\LatestCertificate;
+use Modules\Membership\Services\MembershipCard;
 use Modules\Membership\Services\MembershipPresenter;
 use Modules\Organizations\Enums\OrgRole;
 use Modules\Organizations\Models\Organization;
 use Modules\Platform\Services\Audit;
+use Modules\Shared\Contracts\MemberCardDetails;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -30,12 +33,13 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class MembershipController
 {
-    public function show(Request $request, MembershipPresenter $presenter): Response
+    public function show(Request $request, MembershipPresenter $presenter, MemberCardDetails $details): Response
     {
         return Inertia::render('App/Membership/Show', [
             'membership' => $presenter->present(Membership::query()->where('user_id', $request->user()->id)->first()),
             'manage' => true,
             'organization' => null,
+            'hasPhoto' => $details->hasPhoto($request->user()->id),
             'shareUrl' => session('share_url'),
         ]);
     }
@@ -128,6 +132,18 @@ class MembershipController
 
         return Storage::disk('private_documents')->response($certificate->pdf_path, MembershipPresenter::downloadName($certificate), [
             'Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store',
+        ]);
+    }
+
+    /** The member's own card, made new each time and never stored. */
+    public function card(Request $request, string $format, MembershipCard $card): HttpResponse
+    {
+        $membership = Membership::query()->where('user_id', $request->user()->id)->first();
+        abort_unless($membership && MembershipCard::available($membership), 404);
+
+        return response($card->render($membership, $format, $request->boolean('photo')), 200, [
+            'Content-Type' => 'application/pdf', 'Cache-Control' => 'private, no-store',
+            'Content-Disposition' => 'inline; filename="'.MembershipCard::fileName($membership).'"',
         ]);
     }
 

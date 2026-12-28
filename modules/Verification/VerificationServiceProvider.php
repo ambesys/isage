@@ -11,6 +11,7 @@ use Modules\Profiles\Events\OrcidConnected;
 use Modules\Profiles\Events\OrcidDisconnected;
 use Modules\Publications\Events\PublicationRewritten;
 use Modules\Publications\Models\PublicationClaim;
+use Modules\Shared\Contracts\MemberCardDetails;
 use Modules\Shared\ModuleServiceProvider;
 use Modules\Verification\Console\MaintainVerification;
 use Modules\Verification\Console\ScanEvidence;
@@ -19,6 +20,7 @@ use Modules\Verification\Listeners\CreateOrganizationVerification;
 use Modules\Verification\Listeners\FollowOrcidConnection;
 use Modules\Verification\Listeners\MoveVerificationToMergedOrganization;
 use Modules\Verification\Services\ApprovedClaimBadges;
+use Modules\Verification\Services\CardDetails;
 use Modules\Verification\Services\VerificationPersonalData;
 
 class VerificationServiceProvider extends ModuleServiceProvider
@@ -31,6 +33,7 @@ class VerificationServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->bind(ClaimBadges::class, ApprovedClaimBadges::class);
+        $this->app->bind(MemberCardDetails::class, CardDetails::class);
         $this->app->tag([VerificationPersonalData::class], 'personal-data');
     }
 
