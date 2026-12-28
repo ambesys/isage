@@ -48,11 +48,11 @@ These use a small fixture dump committed to the repo, a faked Zenodo response an
 | Brand configurable, no hardcoded identity | 0 | ✅ tested |
 | Individual membership (register, verify, roles, number, certificate, QR, profile, visibility) | 1–2 | ✅ (ID allocation, lifecycle, PDF + QR, /verify privacy rules; QR decoded once by hand) |
 | Organization membership (register, claim, review, representatives, SEO metadata) | 1–2, 4 | ✅ incl. evidence-based claims, domain checks, invitations; SEO metadata Phase 4 |
-| Scholarly identity (ORCID link, add/claim publications) | 3 | planned |
-| Search (find each entity type, filters, pagination, no private leaks) | 4 | planned |
-| SEO (SSR, unique metadata, canonicals, sitemaps, noindex private, JSON-LD, redirects, status codes) | 4 | partial (SSR + noindex default tested in Phase 0) |
-| Networking (follow, connect, block, report, collaboration, private messages) | 5a / 5c | planned |
-| Administration (permissions, verification review, moderation, audit logs, exports, suspension) | 1–2, 5 | ✅ permissions, audit logs, suspension, verification review, membership lifecycle; moderation Phase 5 |
+| Scholarly identity (ORCID link, add/claim publications) | 3 | ✅ tested with recorded answers |
+| Search (find each entity type, filters, pagination, no private leaks) | 4 | ✅ tested |
+| SEO (SSR, unique metadata, canonicals, sitemaps, noindex private, JSON-LD, redirects, status codes) | 4 | ✅ tested |
+| Networking (follow, connect, block, report, collaboration, private messages) | 5a / 5c | ✅ 5a tested; private messages come in 5c |
+| Administration (permissions, verification review, moderation, audit logs, exports, suspension) | 1–2, 5 | ✅ permissions, audit logs, suspension, verification review, membership lifecycle, moderation |
 | Security (cross-account access, uploads, rate limits, private documents, secrets, backup restore) | 1–2, launch | ✅ cross-account, uploads (incl. PDF active content), rate limits, encrypted private documents, signed URLs; backup restore at launch |
 | Privacy (data export, account deletion) | 2 | ✅ ZIP export with signed link, 14-day cooling-off, anonymisation keeps number reserved |
 

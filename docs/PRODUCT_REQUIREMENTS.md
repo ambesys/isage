@@ -1535,7 +1535,7 @@ Added 2026-12-24.
 
 **Not needed any more (2026-12-26):** a "regenerate all certificates" button. Certificates update when they are opened. `php artisan membership:regenerate-certificates` still updates all of them at once.
 
-**Before launch (not yet built):**
+**Before launch (all built):**
 
 | Addition | Requirements |
 |---|---|
@@ -2100,6 +2100,8 @@ Added 2026-12-25.
 ---
 
 # PART 20 — DEVELOPMENT PHASES
+
+> What is still open is listed in [TODO.md](TODO.md). This part holds the rules for each item.
 
 Build in controlled phases. Do not attempt to implement everything in one unreviewed code-generation step.
 
