@@ -32,7 +32,8 @@ class DashboardController
 
         return Inertia::render('Admin/Dashboard', [
             'attention' => $attention->for($staff),
-            'lateAfterDays' => Attention::LATE_AFTER_DAYS,
+            'limits' => $attention->limits(),
+            'canSetLimits' => $staff->can('settings.general'),
             'stats' => [
                 'members_total' => User::query()->count(),
                 'members_active' => User::query()->where('status', 'active')->whereNotNull('email_verified_at')->count(),

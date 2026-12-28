@@ -116,8 +116,34 @@ it('puts server problems on top, for those who look after the server', function 
 
 it('is on the admin home, and says when nothing is waiting', function () {
     $this->actingAs(staff('super_admin'))->get('/admin')->assertOk()
-        ->assertInertia(fn (AssertableInertia $p) => $p->where('attention', [])->where('lateAfterDays', 5)->missing('stats.support_open'));
+        ->assertInertia(fn (AssertableInertia $p) => $p->where('attention', [])->where('limits', ['urgent_report_hours' => 24, 'report_days' => 2, 'appeal_days' => 7, 'verification_days' => 14, 'other_days' => 5])->missing('stats.support_open'));
     ($this->message)(0);
     Carbon::setTestNow(now()->addMinute());
     $this->get('/admin')->assertInertia(fn (AssertableInertia $p) => $p->where('attention.0.label', 'Contact messages')->where('attention.0.count', 1));
+});
+
+it('counts reports, appeals and other work as late after the times set in Admin → Settings', function () {
+    $member = member();
+    $case = fn (bool $urgent, int $hours) => waiting(new ModerationCase, ['user_id' => $member->id, 'status' => 'open', 'is_urgent' => $urgent, 'created_at' => now()->subHours($hours)]);
+    $case(true, 23);
+    $case(true, 25);
+    $case(false, 47);
+    $case(false, 49);
+    foreach ([6, 8] as $days) {
+        $closed = waiting(new ModerationCase, ['user_id' => $member->id, 'status' => 'closed']);
+        waiting(new ModerationAppeal, ['case_id' => $closed->id, 'statement' => 'Please look again', 'status' => 'open'], $days);
+    }
+    ($this->message)(4);
+    ($this->message)(6);
+    $owner = staff('super_admin');
+    $late = fn (): array => array_column(app(Attention::class)->for($owner), 'late', 'key');
+
+    expect($late())->toEqual(['reports' => 2, 'appeals' => 1, 'messages' => 1]);
+
+    $this->actingAs($owner)->put('/admin/settings', ['values' => [
+        'attention.urgent_report_hours' => 12, 'attention.report_days' => 1, 'attention.appeal_days' => 5, 'attention.other_days' => 3,
+    ]])->assertSessionHasNoErrors();
+    expect($late())->toEqual(['reports' => 4, 'appeals' => 2, 'messages' => 2]);
+
+    $this->put('/admin/settings', ['values' => ['attention.other_days' => 0]])->assertSessionHasErrors();
 });

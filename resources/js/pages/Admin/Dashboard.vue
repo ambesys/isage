@@ -2,7 +2,8 @@
 import { Link } from '@inertiajs/vue3';
 import AdminLayout from '../../layouts/AdminLayout.vue';
 import NavIcon from '../../components/NavIcon.vue';
-defineProps({ attention: Array, lateAfterDays: Number, launch: Object, stats: Object, byRoleGroup: Object, recentAudit: Array, server: Array });
+defineProps({ attention: Array, limits: Object, canSetLimits: Boolean, launch: Object, stats: Object, byRoleGroup: Object, recentAudit: Array, server: Array });
+const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
 const labels = {
     members_total: 'Accounts', members_active: 'Active members', members_unverified: 'E-mail not verified', members_suspended: 'Suspended',
     registrations_7d: 'New in last 7 days', organizations_active: 'Active organizations',
@@ -29,7 +30,7 @@ const labels = {
                         <component :is="i.url.startsWith('#') ? 'a' : Link" :href="i.url" class="btn-secondary shrink-0">Open<span class="sr-only"> {{ i.label }}</span></component>
                     </li>
                 </ul>
-                <p class="mt-2 border-t border-line pt-3 text-xs text-ink-subtle">Late: waiting more than {{ lateAfterDays }} days, or past the review date for verification requests.</p>
+                <p class="mt-2 border-t border-line pt-3 text-xs text-ink-subtle">Late after: urgent reports {{ limits.urgent_report_hours }} h, other reports {{ days(limits.report_days) }}, appeals {{ days(limits.appeal_days) }}, verification {{ days(limits.verification_days) }}, everything else {{ days(limits.other_days) }}. <Link v-if="canSetLimits" href="/admin/settings#attention" class="underline">Change<span class="sr-only"> when work counts as late</span></Link></p>
             </template>
             <p v-else class="mt-2 flex items-center gap-2 text-sm text-ink-muted"><NavIcon name="circle-check" class="size-5 text-ok" />Nothing is waiting for you.</p>
         </section>

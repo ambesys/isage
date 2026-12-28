@@ -2,6 +2,7 @@
 
 namespace Modules\Admin\Services;
 
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Modules\Identity\Models\NameChange;
@@ -24,9 +25,6 @@ use Modules\Verification\Models\VerificationRequest;
  */
 class Attention
 {
-    /** Verification requests have their own deadline; everything else is late after this many days. */
-    public const LATE_AFTER_DAYS = 5;
-
     public function __construct(private readonly ServerHealth $health) {}
 
     /** @return list<array{key: string, label: string, url: string, count: ?int, since: ?string, late: int, urgent: int, note: ?string}>|null null without a queue to watch */
@@ -45,9 +43,7 @@ class Attention
                 continue;
             }
             $oldest = Carbon::parse((clone $queue['query'])->min($queue['since']));
-            $late = isset($queue['due'])
-                ? (clone $queue['query'])->where($queue['due'], '<', now())->count()
-                : (clone $queue['query'])->where($queue['since'], '<', now()->subDays(self::LATE_AFTER_DAYS))->count();
+            $late = (clone $queue['query'])->where($queue['late'] ?? fn (Builder $q) => $q->where($queue['since'], '<', $this->ago('other_days')))->count();
             $items[] = [
                 'key' => $key, 'label' => $queue['label'], 'url' => $queue['url'], 'count' => $count,
                 'since' => $oldest->diffForHumans(), 'late' => $late,
@@ -71,16 +67,33 @@ class Attention
         ];
     }
 
-    /** @return array<string, array{label: string, can: string, url: string, query: Builder<covariant \Illuminate\Database\Eloquent\Model>, since: string, due?: string, urgent?: string}> */
+    /** @return array<string, int> */
+    public function limits(): array
+    {
+        return array_map('intval', settings()->group('attention'));
+    }
+
+    private function ago(string $limit): Carbon
+    {
+        $value = (int) settings("attention.{$limit}");
+
+        return str_ends_with($limit, '_hours') ? now()->subHours($value) : now()->subDays($value);
+    }
+
+    /** @return array<string, array{label: string, can: string, url: string, query: Builder<covariant \Illuminate\Database\Eloquent\Model>, since: string, late?: Closure, urgent?: string}> */
     private function queues(User $staff): array
     {
         return [
             'reports' => ['label' => 'Reported members', 'can' => 'moderation.view_reports', 'url' => '/admin/moderation', 'since' => 'created_at', 'urgent' => 'is_urgent',
+                'late' => fn (Builder $q) => $q->where('created_at', '<', $this->ago('report_days'))
+                    ->orWhere(fn (Builder $u) => $u->where('is_urgent', true)->where('created_at', '<', $this->ago('urgent_report_hours'))),
                 'query' => ModerationCase::query()->for($staff)->where('status', 'open')],
             'appeals' => ['label' => 'Appeals', 'can' => 'moderation.view_reports', 'url' => '/admin/moderation?show=appeals', 'since' => 'created_at',
+                'late' => fn (Builder $q) => $q->where('created_at', '<', $this->ago('appeal_days')),
                 'query' => ModerationAppeal::query()->where('status', 'open')->whereIn('case_id', ModerationCase::query()->for($staff)->select('id'))],
             // Requests that wait for the member's answer are not waiting for us.
-            'verification' => ['label' => 'Verification requests', 'can' => 'verification.view_queue', 'url' => '/admin/verification', 'since' => 'submitted_at', 'due' => 'sla_due_at',
+            'verification' => ['label' => 'Verification requests', 'can' => 'verification.view_queue', 'url' => '/admin/verification', 'since' => 'submitted_at',
+                'late' => fn (Builder $q) => $q->where('sla_due_at', '<', now()),
                 'query' => VerificationRequest::query()->whereIn('status', [RequestStatus::Submitted, RequestStatus::UnderReview])
                     ->when(! $staff->can('verification.decide_individual') && ! $staff->can('verification.view_queue_all'), fn ($q) => $q->where('kind', 'organization'))],
             'name_changes' => ['label' => 'Name changes', 'can' => 'verification.decide_individual', 'url' => '/admin/name-changes', 'since' => 'created_at',

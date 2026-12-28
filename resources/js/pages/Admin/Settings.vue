@@ -9,9 +9,10 @@ const props = defineProps({ groups: Object, assets: Object, uploaded: Array, sec
 const values = {};
 Object.values(props.groups).flat().forEach((s) => (values[s.key] = s.value));
 const form = useForm({ values });
-const groupTitles = { brand: 'Brand identity', social: 'Social links', announcement: 'Announcement', contact: 'Contact', email: 'E-mail sender', membership: 'Membership', verification: 'Verification', privacy: 'Privacy', seo: 'Search engines', registration: 'Sign-ups', invitations: 'Invitations', features: 'Services', directories: 'Lists that are open', search: 'Directories and topics', policy: 'Policy', home: 'Homepage' };
+const groupTitles = { brand: 'Brand identity', social: 'Social links', announcement: 'Announcement', contact: 'Contact', email: 'E-mail sender', membership: 'Membership', verification: 'Verification', attention: 'Late after', privacy: 'Privacy', seo: 'Search engines', registration: 'Sign-ups', invitations: 'Invitations', features: 'Services', directories: 'Lists that are open', search: 'Directories and topics', policy: 'Policy', home: 'Homepage' };
 const inputType = { int: 'number', email: 'email', url: 'url', color: 'text', bool: 'checkbox', text: 'textarea', date: 'date' };
 const groupHelp = {
+    attention: 'The admin home marks work as late when it has waited longer than this.',
     announcement: 'One message at the top of every page, for visitors and members. It appears and disappears by itself on the dates you choose.',
     directories: 'A closed list shows "not found" and disappears from menus and sitemaps. Single pages, the site search and the member list of an organization still work.',
 };
@@ -20,7 +21,7 @@ const groupHelp = {
 <template>
     <AdminLayout title="Settings & branding">
         <form class="space-y-6" @submit.prevent="form.put('/admin/settings', { preserveScroll: true })">
-            <section v-for="(rows, group) in groups" :key="group" class="form-card space-y-4">
+            <section v-for="(rows, group) in groups" :id="group" :key="group" class="form-card scroll-mt-24 space-y-4">
                 <h2 class="text-xl font-semibold">{{ groupTitles[group] ?? group }}</h2>
                 <p v-if="groupHelp[group]" class="text-sm text-ink-muted">{{ groupHelp[group] }}</p>
                 <template v-for="s in rows" :key="s.key">
