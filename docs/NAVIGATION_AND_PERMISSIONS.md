@@ -60,7 +60,7 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /app/profile/affiliations    Affiliations, experience, qualifications, certifications, awards, memberships
 /app/profile/linked-ids      ORCID and other links. ORCID is connected under /app/settings/account (when enabled; also `/login/orcid` for visitors)
 /app/profile/publications    List · Import by DOI · Suggestions · Add manually (/new) · projects, patents, theses
-/app/profile/visibility      Who sees the profile and each section, search engines, directories
+/app/profile/visibility      Who sees the profile and each section, search engines, directories. One Save button; "All sections" sets every section, but never opens contact details
 /app/profile/verification    My claims: status per claim, submit new (/new), respond to "more info"
                              Old addresses (/app/profile, /app/profile/{section}, /app/publications, /app/verification) redirect
 /app/profile/name-change     Ask staff to change the name, or withdraw the request (form only)
