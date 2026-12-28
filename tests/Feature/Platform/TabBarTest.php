@@ -13,5 +13,5 @@ it('gives visitors a bottom bar with pages that exist, and marks the current one
 
 it('gives signed-in members their own shortcuts on public pages', function () {
     expect(tabBar($this->actingAs(member())->get('/about')->assertOk()->getContent()))
-        ->toBe(['Home' => '/app', 'Directory' => 'directory-menu', 'Institutions' => '/institutions', 'Alerts' => '/app/notifications', 'Me' => 'me-menu']);
+        ->toBe(['Dashboard' => '/app', 'Directory' => 'directory-menu', 'Institutions' => '/institutions', 'Alerts' => '/app/notifications', 'Me' => 'me-menu']);
 });

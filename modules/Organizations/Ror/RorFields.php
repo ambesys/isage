@@ -14,14 +14,20 @@ final class RorFields
     /** @return array<string, string|null> */
     public static function of(RorRecord $record): array
     {
-        $website = collect($record->links)->firstWhere('type', 'website')['value'] ?? null;
-
         return [
             'official_name' => mb_substr($record->name, 0, 300),
             'country_code' => $record->country_code,
             'city' => $record->city === null ? null : mb_substr($record->city, 0, 100),
-            'website_url' => is_string($website) && preg_match('#^https?://[^\s"<>]+$#i', $website) && strlen($website) <= 500 ? $website : null,
+            'website_url' => self::website($record->links),
         ];
+    }
+
+    /** @param array<int, array{type: string, value: string}> $links */
+    public static function website(array $links): ?string
+    {
+        $website = collect($links)->firstWhere('type', 'website')['value'] ?? null;
+
+        return is_string($website) && preg_match('#^https?://[^\s"<>]+$#i', $website) && strlen($website) <= 500 ? $website : null;
     }
 
     /**

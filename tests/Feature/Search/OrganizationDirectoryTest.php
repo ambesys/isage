@@ -207,7 +207,7 @@ it('starts with an A to Z list of the visitor\'s country while few organizations
     rorTestRecord('https://ror.org/01an7q238', ['name' => 'Dutch University', 'country_code' => 'NL']);
 
     $this->get('/institutions')->assertDontSee('id="registry"', false)->assertSee('Nothing is listed here yet'); // country unknown
-    $this->get('/institutions', ['CF-IPCountry' => 'IN'])->assertSee('Universities and colleges in India')->assertSeeInOrder(['Alpha University', 'Beta College'])->assertSee('2 names')
+    $this->get('/institutions', ['CF-IPCountry' => 'IN'])->assertSee('Universities and colleges: India')->assertSeeInOrder(['Alpha University', 'Beta College'])->assertSee('2 names')
         ->assertDontSee('Alpha Company')->assertDontSee('Dutch University')->assertDontSee('Nothing is listed here yet')->assertViewHas('robots', 'noindex,follow');
     $this->get('/institutions?country=NL', ['CF-IPCountry' => 'IN'])->assertSee('Dutch University')->assertDontSee('Alpha University')->assertDontSee('Nothing matches');
     $this->get('/institutions', ['CF-IPCountry' => 'XX'])->assertOk()->assertDontSee('id="registry"', false);
@@ -239,4 +239,13 @@ it('lists journals by their first letter', function () {
     foreach (['%25', 'ab', '1'] as $wrong) {
         $this->get('/journals?letter='.$wrong)->assertOk()->assertSee('Annals of Testing')->assertDontSee('Testing Letters');
     }
+});
+
+it('says what the registry knows about an institution, and skips what is not usable', function () {
+    rorTestRecord('https://ror.org/013meh722', ['name' => 'Testbridge Institute of Technology', 'aliases' => ['Instituto de Testbridge', 'TIT-LONG', 'TIT'], 'types' => ['funder', 'education'], 'website' => 'https://www.testbridge.example/en']);
+    rorTestRecord('https://ror.org/02mhbdp94', ['name' => 'Testbridge Fund', 'types' => ['funder'], 'website' => 'javascript:alert(1)']);
+    commitForSearch();
+
+    $this->get('/institutions?q=testbridge')->assertSee('(TIT)')->assertDontSee('Instituto de Testbridge')->assertSee('Education</p>', false)
+        ->assertSee('href="https://www.testbridge.example/en"', false)->assertSee('testbridge.example</a>', false)->assertSee('Testbridge Fund')->assertDontSee('javascript:', false);
 });

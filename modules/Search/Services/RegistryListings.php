@@ -12,6 +12,7 @@ use Modules\Integrations\Models\LinkedIdentifier;
 use Modules\Integrations\Models\RorRecord;
 use Modules\Integrations\Ror\RorDirectory;
 use Modules\Integrations\Support\IdentifierTypes;
+use Modules\Organizations\Ror\RorFields;
 use Symfony\Component\Intl\Countries;
 
 /**
@@ -41,7 +42,7 @@ class RegistryListings
 
     /**
      * @param  array<string, string>  $chosen  the filters of the directory
-     * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string}>
+     * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string, kind: string|null, short: string|null, website: string|null}>
      */
     public function find(string $directory, array $chosen): array
     {
@@ -61,7 +62,7 @@ class RegistryListings
     /**
      * One page of the list from A to Z: educational institutions of a country, or journals by first letter.
      *
-     * @return LengthAwarePaginator<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string}>|null
+     * @return LengthAwarePaginator<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string, kind: string|null, short: string|null, website: string|null}>|null
      */
     public function browse(string $directory, ?string $country, string $letter, int $page): ?LengthAwarePaginator
     {
@@ -76,7 +77,7 @@ class RegistryListings
             if ($source === 'ror') {
                 $found = $this->ror->educational((string) $country, $page, self::LIMIT);
 
-                return [$found['records']->map(fn (RorRecord $r) => $r->only(['ror_id', 'name', 'city', 'country_code']))->all(), $found['total']];
+                return [$found['records']->map(fn (RorRecord $r) => $r->only(['ror_id', 'name', 'names_search', 'types', 'links', 'city', 'country_code']))->all(), $found['total']];
             }
             $found = $this->journals->startingWith($letter, $page, self::LIMIT);
 
@@ -90,7 +91,7 @@ class RegistryListings
         return new LengthAwarePaginator($entries, $total, self::LIMIT, $page, ['pageName' => 'list']);
     }
 
-    /** @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string}> */
+    /** @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string, kind: string|null, short: string|null, website: string|null}> */
     private function institutions(string $text, ?string $country): array
     {
         $id = IdentifierTypes::organization()->normalise('ror', $text);
@@ -98,12 +99,12 @@ class RegistryListings
             ? collect([$this->ror->find($id)])->filter(fn (?RorRecord $r) => $r !== null && $r->status === 'active' && ($country === null || $r->country_code === $country))
             : $this->ror->search($text, self::LIMIT, $country);
 
-        return $this->institutionEntries($records->map(fn (RorRecord $r) => $r->only(['ror_id', 'name', 'city', 'country_code'])));
+        return $this->institutionEntries($records->map(fn (RorRecord $r) => $r->only(['ror_id', 'name', 'names_search', 'types', 'links', 'city', 'country_code'])));
     }
 
     /**
      * @param  Collection<int, covariant array<string, mixed>>  $records
-     * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string}>
+     * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string, kind: string|null, short: string|null, website: string|null}>
      */
     private function institutionEntries(Collection $records): array
     {
@@ -119,10 +120,13 @@ class RegistryListings
                 'link' => $r['ror_id'],
                 'action' => route('app.organizations.claim', ['ror' => basename($r['ror_id'])]),
                 'label' => 'Claim this institution',
+                'kind' => $this->kind($r['types']),
+                'short' => $this->acronym($r['name'], $r['names_search']),
+                'website' => RorFields::website($r['links']),
             ])->values()->all();
     }
 
-    /** @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string}> */
+    /** @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string, kind: string|null, short: string|null, website: string|null}> */
     private function journals(string $text): array
     {
         $types = IdentifierTypes::organization();
@@ -133,7 +137,7 @@ class RegistryListings
 
     /**
      * @param  Collection<int, covariant array<string, mixed>>  $found
-     * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string}>
+     * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string, kind: string|null, short: string|null, website: string|null}>
      */
     private function journalEntries(Collection $found): array
     {
@@ -150,6 +154,9 @@ class RegistryListings
                 'link' => null,
                 'action' => route('app.organizations.create', ['issn' => $issns($j)[0] ?? null]),
                 'label' => 'Add this journal',
+                'kind' => null,
+                'short' => null,
+                'website' => null,
             ])->values()->all();
     }
 
@@ -162,5 +169,22 @@ class RegistryListings
     private function held(array $keys): array
     {
         return LinkedIdentifier::query()->whereIn('exclusive_key', $keys)->pluck('exclusive_key')->flip()->all();
+    }
+
+    /** @param array<int, string> $types ROR's own types. "funder" and "other" say little to a visitor. */
+    private function kind(array $types): ?string
+    {
+        $names = ['education' => 'Education', 'healthcare' => 'Healthcare', 'facility' => 'Research facility', 'government' => 'Government', 'company' => 'Company', 'archive' => 'Archive', 'nonprofit' => 'Nonprofit'];
+
+        return array_values(array_intersect_key($names, array_flip($types)))[0] ?? null;
+    }
+
+    /** The shortest name in capitals, such as "MIT". ROR does not say here which of its names is the acronym. */
+    private function acronym(string $name, string $names): ?string
+    {
+        $short = array_filter(explode(' | ', $names), fn (string $n) => $n !== $name && preg_match('/^\p{Lu}[\p{Lu}&.\-]{1,9}$/u', $n));
+        usort($short, fn (string $a, string $b) => [mb_strlen($a), $a] <=> [mb_strlen($b), $b]);
+
+        return $short[0] ?? null;
     }
 }
