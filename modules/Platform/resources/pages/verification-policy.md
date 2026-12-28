@@ -27,11 +27,18 @@ Every badge appears next to the exact item it confirms and states the method and
 
 - Sell verification badges, or let payment influence verification.
 - Treat one verified item as proof of the rest of a profile.
+- Say that a member is qualified, licensed or good at their work because an item is verified.
 - Label a journal as indexed, accredited or high-impact on the basis of a claim alone.
 
 ## Your documents
 
 Documents are encrypted before they are stored, can be opened only by authorised verification staff through short-lived links, and every view is logged. They are deleted {evidence_days} days after the final decision; you can also withdraw a request and delete them at once. Organization representatives never see your documents. Work e-mail confirmations keep only the domain, not your address, and expire after {work_email_months} months.
+
+## When we say no, or make a mistake
+
+We tell you the reason if we decline a request. You can send a new request with better evidence. If a badge turns out to be wrong, or a document was false, we remove the badge. False documents can also lead to a suspension under the [code of conduct](/community-guidelines).
+
+If you think a badge on somebody's profile is wrong, [tell us](/contact?topic=verification).
 
 ## Checking a membership
 

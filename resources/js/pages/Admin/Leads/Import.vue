@@ -40,10 +40,10 @@ const undo = (i) => { if (confirm(`Undo "${i.label}"? This deletes its leads. Pe
                     <Field v-model="form.affiliation" label="Affiliation" :maxlength="190" :error="form.errors.affiliation" />
                 </template>
 
-                <Field v-model="form.label" label="Where they come from" required :maxlength="120" help="We tell them this if they ask. For example: “Conference participants, March 2027”." :error="form.errors.label" />
+                <Field v-model="form.label" label="Where they come from" required :maxlength="120" help="We tell them this if they ask. For example: “Newsletter sign-up form, March 2027”." :error="form.errors.label" />
                 <Field v-model="form.basis" type="select" label="Why we may contact them" required :options="bases" :error="form.errors.basis" />
-                <Field v-model="form.reason" label="Reason shown in the invitation" :maxlength="160" help="Ends the sentence “You get this e-mail because …”. For example: “you took part in our conference in March 2027”. Blank: a general reason." :error="form.errors.reason" />
-                <Field v-model="form.confirmed" type="checkbox" label="These addresses were not bought or collected from web pages." :error="form.errors.confirmed" />
+                <Field v-model="form.reason" label="Reason shown in the invitation" :maxlength="160" help="Ends the sentence “You get this e-mail because …”. For example: “you signed up for news at our conference in March 2027”. Blank: a general reason." :error="form.errors.reason" />
+                <Field v-model="form.confirmed" type="checkbox" label="Every one of these people asked to hear from us. None of the addresses were bought, scraped or taken over from another organization." :error="form.errors.confirmed" />
                 <button class="btn-primary" :disabled="form.processing">{{ form.processing ? 'Adding…' : 'Add leads' }}</button>
             </form>
 
@@ -53,7 +53,7 @@ const undo = (i) => { if (confirm(`Undo "${i.label}"? This deletes its leads. Pe
                     <li>Members, and people already in the list</li>
                     <li>Anyone you removed for good</li>
                     <li>Rows marked unsubscribed, bounced or inactive</li>
-                    <li>Rows whose source says the address was scraped</li>
+                    <li>Rows whose source says the address was scraped or bought</li>
                     <li>Invalid, misspelt, shared and throwaway addresses</li>
                 </ul>
                 <p class="mt-3 text-ink-muted">Shortly after the import, we also check whether each domain can receive e-mail. Whether a mailbox exists shows only when a message bounces.</p>

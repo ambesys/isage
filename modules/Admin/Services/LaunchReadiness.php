@@ -18,8 +18,8 @@ class LaunchReadiness
     private const TURNSTILE_TEST_KEY = '/^[123]x0{10}/';
 
     public const OWNER_CONFIRMS = [
-        'The legal entity is decided and named on the About and Leadership pages.',
-        'A lawyer has read the terms, the privacy policy, the community guidelines and the conflict of interest policy.',
+        'The legal entity is decided and also named on the About and Leadership pages.',
+        'The privacy policy still matches what the site and its providers do. E-mail tracking is off at the e-mail provider.',
         'The name and the logo have had a trademark check.',
         'Everyone on the Leadership page has agreed in writing.',
         'The code on GitHub is private.',
@@ -34,6 +34,13 @@ class LaunchReadiness
         'A few real people have tried the site.',
     ];
 
+    /** The owner decided on 2026-12-28 to launch before this. */
+    public const AFTER_LAUNCH = [
+        'A lawyer has read the terms, the privacy policy, the cookie page, the code of conduct, the reports and takedowns page and the conflict of interest policy.',
+        'The data processing agreements with the companies that handle data are signed and filed.',
+        'If the site is offered to people in the US: a contact for copyright notices is registered with the US Copyright Office.',
+    ];
+
     public function __construct(private readonly ServerHealth $health, private readonly PageTexts $pages) {}
 
     /** @return array<int, array{label: string, ok: bool, todo: string, url: ?string}> */
@@ -46,6 +53,7 @@ class LaunchReadiness
 
         return [
             $this->check('Formal name', filled(settings('brand.formal_name')), 'Enter the formal name for the footer and the legal pages.', $settings),
+            $this->check('Legal entity', filled(settings('policy.operator_name')) && filled(settings('policy.operator_address')), 'Enter who runs the site, with an address. The privacy policy and the terms must name them.', $settings),
             $this->check('Public contact e-mail', $email !== '' && ! Str::endsWith($email, ['.invalid', '.test', '.example']), 'Enter an address that somebody reads.', $settings),
             $this->check('Name on certificates', filled(settings('membership.signer_name')), 'Enter a person or an office, such as a membership office, who issues the certificates.', $settings),
             $this->check('Leadership page', ! $this->says('leadership', 'are not published yet'), 'Publish the names and roles.', '/admin/pages/leadership'),

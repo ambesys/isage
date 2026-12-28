@@ -4,6 +4,7 @@ use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Modules\Notifications\Notifications\PlatformNotice;
+use Modules\Organizations\Console\PurgeInvitations;
 use Modules\Organizations\Enums\OrgRole;
 use Modules\Organizations\Models\OrganizationInvitation;
 use Modules\Platform\Models\AuditLog;
@@ -110,4 +111,16 @@ it('lets only representatives who may grant the role send invitations', function
 
     $this->actingAs($editor)->post("/app/org/{$this->org->ulid}/representatives", ['email' => 'x@example.org', 'role' => 'viewer'])->assertForbidden();
     $this->actingAs(member())->post("/app/org/{$this->org->ulid}/representatives", ['email' => 'x@example.org', 'role' => 'viewer'])->assertForbidden();
+});
+
+it('deletes old invitations, because they hold an address', function () {
+    $make = fn (string $email, array $dates) => OrganizationInvitation::query()->create($dates + ['organization_id' => $this->org->id, 'email_enc' => $email, 'email_hash' => OrganizationInvitation::emailHash($email), 'role' => 'editor', 'token_hash' => OrganizationInvitation::tokenHash($email), 'invited_by' => $this->owner->id, 'expires_at' => now()->addDays(14)]);
+    $make('expired@example.org', ['expires_at' => now()->subDays(91)]);
+    $make('answered@example.org', ['accepted_at' => now()->subDays(91), 'expires_at' => now()->subDays(80)]);
+    $open = $make('open@example.org', []);
+    $recent = $make('recent@example.org', ['expires_at' => now()->subDays(89)]);
+
+    $this->artisan('organizations:purge-invitations')->assertSuccessful();
+    expect(OrganizationInvitation::query()->orderBy('id')->pluck('id')->all())->toBe([$open->id, $recent->id]);
+    $this->get('/privacy')->assertSee(PurgeInvitations::KEEP_DAYS.' days after they expired or were answered');
 });

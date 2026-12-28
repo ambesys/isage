@@ -5,9 +5,13 @@ We never show IP addresses
 
 ===
 
-This policy explains what personal data {brand} processes and the choices you have. Contact: [{contact_email}](mailto:{contact_email}).
+This policy explains what personal data {brand} uses, why, who else handles it, how long we keep it and what you can decide.
 
-{formal_name}
+## Who is responsible
+
+{operator} {formal_name}
+
+For any question about your data, write to [{contact_email}](mailto:{contact_email}) or use the [contact form](/contact) with the topic "Privacy or data request".
 
 ## What we collect
 
@@ -15,7 +19,22 @@ This policy explains what personal data {brand} processes and the choices you ha
 - **Your name:** you choose it when you join. If you ask us to change it, we store the old name, the new name, your reason and our decision for as long as you have your account. Only you and the staff who check it see them.
 - **Profile data you add:** headline, biography, photo, affiliations, experience, qualifications, awards, memberships, interests, links and contact details.
 - **Security data:** sign-in times and IP addresses, used only to protect accounts and prevent abuse. Our web server logs hold full IP addresses. Everywhere else we keep only a keyed one-way code made from the address, never the address itself. We do not show IP addresses to anyone or use them to find your city.
+- **Verification documents:** only if you ask us to check something and choose to upload a document. They are encrypted before they are stored.
+- **Messages to us:** what you write in the contact form, in a report or in an appeal.
 - **Consent records:** which version of the terms and privacy policy you accepted, and when. The IP address is kept only as a keyed one-way code.
+
+When you join, we suggest your country. {brand} gets this guess from Cloudflare, which derives it from your connection. You can change it, and we store only the country you confirm.
+
+You must be at least {min_age} years old to have an account. If you believe that a younger child has joined, please tell us and we will delete the account.
+
+## Why we use it
+
+- **To provide your account, profile and membership,** as agreed in the [terms](/terms). This includes certificates, checks you ask for, and messages about your account.
+- **Because we have a legitimate interest** in keeping the site secure, preventing abuse, handling reports, answering questions and keeping records of decisions. The same applies to the public details of publications and their authors.
+- **Because you chose it.** Examples are being listed in search engines, connecting Google or ORCID, and invitations you asked for. You can change your mind at any time. That does not affect what happened before.
+- **Because the law requires it,** if an authority or a court makes a valid request.
+
+You need to give us your name, e-mail address, country, role and age confirmation to have an account. Everything else is optional. We do not sell personal data. We do not make decisions about you by automated means alone that have legal or similarly serious effects. Staff decide on verification, reports and suspensions. A work e-mail check can be confirmed automatically, and you can ask staff to look at it.
 
 ## Who can see your data
 
@@ -49,7 +68,11 @@ The [free tools](/tools) work without an account. We do not store what you type 
 
 ## People we may invite
 
-We keep a list of people we may invite to join: e-mail address, name, affiliation, country and where we got them. They come from people who asked to hear from us and from existing contacts. We do not buy addresses or collect them from web pages. Only our Super Administrators see the list, and we delete each entry after 12 months. If we invite you, we record how often and when. We send at most three invitations, never to someone who has an account. Each one has a link that stops them and deletes your entry. The link to join contains a code, so that we also stop if you sign up with another address. You can also use the [contact form](/contact) to ask what we hold, or to be removed. We then keep only a keyed one-way code made from the address, so that you are not added again. We also keep that code if you came from this list, joined and later deleted your account.
+We may keep a list of people who asked to hear from us: e-mail address, name, affiliation, country and where they asked. We add nobody who did not ask. We do not buy addresses, collect them from web pages or take over contact lists of other organizations. If another organization tells its own contacts about us, it sends that message itself and gives us no addresses.
+
+Only our Super Administrators see the list, and we delete each entry after 12 months. If we invite you, we record how often and when. We send at most three invitations, never to someone who has an account. Each one has a link that stops them for good and deletes your entry. The link to join contains a code, so that we also stop if you sign up with another address. You can also use the [contact form](/contact) to ask what we hold, or to be removed.
+
+After you stop invitations or are removed, we keep only a keyed one-way code made from the address, with no end date, so that you are never added again. We also keep that code if you came from this list, joined and later deleted your account.
 
 ## Signing in with Google
 
@@ -65,20 +88,63 @@ Your profile is excluded from search engines unless you opt in under Edit profil
 
 {ai_training}
 
+## Companies that handle data for us
+
+- **Oracle** runs the server and stores our backups, in Phoenix, United States.
+- **Cloudflare** stands between your browser and our server. It protects the site and passes on your requests, so it handles your IP address and the pages you open. Its Turnstile check on some forms looks at technical details of your browser to tell people from bots. It does not get what you type.
+- **ZeptoMail, a service of Zoho,** delivers our e-mails. It handles your e-mail address, your name if the message contains it, and the message. We do not track whether you open an e-mail or click a link in it.
+
+Google and ORCID get data only if you choose to use them, as described above. They are responsible for what they do with it, under their own privacy policies. Links to other sites, such as a member's website or a publisher, open only when you click them.
+
+We give personal data to nobody else, unless the law requires it or you ask us to.
+
+## Data in other countries
+
+Our server is in the United States, and the companies above work in several countries. If you live somewhere else, your data is therefore sent to and stored in the United States, where the law may protect it differently from the law where you live. You can [ask us](/contact) which safeguards apply to a transfer.
+
+## How we protect it
+
+Connections to the site are encrypted. Passwords are stored only as secure hashes. Verification documents and the addresses in contact messages are encrypted in storage. Staff must sign in with a second step, see only what their role needs, and their decisions are recorded. No system is perfectly safe. If a breach puts you at risk, we will tell you and the authorities as the law requires.
+
+## How long we keep it
+
+- **Your account and profile:** until you delete the account. After you ask for deletion, you have {deletion_days} days to change your mind.
+- **Verification documents:** {evidence_days} days after the decision. If you withdraw the request, we delete them at once.
+- **Work e-mail checks:** the badge ends after {work_email_months} months. We keep only the domain, not the address.
+- **A changed e-mail address:** we keep the old and the new one for up to 37 days, so that you can undo a change you did not make.
+- **A download of your data:** the file is deleted after 7 days.
+- **Contact messages:** one year after we closed them, or when you delete the account you sent them from. Authorised staff read your message, your name and your e-mail address to answer you.
+- **Closed reports and decisions:** two years, unless a profile is still hidden or an account is still suspended.
+- **Connection requests:** 90 days. **Collaboration requests:** one year after they ended.
+- **Invitations to manage an organization's page:** 90 days after they expired or were answered.
+- **Notifications on the site:** until you delete your account.
+- **Codes made from IP addresses:** deleted after 90 days, including those in audit and consent records. When someone checks an ID on the verification page, we also keep for 90 days which membership or certificate it matched and the result.
+- **Web server logs:** Web server logs are deleted after 30 days. Logs of technical errors are deleted after 30 days at the latest.
+- **Consent records:** the date and policy version. No end date, but without your name once you have deleted your account.
+- **Audit records:** no end date. They hold only identifiers, never your name or e-mail, so they remain meaningful after an account is deleted.
+
+**After you delete your account,** we remove your profile, photo, documents, publication claims, certificates and connections to Google or ORCID. We keep your closed membership number, without your name, so that it is never given to someone else. We also keep anonymous records of past checks and decisions.
+
+**Backups.** We copy the whole site every night. The copies are encrypted and locked, so that nobody can change them. We therefore cannot take one person out of them. Data that was deleted from the site disappears from all backups within 37 days. Once a week, an encrypted copy also goes to a computer kept by the people who run {brand}, for the same time at most.
+
 ## Your rights
 
-You can view and correct your data at any time. You can download your data and delete your account under [Settings → Your data](/app/settings/data). If you cannot sign in, use the [contact form](/contact).
+You can view and correct your data at any time. You can download your data and delete your account under [Settings → Your data](/app/settings/data).
 
-## Retention
+Depending on where you live, you may also have the right to:
 
-Verification documents are deleted after review. Audit records keep only identifiers, never your name or e-mail, so they remain meaningful after an account is deleted.
+- ask what we hold about you, and get a copy;
+- have wrong data corrected, or data deleted;
+- limit how we use your data, or object to a use based on our legitimate interests;
+- take back a consent;
+- complain to the data protection authority where you live or work.
 
-If you use the contact form, authorised staff read your message, your name and your e-mail address to answer you. We delete a message one year after it was closed, or when you delete the account you sent it from.
-
-If you change your e-mail address, we keep the old and the new one for up to 37 days, so that you can undo a change you did not make.
-
-Web server logs are deleted after 30 days. The one-way codes made from IP addresses are deleted after 90 days, including those in audit and consent records. When someone checks an ID on the verification page, we keep a record of that check for 90 days: the membership or certificate it matched, the result, and a one-way code made from the visitor's IP address. Backups can hold them for up to 37 days longer. The date and policy version of your consent are kept.
+To use a right without signing in, use the [contact form](/contact). We may ask for proof that the data is yours. It is free, and we do not treat you differently for asking.
 
 ## Cookies
 
-We use only the cookies needed to keep you signed in and protect forms. There are no advertising or tracking cookies.
+We use only the cookies needed to keep you signed in and protect forms and accounts. There are no advertising or tracking cookies. The [cookie page](/cookies) lists each one.
+
+## Changes to this policy
+
+The version and date are at the end of this page. If we change something important, we say so on the site before it applies.

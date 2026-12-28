@@ -10,7 +10,7 @@ const decision = useForm({ outcome: null, reason: null, member_note: '', interna
 const appeal = useForm({ accept: null, note: '' });
 const lift = useForm({ note: '' });
 const outcomes = computed(() => [
-    { value: 'none', label: 'No action', help: 'Nothing breaks the community guidelines. The member is not told about the report.' },
+    { value: 'none', label: 'No action', help: 'Nothing breaks the code of conduct. The member is not told about the report.' },
     { value: 'warn', label: 'Warn the member', help: 'The profile stays visible.' },
     { value: 'hide', label: 'Hide the profile', help: 'Only the member can see it, and can still correct it.' },
     ...(props.can.suspend ? [{ value: 'suspend', label: 'Suspend the account', help: 'The member can only read, download their data and appeal.' }] : []),

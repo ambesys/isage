@@ -24,3 +24,5 @@ Everyone should be able to use {brand}, including people who use a screen reader
 ## Tell us about a problem
 
 Use the [contact page](/contact) or write to {contact_email}. Tell us the page, what you tried to do, and the device or assistive technology you use. If something stops you from joining, verifying or using your data, tell us and we will look for another way to help.
+
+If our answer does not solve the problem, you can also contact the authority responsible for accessibility where you live.

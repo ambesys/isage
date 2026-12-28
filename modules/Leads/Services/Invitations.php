@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use Modules\Leads\Models\Lead;
+use Modules\Leads\Models\LeadImport;
 use Modules\Leads\Notifications\LeadInvitation;
 use Modules\Platform\Services\Settings;
 use Throwable;
@@ -41,6 +42,7 @@ class Invitations
     public function eligible(): Builder
     {
         return Lead::query()->where('status', 'new')->whereNull('user_id')
+            ->whereHas('import', fn (Builder $q) => $q->whereIn('basis', array_keys(LeadImport::BASES)))
             ->where('invites_sent', '<', self::MAX_PER_PERSON)
             ->where(fn (Builder $q) => $q->whereNull('domain_check')->orWhere('domain_check', 'ok'))
             ->where(fn (Builder $q) => $q->whereNull('last_invited_at')->orWhere('last_invited_at', '<=', now()->subDays(self::DAYS_BETWEEN)))

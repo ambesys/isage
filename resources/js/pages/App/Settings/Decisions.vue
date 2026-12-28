@@ -45,7 +45,7 @@ const send = (id) => router.post(`/app/decisions/${id}/appeal`, { statement: tex
         <EmptyState v-else text="Our staff have not made any decisions about your account." />
         <template #aside>
             <InfoCard title="How appeals work"><p>You can appeal each decision once. A different staff member decides whenever we have one available. The decision applies until then.</p></InfoCard>
-            <InfoCard title="Our rules"><p>Decisions follow our <a href="/community-guidelines" class="text-brand underline">community guidelines</a>.</p></InfoCard>
+            <InfoCard title="Our rules"><p>Decisions follow our <a href="/community-guidelines" class="text-brand underline">code of conduct</a>.</p></InfoCard>
         </template>
     </SettingsPage>
 </template>

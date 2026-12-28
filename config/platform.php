@@ -141,6 +141,8 @@ return [
         'directories.collaborations' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Collaboration requests'],
 
         // Policy
+        'policy.operator_name' => ['type' => 'string', 'default' => '', 'public' => true, 'optional' => true, 'label' => 'Legal entity that runs the site (person, company or association), named in the privacy policy and terms'],
+        'policy.operator_address' => ['type' => 'string', 'default' => '', 'public' => true, 'optional' => true, 'label' => 'Address of the legal entity'],
         'policy.min_age' => ['type' => 'int', 'default' => 16, 'public' => true, 'label' => 'Minimum age to register', 'min' => 13, 'max' => 21],
 
         // Directories: a filter shows its number of results only from this size, so small groups are not singled out
@@ -176,14 +178,6 @@ return [
         'settings', 'support', 'help', 'contact', 'about', 'privacy', 'terms', 'security', 'staff', 'moderator',
         'official', 'team', 'system', 'root', 'null', 'undefined', 'me', 'you', 'www', 'mail', 'email', 'sitemap',
         'robots', 'up', 'status', 'researchers', 'educators', 'experts', 'institutions', 'events', 'opportunities',
-    ],
-
-    /*
-    | Versions of the legal documents members consent to at registration.
-    | Used until staff publish their own text in Admin → Pages, which then has its own version.
-    */
-    'policy_versions' => [
-        'terms' => '2026-11-draft',
-        'privacy' => '2026-11-draft',
+        'cookies', 'reports', 'takedown', 'takedowns', 'copyright', 'legal', 'conduct', 'accessibility', 'leadership',
     ],
 ];

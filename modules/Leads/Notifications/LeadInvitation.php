@@ -16,11 +16,7 @@ class LeadInvitation extends Notification
     public const MAILER = 'invitations';
 
     /** Ends the sentence "You get this e-mail because …" when staff gave no words of their own. */
-    private const REASONS = [
-        'asked' => 'you asked to hear from us',
-        'contact' => 'you have been in contact with us before',
-        'personal' => 'someone on our team knows you',
-    ];
+    private const REASON = 'you asked to hear from us';
 
     public function __construct(private readonly Lead $lead) {}
 
@@ -33,7 +29,7 @@ class LeadInvitation extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $brand = (string) brand('name');
-        $reason = $this->lead->import?->reason ?: self::REASONS[$this->lead->import?->basis] ?? self::REASONS['contact'];
+        $reason = $this->lead->import?->reason ?: self::REASON;
         $stop = self::stopUrl($this->lead);
 
         $mail = app(EmailTemplates::class)->compose('lead_invitation', "You are invited to join {$brand}", [

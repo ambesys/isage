@@ -55,6 +55,8 @@ const labels = {
                     <ul class="mt-2 list-disc space-y-1 pl-5"><li v-for="o in launch.owner" :key="o">{{ o }}</li></ul>
                     <h3 class="mt-6 font-semibold">Switch on last</h3>
                     <ul class="mt-2 list-disc space-y-1 pl-5"><li v-for="s in launch.switches" :key="s.label">{{ s.label }}: {{ s.on ? 'on' : 'off' }}</li></ul>
+                    <h3 class="mt-6 font-semibold">Soon after launch</h3>
+                    <ul class="mt-2 list-disc space-y-1 pl-5"><li v-for="a in launch.after" :key="a">{{ a }}</li></ul>
                 </div>
             </div>
         </section>

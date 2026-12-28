@@ -71,7 +71,7 @@ class LeadsController
             'bases' => LeadImport::BASES,
             'imports' => LeadImport::query()->with('addedBy')->withCount(['leads', 'leads as joined_count' => fn ($q) => $q->where('status', 'joined')])->latest('id')->limit(20)->get()
                 ->map(fn (LeadImport $i) => [
-                    'ulid' => $i->ulid, 'label' => $i->label, 'basis' => LeadImport::BASES[$i->basis] ?? $i->basis, 'added_by' => $i->addedBy?->name, 'at' => $i->created_at->toDateString(),
+                    'ulid' => $i->ulid, 'label' => $i->label, 'basis' => (LeadImport::BASES + LeadImport::FORMER_BASES)[$i->basis] ?? $i->basis, 'added_by' => $i->addedBy?->name, 'at' => $i->created_at->toDateString(),
                     'result' => $this->describe($i->counts), 'left' => $i->getAttribute('leads_count'), 'joined' => $i->getAttribute('joined_count'),
                 ]),
         ]);
@@ -81,16 +81,16 @@ class LeadsController
     {
         $data = $request->validate([
             'method' => ['required', Rule::in(['file', 'text', 'single'])],
-            'label' => ['required', 'string', 'min:3', 'max:120'],
+            'label' => ['required', 'string', 'min:3', 'max:120', 'not_regex:'.LeadImport::REFUSED_SOURCE],
             'basis' => ['required', Rule::in(array_keys(LeadImport::BASES))],
-            'reason' => ['nullable', 'string', 'max:160'],
+            'reason' => ['nullable', 'string', 'max:160', 'not_regex:'.LeadImport::REFUSED_SOURCE],
             'confirmed' => ['accepted'],
             'file' => ['exclude_unless:method,file', 'required', 'file', 'extensions:csv,txt', 'mimetypes:text/plain,text/csv,application/csv', 'max:8192'],
             'text' => ['exclude_unless:method,text', 'required', 'string', 'max:500000'],
             'email' => ['exclude_unless:method,single', 'required', 'string', 'email:rfc', 'max:254'],
             'name' => ['exclude_unless:method,single', 'nullable', 'string', 'max:160'],
             'affiliation' => ['exclude_unless:method,single', 'nullable', 'string', 'max:190'],
-        ], ['confirmed.accepted' => 'Please confirm this first.']);
+        ], ['confirmed.accepted' => 'Please confirm this first.', 'not_regex' => 'Scraped or bought addresses are not allowed. Add only people who asked to hear from us.']);
 
         $rows = match ($data['method']) {
             'file' => $reader->file($request->file('file')->getRealPath()),

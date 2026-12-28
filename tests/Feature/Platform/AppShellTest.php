@@ -25,7 +25,7 @@ it('builds the page contents from the headings', function () {
     $html = $this->get('/privacy')->assertSee('On this page')->getContent();
 
     preg_match_all('#<a href="\#([a-z0-9-]+)" class="block py-1#', $html, $links);
-    expect($links[1])->toContain('what-we-collect', 'retention');
+    expect($links[1])->toContain('what-we-collect', 'how-long-we-keep-it');
     foreach ($links[1] as $id) {
         expect(substr_count($html, '<h2 id="'.$id.'">'))->toBe(1);
     }
