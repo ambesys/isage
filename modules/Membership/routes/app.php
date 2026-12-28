@@ -7,7 +7,6 @@ use Modules\Membership\Services\MembershipCard;
 Route::middleware(['auth', 'verified'])->group(function () {
     // Viewing and downloading stay available to restricted accounts (read-only).
     Route::get('/membership', [MembershipController::class, 'show'])->name('membership.show');
-    Route::get('/org/{organization}/membership', [MembershipController::class, 'showOrganization'])->name('org.membership');
     Route::get('/membership/certificates/{certificate}/download', [MembershipController::class, 'download'])->name('membership.certificates.download');
 
     Route::middleware('account.active')->group(function () {

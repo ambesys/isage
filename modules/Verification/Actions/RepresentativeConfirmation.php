@@ -82,6 +82,16 @@ class RepresentativeConfirmation
             ->where('method', 'rep_confirmation')->where('status', ClaimStatus::Pending)->oldest('id')->get();
     }
 
+    /** @return Collection<int, VerificationEvent> the latest decisions of this organization, newest first */
+    public function decided(Organization $organization): Collection
+    {
+        $affiliationIds = OrganizationAffiliation::query()->where('organization_id', $organization->id)->pluck('id');
+
+        return VerificationEvent::query()->with('claim.request.requester')->whereIn('event', ['organization_confirmed', 'organization_declined'])
+            ->whereHas('claim', fn ($q) => $q->where('claimable_type', (new OrganizationAffiliation)->getMorphClass())->whereIn('claimable_id', $affiliationIds))
+            ->latest('id')->limit(50)->get();
+    }
+
     /** How this representative was shown last time; the first time, by name. */
     public function lastShownAs(User $rep): string
     {

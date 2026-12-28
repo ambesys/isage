@@ -309,9 +309,10 @@ it('shows the organization membership only to its representatives', function () 
     $org = organization([], $owner);
     app(IssueMembership::class)->forOrganization($org);
 
-    $this->actingAs($owner)->get("/app/org/{$org->ulid}/membership")->assertOk()
-        ->assertInertia(fn ($p) => $p->component('App/Membership/Show')->where('membership.code', 'UN')->where('manage', true));
-    $this->actingAs(member())->get("/app/org/{$org->ulid}/membership")->assertNotFound();
+    $this->actingAs($owner)->get("/app/org/{$org->ulid}/membership")->assertRedirect("/app/org/{$org->ulid}"); // the address in earlier e-mails
+    $this->get("/app/org/{$org->ulid}")->assertOk()
+        ->assertInertia(fn ($p) => $p->where('parts.membership.membership.code', 'UN')->where('parts.membership.manage', true));
+    $this->actingAs(member())->get("/app/org/{$org->ulid}")->assertForbidden();
 });
 
 /** What the view receives for this name, and the finished PDF. */

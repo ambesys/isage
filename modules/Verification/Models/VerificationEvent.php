@@ -3,6 +3,7 @@
 namespace Modules\Verification\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
@@ -23,6 +24,12 @@ class VerificationEvent extends Model
     public const MEMBER_VISIBLE = ['submitted', 'more_info_requested', 'member_responded', 'approved', 'rejected', 'revoked', 'expired', 'withdrawn', 'work_email_sent', 'work_email_confirmed', 'confirmation_requested', 'organization_confirmed', 'organization_declined', 'disputed', 'evidence_purged', 'resubmitted'];
 
     protected $fillable = ['claim_id', 'event', 'actor_user_id', 'meta'];
+
+    /** @return BelongsTo<VerificationClaim, $this> */
+    public function claim(): BelongsTo
+    {
+        return $this->belongsTo(VerificationClaim::class, 'claim_id');
+    }
 
     protected function casts(): array
     {

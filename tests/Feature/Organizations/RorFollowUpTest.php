@@ -93,7 +93,9 @@ it('shows ROR\'s version after a decline to staff only', function () {
         ->and($differences()[0]['fields'])->toBe([['field' => 'official_name', 'label' => 'Official name', 'from' => 'Test University', 'to' => 'New ROR name']]);
 
     $this->actingAs($this->owner)->get('/admin/organizations/ror-updates')->assertNotFound();
-    $this->get("/app/org/{$this->org->ulid}")->assertOk()->assertDontSee('New ROR name');
+    foreach (['', '/ror', '/edit'] as $tab) {
+        $this->get("/app/org/{$this->org->ulid}{$tab}")->assertOk()->assertDontSee('New ROR name');
+    }
     $this->get(route('organizations.show', $this->org->slug))->assertOk()->assertDontSee('New ROR name');
     expect($this->org->fresh()->toArray())->not->toHaveKey('ror_values');
 
