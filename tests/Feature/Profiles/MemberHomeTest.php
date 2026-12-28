@@ -86,7 +86,7 @@ it('offers "Add to LinkedIn" with the certificate, by page number, or by name wi
         return [$pass, $query];
     };
 
-    settings()->set(['social.linkedin_id' => '']);
+    settings()->set(['membership.linkedin_page_id' => '']);
     [$pass, $query] = $link();
     expect($pass['linkedin']['url'])->toStartWith('https://www.linkedin.com/profile/add?')
         ->and($query)->toBe([
@@ -97,7 +97,7 @@ it('offers "Add to LinkedIn" with the certificate, by page number, or by name wi
         ->and($pass['linkedin']['details']['Credential ID'])->toBe($certificate->displayId())
         ->and($pass['verify_url'])->toEndWith('/verify/'.membershipOf($member)->public_id);
 
-    settings()->set(['social.linkedin_id' => '12345']);
+    settings()->set(['membership.linkedin_page_id' => '12345']);
     [, $query] = $link();
     expect($query)->toHaveKey('organizationId', '12345')->not->toHaveKey('organizationName');
 

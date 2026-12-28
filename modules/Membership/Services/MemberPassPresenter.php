@@ -45,7 +45,7 @@ class MemberPassPresenter implements MemberPass
     {
         $name = brand('name').' Membership';
         $url = CertificateRenderer::verifyUrl($certificate->public_id);
-        $page = (string) settings('social.linkedin_id');
+        $page = (string) settings('membership.linkedin_page_id');
 
         return [
             'url' => 'https://www.linkedin.com/profile/add?'.http_build_query([
