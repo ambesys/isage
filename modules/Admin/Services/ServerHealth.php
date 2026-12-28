@@ -22,7 +22,8 @@ class ServerHealth
     private function disks(): array
     {
         $limit = (int) config('platform.server.disk_alert_percent');
-        $checks = [];
+        $volumeFrom = (array) config('platform.server.volume_from_percent');
+        $checks = $reached = [];
         foreach ((array) config('platform.server.disks') as $label => $path) {
             [$total, $free] = $this->space($path);
             if ($total <= 0) {
@@ -31,6 +32,9 @@ class ServerHealth
                 continue;
             }
             $used = (int) round(100 * (1 - $free / $total));
+            if ($used >= ($volumeFrom[$label] ?? 101)) {
+                $reached[] = "{$label} {$used}%";
+            }
             $checks[] = $this->check(
                 "disk:{$label}", $label,
                 "{$used}% used, ".number_format($free / 1e9, 1).' GB free',
@@ -38,6 +42,14 @@ class ServerHealth
                 "The alert starts at {$limit}%. Free up space or use a larger disk before it is full, or the site stops saving data.",
             );
         }
+        if ($volumeFrom === []) {
+            return $checks;
+        }
+        $limits = implode(', ', array_map(fn (string $label, int $percent) => "{$label} {$percent}%", array_keys($volumeFrom), $volumeFrom));
+        $checks[] = $this->check(
+            'disk:volume', 'Extra disk', $reached === [] ? 'Not needed yet' : 'Needed: '.implode(', ', $reached), $reached === [],
+            "Time to attach the planned 50 GB volume and move the site to it. The limits are: {$limits}.",
+        );
 
         return $checks;
     }
