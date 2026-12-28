@@ -21,7 +21,7 @@ sequenceDiagram
   I->>M: EmailVerified → IssueMembership (random ID, unique index)
   M->>M: status=active, public ID issued, history row, audit row
   M-->>Q: GenerateCertificate job → PDF to private disk
-  M-->>Q: Notifications: welcome + membership activated + certificate ready
+  M-->>Q: One notification: welcome, with the ID and the membership page
   U->>U: Guided profile completion (progressive; nothing else mandatory)
 ```
 

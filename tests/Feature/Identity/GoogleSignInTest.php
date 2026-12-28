@@ -106,6 +106,7 @@ it('starts a new account with the sign-up form, without a second confirmation', 
     expect($user->hasVerifiedEmail())->toBeTrue()->and(SignInAccount::query()->sole()->user_id)->toBe($user->id)
         ->and(Membership::query()->where('user_id', $user->id)->exists())->toBeTrue();
     Notification::assertNotSentTo($user, VerifyEmail::class);
+    Notification::assertSentToTimes($user, PlatformNotice::class, 1);
     $this->get('/app')->assertOk();
 });
 

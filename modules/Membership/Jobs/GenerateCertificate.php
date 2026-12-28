@@ -123,7 +123,8 @@ class GenerateCertificate implements ShouldQueue
         }
 
         // A new PDF of a certificate the member already has is not news.
-        if ($certificate->revision === 1) {
+        // Neither is the first certificate of a new member: the welcome message covers it.
+        if ($certificate->revision === 1 && ! ($membership->isIndividual() && $this->reason === 'issued')) {
             $notifier->certificateReady($membership, $certificate);
         }
     }

@@ -21,7 +21,6 @@ use Modules\Membership\Services\CertificateNameFit;
 use Modules\Membership\Services\CertificateRenderer;
 use Modules\Membership\Services\LatestCertificate;
 use Modules\Membership\Services\MembershipPresenter;
-use Modules\Notifications\Notifications\PlatformNotice;
 use Modules\Platform\Services\BrandImages;
 use Modules\Platform\Services\SignatureImage;
 use Modules\Shared\Enums\PublicIdKind;
@@ -42,8 +41,6 @@ it('generates a PDF certificate on the private disk with a QR to the verify URL'
         ->and($certificate->name_on_certificate)->toBe('Ada Lovelace')
         ->and($certificate->category_on_certificate)->toBe('Educator')
         ->and($certificate->status)->toBe(CertificateStatus::Valid);
-
-    Notification::assertSentTo($user, PlatformNotice::class, fn ($n) => $n->type() === 'certificate_ready');
 });
 
 it('renders the brand from the database, the QR SVG and the mandatory disclaimer', function () {
@@ -117,14 +114,14 @@ it('rebuilds every valid certificate from the command without changing IDs or re
 it('tells members about a new certificate, not about a new PDF of the same one', function () {
     $membership = membershipOf($user = issuedMember());
     $notices = fn () => $user->notifications()->get()->filter(fn ($n) => ($n->data['type'] ?? null) === 'certificate_ready')->count();
-    expect($notices())->toBe(1);
+    expect($notices())->toBe(0); // the welcome message covers the first one
 
     GenerateCertificate::dispatchSync($membership->id, 'branding_change');
     GenerateCertificate::dispatchSync($membership->id, 'name_change');
-    expect($notices())->toBe(1);
+    expect($notices())->toBe(0);
 
     GenerateCertificate::dispatchSync($membership->id, 'test', replace: true);
-    expect($notices())->toBe(2);
+    expect($notices())->toBe(1);
 });
 
 it('keeps the previous PDF when a rebuild fails', function () {
