@@ -166,6 +166,7 @@ it('imports contacts of a business with the same founder, but nobody who may be 
     $run()->assertSuccessful();
     expect(Lead::query()->sole()->email)->toBe('asha@example.org')
         ->and(LeadImport::query()->sole()->only(['label', 'basis', 'counts']))->toEqual(['label' => 'Test Press members', 'basis' => 'related', 'counts' => ['added' => 1, 'europe' => 3, 'collected' => 1]]);
-    $this->get('/privacy')->assertSee('published at, Test Press', false);
+    $this->get('/privacy')->assertSee('one of our partner journals or publishers')->assertSee('/conflict-of-interest', false);
+    $this->get('/conflict-of-interest')->assertSee('Test Press');
     unlink($file);
 });

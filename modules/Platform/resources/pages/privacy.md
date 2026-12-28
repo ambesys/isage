@@ -72,9 +72,9 @@ The [free tools](/tools) work without an account. We do not store what you type 
 We may keep a list of people we would like to invite: e-mail address, name, affiliation, country and where the address came from. You can be on it for one of two reasons:
 
 - **You asked** to hear from us.
-- **You have an account with, or published at, {founder_businesses},** which the founder of {brand} also operates. We may then receive the details above from there, once, to tell you about {brand}. We leave out everyone who unsubscribed there, and everyone who is in the European Economic Area, the United Kingdom or Switzerland or whose country we do not know.
+- **You have an account with, or published in, one of our partner journals or publishers.** We may then receive the details above from that partner, once, to tell you about {brand}. Partners include journals that the founder of {brand} also operates; the [conflict of interest page](/conflict-of-interest) names that business. We leave out everyone who unsubscribed there, and everyone who is in the European Economic Area, the United Kingdom or Switzerland or whose country we do not know.
 
-{brand} is separate from those businesses. Joining or not joining has no effect on anything you do with them. We do not buy addresses or collect them from web pages.
+{brand} is separate from its partners. Joining or not joining has no effect on anything you do with them. If you ask, we tell you which partner your address came from. We do not buy addresses or collect them from web pages.
 
 Only our Super Administrators see the list, and we delete each entry after 12 months. If we invite you, we record how often and when. We send at most three invitations, never to someone who has an account. Each one links to this section, and has a link that stops them for good and deletes your entry. The link to join contains a code, so that we also stop if you sign up with another address. You can also use the [contact form](/contact) to ask what we hold, or to be removed.
 
