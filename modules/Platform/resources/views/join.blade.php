@@ -6,6 +6,16 @@
         <h1 class="text-4xl font-semibold">Join {{ brand('name') }}</h1>
         <p class="mt-3 max-w-reading text-lg text-ink-muted">Core membership is free, now and in the future.</p>
         </x-art.beside>
+        @auth
+            <div class="card mt-6 max-w-reading" role="status">
+                <p class="font-semibold">You already have an account.</p>
+                <p class="mt-1 text-ink-muted">You are signed in as {{ auth()->user()->name }}. To create an account for someone else, sign out first.</p>
+                <div class="mt-4 flex flex-wrap gap-3">
+                    <a href="{{ url('/app') }}" class="btn-primary">Open my dashboard</a>
+                    <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="btn-secondary">Sign out</button></form>
+                </div>
+            </div>
+        @endauth
         @unless (settings('registration.open'))
             <p class="card mt-6 max-w-reading" role="status">Sign-ups are closed at the moment. If you already have an account, you can <a href="{{ route('login') }}" class="font-semibold text-brand underline">sign in</a>.</p>
         @endunless
@@ -22,7 +32,7 @@
                     <li>• A permanent {{ id_label() }} and a certificate anyone can check</li>
                 </ul>
                 <p class="mt-4 text-sm text-ink-muted">No institution? You are welcome. See <a href="{{ url('/independent-scholars') }}" class="font-semibold text-brand underline">how independent scholars can verify</a>.</p>
-                @if (settings('registration.open'))
+                @if (settings('registration.open') && auth()->guest())
                     <a href="{{ route('register') }}" class="btn-primary mt-6 self-start px-6 py-3">Join as an individual</a>
                 @endif
             </div>

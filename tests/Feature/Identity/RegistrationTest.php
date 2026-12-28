@@ -126,3 +126,14 @@ it('stores the submitted country, not the suggested one', function () {
 
     expect(profileOf(User::query()->where('email', 'grace@example.org')->firstOrFail())->country_code)->toBe('US');
 });
+
+it('tells signed-in members that they already have an account', function () {
+    settings()->set(['registration.open' => true]);
+    $this->get('/join')->assertOk()->assertSee('Join as an individual')->assertDontSee('You already have an account');
+
+    $member = member();
+    $this->actingAs($member)->get('/join')->assertOk()->assertSee('You already have an account')->assertSee($member->name)->assertSee('Sign out')->assertDontSee('Join as an individual');
+    foreach (['/register', '/login'] as $page) {
+        $this->get($page)->assertRedirect('/app');
+    }
+});
