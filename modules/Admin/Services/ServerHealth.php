@@ -65,7 +65,7 @@ class ServerHealth
      */
     protected function space(string $path): array
     {
-        $key = 'server.disk.'.md5($path);
+        $key = "server.disk.{$path}";
         [$total, $free] = $this->measure($path);
         if ($total > 0) {
             Cache::put($key, [$total, $free], now()->addHour());
