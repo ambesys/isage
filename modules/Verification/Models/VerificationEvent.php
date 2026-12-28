@@ -21,7 +21,7 @@ class VerificationEvent extends Model
     public const UPDATED_AT = null;
 
     /** Events the member may see on their own claim. */
-    public const MEMBER_VISIBLE = ['submitted', 'more_info_requested', 'member_responded', 'approved', 'rejected', 'revoked', 'expired', 'withdrawn', 'work_email_sent', 'work_email_confirmed', 'confirmation_requested', 'organization_confirmed', 'organization_declined', 'disputed', 'evidence_purged', 'resubmitted'];
+    public const MEMBER_VISIBLE = ['submitted', 'more_info_requested', 'member_responded', 'approved', 'rejected', 'revoked', 'expired', 'withdrawn', 'work_email_sent', 'work_email_confirmed', 'confirmation_requested', 'organization_confirmed', 'organization_declined', 'disputed', 'evidence_purged', 'resubmitted', 'ended_by_edit', 'ended_by_email_change', 'restored'];
 
     protected $fillable = ['claim_id', 'event', 'actor_user_id', 'meta'];
 

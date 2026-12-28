@@ -11,6 +11,9 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        // A request that raises PHP's time limit must not limit all tests that follow in this process.
+        set_time_limit(0);
+
         // Certificates, evidence and exports never touch the real private disk in tests.
         Storage::fake('private_documents');
 

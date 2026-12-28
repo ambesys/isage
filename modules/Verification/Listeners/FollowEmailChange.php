@@ -20,7 +20,7 @@ use Modules\Verification\Services\VerificationNotifier;
  */
 class FollowEmailChange
 {
-    private const EVENT = 'ended_by_email_change';
+    public const EVENT = 'ended_by_email_change';
 
     public function __construct(private readonly ClaimEffects $effects, private readonly VerificationNotifier $notifier) {}
 

@@ -5,20 +5,19 @@ import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 import { useUnsaved } from '../../../unsaved';
 
-const props = defineProps({ workspace: Object, organization: Object, identifiers: Object, departments: Array, types: Array, countries: Object, departmentKinds: Object });
+const props = defineProps({ workspace: Object, organization: Object, identifiers: Object, departments: Array, type: String, country: String, departmentKinds: Object });
 const o = props.organization;
 const base = `/app/org/${props.workspace.ulid}`;
 const opt = { preserveScroll: true };
 const details = useForm({
-    official_name: o.official_name, short_name: o.short_name, organization_type_id: o.organization_type_id, description: o.description,
-    country_code: o.country_code, region: o.region, city: o.city, website_url: o.website_url, public_email: o.public_email,
+    short_name: o.short_name, description: o.description,
+    region: o.region, city: o.city, website_url: o.website_url, public_email: o.public_email,
     address: o.address, established_year: o.established_year,
 });
 useUnsaved(() => details.isDirty && !details.processing);
 const dept = useForm({ kind: 'department', name: '', description: '' });
 const ident = useForm({ type: null, value: '' });
 const logo = useForm({ logo: null });
-const typeOptions = props.types.map((t) => ({ value: t.id, label: t.name }));
 function uploadLogo(e) { logo.logo = e.target.files[0]; logo.post(`${base}/logo`, { ...opt, forceFormData: true }); }
 const removeIdent = (i) => confirm(`Remove ${i.label} ${i.value}?`) && ident.delete(`${base}/identifiers/${i.ulid}`, opt);
 const removeDept = (d) => confirm(`Remove ${d.name}?`) && dept.delete(`${base}/departments/${d.ulid}`, opt);
@@ -30,14 +29,15 @@ const removeDept = (d) => confirm(`Remove ${d.name}?`) && dept.delete(`${base}/d
 
         <form class="form-card space-y-5" @submit.prevent="details.put(base, opt)">
             <h2 class="text-xl font-semibold">Organization details</h2>
+            <div>
+                <dl class="grid gap-4 text-sm sm:grid-cols-3">
+                    <div v-for="[label, value] in [['Official name', o.official_name], ['Type', type], ['Country', country]]" :key="label" class="min-w-0 break-words"><dt class="text-ink-subtle">{{ label }}</dt><dd class="font-semibold">{{ value ?? 'None' }}</dd></div>
+                </dl>
+                <p class="mt-3 text-sm text-ink-muted">Badges on member profiles depend on these three details, so only our staff can change them. <a href="/contact" class="text-brand underline">Contact us</a> if one is wrong.</p>
+            </div>
             <fieldset :disabled="!workspace.can_update" class="space-y-5">
-                <Field v-model="details.official_name" label="Official name" required :error="details.errors.official_name" />
+                <Field v-model="details.short_name" label="Short name" :error="details.errors.short_name" />
                 <div class="grid gap-5 sm:grid-cols-2">
-                    <Field v-model="details.short_name" label="Short name" :error="details.errors.short_name" />
-                    <Field v-model="details.organization_type_id" type="select" label="Type" :options="typeOptions" :error="details.errors.organization_type_id" />
-                </div>
-                <div class="grid gap-5 sm:grid-cols-3">
-                    <Field v-model="details.country_code" type="select" label="Country" :options="countries" :error="details.errors.country_code" />
                     <Field v-model="details.region" label="Region" :error="details.errors.region" />
                     <Field v-model="details.city" label="City" :error="details.errors.city" />
                 </div>

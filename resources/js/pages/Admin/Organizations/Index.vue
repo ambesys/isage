@@ -33,7 +33,7 @@ defineProps({ pendingClaims: Number, rorUpdates: Number, identifiers: Number, em
                         <tr v-for="o in organizations.data" :key="o.ulid">
                             <td class="p-3"><a v-if="o.public_url" :href="o.public_url" class="text-brand underline">{{ o.name }}</a><span v-else>{{ o.name }}</span></td>
                             <td>{{ o.type }}</td><td>{{ o.country }}</td><td>{{ o.status }}</td><td>{{ o.verification }}</td>
-                            <td class="p-3"><Link v-if="['active', 'pending'].includes(o.status)" :href="`/admin/organizations/${o.ulid}/merge`" class="text-brand underline" :aria-label="`Merge ${o.name} into another page`">Merge…</Link></td>
+                            <td class="space-x-3 whitespace-nowrap p-3"><Link :href="`/admin/organizations/${o.ulid}/edit`" class="text-brand underline" :aria-label="`Edit ${o.name}`">Edit</Link><Link v-if="['active', 'pending'].includes(o.status)" :href="`/admin/organizations/${o.ulid}/merge`" class="text-brand underline" :aria-label="`Merge ${o.name} into another page`">Merge…</Link></td>
                         </tr>
                     </tbody>
                 </table>

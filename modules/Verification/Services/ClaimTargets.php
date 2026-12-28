@@ -5,6 +5,7 @@ namespace Modules\Verification\Services;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Modules\Identity\Models\User;
 use Modules\Organizations\Domains\AffiliationDomains;
 use Modules\Organizations\Models\Organization;
@@ -48,6 +49,15 @@ class ClaimTargets
         $model = $type->claimableModel() ?? abort(404);
 
         return $model::query()->where('user_id', $user->id)->orderBy('sort_order');
+    }
+
+    /** Inside a transaction: the entry cannot change while its request is being created. */
+    public function lock(ProfileItem|PublicationClaim $item): void
+    {
+        $now = $item->newQuery()->lockForUpdate()->find($item->getKey());
+        if ($now?->getRawOriginal() != $item->getRawOriginal()) {
+            throw ValidationException::withMessages(['target' => 'This entry was just changed. Please look at it and try again.']);
+        }
     }
 
     public function summary(ClaimType $type, Model $item): string
