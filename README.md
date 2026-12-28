@@ -44,4 +44,4 @@ composer check     # Pint (style) + Larastan (level 6) + Pest (tests)
 
 ## Documentation
 
-All project documents are in [`docs/`](docs/). Start with [`PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) and [`PROJECT_PROGRESS.md`](docs/PROJECT_PROGRESS.md).
+All project documents are in [`docs/`](docs/). Open work is in [`TODO.md`](docs/TODO.md). Start with [`PROJECT_OVERVIEW.md`](docs/PROJECT_OVERVIEW.md) and [`PROJECT_PROGRESS.md`](docs/PROJECT_PROGRESS.md).

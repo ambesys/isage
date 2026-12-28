@@ -1,5 +1,7 @@
 # iSage platform plan
 
+> **Status 2026-12-28:** phases 0 to 5a and launch hardening are built. What is left is in [TODO.md](../TODO.md). Where this plan and the PRD differ, the PRD is right.
+
 Dec 24, 2026 · @Dixita Patel
 
 ## Summary
@@ -323,11 +325,11 @@ Individuals never pay for profiles or credentials. Running costs are paid by org
 | ---------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **0. Architecture and foundation**       | Done                                    | Repository, modules, branding stored in settings, CI                                                                                                                 |
 | **1. Core platform**                     | Done                                    | Accounts, academic roles, profiles with per-section visibility, organizations and claims, admin, audit log                                                           |
-| **2. Membership and verification**       | Done, awaiting your review in a browser | Membership IDs (now being replaced by random public IDs), PDF certificates with QR, `/verify`, per-claim badges, evidence review queue                               |
-| **3. Scholarly identity**                | Next                                    | Publications by DOI; Crossref, ROR, OpenAlex and DataCite; subject taxonomy; universities imported from ROR for claiming; ORCID adapter (off until ORCID membership) |
-| **4. Search and SEO**                    | Planned                                 | Public directories, sitemaps, structured data, SEO dashboard                                                                                                         |
-| **5a. Networking core**                  | Planned; launch follows                 | Follow, connect, block, report, collaboration requests, notifications                                                                                                |
-| **Launch hardening**                     | Planned                                 | Upload scanning (qpdf/ClamAV), real email delivery, live Turnstile, browser review                                                                                   |
+| **2. Membership and verification**       | Done                                    | Membership IDs (now being replaced by random public IDs), PDF certificates with QR, `/verify`, per-claim badges, evidence review queue                               |
+| **3. Scholarly identity**                | Done                                    | Publications by DOI; Crossref, ROR, OpenAlex and DataCite; subject taxonomy; universities imported from ROR for claiming; ORCID adapter (off until ORCID membership) |
+| **4. Search and SEO**                    | Done                                    | Public directories, sitemaps, structured data, SEO dashboard                                                                                                         |
+| **5a. Networking core**                  | Done                                    | Follow, connect, block, report, collaboration requests, notifications                                                                                                |
+| **Launch hardening**                     | Done, launch checks open                                 | Upload scanning (qpdf/ClamAV), real email delivery, live Turnstile, browser review                                                                                   |
 | **5b–5c. Community and messaging**       | After launch                            | Groups, Q&A, direct messages                                                                                                                                         |
 | **6. Events, opportunities, mentorship** | After launch                            | Includes reviewer certificates confirmed by journals                                                                                                                 |
 | **7. Growth**                            | After launch                            | Add from this plan: Senior Member and Fellows, awards, chapters, free courses, Open Badges 3.0 export, partner dashboards, more languages                            |
