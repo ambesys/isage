@@ -1,6 +1,7 @@
 <script setup>
-import { useForm } from '@inertiajs/vue3';
+import { Link, useForm } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
+import Avatar from '../../../components/Avatar.vue';
 import Field from '../../../components/Field.vue';
 
 const props = defineProps({ member: Object, staffRoleOptions: Array, can: Object, audit: Array });
@@ -13,6 +14,7 @@ const opt = { preserveScroll: true };
     <AdminLayout :title="member.name">
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <section class="card text-sm">
+                <Avatar :name="member.name" :src="member.photo" large class="mb-4" />
                 <dl class="space-y-2">
                     <div><dt class="eyebrow">E-mail</dt><dd>{{ member.email ?? 'Hidden (requires permission)' }}</dd></div>
                     <div><dt class="eyebrow">Status</dt><dd>{{ member.status }}</dd></div>
@@ -21,6 +23,7 @@ const opt = { preserveScroll: true };
                     <div><dt class="eyebrow">Two-factor</dt><dd>{{ member.two_factor ? 'On' : 'Off' }}</dd></div>
                     <div><dt class="eyebrow">Academic roles</dt><dd>{{ member.academic_roles.join(', ') || '—' }}</dd></div>
                     <div><dt class="eyebrow">Profile</dt><dd><a v-if="member.profile_url" :href="member.profile_url" class="text-brand underline">@{{ member.username }}</a><template v-else>—</template></dd></div>
+                    <div><dt class="eyebrow">Membership</dt><dd><Link v-if="member.membership" :href="`/admin/memberships/${member.membership.ulid}`" class="text-brand underline">{{ member.membership.public_id ?? '(pending)' }}</Link><template v-if="member.membership"> · {{ member.membership.status }}</template><template v-else>—</template></dd></div>
                 </dl>
             </section>
             <div class="space-y-6">

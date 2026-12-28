@@ -11,10 +11,12 @@ use Inertia\Response;
 use Modules\Identity\Database\Seeders\StaffRolesSeeder;
 use Modules\Identity\Enums\AccountStatus;
 use Modules\Identity\Models\User;
+use Modules\Membership\Models\Membership;
 use Modules\Moderation\Actions\DecideCases;
 use Modules\Platform\Models\AuditLog;
 use Modules\Platform\Services\Audit;
 use Modules\Profiles\Models\IndividualProfile;
+use Modules\Profiles\Services\ProfilePhotos;
 
 class MembersController
 {
@@ -39,9 +41,13 @@ class MembersController
             ->when(in_array($status, array_column(AccountStatus::cases(), 'value'), true), fn ($query) => $query->where('users.status', $status))
             ->orderByDesc('users.id')
             ->paginate(25)
-            ->withQueryString()
-            ->through(fn (User $u) => [
+            ->withQueryString();
+        $photos = ProfilePhotos::urls($members->pluck('id')->all());
+
+        return Inertia::render('Admin/Members/Index', [
+            'members' => $members->through(fn (User $u) => [
                 'ulid' => $u->ulid,
+                'photo' => $photos[$u->id] ?? null,
                 'name' => $u->getAttribute('display_name') ?? $u->name,
                 'username' => $u->getAttribute('username'),
                 'email' => $canSeeEmail ? $u->getAttributes()['email'] : null,
@@ -49,10 +55,7 @@ class MembersController
                 'verified' => $u->email_verified_at !== null,
                 'joined' => $u->created_at->toDateString(),
                 'is_self' => $u->is($request->user()),
-            ]);
-
-        return Inertia::render('Admin/Members/Index', [
-            'members' => $members,
+            ]),
             'filters' => ['q' => $q, 'status' => $status],
             'statuses' => array_column(AccountStatus::cases(), 'value'),
             'actions' => BulkMembersController::actionsFor($request->user()),
@@ -64,6 +67,7 @@ class MembersController
     {
         $user->load('academicRoles', 'roles');
         $profile = IndividualProfile::query()->where('user_id', $user->id)->first();
+        $membership = Membership::query()->where('user_id', $user->id)->first();
         $actor = $request->user();
 
         return Inertia::render('Admin/Members/Show', [
@@ -79,6 +83,8 @@ class MembersController
                 'academic_roles' => $user->academicRoles->pluck('name'),
                 'staff_roles' => $user->roles->pluck('name'),
                 'username' => $profile?->username,
+                'photo' => $profile?->photo?->url(),
+                'membership' => $membership ? ['ulid' => $membership->ulid, 'public_id' => $membership->displayId(), 'status' => $membership->status->value] : null,
                 'profile_url' => $profile ? route('profiles.show', $profile->username) : null,
                 'is_self' => $user->is($actor),
             ],
