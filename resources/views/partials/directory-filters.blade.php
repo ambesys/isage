@@ -17,14 +17,11 @@
     <button type="submit" class="btn-primary col-span-2 lg:col-span-1">Search</button>
 </form>
 
-<div class="flex flex-wrap items-baseline justify-between gap-2 text-sm text-ink-muted">
-    <p role="status">{{ number_format($results->total()) }} {{ Str::plural($noun, $results->total()) }}{{ $where ?? '' }}{{ ($filtered ?? $chosen) ? ' found' : '' }}</p>
-    @if ($chosen)<a href="{{ $address }}" class="text-brand underline">Clear all filters</a>@endif
-</div>
+@if ($chosen)<p class="text-sm"><a href="{{ $address }}" class="text-brand underline">Clear all filters</a></p>@endif
 
 @if ($results->isEmpty() && ! ($elsewhere ?? false))
     <div class="card py-12 text-center">
-        <h2 class="text-xl font-semibold">{{ $chosen ? $nobody : 'Nothing is listed here yet' }}</h2>
+        <h2 class="text-xl font-semibold">{{ $chosen ? $nobody : ($start ?? 'Nothing is listed here yet') }}</h2>
         <p class="mt-2 text-ink-muted">
             @if ($results->currentPage() > 1)
                 This page is empty. <a href="{{ $results->url(1) }}" class="text-brand underline">Go to the first page</a>.

@@ -42,7 +42,7 @@ class RegistryListings
 
     /**
      * @param  array<string, string>  $chosen  the filters of the directory
-     * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string, kind: string|null, short: string|null, website: string|null}>
+     * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, kind: string|null, short: string|null, website: string|null}>
      */
     public function find(string $directory, array $chosen): array
     {
@@ -62,7 +62,7 @@ class RegistryListings
     /**
      * One page of the list from A to Z: educational institutions of a country, or journals by first letter.
      *
-     * @return LengthAwarePaginator<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string, kind: string|null, short: string|null, website: string|null}>|null
+     * @return LengthAwarePaginator<int, array{name: string, details: string, number: string, link: string|null, action: string, kind: string|null, short: string|null, website: string|null}>|null
      */
     public function browse(string $directory, ?string $country, string $letter, int $page): ?LengthAwarePaginator
     {
@@ -91,7 +91,7 @@ class RegistryListings
         return new LengthAwarePaginator($entries, $total, self::LIMIT, $page, ['pageName' => 'list']);
     }
 
-    /** @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string, kind: string|null, short: string|null, website: string|null}> */
+    /** @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, kind: string|null, short: string|null, website: string|null}> */
     private function institutions(string $text, ?string $country): array
     {
         $id = IdentifierTypes::organization()->normalise('ror', $text);
@@ -104,7 +104,7 @@ class RegistryListings
 
     /**
      * @param  Collection<int, covariant array<string, mixed>>  $records
-     * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string, kind: string|null, short: string|null, website: string|null}>
+     * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, kind: string|null, short: string|null, website: string|null}>
      */
     private function institutionEntries(Collection $records): array
     {
@@ -119,14 +119,13 @@ class RegistryListings
                 'number' => $r['ror_id'],
                 'link' => $r['ror_id'],
                 'action' => route('app.organizations.claim', ['ror' => basename($r['ror_id'])]),
-                'label' => 'Claim this institution',
                 'kind' => $this->kind($r['types']),
                 'short' => $this->acronym($r['name'], $r['names_search']),
                 'website' => RorFields::website($r['links']),
             ])->values()->all();
     }
 
-    /** @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string, kind: string|null, short: string|null, website: string|null}> */
+    /** @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, kind: string|null, short: string|null, website: string|null}> */
     private function journals(string $text): array
     {
         $types = IdentifierTypes::organization();
@@ -137,7 +136,7 @@ class RegistryListings
 
     /**
      * @param  Collection<int, covariant array<string, mixed>>  $found
-     * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, label: string, kind: string|null, short: string|null, website: string|null}>
+     * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, kind: string|null, short: string|null, website: string|null}>
      */
     private function journalEntries(Collection $found): array
     {
@@ -153,7 +152,6 @@ class RegistryListings
                 'number' => 'ISSN '.implode(', ', $issns($j)),
                 'link' => null,
                 'action' => route('app.organizations.create', ['issn' => $issns($j)[0] ?? null]),
-                'label' => 'Add this journal',
                 'kind' => null,
                 'short' => null,
                 'website' => null,
