@@ -75,6 +75,18 @@ class RorDirectory
         return ['total' => (clone $query)->count(), 'records' => $query->orderBy('name')->orderBy('ror_id')->forPage($page, $perPage)->get()];
     }
 
+    /** @return list<string> city names in one country that start with the text */
+    public function cities(string $country, string $start, int $limit = 8): array
+    {
+        if (mb_strlen($start) < 2) {
+            return [];
+        }
+
+        return array_values(RorRecord::query()->where('status', 'active')->where('country_code', $country)
+            ->whereRaw("city like ? escape '!'", [$this->escape($start).'%'])
+            ->groupBy('city')->orderByRaw('count(*) desc')->orderBy('city')->limit($limit)->pluck('city')->all());
+    }
+
     /** @return Builder<RorRecord> */
     private function active(?string $country): Builder
     {

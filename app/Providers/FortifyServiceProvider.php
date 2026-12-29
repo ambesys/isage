@@ -21,6 +21,7 @@ use Modules\Identity\Models\User;
 use Modules\Integrations\Orcid\OrcidClient;
 use Modules\Profiles\Actions\OrcidSignIn;
 use Modules\Shared\Support\ClientNetwork;
+use Modules\Shared\Support\VisitorCountry;
 use Symfony\Component\Intl\Countries;
 
 /**
@@ -43,7 +44,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::registerView(fn (Request $request) => view('auth.register', [
             'roleGroups' => AcademicRole::groupedOptions(),
             'countries' => Countries::getNames(),
-            'suggestedCountry' => $this->suggestedCountry($request),
+            'suggestedCountry' => VisitorCountry::guess($request),
             'google' => app(GoogleClient::class)->isEnabled(),
             'provenGoogle' => app(GoogleSignIn::class)->proven($request),
             'orcid' => app(OrcidClient::class)->isEnabled(),
@@ -69,16 +70,5 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)->by($request->session()->get('login.id')));
-    }
-
-    /**
-     * Cloudflare's country guess, used only to pre-select the sign-up field and
-     * never stored. Unknown (XX), Tor (T1) and anything unexpected give null.
-     */
-    private function suggestedCountry(Request $request): ?string
-    {
-        $code = strtoupper((string) $request->header('CF-IPCountry'));
-
-        return in_array($code, Countries::getCountryCodes(), true) ? $code : null;
     }
 }

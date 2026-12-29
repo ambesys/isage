@@ -2,6 +2,7 @@
 
 namespace Modules\Profiles\Services;
 
+use Illuminate\Support\Facades\DB;
 use Modules\Profiles\Contracts\ClaimBadges;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\ProfileItem;
@@ -40,6 +41,34 @@ class ProfileEditor
                 'items' => $items->map(fn (ProfileItem $item) => $this->items->toForm($item, $section) + ['badges' => $badges[$item->getKey()] ?? []])->values()->all(),
             ];
         }, $sections);
+    }
+
+    /**
+     * The list on the left of Edit profile: every tab with its parts. "count" is the number of entries.
+     *
+     * @return list<array{label: string, href: string, items: list<array{label: string, href: string, count: ?int}>}>
+     */
+    public function navigation(IndividualProfile $profile): array
+    {
+        $query = DB::query();
+        foreach (ProfileSections::items() as $section => $definition) {
+            $query->selectSub($definition['model']::query()->selectRaw('count(*)')->where('user_id', $profile->user_id), $section);
+        }
+        $counts = (array) $query->first();
+        $item = fn (string $section, ?string $label = null): array => ['label' => $label ?? ProfileSections::SECTIONS[$section], 'href' => ProfileSections::editUrl($section), 'count' => isset($counts[$section]) ? (int) $counts[$section] : null];
+        $basics = fn (string $label, string $id): array => ['label' => $label, 'href' => '/app/profile/basics#h-'.$id, 'count' => null];
+
+        return [
+            ['label' => 'Basics', 'href' => '/app/profile/basics', 'items' => [
+                $basics('Photo', 'photo'), $basics('Name', 'name'), $basics('Headline and about', 'basics'), $basics('Profile address', 'address'),
+                $item('roles'), $item('subjects'), $item('interests'), $item('contact'),
+            ]],
+            ['label' => 'Affiliations', 'href' => '/app/profile/affiliations', 'items' => array_map($item, ProfileSections::TABS['affiliations'])],
+            ['label' => 'Linked IDs', 'href' => '/app/profile/linked-ids', 'items' => []],
+            ['label' => 'Publications', 'href' => '/app/profile/publications', 'items' => array_map($item, ProfileSections::TABS['publications'])],
+            ['label' => 'Visibility', 'href' => '/app/profile/visibility', 'items' => []],
+            ['label' => 'Verification', 'href' => '/app/profile/verification', 'items' => []],
+        ];
     }
 
     /**

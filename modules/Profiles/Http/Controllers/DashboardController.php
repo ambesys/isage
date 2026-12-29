@@ -2,6 +2,7 @@
 
 namespace Modules\Profiles\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Carbon;
@@ -16,10 +17,15 @@ use Modules\Shared\Contracts\MemberPass;
 
 class DashboardController
 {
-    public function __invoke(Request $request, ProfileCompleteness $completeness, ProfilePresenter $presenter, ProfileViews $views, MemberPass $pass): Response
+    public function __invoke(Request $request, ProfileCompleteness $completeness, ProfilePresenter $presenter, ProfileViews $views, MemberPass $pass): Response|RedirectResponse
     {
         $user = $request->user();
         $profile = IndividualProfile::query()->where('user_id', $user->id)->firstOrFail();
+        if ($profile->setup_pending) {
+            $profile->forceFill(['setup_pending' => false])->saveQuietly();
+
+            return redirect('/app/profile/setup');
+        }
         $score = $completeness->refresh($profile);
 
         // The owner's own view, so private sections count too.

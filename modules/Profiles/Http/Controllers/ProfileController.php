@@ -13,22 +13,20 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Identity\Events\AcademicRolesChanged;
 use Modules\Identity\Models\AcademicRole;
-use Modules\Identity\Models\NameChange;
-use Modules\Identity\Models\User;
-use Modules\Identity\Support\PrintableName;
 use Modules\Integrations\Models\SubjectArea;
 use Modules\Integrations\Orcid\OrcidClient;
+use Modules\Integrations\Ror\RorDirectory;
 use Modules\Integrations\Subjects\SubjectDirectory;
 use Modules\Platform\Models\AuditLog;
 use Modules\Platform\Services\Audit;
 use Modules\Platform\Services\ImageUploader;
 use Modules\Platform\Services\Slugs;
-use Modules\Profiles\Contracts\ProfilePublications;
 use Modules\Profiles\Events\ProfileChanged;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\ProfileLink;
 use Modules\Profiles\Models\ProfileSectionVisibility;
 use Modules\Profiles\Models\ResearchInterest;
+use Modules\Profiles\Services\BasicsForm;
 use Modules\Profiles\Services\ProfileCompleteness;
 use Modules\Profiles\Services\ProfileEditor;
 use Modules\Profiles\Services\ProfilePresenter;
@@ -54,31 +52,9 @@ class ProfileController
         return IndividualProfile::query()->with(['photo', 'sectionVisibility'])->where('user_id', $request->user()->id)->firstOrFail();
     }
 
-    public function basics(Request $request): Response
+    public function basics(Request $request, BasicsForm $form): Response
     {
-        $profile = $this->profile($request);
-        $user = $request->user()->load('academicRoles');
-
-        return Inertia::render('App/Profile/Basics', [
-            'profile' => [
-                ...$profile->only(['username', 'given_name', 'family_name', 'headline', 'bio', 'country_code', 'city', 'primary_language']),
-                'photo_url' => $profile->photo?->url(),
-            ],
-            'name' => $this->name($user),
-            'roles' => [
-                'selected' => $user->academicRoles->pluck('code'),
-                'primary' => $user->primaryRole()?->code,
-                'groups' => AcademicRole::groupedOptions(),
-            ],
-            'subjects' => ProfileSubjects::for($user->id)->map(fn (SubjectArea $s) => $s->option()),
-            'suggestedSubjects' => app(ProfilePublications::class)->subjects($user->id),
-            'interests' => DB::table('profile_research_interests')
-                ->join('research_interests', 'research_interests.id', '=', 'research_interest_id')
-                ->where('user_id', $user->id)->orderBy('sort_order')->pluck('name'),
-            'contact' => $this->editor->sections($profile, ['contact'])[0],
-            'countries' => Countries::getNames(),
-            'languages' => Languages::getNames(),
-        ]);
+        return Inertia::render('App/Profile/Basics', $form->props($request, $this->profile($request)));
     }
 
     public function affiliations(Request $request): Response
@@ -115,20 +91,6 @@ class ProfileController
             'visibilityOptions' => Visibility::options(),
             'preferences' => $request->user()->preferences->only(['indexing_opt_in', 'show_in_directories', 'open_to_review', 'open_to_expert_requests']),
         ]);
-    }
-
-    /** @return array<string, mixed> */
-    private function name(User $user): array
-    {
-        $last = NameChange::query()->where('user_id', $user->id)->where('status', '!=', 'withdrawn')->latest('id')->first();
-
-        return [
-            'full' => $user->name,
-            'latin' => $user->name_latin,
-            'needs_latin' => $user->name_latin === null && ! PrintableName::check($user->name),
-            'pending' => $last?->status === 'pending' ? ['name' => $last->fullName(), 'latin' => $last->name_latin, 'since' => $last->created_at->toFormattedDateString()] : null,
-            'declined' => $last?->status === 'declined' ? ['name' => $last->fullName(), 'note' => $last->note] : null,
-        ];
     }
 
     public function updateBasics(Request $request): RedirectResponse
@@ -222,6 +184,14 @@ class ProfileController
         $q = $request->query('q');
 
         return response()->json(is_string($q) ? $subjects->search(mb_substr($q, 0, 100))->map(fn (SubjectArea $s) => $s->option()) : []);
+    }
+
+    /** City names for the chosen country, from the institutions we know there. */
+    public function searchCities(Request $request, RorDirectory $ror): JsonResponse
+    {
+        ['q' => $q, 'country' => $country] = $request->query() + ['q' => null, 'country' => null];
+
+        return response()->json(is_string($q) && is_string($country) ? $ror->cities($country, mb_substr(trim($q), 0, 100)) : []);
     }
 
     public function updateInterests(Request $request): RedirectResponse

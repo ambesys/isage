@@ -12,6 +12,8 @@ const props = defineProps({
     options: { type: [Object, Array], default: null },
     placeholder: { type: String, default: null },
     maxlength: { type: Number, default: null },
+    suggestions: { type: Array, default: null }, // offered while typing; anything else is fine too
+    autocomplete: { type: String, default: null },
 });
 const model = defineModel();
 const id = useId();
@@ -38,7 +40,8 @@ const inputClass = 'block w-full rounded-md border border-line bg-paper px-3 py-
                 <option :value="null">{{ placeholder ?? 'Select…' }}</option>
                 <option v-for="o in opts" :key="o.value" :value="o.value">{{ o.label }}</option>
             </select>
-            <input v-else :id="id" v-model="model" :type="type" :placeholder="placeholder" :maxlength="maxlength" :class="inputClass" :aria-invalid="!!error" />
+            <input v-else :id="id" v-model="model" :type="type" :placeholder="placeholder" :maxlength="maxlength" :class="inputClass" :aria-invalid="!!error" :autocomplete="autocomplete" :list="suggestions ? `${id}-list` : null" />
+            <datalist v-if="suggestions" :id="`${id}-list`"><option v-for="s in suggestions" :key="s" :value="s" /></datalist>
         </template>
         <p v-if="help" class="text-xs text-ink-subtle">{{ help }}</p>
         <p v-if="error" class="text-sm text-bad">{{ error }}</p>

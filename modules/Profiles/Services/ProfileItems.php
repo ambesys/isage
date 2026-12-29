@@ -8,9 +8,12 @@ use Illuminate\Validation\Rule;
 use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Ror\OrganizationFromRor;
+use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\ProfileItem;
 use Modules\Profiles\Models\ProfileLink;
+use Modules\Profiles\Rules\ContactValue;
 use Modules\Profiles\Rules\IdentifierValue;
+use Modules\Profiles\Support\PhoneNumber;
 use Modules\Profiles\Support\ProfileSections;
 use Symfony\Component\Intl\Countries;
 
@@ -35,6 +38,7 @@ class ProfileItems
                 'text', 'textarea' => [$name => [$presence, 'string', 'max:'.($field['max'] ?? 255)]],
                 'url' => [$name => [$presence, 'url:http,https', 'max:'.($field['max'] ?? 500)]],
                 'identifier' => [$name => [$presence, 'string', 'max:'.($field['max'] ?? 500), new IdentifierValue($item)]],
+                'contact' => [$name => [$presence, 'string', 'max:'.($field['max'] ?? 300), new ContactValue($this->country($item))]],
                 'select' => [$name => [$presence, Rule::in(array_keys($field['options']))]],
                 'month' => [$name => ['nullable', 'date_format:Y-m']],
                 'year' => [$name => ['nullable', 'integer', 'min:1900', 'max:'.(now()->year + 10)]],
@@ -83,6 +87,9 @@ class ProfileItems
                     break;
                 case 'identifier':
                     $item->setAttribute($name, IdentifierTypes::person()->normalise((string) $data['type'], (string) $value));
+                    break;
+                case 'contact':
+                    $item->setAttribute($name, $data['type'] === 'phone' ? PhoneNumber::normalise((string) $value, $this->country($item)) : trim((string) $value));
                     break;
                 case 'organization':
                     $organization = match (true) {
@@ -138,6 +145,7 @@ class ProfileItems
                 'checkbox' => (bool) $item->getAttribute($name),
                 'select' => ($value = $item->getAttribute($name)) instanceof BackedEnum ? $value->value : $value,
                 'organization' => $this->organizationValue($item, $field),
+                'contact' => $this->contactValue($item),
                 default => $item->getAttribute($name),
             };
         }
@@ -245,9 +253,22 @@ class ProfileItems
                     default => $v('status') === 'verified' ? 'Authenticated' : 'Self-reported',
                 }, 'url' => IdentifierTypes::person()->url($v('type'), $v('value')),
             ],
-            'contact' => ['title' => $v('value'), 'subtitle' => ['email' => 'E-mail', 'phone' => 'Phone', 'office' => 'Office'][$v('type')] ?? $v('type'), 'meta' => null],
+            'contact' => ['title' => $this->contactValue($item), 'subtitle' => ['email' => 'E-mail', 'phone' => 'Phone', 'office' => 'Office'][$v('type')] ?? $v('type'), 'meta' => null],
             default => ['title' => '', 'subtitle' => null, 'meta' => null],
         };
+    }
+
+    private function contactValue(ProfileItem $item): string
+    {
+        $value = (string) $item->getAttribute('value');
+
+        return $item->getAttribute('type') === 'phone' ? PhoneNumber::display($value) : $value;
+    }
+
+    /** The country on the member's profile, for phone numbers without a country code. */
+    private function country(ProfileItem $item): ?string
+    {
+        return IndividualProfile::query()->where('user_id', $item->getAttribute('user_id'))->value('country_code');
     }
 
     private function option(string $section, string $field, ?string $value): ?string

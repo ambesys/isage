@@ -6,9 +6,9 @@ import { computed, ref } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import Field from './Field.vue';
 import OrgPicker from './OrgPicker.vue';
-import { useUnsaved } from '../unsaved';
+import { send, useUnsaved } from '../unsaved';
 
-const props = defineProps({ section: { type: Object, required: true }, countries: { type: Object, default: () => ({}) } });
+const props = defineProps({ section: { type: Object, required: true }, countries: { type: Object, default: () => ({}) }, startOpen: Boolean });
 const noOrganization = () => ({ ulid: null, ror_id: null, name: '' });
 const blank = () => Object.fromEntries(props.section.fields.map((f) => [f.name, f.type === 'checkbox' ? false : f.type === 'organization' ? noOrganization() : f.default ?? null]));
 const editing = ref(null); // null = closed, 'new' or an entry
@@ -26,8 +26,8 @@ const openEdit = (item) => open(item.ulid, Object.fromEntries(props.section.fiel
 function close() { form.reset(); editing.value = null; }
 function submit() {
     const base = `/app/profile/${props.section.key}`;
-    const options = { preserveScroll: true, onSuccess: () => (editing.value = null) };
-    editing.value === 'new' ? form.post(base, options) : form.put(`${base}/${editing.value}`, options);
+    const options = { onSuccess: () => (editing.value = null) };
+    return editing.value === 'new' ? send(form, 'post', base, options) : send(form, 'put', `${base}/${editing.value}`, options);
 }
 async function remove(item) {
     if (await ask(`Remove “${item.summary.title}”?`, 'Remove', { danger: true })) form.delete(`/app/profile/${props.section.key}/${item.ulid}`, { preserveScroll: true });
@@ -36,13 +36,14 @@ const checked = computed(() => props.section.items.find((i) => i.ulid === editin
 const has = (name) => props.section.fields.some((f) => f.name === name);
 const keeps = has('is_current') ? `The badge stays if you only add an end date${has('description') ? ' or change the description' : ''}.` : '';
 const err = (name) => form.errors[name] ?? form.errors[`${name}.name`];
+const contactType = { email: 'email', phone: 'tel' };
 const inputType = (t) => ({ month: 'month', year: 'number', url: 'url' })[t] ?? 'text';
-useUnsaved(() => editing.value !== null && form.isDirty && !form.processing);
+useUnsaved(() => editing.value !== null && form.isDirty && !form.processing, submit);
 
 const asked = new URLSearchParams(usePage().url.split('?')[1]?.split('#')[0]);
 const wanted = props.section.items.find((i) => i.ulid === asked.get('edit'));
 if (wanted) openEdit(wanted);
-else if (asked.get('add') === props.section.key) openNew();
+else if (asked.get('add') === props.section.key || (props.startOpen && !props.section.items.length)) openNew();
 </script>
 
 <template>
@@ -86,6 +87,7 @@ else if (asked.get('add') === props.section.key) openNew();
                 <Field v-else-if="f.type === 'checkbox'" v-model="form[f.name]" type="checkbox" :label="f.label" />
                 <Field v-else-if="f.type === 'textarea'" v-model="form[f.name]" type="textarea" :label="f.label" :maxlength="f.max" :error="err(f.name)" />
                 <Field v-else-if="f.type === 'identifier'" v-model="form[f.name]" :label="f.label" :help="f.hints[form.type] ? `For example: ${f.hints[form.type]}` : null" :required="f.required" :maxlength="f.max" :error="err(f.name)" />
+                <Field v-else-if="f.type === 'contact'" v-model="form[f.name]" :type="contactType[form.type] ?? 'text'" :autocomplete="contactType[form.type] ?? null" :label="f.label" :help="f.hints[form.type] ? `For example: ${f.hints[form.type]}` : null" :required="f.required" :maxlength="f.max" :error="err(f.name)" />
                 <Field v-else v-model="form[f.name]" :type="inputType(f.type)" :label="f.label" :required="f.required" :maxlength="f.max" :error="err(f.name)" />
             </template>
             <p v-if="checked" class="rounded-md border border-line bg-paper-alt p-3 text-sm">This entry was checked. If you change it, its badge ends and you can ask for a new check. {{ keeps }}</p>
