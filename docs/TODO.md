@@ -48,6 +48,31 @@
 - [ ] Extra disk, when the server check says "Needed"
 - [ ] Every month: security updates and the report on GitHub minutes
 
+## Where we stopped (2026-12-28)
+
+Everything merged up to #147 is live on isage.org. No other code is waiting.
+
+**Owner, first**
+
+- [ ] Post the privacy announcement (Admin → Settings → Announcement). The new privacy and cookie pages are already live
+- [ ] Only after that: set the Google tag back to GTM-MM2SF994. The tag set now is empty, so visits are not counted
+- [ ] In Google Analytics, check that Google signals and user-provided data are off. Google's published settings still showed them as on
+- [ ] Watch ZeptoMail for bounces and complaints while invitations go out. It does not allow bulk mail, and a block would also stop sign-up and password e-mails. To stop: Admin → Settings → Invitations, switch off "Send invitations to leads"
+- [ ] Enter a full postal address for the invitations (now only "Texas, USA")
+- [ ] Try on the live site: joining with a new Google account and with ORCID, a real LinkedIn PDF, the ORCID import
+- [ ] Lawyer: ORCID's non-commercial terms, and the list of countries that get the cookie question
+
+**Decisions still open**
+
+- [ ] Send invitations every minute in smaller batches instead of every 5 minutes?
+- [ ] "Ask AI" button and `/llms.txt` (recommended, not approved)
+- [ ] New-format IDs for the two admin accounts?
+
+**Parked**
+
+- [ ] New membership card design: branch `isage-membership-card`, only on the owner's Mac. The live card is unchanged
+- [ ] A separate sending service for invitations. When the test ends, remove the invitation mail keys from the server settings
+
 ## 3. Next to build (suggested order)
 
 1. [ ] **Small gaps** in part 4, mainly journal details and people filters
