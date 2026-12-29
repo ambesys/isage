@@ -132,6 +132,7 @@ memberships  (SD-not used: never deleted, only anonymized)
   status varchar(16) IX            -- pending | active | suspended | revoked | expired | closed
   activated_at ? · expires_at ? (NULL for free tier) · closed_at ?
   display_name_snapshot ?          -- name at time of issue (anonymized on deletion)
+  linkedin_reminders · linkedin_reminded_at ? · linkedin_reminder_ended_at ?   -- the LinkedIn popup on Home: at most 3 times, 14 days apart
   timestamps
 
 membership_status_history          -- append-only, audit

@@ -1,8 +1,9 @@
 <script setup>
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../layouts/AppLayout.vue';
 import DirectoryLink from '../../components/DirectoryLink.vue';
+import LinkedInReminder from '../../components/LinkedInReminder.vue';
 import MemberPass from '../../components/MemberPass.vue';
 import NavIcon from '../../components/NavIcon.vue';
 import ProgressBar from '../../components/ProgressBar.vue';
@@ -14,6 +15,8 @@ const props = defineProps({
 const page = usePage();
 const open = computed(() => props.checklist.filter((item) => !item.done));
 const done = computed(() => props.checklist.filter((item) => item.done));
+// Decided once, so the popup stays while the page refreshes its data.
+const remind = ref(props.accountActive && Boolean(props.pass?.linkedin?.remind));
 const isOpen = (list) => !(page.props.closedDirectories ?? []).includes(list);
 </script>
 
@@ -25,6 +28,7 @@ const isOpen = (list) => !(page.props.closedDirectories ?? []).includes(list);
         <div v-if="profileHidden" class="mb-6 rounded-md border-l-4 border-bad bg-paper px-4 py-3 text-sm text-bad">
             Our staff hid your profile. Only you can see it. <Link href="/app/settings/account/decisions" class="underline">See why, and how to appeal</Link>
         </div>
+        <LinkedInReminder v-if="remind && pass?.linkedin" :linkedin="pass.linkedin" />
         <MemberPass v-if="pass" :pass="pass" class="mb-6" />
         <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-rows-none xl:grid-cols-[17.5rem_minmax(0,1fr)_19rem]">
             <section class="card p-5 lg:order-2 xl:order-none" aria-labelledby="me">

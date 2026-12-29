@@ -20,6 +20,7 @@ use Modules\Membership\Models\Membership;
 use Modules\Membership\Models\MembershipCertificate;
 use Modules\Membership\Services\CertificateName;
 use Modules\Membership\Services\LatestCertificate;
+use Modules\Membership\Services\LinkedInReminder;
 use Modules\Membership\Services\MembershipCard;
 use Modules\Membership\Services\MembershipPresenter;
 use Modules\Organizations\Enums\OrgRole;
@@ -83,6 +84,16 @@ class MembershipController
     }
 
     /** Asks again for a first certificate that never arrived. */
+    /** The popup on Home was shown, or the member does not want it again. */
+    public function linkedIn(Request $request, LinkedInReminder $reminder): HttpResponse
+    {
+        $answer = $request->validate(['answer' => ['required', Rule::in(['shown', 'end'])]])['answer'];
+        $membership = Membership::query()->where('user_id', $request->user()->id)->firstOrFail();
+        $answer === 'end' ? $reminder->end($membership) : $reminder->shown($membership);
+
+        return response()->noContent();
+    }
+
     public function prepare(Request $request, Membership $membership): RedirectResponse
     {
         $this->queueCertificate($request, $membership, replace: false);
