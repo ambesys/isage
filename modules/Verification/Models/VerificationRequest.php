@@ -62,6 +62,22 @@ class VerificationRequest extends Model
         return $this->hasMany(VerificationClaim::class);
     }
 
+    /** Values of the column "kind" and what staff read. */
+    public const KINDS = [
+        'affiliation' => 'Affiliation',
+        'credential' => 'Position, degree or certification',
+        'authorship' => 'Author of a publication',
+        'organization' => 'Organization',
+        'identity_link' => 'ORCID iD',
+        'journal' => 'Journal',
+        'publisher' => 'Publisher',
+    ];
+
+    public function kindLabel(): string
+    {
+        return self::KINDS[$this->kind] ?? ucfirst($this->kind);
+    }
+
     public function isOrganization(): bool
     {
         return $this->subject_type === 'organization';

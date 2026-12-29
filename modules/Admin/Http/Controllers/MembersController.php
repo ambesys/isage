@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Admin\Services\MemberVerifications;
 use Modules\Identity\Database\Seeders\StaffRolesSeeder;
 use Modules\Identity\Enums\AccountStatus;
 use Modules\Identity\Models\User;
@@ -63,7 +64,7 @@ class MembersController
         ]);
     }
 
-    public function show(Request $request, User $user): Response
+    public function show(Request $request, User $user, MemberVerifications $verifications): Response
     {
         $user->load('academicRoles', 'roles');
         $profile = IndividualProfile::query()->where('user_id', $user->id)->first();
@@ -88,6 +89,7 @@ class MembersController
                 'profile_url' => $profile ? route('profiles.show', $profile->username) : null,
                 'is_self' => $user->is($actor),
             ],
+            'verifications' => $actor->can('verification.view_queue') ? $verifications->of($user, $actor) : null,
             'staffRoleOptions' => collect(StaffRolesSeeder::ROLES)->map(fn ($r, $key) => ['value' => $key, 'label' => $r['label']])->values(),
             'can' => [
                 'suspend' => $actor->can('members.suspend') && ! $user->is($actor),

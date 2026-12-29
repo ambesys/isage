@@ -5,15 +5,18 @@ namespace Modules\Admin\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Admin\Services\MemberVerifications;
 use Modules\Identity\Models\User;
 use Modules\Integrations\Models\LinkedIdentifier;
 use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Membership\Models\Membership;
+use Modules\Profiles\Services\ProfilePhotos;
 use Modules\Publications\Models\PublicationClaim;
 use Modules\Verification\Actions\ReviewClaim;
 use Modules\Verification\Enums\RequestStatus;
@@ -32,7 +35,7 @@ use Modules\Verification\Services\EvidenceStore;
  */
 class VerificationController
 {
-    public function __construct(private readonly ConflictOfInterest $coi) {}
+    public function __construct(private readonly ConflictOfInterest $coi, private readonly MemberVerifications $verifications) {}
 
     public function index(Request $request): Response
     {
@@ -40,34 +43,40 @@ class VerificationController
         $status = $request->query('status', 'open');
         $kind = $request->query('kind');
         $assigned = $request->query('assigned');
+        $q = $request->query('q');
+        $q = is_string($q) ? trim($q) : '';
 
-        $requests = VerificationRequest::query()->with(['claims.events', 'requester', 'reviewer'])
-            ->when($status === 'open', fn ($q) => $q->whereIn('status', [RequestStatus::Submitted, RequestStatus::UnderReview, RequestStatus::MoreInfoRequested]))
-            ->when($status !== 'open' && is_string($status) && RequestStatus::tryFrom($status), fn ($q) => $q->where('status', $status))
-            ->when(is_string($kind) && $kind !== '', fn ($q) => $q->where('kind', $kind))
-            ->when($assigned === 'me', fn ($q) => $q->where('assigned_reviewer_id', $user->id))
-            ->when($assigned === 'none', fn ($q) => $q->whereNull('assigned_reviewer_id'))
-            // Only show what this reviewer is allowed to decide.
-            ->when(! $user->can('verification.decide_individual') && ! $user->can('verification.view_queue_all'), fn ($q) => $q->where('kind', 'organization'))
-            ->whereNotIn('status', [RequestStatus::Draft])
-            ->oldest('submitted_at')->paginate(25)->withQueryString()
-            ->through(fn (VerificationRequest $r) => [
-                'ulid' => $r->ulid,
-                'kind' => $r->kind,
-                'status' => $r->status->value,
-                'summary' => $r->claims->pluck('claim_summary')->unique()->implode(' · '),
-                'types' => $r->claims->map(fn ($c) => $c->claim_type->label())->unique()->values(),
-                'requester' => $r->requester->name,
-                'disputed' => $r->claims->contains(fn (VerificationClaim $c) => $c->isDisputed()),
-                'reviewer' => $r->reviewer?->name,
-                'age_days' => (int) $r->submitted_at?->diffInDays(now()),
-                'overdue' => $r->sla_due_at?->isPast() && $r->status->isOpen(),
-            ]);
+        $matching = $this->verifications->visibleTo($user)
+            ->when($status === 'open', fn ($w) => $w->whereIn('status', [RequestStatus::Submitted, RequestStatus::UnderReview, RequestStatus::MoreInfoRequested]))
+            ->when($status !== 'open' && is_string($status) && RequestStatus::tryFrom($status), fn ($w) => $w->where('status', $status))
+            ->when(is_string($kind) && $kind !== '', fn ($w) => $w->where('kind', $kind))
+            ->when($assigned === 'me', fn ($w) => $w->where('assigned_reviewer_id', $user->id))
+            ->when($assigned === 'none', fn ($w) => $w->whereNull('assigned_reviewer_id'))
+            ->when($q !== '', fn ($w) => $w->whereHas('requester', fn ($m) => $m->where('name', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%')));
+
+        // One group for each member. The member who has waited longest comes first.
+        $members = $matching->clone()->select('requester_user_id')->selectRaw('min(submitted_at) as waiting_since')
+            ->groupBy('requester_user_id')->orderBy('waiting_since')->orderBy('requester_user_id')->paginate(25)->withQueryString();
+        $ids = $members->getCollection()->pluck('requester_user_id');
+        $requests = $matching->with(['claims.events', 'reviewer'])->whereIn('requester_user_id', $ids)->oldest('submitted_at')->get()->groupBy('requester_user_id');
+        $totals = $this->verifications->visibleTo($user)->whereIn('requester_user_id', $ids)->selectRaw('requester_user_id, count(*) as total')->groupBy('requester_user_id')->pluck('total', 'requester_user_id');
+        $people = User::withTrashed()->whereIn('id', $ids)->get()->keyBy('id');
+        $photos = ProfilePhotos::urls($ids->all());
 
         return Inertia::render('Admin/Verification/Index', [
-            'requests' => $requests,
-            'filters' => ['status' => $status, 'kind' => $kind, 'assigned' => $assigned],
-            'kinds' => ['affiliation', 'credential', 'authorship', 'organization', 'identity_link'],
+            'members' => $members->through(function (VerificationRequest $m) use ($requests, $totals, $people, $photos) {
+                $shown = $requests->get($m->requester_user_id, collect());
+
+                return [
+                    'ulid' => $people[$m->requester_user_id]->ulid,
+                    'name' => $people[$m->requester_user_id]->name,
+                    'photo' => $photos[$m->requester_user_id] ?? null,
+                    'requests' => $shown->map(fn (VerificationRequest $r) => $this->verifications->row($r))->values(),
+                    'others' => (int) $totals[$m->requester_user_id] - $shown->count(),
+                ];
+            }),
+            'filters' => ['status' => $status, 'kind' => $kind, 'assigned' => $assigned, 'q' => $q],
+            'kinds' => Arr::only(VerificationRequest::KINDS, ['affiliation', 'credential', 'authorship', 'organization', 'identity_link']),
         ]);
     }
 
@@ -84,12 +93,13 @@ class VerificationController
         return Inertia::render('Admin/Verification/Show', [
             'request' => [
                 'ulid' => $verification->ulid,
-                'kind' => $verification->kind,
-                'status' => $verification->status->value,
+                'title' => $verification->kindLabel().': '.$verification->claims->pluck('claim_summary')->unique()->implode(' · '),
+                'kind' => $verification->kindLabel(),
+                'status' => $verification->status->label(),
                 'open' => $verification->status->isOpen(),
                 'statement' => $verification->statement,
-                'submitted_at' => $verification->submitted_at?->toDateTimeString(),
-                'sla_due_at' => $verification->sla_due_at?->toDateString(),
+                'submitted_at' => $verification->submitted_at?->toFormattedDateString(),
+                'sla_due_at' => $verification->sla_due_at?->toFormattedDateString(),
                 'reviewer' => $verification->reviewer?->name,
                 'organization' => $verification->subjectOrganization()?->only(['official_name', 'website_url', 'country_code', 'city']),
                 'numbers' => $this->registryNumbers($verification),
@@ -100,15 +110,16 @@ class VerificationController
                 'account_age_days' => (int) $requester->created_at->diffInDays(now()),
                 'status' => $requester->status->value,
                 'membership' => Membership::query()->where('user_id', $requester->id)->first()?->displayId(),
-                'prior' => VerificationClaim::query()->whereHas('request', fn ($q) => $q->where('requester_user_id', $requester->id)->whereKeyNot($verification->id))
-                    ->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
+                'photo' => ProfilePhotos::urls([$requester->id])[$requester->id] ?? null,
             ],
+            'verifications' => $this->verifications->of($requester, $reviewer),
             'claims' => $verification->claims->map(fn (VerificationClaim $c) => [
                 'ulid' => $c->ulid,
                 'type' => $c->claim_type->label(),
                 'level' => $c->level,
                 'summary' => $c->claim_summary,
                 'status' => $c->status->value,
+                'status_label' => $c->status->label(),
                 'method' => $c->method,
                 'scope_note' => $c->scope_note,
                 'expires_at' => $c->expires_at?->toDateString(),
@@ -173,7 +184,7 @@ class VerificationController
 
         $review->approve($verification, $request->user(), $data['scope_note'], isset($data['expires_at']) ? Carbon::parse($data['expires_at'])->endOfDay() : null, $data['internal_note'] ?? null);
 
-        return redirect()->route('admin.verification.index')->with('success', 'Approved. The member has been notified.');
+        return $this->next($request, $verification, 'Approved. The member has been notified.');
     }
 
     public function reject(Request $request, VerificationRequest $verification, ReviewClaim $review): RedirectResponse
@@ -187,7 +198,7 @@ class VerificationController
 
         $review->reject($verification, $request->user(), $data['reason_code'], $data['public_reason'] ?? null, $data['internal_note'] ?? null);
 
-        return redirect()->route('admin.verification.index')->with('success', 'Rejected. The reason has been sent to the member.');
+        return $this->next($request, $verification, 'Rejected. The reason has been sent to the member.');
     }
 
     public function requestInfo(Request $request, VerificationRequest $verification, ReviewClaim $review): RedirectResponse
@@ -288,6 +299,16 @@ class VerificationController
         $reasonCode->update($data);
 
         return back()->with('success', 'Reason updated.');
+    }
+
+    /** After a decision: the same member's next request, or the queue. */
+    private function next(Request $request, VerificationRequest $done, string $message): RedirectResponse
+    {
+        $next = $this->verifications->nextOpen($done, $request->user());
+
+        return $next === null
+            ? redirect()->route('admin.verification.index')->with('success', $message)
+            : redirect()->route('admin.verification.show', $next)->with('success', $message.' This is their next request.');
     }
 
     /** Permission check; conflicts of interest are reported as validation errors by ReviewClaim. */

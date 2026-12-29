@@ -3,8 +3,9 @@ import { Link, useForm } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
 import Avatar from '../../../components/Avatar.vue';
 import Field from '../../../components/Field.vue';
+import VerificationList from '../../../components/VerificationList.vue';
 
-const props = defineProps({ member: Object, staffRoleOptions: Array, can: Object, audit: Array });
+const props = defineProps({ member: Object, verifications: Array, staffRoleOptions: Array, can: Object, audit: Array });
 const status = useForm({ status: props.member.status === 'suspended' ? 'active' : 'suspended', reason: '' });
 const staff = useForm({ roles: [...props.member.staff_roles] });
 const opt = { preserveScroll: true };
@@ -41,6 +42,11 @@ const opt = { preserveScroll: true };
                 </form>
             </div>
         </div>
+        <section v-if="verifications" id="verifications" class="card mt-6 scroll-mt-24 p-0" aria-labelledby="h-verifications">
+            <h2 id="h-verifications" class="border-b border-line px-3 py-3 text-lg font-semibold">Verifications <span class="font-sans text-sm font-normal text-ink-muted">{{ verifications.length }}</span></h2>
+            <VerificationList v-if="verifications.length" :requests="verifications" />
+            <p v-else class="px-3 py-3 text-sm text-ink-muted">This member has not asked for any.</p>
+        </section>
         <section class="card mt-6">
             <h2 class="text-lg font-semibold">Audit trail</h2>
             <ul class="mt-3 divide-y divide-line text-sm">

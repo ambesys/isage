@@ -286,16 +286,48 @@ it('restricts organization staff to organization requests', function () {
     $this->actingAs(staff('organization_admin'))->post("/admin/verification/{$request->ulid}/approve", ['scope_note' => 'Trying to approve a degree.'])->assertForbidden();
     $this->actingAs(staff('organization_admin'))->get("/admin/verification/{$request->ulid}")->assertNotFound();
     $this->actingAs(staff('organization_admin'))->get('/admin/verification')->assertOk()
-        ->assertInertia(fn ($p) => $p->where('requests.data', []));
+        ->assertInertia(fn ($p) => $p->where('members.data', []));
 });
 
 it('renders the queue and the review screen', function () {
     $request = submitDegree($this, member());
 
     $this->actingAs($this->officer)->get('/admin/verification')->assertOk()
-        ->assertInertia(fn ($p) => $p->component('Admin/Verification/Index')->where('requests.data.0.ulid', $request->ulid));
+        ->assertInertia(fn ($p) => $p->component('Admin/Verification/Index')->where('members.data.0.requests.0.ulid', $request->ulid));
     $this->actingAs($this->officer)->get("/admin/verification/{$request->ulid}")->assertOk()
         ->assertInertia(fn ($p) => $p->component('Admin/Verification/Show')->where('can.decide', true));
     $this->actingAs($this->officer)->post("/admin/verification/{$request->ulid}/assign", ['assignee' => $this->officer->id])->assertSessionHasNoErrors();
     expect($request->fresh()->status->value)->toBe('under_review');
+});
+
+it('groups the queue by member and shows all of a member\'s requests on each review page', function () {
+    $maya = member(['name' => 'Maya Several']);
+    $first = submitDegree($this, $maya);
+    $other = submitDegree($this, member(['name' => 'Omar Single']));
+    $second = submitDegree($this, $maya);
+    foreach ([[$first, 3], [$other, 2], [$second, 1]] as [$request, $days]) {
+        $request->forceFill(['submitted_at' => now()->subDays($days)])->save();
+    }
+
+    $this->actingAs($this->officer)->get('/admin/verification')->assertInertia(fn ($p) => $p
+        ->has('members.data', 2)
+        ->where('members.data.0.name', 'Maya Several')->has('members.data.0.requests', 2)->where('members.data.0.requests.0.ulid', $first->ulid)
+        ->where('members.data.1.requests.0.ulid', $other->ulid));
+    $this->get('/admin/verification?q=omar')->assertInertia(fn ($p) => $p->has('members.data', 1)->where('members.data.0.name', 'Omar Single'));
+    $this->get("/admin/verification/{$first->ulid}")->assertInertia(fn ($p) => $p->has('verifications', 2)
+        ->where('request.title', fn ($title) => str_starts_with($title, 'Position, degree or certification: PhD in Chemistry')));
+
+    // A decision is for one request only, and leads to the member's next one.
+    $this->post("/admin/verification/{$first->ulid}/approve", ['scope_note' => 'Doctoral diploma checked.'])->assertRedirect("/admin/verification/{$second->ulid}");
+    expect($second->fresh()->status->isOpen())->toBeTrue();
+    $this->get('/admin/verification')->assertInertia(fn ($p) => $p->where('members.data.1.name', 'Maya Several')->has('members.data.1.requests', 1)->where('members.data.1.others', 1));
+    $this->get("/admin/members/{$maya->ulid}")->assertInertia(fn ($p) => $p->has('verifications', 2)->where('verifications.0.ulid', $second->ulid)->where('verifications.1.status', 'Approved')->where('verifications.1.good', true));
+    $this->post("/admin/verification/{$second->ulid}/approve", ['scope_note' => 'Doctoral diploma checked.'])->assertRedirect('/admin/verification');
+});
+
+it('shows organization staff only the organization requests of a member', function () {
+    $user = member();
+    submitDegree($this, $user);
+    $this->actingAs(staff('organization_admin'))->get("/admin/members/{$user->ulid}")->assertInertia(fn ($p) => $p->where('verifications', []));
+    $this->actingAs(staff('community_moderator'))->get("/admin/members/{$user->ulid}")->assertInertia(fn ($p) => $p->where('verifications', null));
 });
