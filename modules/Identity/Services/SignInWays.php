@@ -2,9 +2,9 @@
 
 namespace Modules\Identity\Services;
 
-use Illuminate\Validation\ValidationException;
 use Modules\Identity\Actions\GoogleSignIn;
 use Modules\Identity\Contracts\SignInMethod;
+use Modules\Identity\Exceptions\LastWayToSignIn;
 use Modules\Identity\Google\GoogleClient;
 use Modules\Identity\Models\User;
 
@@ -35,13 +35,13 @@ class SignInWays
      * Call it inside the transaction that ends a connection. The lock stops two
      * connections from being ended at the same moment.
      *
-     * @throws ValidationException
+     * @throws LastWayToSignIn
      */
     public function keepOneBesides(User $user, string $way): void
     {
         $locked = User::query()->lockForUpdate()->findOrFail($user->id);
         if (! $locked->has_password && array_diff($this->usable($locked), [$way]) === []) {
-            throw ValidationException::withMessages([$way => 'This is your only way to sign in. Set a password under Settings → Account first.']);
+            throw LastWayToSignIn::withMessages([$way => 'This is your only way to sign in. Set a password under Settings → Account first.']);
         }
     }
 }

@@ -19,7 +19,7 @@
     @if ($provenOrcid)
         <div class="mb-8 rounded-md border border-line bg-paper-alt p-4 text-sm">
             <p class="font-semibold">Your ORCID iD is confirmed: <span class="font-mono">{{ $provenOrcid }}</span></p>
-            <p class="mt-1">No account here uses it yet. Fill in this form, and we connect it to your new account. You need no password: from now on you sign in with ORCID. The iD is shown on your public profile, and you can hide or remove it at any time.</p>
+            <p class="mt-1">No account here uses it yet. Fill in this form, and we connect it to your new account. You need no password: from now on you sign in with ORCID. The iD is shown on your public profile, and you can hide it at any time.</p>
             <p class="mt-1">Already a member? <a href="{{ route('login') }}" class="text-brand underline">Sign in with your e-mail address</a>, then connect ORCID under Settings → Account.</p>
         </div>
     @elseif ($orcid)

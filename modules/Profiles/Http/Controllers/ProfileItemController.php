@@ -5,7 +5,7 @@ namespace Modules\Profiles\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
+use Modules\Identity\Exceptions\LastWayToSignIn;
 use Modules\Identity\Services\SignInWays;
 use Modules\Profiles\Events\ProfileItemChanged;
 use Modules\Profiles\Models\IndividualProfile;
@@ -63,7 +63,7 @@ class ProfileItemController
         };
         try {
             DB::transaction($save, 3);
-        } catch (ValidationException $e) {
+        } catch (LastWayToSignIn $e) {
             return back()->with('error', $e->getMessage());
         }
         $this->refresh($request);
@@ -81,7 +81,7 @@ class ProfileItemController
                 }
                 $item->delete();
             }, 3);
-        } catch (ValidationException $e) {
+        } catch (LastWayToSignIn $e) {
             return back()->with('error', $e->getMessage());
         }
         $this->refresh($request);
