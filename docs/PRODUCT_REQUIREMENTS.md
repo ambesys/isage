@@ -941,7 +941,7 @@ One table, `linked_identifiers`, serves people and organizations. Fields: entity
 
 | For | Types at the start |
 |---|---|
-| People | ORCID, Scopus, ResearcherID, Google Scholar, ResearchGate, Academia.edu, LinkedIn, GitHub, X, Vidwan ID, website |
+| People | ORCID, Scopus, ResearcherID, Google Scholar, ResearchGate, Academia.edu, LinkedIn, GitHub, X, Vidwan ID, website. Added 2026-12-28: Bluesky, YouTube, Facebook, Instagram |
 | Organizations | ROR, ISSN print, ISSN online (journals only), ISNI, Wikidata, LEI (companies), Crossref member, website |
 
 - **Types are a config list.** A new type needs no migration, and no code unless it needs a new kind of check digit.

@@ -34,6 +34,7 @@ class ProfileEditor
                 'itemLabel' => $definition['label'],
                 'help' => $definition['help'] ?? null,
                 'fields' => $definition['fields'],
+                'quick' => $definition['quick'] ?? null,
                 'visibility' => $profile->visibilityFor($section)->label(),
                 'check' => self::CHECKS[$section] ?? null,
                 'items' => $items->map(fn (ProfileItem $item) => $this->items->toForm($item, $section) + ['badges' => $badges[$item->getKey()] ?? []])->values()->all(),
