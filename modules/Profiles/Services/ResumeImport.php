@@ -1,0 +1,178 @@
+<?php
+
+namespace Modules\Profiles\Services;
+
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+use Modules\Integrations\Ror\RorDirectory;
+use Modules\Platform\Enums\ScanResult;
+use Modules\Platform\Services\VirusScanner;
+use Modules\Profiles\Models\IndividualProfile;
+use Modules\Profiles\Models\ProfileItem;
+use Modules\Profiles\Support\DocumentLines;
+use Modules\Profiles\Support\ProfileSections;
+
+/**
+ * Fills a profile from a résumé or LinkedIn's PDF. The file is read once and
+ * deleted at once: neither the file nor what we found in it is stored or
+ * logged. What we found goes to the member, who checks it and sends back
+ * what they want to keep.
+ *
+ * @phpstan-import-type Item from ResumeReader
+ */
+class ResumeImport
+{
+    public const MAX_KB = 5 * 1024;
+
+    public const SECTIONS = ['affiliations', 'experience', 'qualifications', 'certifications', 'awards', 'links'];
+
+    private const PER_SECTION = 50;
+
+    public function __construct(
+        private readonly ResumeReader $reader,
+        private readonly VirusScanner $scanner,
+        private readonly RorDirectory $ror,
+        private readonly ProfileItems $items,
+        private readonly ProfileInterests $interests,
+        private readonly ProfileCompleteness $completeness,
+    ) {}
+
+    /** @return array{basics: array<string, string>, interests: list<string>, items: list<array<string, mixed>>} */
+    public function read(UploadedFile $file, IndividualProfile $profile): array
+    {
+        $path = (string) $file->getRealPath();
+        try {
+            if ($this->scanner->scan((string) file_get_contents($path)) === ScanResult::Infected) {
+                throw ValidationException::withMessages(['file' => 'Our virus scanner refused this file.']);
+            }
+            $lines = $file->getMimeType() === 'application/pdf' ? DocumentLines::pdf((string) file_get_contents($path)) : DocumentLines::word($path);
+            $found = $this->reader->read($lines);
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (\Throwable $e) {
+            // Only the kind of problem: messages of the parser can hold text of the file.
+            Log::info('A résumé could not be read', ['error' => $e::class]);
+            $lines = [];
+            $found = ['basics' => [], 'interests' => [], 'items' => []];
+        } finally {
+            @unlink($path);
+        }
+
+        if ($lines === []) {
+            throw ValidationException::withMessages(['file' => 'We could not read any text in this file. It may be a scan or protected by a password. Try a Word file or another PDF.']);
+        }
+        if ($found['basics'] === [] && $found['interests'] === [] && $found['items'] === []) {
+            throw ValidationException::withMessages(['file' => 'We could read the file, but did not recognise any jobs or degrees. You can add them yourself in Edit profile.']);
+        }
+
+        $known = $this->known($profile->user_id);
+
+        return [
+            'basics' => $found['basics'],
+            'interests' => array_values(array_udiff($found['interests'], $this->interests->of($profile->user_id), 'strcasecmp')),
+            'items' => array_map(function (array $item) use ($known) {
+                $item['known'] = in_array($this->key($item['section'], $item['data']), $known, true);
+
+                return $this->withInstitution($item);
+            }, array_slice($found['items'], 0, 100)),
+        ];
+    }
+
+    /**
+     * Saves what the member accepted: everything, or nothing when an entry has a mistake.
+     *
+     * @param  array<string, mixed>  $basics
+     * @param  list<string>  $interests
+     * @param  array<int|string, array{section: string, data?: array<string, mixed>}>  $items
+     */
+    public function save(IndividualProfile $profile, array $basics, array $interests, array $items): int
+    {
+        $userId = $profile->user_id;
+
+        DB::transaction(function () use ($profile, $basics, $interests, $items, $userId) {
+            $errors = [];
+            foreach ($items as $i => $row) {
+                $section = $row['section'];
+                $model = ProfileSections::model($section);
+                $item = new $model;
+                $item->user_id = $userId;
+                $check = Validator::make($row['data'] ?? [], $this->items->rules($section, $item), [], $this->items->attributes($section));
+                if ($check->fails()) {
+                    foreach ($check->errors()->messages() as $field => $messages) {
+                        $errors["items.{$i}.{$field}"] = $messages;
+                    }
+
+                    continue;
+                }
+                if ($model::query()->where('user_id', $userId)->count() >= self::PER_SECTION) {
+                    $errors["items.{$i}.entry"] = 'Too many entries in this section.';
+
+                    continue;
+                }
+                $this->items->fill($item, $section, $check->validated())->save();
+            }
+            if ($errors !== []) {
+                throw ValidationException::withMessages($errors);
+            }
+            $profile->update($basics);
+            if ($interests !== []) {
+                $this->interests->save($userId, array_slice([...$this->interests->of($userId), ...$interests], 0, ProfileInterests::MAX));
+            }
+        });
+        $this->completeness->refresh($profile);
+
+        return count($items);
+    }
+
+    /** @return list<string> */
+    private function known(int $userId): array
+    {
+        $keys = [];
+        foreach (self::SECTIONS as $section) {
+            $keys = [...$keys, ...ProfileSections::model($section)::query()->where('user_id', $userId)->get()
+                ->map(fn (ProfileItem $item) => $this->key($section, $this->items->toForm($item, $section)))->all()];
+        }
+
+        return $keys;
+    }
+
+    /**
+     * The same job is the same title at the same place, wherever it is listed.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function key(string $section, array $data): string
+    {
+        $text = match ($section) {
+            'links' => $data['type'],
+            'affiliations' => $data['position_title'].'|'.$data['organization']['name'],
+            'experience' => $data['title'].'|'.$data['organization']['name'],
+            'qualifications' => $data['degree_name'].'|'.$data['institution']['name'],
+            'certifications' => $data['name'],
+            default => $data['title'],
+        };
+
+        return ($section === 'affiliations' ? 'experience' : $section).':'.mb_strtolower((string) $text);
+    }
+
+    /**
+     * Links an institution when exactly one in ROR has this name.
+     *
+     * @param  array<string, mixed>  $item
+     * @return array<string, mixed>
+     */
+    private function withInstitution(array $item): array
+    {
+        foreach (['organization', 'institution'] as $field) {
+            $name = $item['data'][$field]['name'] ?? '';
+            if ($name !== '' && ($record = $this->ror->named($name)) !== null) {
+                $item['data'][$field] = ['ulid' => null, 'ror_id' => $record->ror_id, 'name' => $record->name];
+            }
+        }
+
+        return $item;
+    }
+}

@@ -59,6 +59,7 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 ```
 /app                         Dashboard: profile completeness, membership card, verification status, suggestions, notifications
 /app/profile/setup/{step}    Setup in six optional steps. Opens once, on a new member's first visit to the dashboard. Same forms as Edit profile
+/app/profile/import          Fill the profile from a résumé (.docx, PDF) or LinkedIn's PDF: upload, check, add. The file is deleted once it is read
 /app/profile/basics          Edit profile: photo, name, about, address, roles, subjects, interests, contact
 /app/profile/affiliations    Affiliations, experience, qualifications, certifications, awards, memberships
 /app/profile/linked-ids      ORCID and other links. ORCID is connected under /app/settings/account (when enabled; also `/login/orcid` for visitors)

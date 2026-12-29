@@ -3,7 +3,7 @@
 namespace Modules\Profiles\Services;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Identity\Models\NameChange;
 use Modules\Identity\Models\User;
@@ -18,7 +18,19 @@ use Symfony\Component\Intl\Languages;
 /** What the forms of the Basics tab need. The setup steps show the same forms. */
 class BasicsForm
 {
-    public function __construct(private readonly ProfileEditor $editor, private readonly ProfilePublications $publications) {}
+    public function __construct(private readonly ProfileEditor $editor, private readonly ProfilePublications $publications, private readonly ProfileInterests $interests) {}
+
+    /** @return array<string, list<mixed>> */
+    public static function rules(): array
+    {
+        return [
+            'headline' => ['nullable', 'string', 'max:220'],
+            'bio' => ['nullable', 'string', 'max:5000'],
+            'country_code' => ['nullable', Rule::in(Countries::getCountryCodes())],
+            'city' => ['nullable', 'string', 'max:100'],
+            'primary_language' => ['nullable', Rule::in(array_keys(Languages::getNames()))],
+        ];
+    }
 
     /** @return array<string, mixed> */
     public function props(Request $request, IndividualProfile $profile): array
@@ -41,9 +53,7 @@ class BasicsForm
             ],
             'subjects' => ProfileSubjects::for($user->id)->map(fn (SubjectArea $s) => $s->option()),
             'suggestedSubjects' => $this->publications->subjects($user->id),
-            'interests' => DB::table('profile_research_interests')
-                ->join('research_interests', 'research_interests.id', '=', 'research_interest_id')
-                ->where('user_id', $user->id)->orderBy('sort_order')->pluck('name'),
+            'interests' => $this->interests->of($user->id),
             'contact' => $this->editor->sections($profile, ['contact'])[0],
             'countries' => Countries::getNames(),
             'languages' => Languages::getNames(),

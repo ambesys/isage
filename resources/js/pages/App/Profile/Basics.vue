@@ -2,6 +2,7 @@
 import ProfileEditor from '../../../components/ProfileEditor.vue';
 import SectionEditor from '../../../components/SectionEditor.vue';
 import AboutForm from '../../../components/profile/AboutForm.vue';
+import ImportCard from '../../../components/profile/ImportCard.vue';
 import InterestsForm from '../../../components/profile/InterestsForm.vue';
 import NameForm from '../../../components/profile/NameForm.vue';
 import PhotoForm from '../../../components/profile/PhotoForm.vue';
@@ -18,6 +19,7 @@ defineProps({
 <template>
     <ProfileEditor tab="Basics">
         <div class="space-y-6">
+            <ImportCard />
             <PhotoForm :profile="profile" />
             <NameForm :profile="profile" :name="name" />
             <AboutForm :profile="profile" :countries="countries" :languages="languages" :suggested-country="suggestedCountry" />
