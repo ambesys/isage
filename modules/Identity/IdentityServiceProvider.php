@@ -25,6 +25,11 @@ class IdentityServiceProvider extends ModuleServiceProvider
         return 'identity';
     }
 
+    public function register(): void
+    {
+        $this->app->tag([GoogleSignIn::class], 'sign-up-proofs');
+    }
+
     protected function bootModule(): void
     {
         $router = $this->app['router'];

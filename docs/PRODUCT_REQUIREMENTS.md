@@ -494,7 +494,12 @@ Sign-in rules (added 2026-12-25):
 - **A member can change the address** (owner, 2026-12-28): password and two-factor code first, then a link to the new address. The old address can undo it for 7 days. An affiliation badge for an e-mail address ends when the domain changes, and comes back only through the normal check of an address at the new domain.
 - A code sent by email may be added later as an option. It never replaces two-factor sign-in for staff.
 - **Google sign-in is built** (owner, 2026-12-27) and has its own switch. Google always asks which account to use. LinkedIn is backlog.
-  - It replaces the password and nothing else: two-factor codes are still asked for, and every account keeps a password.
+  - It replaces the password and nothing else: two-factor codes are still asked for.
+- **No password for people who join with Google or ORCID** (owner, 2026-12-28). The sign-up form then does not ask for one; they can set one later under Settings → Account.
+  - Before something important (new address, first password, closing the account) they sign in again with Google or ORCID, at most 15 minutes earlier.
+  - Nobody is locked out: the last connected way to sign in cannot be ended, changed or deleted before a password is set, and "Forgot password" works for every account.
+  - If ORCID gives no e-mail address, the member types one and confirms it by e-mail as usual.
+- Rules for Google sign-in:
   - An existing account opens only if the member connected Google, or if both sides proved the same address (Gmail or Google Workspace, and confirmed here). Gmail addresses that differ only in dots are the same mailbox. Otherwise the member signs in once and connects it under Settings → Account.
   - New people still fill in the sign-up form, for the roles, the age and the terms. A Gmail or Workspace address needs no second confirmation.
   - Only Google's account number is stored: no address, picture or access token.

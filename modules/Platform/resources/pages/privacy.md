@@ -15,7 +15,7 @@ For any question about your data, write to [{contact_email}](mailto:{contact_ema
 
 ## What we collect
 
-- **Account data:** name, e-mail address, password (stored only as a secure hash), country, academic roles and a confirmation that you meet the minimum age. We do not store your date of birth.
+- **Account data:** name, e-mail address, password if you set one (stored only as a secure hash), country, academic roles and a confirmation that you meet the minimum age. We do not store your date of birth.
 - **Your name:** you choose it when you join. If you ask us to change it, we store the old name, the new name, your reason and our decision for as long as you have your account. Only you and the staff who check it see them.
 - **Profile data you add:** headline, biography, photo, affiliations, experience, qualifications, awards, memberships, interests, links and contact details.
 - **A résumé or LinkedIn PDF:** only if you upload one to fill in your profile. We read it on our own server and delete the file straight away. You see what we found, and only what you accept is added to your profile.

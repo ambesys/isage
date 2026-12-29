@@ -4,9 +4,11 @@ namespace Modules\Identity\Actions;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
+use Modules\Identity\Contracts\SignUpProof;
 use Modules\Identity\Events\IndividualRegistered;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Identity\Models\EmailChange;
@@ -44,6 +46,10 @@ class RegisterIndividual implements CreatesNewUsers
             throw ValidationException::withMessages([BotProtection::ANSWER_FIELD => BotProtection::message()]);
         }
 
+        // Whoever just signed in with Google or ORCID can go on using that, and set a password later.
+        $needsPassword = filled($input['password'] ?? null)
+            || ! collect(app()->tagged('sign-up-proofs'))->contains(fn (SignUpProof $proof) => $proof->isProven(request()));
+
         $roleCodes = AcademicRole::query()->active()->pluck('code')->all();
 
         $data = Validator::make($input, [
@@ -55,7 +61,7 @@ class RegisterIndividual implements CreatesNewUsers
                     $fail(__('validation.unique', ['attribute' => 'email']));
                 }
             }],
-            'password' => PasswordRules::rules(),
+            ...($needsPassword ? ['password' => PasswordRules::rules()] : []),
             'country_code' => ['required', 'string', Rule::in(Countries::getCountryCodes())],
             'roles' => ['required', 'array', 'min:1', 'max:10'],
             'roles.*' => ['string', 'distinct', Rule::in($roleCodes)],
@@ -68,18 +74,20 @@ class RegisterIndividual implements CreatesNewUsers
             'primary_role.in_array' => 'Your primary role must be one of the roles you selected.',
         ])->validate();
 
-        return DB::transaction(function () use ($data) {
+        return DB::transaction(function () use ($data, $needsPassword) {
             $name = trim($data['given_name'].' '.($data['family_name'] ?? ''));
             $ip = request()->ip();
 
             $user = User::query()->create([
                 'name' => $name,
                 'email' => mb_strtolower($data['email']),
-                'password' => $data['password'],
+                'password' => $data['password'] ?? Str::random(64),
                 'status' => 'active',
                 'adult_attested_at' => now(),
                 'registration_ip_hash' => $ip ? hash_hmac('sha256', $ip, (string) config('app.key')) : null,
             ]);
+
+            $user->forceFill(['has_password' => $needsPassword])->save();
 
             $roles = AcademicRole::query()->whereIn('code', $data['roles'])->get();
             $user->academicRoles()->sync($roles->mapWithKeys(fn (AcademicRole $role) => [
