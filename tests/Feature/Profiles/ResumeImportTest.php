@@ -140,13 +140,30 @@ it('saves what the member accepted', function () {
         ->and(DB::table('profile_research_interests')->where('user_id', $this->user->id)->count())->toBe(2);
 });
 
-it('adds interests to the ones that are there, and marks entries that are already on the profile', function () {
+it('adds interests to the ones that are there', function () {
     $this->actingAs($this->user)->put('/app/profile/interests', ['interests' => ['Glaciers']]);
     $this->post('/app/profile/import/save', ['interests' => ['Floods']])->assertSessionHasNoErrors();
     expect($this->get('/app/profile/basics')->inertiaProps('interests'))->toBe(['Glaciers', 'Floods']);
+});
 
-    $this->post('/app/profile/experience', ['experience_type' => 'teaching', 'title' => 'senior lecturer', 'organization' => ['name' => 'University of Lagos']])->assertSessionHasNoErrors();
-    expect(array_column(($this->upload)(linkedinPdf())->inertiaProps('found.items'), 'known'))->toBe([true, false, false, false, false, false]);
+it('flags entries that look like one on the profile, with that entry', function () {
+    $this->actingAs($this->user);
+    $this->post('/app/profile/experience', ['experience_type' => 'teaching', 'title' => 'senior lecturer', 'organization' => ['name' => 'The University of Lagos'], 'is_current' => true])->assertSessionHasNoErrors();
+    $this->post('/app/profile/qualifications', ['degree_level' => 'doctorate', 'degree_name' => 'PhD', 'institution' => ['name' => 'University of Leeds'], 'end_year' => 2015])->assertSessionHasNoErrors();
+    // Another degree at the same place, and the same kind of job elsewhere, are no duplicates.
+    $this->post('/app/profile/qualifications', ['degree_level' => 'masters', 'degree_name' => 'MSc', 'institution' => ['name' => 'University of Ibadan']])->assertSessionHasNoErrors();
+    $this->post('/app/profile/experience', ['experience_type' => 'research', 'title' => 'Postdoctoral Researcher', 'organization' => ['name' => 'University of Leeds']])->assertSessionHasNoErrors();
+
+    $flags = array_column(($this->upload)(linkedinPdf())->inertiaProps('found.items'), 'duplicate');
+    expect(array_map(fn ($d) => $d !== null, $flags))->toBe([true, false, false, true, false, false])
+        ->and($flags[0]['on_profile'])->toBeTrue()->and($flags[0]['text'])->toContain('senior lecturer')->toContain('The University of Lagos')
+        ->and($flags[3]['text'])->toStartWith('PhD · University of Leeds');
+});
+
+it('flags an entry that the file lists twice', function () {
+    $job = "Lecturer, University of Porto\tMay 2010 – June 2012";
+    $items = ($this->upload)(wordFile(['Experience', $job, $job]), 'cv.docx')->inertiaProps('found.items');
+    expect($items[0]['duplicate'])->toBeNull()->and($items[1]['duplicate'])->toBe(['on_profile' => false, 'text' => 'Lecturer · University of Porto']);
 });
 
 it('adds nothing when one entry has a mistake, and says which', function () {

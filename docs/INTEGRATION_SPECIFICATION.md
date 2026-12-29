@@ -61,6 +61,7 @@ Every imported row stores provider, external ID, source URL, imported_at, last_s
 | One owner | A proven iD belongs to one account. Others who typed it are hidden and told to check it; they show again when the proof ends. A second account that proves the same iD is refused. |
 | Authorship | A proven iD does not confirm authorship by itself, because publishers sometimes record a wrong iD. Staff see that the iD is proven. Automatic confirmation is an open decision. |
 | Disconnect | The member can keep the iD as self-reported or remove it. The badge ends at once. There is no token to revoke; the member can also remove the platform in their ORCID account settings. Disconnecting works while ORCID is off. |
+| Fill a profile (2026-12-28) | Only for a member with a proven iD, and only when they ask: `GET pub.orcid.org/v3.0/{iD}/record`, no token, public items only. The result goes to the review page of `/app/profile/import` and is not stored. A ROR ID in the record links the institution. |
 | Without ORCID enabled | Members can type their ORCID iD. It shows as "self-reported", is not used for auto-linking, and has no badge. |
 
 ### Crossref

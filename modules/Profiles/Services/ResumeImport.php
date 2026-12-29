@@ -7,17 +7,19 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+use Modules\Integrations\Orcid\OrcidClient;
+use Modules\Integrations\Orcid\OrcidUnavailable;
 use Modules\Integrations\Ror\RorDirectory;
 use Modules\Platform\Enums\ScanResult;
 use Modules\Platform\Services\VirusScanner;
 use Modules\Profiles\Models\IndividualProfile;
-use Modules\Profiles\Models\ProfileItem;
+use Modules\Profiles\Models\ProfileLink;
 use Modules\Profiles\Support\DocumentLines;
 use Modules\Profiles\Support\ProfileSections;
 
 /**
- * Fills a profile from a résumé or LinkedIn's PDF. The file is read once and
- * deleted at once: neither the file nor what we found in it is stored or
+ * Fills a profile from a résumé, LinkedIn's PDF or an ORCID record. A file is read
+ * once and deleted at once: neither the file nor what we found in it is stored or
  * logged. What we found goes to the member, who checks it and sends back
  * what they want to keep.
  *
@@ -27,15 +29,18 @@ class ResumeImport
 {
     public const MAX_KB = 5 * 1024;
 
-    public const SECTIONS = ['affiliations', 'experience', 'qualifications', 'certifications', 'awards', 'links'];
+    public const SECTIONS = ['affiliations', 'experience', 'qualifications', 'certifications', 'awards', 'memberships', 'links'];
 
     private const PER_SECTION = 50;
 
     public function __construct(
         private readonly ResumeReader $reader,
+        private readonly OrcidReader $orcidReader,
+        private readonly OrcidClient $orcid,
         private readonly VirusScanner $scanner,
         private readonly RorDirectory $ror,
         private readonly ProfileItems $items,
+        private readonly ProfileDuplicates $duplicates,
         private readonly ProfileInterests $interests,
         private readonly ProfileCompleteness $completeness,
     ) {}
@@ -68,16 +73,44 @@ class ResumeImport
             throw ValidationException::withMessages(['file' => 'We could read the file, but did not recognise any jobs or degrees. You can add them yourself in Edit profile.']);
         }
 
-        $known = $this->known($profile->user_id);
+        return $this->prepare($found, $profile);
+    }
 
+    /** The iD this member proved at ORCID, if they can use it here. */
+    public function orcidOf(int $userId): ?string
+    {
+        return $this->orcid->isEnabled() ? ProfileLink::query()->where('user_id', $userId)->where('type', 'orcid')->where('status', 'verified')->value('value') : null;
+    }
+
+    /** @return array{basics: array<string, string>, interests: list<string>, items: list<array<string, mixed>>} */
+    public function readOrcid(IndividualProfile $profile): array
+    {
+        $orcid = $this->orcidOf($profile->user_id) ?? throw ValidationException::withMessages(['orcid' => 'Connect your ORCID iD first, under Settings → Account.']);
+        try {
+            $found = $this->orcidReader->read($this->orcid->publicRecord($orcid));
+        } catch (OrcidUnavailable $e) {
+            Log::warning('ORCID record: '.$e->getMessage());
+            throw ValidationException::withMessages(['orcid' => 'ORCID did not answer. Please try again in a few minutes.']);
+        }
+        if ($found['basics'] === [] && $found['interests'] === [] && $found['items'] === []) {
+            throw ValidationException::withMessages(['orcid' => 'The public part of your ORCID record has no jobs, education or keywords. ORCID only shows us what is visible to everyone.']);
+        }
+
+        return $this->prepare($found, $profile);
+    }
+
+    /**
+     * Links institutions, and flags what looks like a duplicate.
+     *
+     * @param  array{basics: array<string, string>, interests: list<string>, items: list<Item>}  $found
+     * @return array{basics: array<string, string>, interests: list<string>, items: list<array<string, mixed>>}
+     */
+    private function prepare(array $found, IndividualProfile $profile): array
+    {
         return [
             'basics' => $found['basics'],
             'interests' => array_values(array_udiff($found['interests'], $this->interests->of($profile->user_id), 'strcasecmp')),
-            'items' => array_map(function (array $item) use ($known) {
-                $item['known'] = in_array($this->key($item['section'], $item['data']), $known, true);
-
-                return $this->withInstitution($item);
-            }, array_slice($found['items'], 0, 100)),
+            'items' => $this->duplicates->flag($profile->user_id, array_map($this->withInstitution(...), array_slice($found['items'], 0, 100)), self::SECTIONS),
         ];
     }
 
@@ -127,47 +160,24 @@ class ResumeImport
         return count($items);
     }
 
-    /** @return list<string> */
-    private function known(int $userId): array
-    {
-        $keys = [];
-        foreach (self::SECTIONS as $section) {
-            $keys = [...$keys, ...ProfileSections::model($section)::query()->where('user_id', $userId)->get()
-                ->map(fn (ProfileItem $item) => $this->key($section, $this->items->toForm($item, $section)))->all()];
-        }
-
-        return $keys;
-    }
-
-    /**
-     * The same job is the same title at the same place, wherever it is listed.
-     *
-     * @param  array<string, mixed>  $data
-     */
-    private function key(string $section, array $data): string
-    {
-        $text = match ($section) {
-            'links' => $data['type'],
-            'affiliations' => $data['position_title'].'|'.$data['organization']['name'],
-            'experience' => $data['title'].'|'.$data['organization']['name'],
-            'qualifications' => $data['degree_name'].'|'.$data['institution']['name'],
-            'certifications' => $data['name'],
-            default => $data['title'],
-        };
-
-        return ($section === 'affiliations' ? 'experience' : $section).':'.mb_strtolower((string) $text);
-    }
-
     /**
      * Links an institution when exactly one in ROR has this name.
      *
-     * @param  array<string, mixed>  $item
-     * @return array<string, mixed>
+     * @param  Item  $item
+     * @return Item
      */
     private function withInstitution(array $item): array
     {
         foreach (['organization', 'institution'] as $field) {
             $name = $item['data'][$field]['name'] ?? '';
+            // ORCID can give the ROR ID itself. Ours must know it, or the name is used.
+            $id = $item['data'][$field]['ror_id'] ?? null;
+            if ($id !== null && $this->ror->find($id)?->status === 'active') {
+                continue;
+            }
+            if (isset($item['data'][$field])) {
+                $item['data'][$field]['ror_id'] = null;
+            }
             if ($name !== '' && ($record = $this->ror->named($name)) !== null) {
                 $item['data'][$field] = ['ulid' => null, 'ror_id' => $record->ror_id, 'name' => $record->name];
             }

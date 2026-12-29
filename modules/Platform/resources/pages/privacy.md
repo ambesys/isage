@@ -110,7 +110,7 @@ If you use Google to sign in or sign up, you do that at Google, not here. Google
 
 ## ORCID
 
-If you connect your ORCID iD or sign in with it, you sign in at ORCID, not here. ORCID then tells us your iD. We keep only the iD and the date you proved it. We do not keep your ORCID name or any access to your record, and we never see your ORCID password. You can disconnect it at any time under Settings → Account.
+If you connect your ORCID iD or sign in with it, you sign in at ORCID, not here. ORCID then tells us your iD. We keep only the iD and the date you proved it. We do not keep your ORCID name or any access to your record, and we never see your ORCID password. If you ask us to fill in your profile from ORCID, we read once what your record shows to everyone. You see it first, and only what you accept is added. You can disconnect it at any time under Settings → Account.
 
 ## Search engines
 

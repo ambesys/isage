@@ -14,14 +14,14 @@ use Modules\Profiles\Services\ResumeImport;
 use Modules\Profiles\Support\ProfileSections;
 use Symfony\Component\Intl\Countries;
 
-/** /app/profile/import: upload a résumé, check what we found, and only then add it to the profile. */
+/** /app/profile/import: upload a résumé or read the ORCID record, check what we found, and only then add it to the profile. */
 class ResumeImportController
 {
     public function __construct(private readonly ResumeImport $import) {}
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
-        return $this->page(null);
+        return $this->page($request, null);
     }
 
     /** Answers with the page itself instead of a redirect, so that nothing has to be kept in between. */
@@ -31,9 +31,13 @@ class ResumeImportController
             ['file' => ['required', 'file', 'max:'.ResumeImport::MAX_KB, 'mimetypes:application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document']],
             ['file.*' => 'Choose a PDF or Word file (.docx) of at most 5 MB.'],
         );
-        $profile = $this->profile($request);
 
-        return $this->page($this->import->read($request->file('file'), $profile) + ['now' => $profile->only(['headline', 'bio', 'country_code', 'city'])]);
+        return $this->page($request, $this->import->read($request->file('file'), $this->profile($request)));
+    }
+
+    public function readOrcid(Request $request): Response
+    {
+        return $this->page($request, $this->import->readOrcid($this->profile($request)));
     }
 
     public function store(Request $request): RedirectResponse
@@ -52,10 +56,11 @@ class ResumeImportController
     }
 
     /** @param array<string, mixed>|null $found */
-    private function page(?array $found): Response
+    private function page(Request $request, ?array $found): Response
     {
         return Inertia::render('App/Profile/Import', [
-            'found' => $found,
+            'found' => $found === null ? null : $found + ['now' => $this->profile($request)->only(['headline', 'bio', 'country_code', 'city'])],
+            'orcid' => $this->import->orcidOf($request->user()->id),
             'sections' => collect(ProfileSections::items())->only(ResumeImport::SECTIONS)
                 ->map(fn (array $s, string $key) => ['title' => ProfileSections::SECTIONS[$key], 'fields' => $s['fields']]),
             'countries' => Countries::getNames(),
