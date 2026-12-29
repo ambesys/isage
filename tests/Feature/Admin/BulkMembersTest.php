@@ -67,6 +67,31 @@ it('lets only a Super Administrator schedule deletions, with a reason and a conf
     expect($member->fresh()->isActive())->toBeTrue();
 });
 
+it('deletes spam accounts at once, without a reason or a message', function () {
+    Notification::fake();
+    [$spam, $waiting, $other] = [issuedMember(), member(), member()];
+    app(AccountDeletion::class)->request($waiting, null);
+    $super = staff('super_admin');
+    $colleague = staff('content_moderator');
+    Notification::fake(); // forget the messages so far
+
+    bulk(staff('platform_admin'), 'spam', [$spam], ['confirm' => true])->assertSessionHasErrors('action');
+    bulk($super, 'spam', [$spam])->assertSessionHasErrors('confirm');
+    expect($spam->fresh()->isActive())->toBeTrue();
+
+    $address = $spam->email;
+    bulk($super, 'spam', [$spam, $waiting, $colleague, $super], ['confirm' => true])->assertSessionHasNoErrors()
+        ->assertSessionHas('success', '2 accounts deleted.')->assertSessionHas('warning');
+
+    expect([$spam->fresh()->status, $waiting->fresh()->status])->toBe([AccountStatus::Anonymized, AccountStatus::Anonymized])
+        ->and(User::query()->where('email', $address)->exists())->toBeFalse()
+        ->and(membershipOf($spam)->fresh()->status->value)->toBe('closed')
+        ->and([$other->fresh()->isActive(), $colleague->fresh()->isActive(), $super->fresh()->isActive()])->toBe([true, true, true])
+        ->and(AccountDeletionRequest::query()->where('status', 'completed')->count())->toBe(2)
+        ->and(AuditLog::query()->where('action', 'user.deleted_as_spam')->where('actor_user_id', $super->id)->count())->toBe(2);
+    Notification::assertNothingSent();
+});
+
 it('keeps a suspended account suspended when its deletion is cancelled', function () {
     $member = member();
     bulk(staff('membership_admin'), 'suspend', [$member], ['reason' => 'Copied profile']);
@@ -85,5 +110,5 @@ it('refuses staff without the permission, visitors, and more than a page of memb
     expect($member->fresh()->isActive())->toBeTrue();
 
     $this->actingAs(staff('verification_officer'))->get('/admin/members')->assertInertia(fn ($p) => $p->where('actions', []));
-    $this->actingAs(staff('super_admin'))->get('/admin/members')->assertInertia(fn ($p) => $p->where('actions', ['suspend', 'restore', 'remind', 'delete', 'keep']));
+    $this->actingAs(staff('super_admin'))->get('/admin/members')->assertInertia(fn ($p) => $p->where('actions', ['suspend', 'restore', 'remind', 'delete', 'spam', 'keep']));
 });

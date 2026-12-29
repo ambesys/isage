@@ -31,7 +31,7 @@ class BulkMembersController
             'members' => ['required', 'array', 'max:'.self::MAX],
             'members.*' => ['string', 'distinct', 'size:26'],
             'reason' => [Rule::requiredIf(in_array($request->input('action'), ['suspend', 'restore', 'delete'], true)), 'nullable', 'string', 'min:5', 'max:1000'],
-            'confirm' => [Rule::excludeIf($request->input('action') !== 'delete'), 'accepted'],
+            'confirm' => [Rule::excludeIf(! in_array($request->input('action'), ['delete', 'spam'], true)), 'accepted'],
         ]);
 
         $members = User::query()->whereIn('ulid', $data['members'])->orderBy('id')->get();
@@ -53,6 +53,7 @@ class BulkMembersController
                 'restore' => '{1} 1 account restored.|[2,*] :count accounts restored.',
                 'remind' => '{1} 1 verification e-mail sent again.|[2,*] :count verification e-mails sent again.',
                 'delete' => '{1} 1 account is scheduled for deletion.|[2,*] :count accounts are scheduled for deletion.',
+                'spam' => '{1} 1 account deleted.|[2,*] :count accounts deleted.',
                 'keep' => '{1} 1 deletion cancelled.|[2,*] :count deletions cancelled.',
             ][$data['action']], $done));
         }
@@ -69,7 +70,7 @@ class BulkMembersController
         return [
             ...($staff->can('members.suspend') ? ['suspend', 'restore'] : []),
             ...($staff->can('members.view_private_fields') ? ['remind'] : []),
-            ...($staff->hasRole('super_admin') ? ['delete', 'keep'] : []),
+            ...($staff->hasRole('super_admin') ? ['delete', 'spam', 'keep'] : []),
         ];
     }
 
@@ -80,6 +81,7 @@ class BulkMembersController
             'restore' => $this->cases->restore($member, $staff, $reason),
             'remind' => $this->remind($member, $staff),
             'delete' => $this->deletion->request($member, $reason, $staff),
+            'spam' => $this->deletion->spam($member, $staff),
             'keep' => $this->deletion->cancel($member, $staff),
             default => abort(422),
         };
