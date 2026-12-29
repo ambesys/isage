@@ -6,6 +6,9 @@
         <h1 class="text-4xl font-semibold">Join {{ brand('name') }}</h1>
         <p class="mt-3 max-w-reading text-lg text-ink-muted">Core membership is free, now and in the future.</p>
         </x-art.beside>
+        @if (auth()->guest() && is_array(session('personal_invitation')))
+            <p class="card mt-6 max-w-reading" role="status"><strong>{{ session('personal_invitation')['name'] }}</strong> invited you to join.</p>
+        @endif
         @auth
             <div class="card mt-6 max-w-reading" role="status">
                 <p class="font-semibold">You already have an account.</p>

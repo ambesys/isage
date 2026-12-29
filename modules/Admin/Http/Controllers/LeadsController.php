@@ -15,6 +15,7 @@ use Modules\Leads\Models\LeadImport;
 use Modules\Leads\Services\Invitations;
 use Modules\Leads\Services\LeadImporter;
 use Modules\Leads\Services\LeadReader;
+use Modules\Leads\Services\PersonalInvitations;
 use Modules\Leads\Services\Suppressions;
 use Modules\Platform\Services\Audit;
 
@@ -63,7 +64,7 @@ class LeadsController
             'leads' => $leads,
             'filters' => $filters,
             'sizes' => self::PER_PAGE,
-            'totals' => ['all' => Lead::query()->count(), 'joined' => Lead::query()->where('status', 'joined')->count(), 'after_invitation' => Lead::query()->where('status', 'joined')->where('invites_sent', '>', 0)->count(), 'no_mail' => Lead::query()->where('domain_check', 'no_mail')->count()],
+            'totals' => ['all' => Lead::query()->count(), 'joined' => Lead::query()->where('status', 'joined')->count(), 'after_invitation' => Lead::query()->where('status', 'joined')->where('invites_sent', '>', 0)->count(), 'no_mail' => Lead::query()->where('domain_check', 'no_mail')->count(), 'by_members' => app(PersonalInvitations::class)->joined()],
             'invitations' => ['missing' => $invitations->missing(), 'waiting' => Lead::query()->whereNotNull('invite_queued_at')->count(), 'per_day' => settings('invitations.per_day'), 'per_hour' => settings('invitations.per_hour'), 'max' => Invitations::MAX_PER_PERSON, 'days' => Invitations::DAYS_BETWEEN],
             'keepMonths' => PurgeLeads::KEEP_MONTHS,
         ]);

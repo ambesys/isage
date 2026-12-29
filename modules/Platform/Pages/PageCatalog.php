@@ -22,7 +22,7 @@ class PageCatalog
         'leadership' => ['title' => 'Leadership'],
         'conflict-of-interest' => ['title' => 'Conflict of interest policy', 'required' => ['founder_interests'], 'legal' => true, 'version' => ['1.1', '2026-12-28']],
         'accessibility' => ['title' => 'Accessibility', 'version' => ['1.0', '2026-12-28']],
-        'privacy' => ['title' => 'Privacy policy', 'required' => ['operator', 'contact_email', 'ai_training'], 'policy' => true, 'version' => ['1.6', '2026-12-28']],
+        'privacy' => ['title' => 'Privacy policy', 'required' => ['operator', 'contact_email', 'ai_training'], 'policy' => true, 'version' => ['1.7', '2026-12-28']],
         'terms' => ['title' => 'Terms of service', 'required' => ['operator', 'disclaimer', 'governing_law'], 'policy' => true, 'version' => ['1.1', '2026-12-28']],
         'cookies' => ['title' => 'Cookies', 'required' => ['cookie_choice'], 'version' => ['1.4', '2026-12-28']],
         'community-guidelines' => ['title' => 'Code of conduct and acceptable use', 'version' => ['1.0', '2026-12-28']],

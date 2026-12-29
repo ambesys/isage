@@ -14,10 +14,11 @@ use Modules\Profiles\Services\ProfilePresenter;
 use Modules\Profiles\Services\ProfileViews;
 use Modules\Profiles\Support\ViewerContext;
 use Modules\Shared\Contracts\MemberPass;
+use Modules\Shared\Contracts\PersonalInvitation;
 
 class DashboardController
 {
-    public function __invoke(Request $request, ProfileCompleteness $completeness, ProfilePresenter $presenter, ProfileViews $views, MemberPass $pass): Response|RedirectResponse
+    public function __invoke(Request $request, ProfileCompleteness $completeness, ProfilePresenter $presenter, ProfileViews $views, MemberPass $pass, PersonalInvitation $invitation): Response|RedirectResponse
     {
         $user = $request->user();
         $profile = IndividualProfile::query()->where('user_id', $user->id)->firstOrFail();
@@ -37,6 +38,7 @@ class DashboardController
         return Inertia::render('App/Dashboard', [
             'name' => $profile->given_name,
             'pass' => $pass->for($user->id),
+            'invitation' => $user->isActive() && $user->hasVerifiedEmail() ? $invitation->for($user->id) : null,
             'card' => [
                 'headline' => $profile->headline ?? $page['primary_role'],
                 'email_confirmed' => $user->hasVerifiedEmail(),

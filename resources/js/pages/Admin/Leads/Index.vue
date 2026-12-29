@@ -40,6 +40,7 @@ watch(() => ids.value.join(), () => { form.leads = []; });
             <p class="mt-3"><Link href="/admin/settings" class="text-brand underline">Settings</Link> · <Link href="/admin/emails/lead_invitation" class="text-brand underline">Edit the invitation e-mail</Link></p>
         </section>
         <p v-else class="mb-6 text-sm">Up to {{ invitations.per_day }} invitations go out in 24 hours, and up to {{ invitations.per_hour }} in an hour. <Link href="/admin/settings#invitations" class="text-brand underline">Change the limits</Link> · <Link href="/admin/emails/lead_invitation" class="text-brand underline">Edit the invitation e-mail</Link></p>
+        <p v-if="totals.by_members" class="mb-6 text-sm">{{ totals.by_members.toLocaleString() }} joined through a link that a member sent them. They are not on this list.</p>
         <p v-if="invitations.waiting" class="mb-6 text-sm" role="status">{{ invitations.waiting.toLocaleString() }} waiting to be sent. <button type="button" class="text-brand underline" @click="cancel">Cancel them</button></p>
 
         <div class="mb-4 flex flex-wrap items-center gap-2">
