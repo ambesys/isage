@@ -17,7 +17,7 @@ class LaunchReadiness
     private const TURNSTILE_TEST_KEY = '/^[123]x0{10}/';
 
     public const OWNER_CONFIRMS = [
-        'The conflict of interest page names every other business of the founder.',
+        'The conflict of interest page mentions every other business of the founder.',
         'The privacy policy still matches what the site and its providers do.',
         'Open and click tracking is off at the e-mail provider (confirmed by the owner on 2026-12-28).',
         'Google Analytics: automatic collection of user-provided data is off, Google signals are off, data is kept for 2 months, and the data processing terms are accepted.',
@@ -60,7 +60,7 @@ class LaunchReadiness
         return [
             $this->check('Formal name', filled(settings('brand.formal_name')), 'Enter the formal name for the footer and the legal pages.', $settings),
             $this->check('Public contact e-mail', $email !== '' && ! Str::endsWith($email, ['.invalid', '.test', '.example']), 'Enter an address that somebody reads.', $settings),
-            $this->check('Conflict of interest page', filled(settings('policy.founder_businesses')), 'Enter the other businesses that the founder operates. The conflict of interest page names them.', $settings),
+            $this->check('Conflict of interest page', filled(settings('policy.founder_businesses')), 'Enter the other businesses that the founder operates. The conflict of interest page mentions them.', $settings),
             $this->check('Second Super Administrator', $admins >= 2, 'Give a second person this role, with two-step sign-in. One lost phone must not lock everybody out.', '/admin/members'),
             $this->check('E-mail sending', config('mail.default') === 'smtp' && filled(config('mail.mailers.smtp.username')) && filled(config('mail.mailers.smtp.password')), 'Set up the mail service on the server.'),
             $this->check('Bot check', $this->turnstileIsReal(), 'Use real Turnstile keys on the server, and switch it on in the settings.', $settings),

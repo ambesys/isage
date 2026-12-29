@@ -83,17 +83,17 @@ test('new terms get their own version, and consents point to it', function () {
     $this->travelTo('2027-02-03 10:00');
     ($this->draft)('terms', ['body' => "New terms.\n\n{operator}\n\n{disclaimer}\n\n{governing_law}"], 0, ['legal_draft' => false]);
     ($this->publish)('terms');
-    expect($texts->policyVersion('terms'))->toBe('2027-02-03-v1')->and($texts->policyVersion('privacy'))->toBe('1.5');
+    expect($texts->policyVersion('terms'))->toBe('2027-02-03-v1')->and($texts->policyVersion('privacy'))->toBe('1.6');
     auth()->logout();
     $this->get('/terms')->assertSee('Version 2027-02-03-v1, 3 February 2027')->assertDontSee('Draft pending legal review');
-    $this->get('/privacy')->assertSee('Version 1.5, 28 December 2026');
+    $this->get('/privacy')->assertSee('Version 1.6, 28 December 2026');
 
     $this->post('/register', [
         'given_name' => 'Ada', 'family_name' => 'Test', 'email' => 'ada.new@example.org', 'password' => 'a-Long-passphrase-42', 'password_confirmation' => 'a-Long-passphrase-42',
         'country_code' => 'IN', 'roles' => ['professor'], 'primary_role' => 'professor', 'age_confirmed' => '1', 'terms' => '1',
     ])->assertSessionHasNoErrors();
     expect(UserConsent::query()->where('user_id', User::query()->where('email', 'ada.new@example.org')->value('id'))->pluck('document_version', 'consent_type'))
-        ->toMatchArray(['terms' => '2027-02-03-v1', 'privacy' => '1.5']);
+        ->toMatchArray(['terms' => '2027-02-03-v1', 'privacy' => '1.6']);
 });
 
 test('history can be viewed and brought back as a draft', function () {
