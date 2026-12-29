@@ -154,7 +154,7 @@ class ProfileItems
         if ($item instanceof ProfileLink) {
             // Only the member's own list says who can see each link.
             $summary['subtitle'] ??= $item->value;
-            $summary['meta'] = $item->isHidden() ? 'Hidden. Another member proved that this iD is theirs.' : $summary['meta'].' · '.$item->visibility->label();
+            $summary['meta'] = $item->isHidden() ? 'Hidden. Another member proved that this iD is theirs.' : implode(' · ', array_filter([$summary['meta'], $item->visibility->label()]));
         }
 
         return $out + ['summary' => $summary];
@@ -250,7 +250,7 @@ class ProfileItems
                 'subtitle' => $v('type') === 'orcid' ? IdentifierTypes::person()->url('orcid', $v('value')) : null,
                 'meta' => match (true) {
                     $v('type') === 'orcid' => $v('status') === 'verified' ? 'Authenticated' : 'Unauthenticated: typed, not proven by signing in at ORCID',
-                    default => $v('status') === 'verified' ? 'Authenticated' : 'Self-reported',
+                    default => $v('status') === 'verified' ? 'Authenticated' : null,
                 }, 'url' => IdentifierTypes::person()->url($v('type'), $v('value')),
             ],
             'contact' => ['title' => $this->contactValue($item), 'subtitle' => ['email' => 'E-mail', 'phone' => 'Phone', 'office' => 'Office'][$v('type')] ?? $v('type'), 'meta' => null],

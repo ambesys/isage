@@ -128,7 +128,7 @@ flowchart TD
 | A Authorship confirmed | `authorship` | an explanation or a document + staff review; never a name match | "Authorship reviewed by {brand} staff · {date}" |
 | Org | `org_existence`, `org_representative_authority`, `journal_issn`, `publisher_identity` | domain DNS/email, official registry/URL, authorisation letter, ISSN check digit plus Crossref/OpenAlex match, with the ISSN Portal as a link for staff | "Verified organization" / "Verified journal profile (ISSN confirmed)" |
 
-A profile summary may show the **highest** approved level ("Affiliation confirmed"), but the tooltip and profile always list the exact claims. Self-declared items carry a neutral "self-reported" marker. There is no single generic "verified" tick.
+A profile summary may show the **highest** approved level ("Affiliation confirmed"), but the tooltip and profile always list the exact claims. On a profile, a checked item has one check mark. It shows what was checked on hover, tap and keyboard focus, and the box "What has been checked" always lists it. Items without a mark are not labelled one by one: the box says that the member added them (owner, 2026-12-28). There is no single generic "verified" tick for a person.
 
 ### 5.2 Claim state machine
 
