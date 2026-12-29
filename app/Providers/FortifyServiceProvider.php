@@ -18,6 +18,7 @@ use Modules\Identity\Actions\RegisterIndividual;
 use Modules\Identity\Google\GoogleClient;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Identity\Models\User;
+use Modules\Identity\Services\SignInWays;
 use Modules\Integrations\Orcid\OrcidClient;
 use Modules\Profiles\Actions\OrcidSignIn;
 use Modules\Shared\Support\ClientNetwork;
@@ -57,7 +58,9 @@ class FortifyServiceProvider extends ServiceProvider
             // Only after a correct password or a sign-in at Google or ORCID.
             'account' => User::query()->find($request->session()->get('login.id')),
         ]));
-        Fortify::confirmPasswordView(fn () => view('auth.confirm-password'));
+        Fortify::confirmPasswordView(fn (Request $request) => view('auth.confirm-password', [
+            'hasPassword' => $request->user()->has_password, 'ways' => app(SignInWays::class)->usable($request->user()),
+        ]));
 
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower((string) $request->input(Fortify::username())).'|'.ClientNetwork::key($request->ip()));

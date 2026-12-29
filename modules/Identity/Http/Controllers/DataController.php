@@ -12,6 +12,7 @@ use Modules\Identity\Actions\AccountDeletion;
 use Modules\Identity\Jobs\BuildDataExport;
 use Modules\Identity\Models\AccountDeletionRequest;
 use Modules\Identity\Models\DataExportRequest;
+use Modules\Identity\Services\IdentityConfirmation;
 use Modules\Platform\Services\Audit;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -21,7 +22,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 class DataController
 {
-    public function show(Request $request): Response
+    public function show(Request $request, IdentityConfirmation $confirmation): Response
     {
         $user = $request->user();
         $deletion = AccountDeletionRequest::query()->where('user_id', $user->id)->where('status', 'cooling_off')->first();
@@ -35,6 +36,7 @@ class DataController
             'deletion' => $deletion ? ['scheduled_for' => $deletion->scheduled_for->toDayDateTimeString()] : null,
             'coolingOffDays' => (int) settings('privacy.deletion_cooling_off_days'),
             'isStaff' => $user->isStaff(),
+            'identity' => ['has_password' => $user->has_password, 'confirmed' => $confirmation->isRecent($request)],
         ]);
     }
 
@@ -64,10 +66,11 @@ class DataController
         ]);
     }
 
-    public function requestDeletion(Request $request, AccountDeletion $deletion): RedirectResponse
+    public function requestDeletion(Request $request, AccountDeletion $deletion, IdentityConfirmation $confirmation): RedirectResponse
     {
+        $confirmation->check($request, $request->user());
         $data = $request->validate([
-            'password' => ['required', 'string', 'current_password:web'],
+            ...$confirmation->rules($request->user()),
             'reason' => ['nullable', 'string', 'max:1000'],
             'confirm' => ['accepted'],
         ]);

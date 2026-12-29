@@ -7,17 +7,16 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use Modules\Identity\Actions\GoogleSignIn;
-use Modules\Identity\Contracts\SignInMethod;
 use Modules\Identity\Events\PasswordChanged;
-use Modules\Identity\Google\GoogleClient;
 use Modules\Identity\Models\EmailChange;
 use Modules\Identity\Models\UserConsent;
+use Modules\Identity\Services\IdentityConfirmation;
+use Modules\Identity\Services\SignInWays;
 use Modules\Platform\Services\Audit;
 
 class SettingsController
 {
-    public function account(Request $request, GoogleClient $google, GoogleSignIn $googleSignIn): Response
+    public function account(Request $request, SignInWays $ways, IdentityConfirmation $confirmation): Response
     {
         $user = $request->user();
 
@@ -29,23 +28,28 @@ class SettingsController
                 'confirmed' => $user->hasConfirmedTwoFactor(),
                 'required' => $user->can('admin.access'),
             ],
-            'methods' => [
-                'google' => ['enabled' => $google->isEnabled(), 'connected_at' => $googleSignIn->accountOf($user)?->created_at->isoFormat('D MMMM YYYY')],
-                ...collect(app()->tagged('sign-in-methods'))->mapWithKeys(fn (SignInMethod $method) => [$method->key() => $method->status($user)]),
-            ],
+            'identity' => ['has_password' => $user->has_password, 'confirmed' => $confirmation->isRecent($request)],
+            'methods' => $ways->all($user),
             'status' => session('status'),
             'csrf' => csrf_token(),
         ]);
     }
 
+    /** Members without a password come here to confirm that it is them. The middleware does that, then they return to the page. */
+    public function confirmed(string $page): RedirectResponse
+    {
+        return redirect()->route($page === 'data' ? 'app.settings.data' : 'app.settings.account');
+    }
+
     public function updatePassword(Request $request, UpdateUserPassword $updater, Audit $audit): RedirectResponse
     {
         $user = $request->user();
+        $first = ! $user->has_password;
         $updater->update($user, $request->only('current_password', 'password', 'password_confirmation'));
-        $audit->record('user.password_changed', $user);
+        $audit->record($first ? 'user.password_set' : 'user.password_changed', $user);
         PasswordChanged::dispatch($user);
 
-        return back()->with('success', 'Password updated.');
+        return back()->with('success', $first ? 'Your password is set. You can now also sign in with your e-mail address and password.' : 'Password updated.');
     }
 
     /** Used by Settings → Privacy and by Edit profile → Visibility. Each sends only its own choices. */

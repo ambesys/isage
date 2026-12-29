@@ -24,6 +24,10 @@ Route::middleware(['auth', 'verified', 'account.active'])->prefix('/settings')->
     Route::put('/privacy', [SettingsController::class, 'updatePrivacy'])->name('privacy.update');
 });
 
+// 900 seconds, see IdentityConfirmation::SECONDS.
+Route::get('/settings/confirm/{page}', [SettingsController::class, 'confirmed'])->whereIn('page', ['account', 'data'])
+    ->middleware(['auth', 'verified', 'password.confirm:password.confirm,900'])->name('settings.confirm');
+
 // Your data: also open to restricted accounts and accounts awaiting deletion (they must be able to export and cancel).
 Route::middleware(['auth', 'verified'])->prefix('/settings/data')->name('settings.data')->group(function () {
     Route::get('/', [DataController::class, 'show'])->name('');

@@ -7,7 +7,7 @@
     @if ($provenGoogle)
         <div class="mb-8 rounded-md border border-line bg-paper-alt p-4 text-sm">
             <p class="font-semibold">Google confirmed your address: {{ $provenGoogle->email }}</p>
-            <p class="mt-1">Check your details, choose your roles and set a password. After that you can sign in with Google or with your password.</p>
+            <p class="mt-1">Check your details and choose your roles. You need no password: from now on you sign in with Google.</p>
             <p class="mt-1">Already a member with another address? <a href="{{ route('login') }}" class="text-brand underline">Sign in</a>, then connect Google under Settings → Account.</p>
         </div>
     @elseif ($google)
@@ -19,7 +19,7 @@
     @if ($provenOrcid)
         <div class="mb-8 rounded-md border border-line bg-paper-alt p-4 text-sm">
             <p class="font-semibold">Your ORCID iD is confirmed: <span class="font-mono">{{ $provenOrcid }}</span></p>
-            <p class="mt-1">No account here uses it yet. Fill in this form, and we connect it to your new account. It is then shown on your public profile, and you can hide or remove it at any time.</p>
+            <p class="mt-1">No account here uses it yet. Fill in this form, and we connect it to your new account. You need no password: from now on you sign in with ORCID. The iD is shown on your public profile, and you can hide it at any time.</p>
             <p class="mt-1">Already a member? <a href="{{ route('login') }}" class="text-brand underline">Sign in with your e-mail address</a>, then connect ORCID under Settings → Account.</p>
         </div>
     @elseif ($orcid)
@@ -81,11 +81,15 @@
 
         <fieldset class="space-y-5">
             <legend class="font-serif text-xl font-semibold">3. Your account</legend>
-            <x-form.field name="email" label="E-mail" type="email" :value="$provenGoogle?->email" required autocomplete="email" help="Used to sign in. It is never shown on your public profile." />
+            <x-form.field name="email" label="E-mail" type="email" :value="$provenGoogle?->email" required autocomplete="email" help="We write to you here. It is never shown on your public profile." />
+            @if ($provenGoogle || $provenOrcid)
+                <p class="text-sm text-ink-muted">You can also set a password later, under Settings → Account.</p>
+            @else
             <div class="grid gap-5 sm:grid-cols-2">
                 <x-form.field name="password" label="Password" type="password" required autocomplete="new-password" help="At least 10 characters, with letters and numbers." />
                 <x-form.field name="password_confirmation" label="Confirm password" type="password" required autocomplete="new-password" />
             </div>
+            @endif
         </fieldset>
 
         <fieldset class="space-y-3">

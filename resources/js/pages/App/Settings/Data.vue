@@ -3,8 +3,9 @@ import { useForm, router } from '@inertiajs/vue3';
 import SettingsPage from '../../../components/SettingsPage.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
+import ConfirmIdentity from '../../../components/ConfirmIdentity.vue';
 
-defineProps({ exports: Array, deletion: Object, coolingOffDays: Number, isStaff: Boolean });
+defineProps({ exports: Array, deletion: Object, coolingOffDays: Number, isStaff: Boolean, identity: Object });
 const exportForm = useForm({});
 const del = useForm({ password: '', reason: '', confirm: false });
 </script>
@@ -33,9 +34,9 @@ const del = useForm({ password: '', reason: '', confirm: false });
                     <p v-if="isStaff" class="text-sm text-warn">Staff accounts must have their staff roles removed before they can be deleted.</p>
                     <form v-else class="space-y-3" @submit.prevent="del.post('/app/settings/data/delete', { preserveScroll: true, onSuccess: () => del.reset() })">
                         <Field v-model="del.reason" type="textarea" label="Why are you leaving? (optional)" :maxlength="1000" />
-                        <Field v-model="del.password" type="password" label="Your password" required :error="del.errors.password" />
+                        <ConfirmIdentity v-model="del.password" :identity="identity" page="data" :error="del.errors.password" />
                         <Field v-model="del.confirm" type="checkbox" label="I understand my account will be deleted after the cooling-off period" :error="del.errors.confirm" />
-                        <button class="btn-secondary text-bad" :disabled="del.processing">Delete my account</button>
+                        <button class="btn-secondary text-bad" :disabled="del.processing || !(identity.has_password || identity.confirmed)">Delete my account</button>
                     </form>
                 </template>
             </section>

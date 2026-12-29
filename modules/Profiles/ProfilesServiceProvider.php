@@ -54,6 +54,7 @@ class ProfilesServiceProvider extends ModuleServiceProvider
         $this->app->bindIf(RelatedProfiles::class, NoRelatedProfiles::class);
         $this->app->tag([ProfilesPersonalData::class], 'personal-data');
         $this->app->tag([OrcidSignInMethod::class], 'sign-in-methods');
+        $this->app->tag([OrcidSignIn::class], 'sign-up-proofs');
     }
 
     protected function bootModule(): void

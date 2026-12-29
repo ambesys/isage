@@ -61,6 +61,12 @@ class ProfileLink extends ProfileItem
         $this->forceFill(['status' => 'self_reported', 'source' => 'member', 'verified_at' => null, 'verified_by' => null, 'exclusive_key' => null])->save();
     }
 
+    /** Signing in with ORCID depends on this entry as it is stored. */
+    public function opensAccount(): bool
+    {
+        return $this->getOriginal('type') === 'orcid' && $this->getOriginal('status') === 'verified';
+    }
+
     public function isHidden(): bool
     {
         return in_array($this->status, LinkedIdentifier::HIDDEN, true);

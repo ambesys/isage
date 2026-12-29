@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\Identity\Actions\ChangeEmail;
 use Modules\Identity\Models\EmailChange;
+use Modules\Identity\Services\IdentityConfirmation;
 use Modules\Shared\Support\MaskedEmail;
 
 /**
@@ -17,11 +18,12 @@ class EmailChangeController
 {
     public function __construct(private readonly ChangeEmail $changes) {}
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, IdentityConfirmation $confirmation): RedirectResponse
     {
+        $confirmation->check($request, $request->user());
         $data = $request->validate([
             'email' => ['required', 'string', 'email:rfc', 'max:254'],
-            'password' => ['required', 'string', 'current_password:web'],
+            ...$confirmation->rules($request->user()),
             'code' => ['nullable', 'string', 'max:50'],
         ]);
         $this->changes->request($request->user(), $data['email'], $data['code'] ?? null);
