@@ -4,6 +4,7 @@ use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Modules\Notifications\Notifications\PlatformNotice;
 use Modules\Profiles\Models\AcademicQualification;
+use Modules\Profiles\Models\IndividualProfile;
 
 it('shows the member their own card, steps and recent activity', function () {
     $member = issuedMember();
@@ -103,4 +104,19 @@ it('offers "Add to LinkedIn" with the certificate, by page number, or by name wi
 
     membershipOf($member)->forceFill(['status' => 'suspended'])->save();
     expect($this->get('/app')->inertiaProps('pass')['linkedin'])->toBeNull();
+});
+
+it('offers a ready-made LinkedIn post that links to the public profile, or else to the verification page', function () {
+    settings()->set(['registration.open' => true]);
+    $this->actingAs($user = issuedMember());
+    $profile = IndividualProfile::query()->where('user_id', $user->id)->sole();
+    foreach (['public', 'private'] as $visibility) {
+        $profile->forceFill(['visibility' => $visibility])->save();
+        $pass = $this->get('/app')->inertiaProps('pass');
+        $link = $visibility === 'public' ? $pass['profile']['url'] : $pass['linkedin']['details']['Credential URL'];
+        parse_str((string) parse_url($pass['linkedin']['post']['url'], PHP_URL_QUERY), $query);
+        expect($query)->toBe(['url' => $link])->and($pass['linkedin']['post']['text'])->toContain($link)->toContain(url('/join'))->toContain(brand('name'));
+    }
+    settings()->set(['registration.open' => false]);
+    expect($this->get('/app')->inertiaProps('pass')['linkedin']['post']['text'])->not->toContain('Join free');
 });

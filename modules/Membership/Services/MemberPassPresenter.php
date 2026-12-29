@@ -20,9 +20,11 @@ class MemberPassPresenter implements MemberPass
             return null;
         }
 
+        $profile = $this->details->profile($userId);
+
         return [
             'name' => $membership->user?->name,
-            'profile' => $this->details->profile($userId),
+            'profile' => $profile,
             'public_id' => $membership->displayId(),
             'status' => $membership->status->value,
             'status_label' => $membership->status->publicLabel(),
@@ -30,9 +32,32 @@ class MemberPassPresenter implements MemberPass
             'member_since' => $membership->activated_at?->toFormattedDateString(),
             'verify_url' => $membership->public_id ? CertificateRenderer::verifyUrl($membership->public_id) : null,
             'certificate_ulid' => $membership->currentCertificate?->ulid,
-            'linkedin' => $membership->status === MembershipStatus::Active && $membership->currentCertificate ? $this->linkedIn($membership->currentCertificate) : null,
+            'linkedin' => $membership->status === MembershipStatus::Active && $membership->currentCertificate ? [...$this->linkedIn($membership->currentCertificate), 'post' => $this->post($membership->currentCertificate, $profile)] : null,
             'has_card' => MembershipCard::available($membership),
             'seal_url' => settings()->assetUrl('certificate_seal'),
+        ];
+    }
+
+    /**
+     * A ready-made post. LinkedIn takes only the address from other sites, so the member pastes the text.
+     * It says what membership is and nothing about qualifications.
+     *
+     * @param  array<string, mixed>|null  $profile
+     * @return array{url: string, text: string}
+     */
+    private function post(MembershipCertificate $certificate, ?array $profile): array
+    {
+        $public = ($profile['visibility'] ?? null) === 'public';
+        $url = $public ? (string) $profile['url'] : CertificateRenderer::verifyUrl($certificate->public_id);
+
+        return [
+            'url' => 'https://www.linkedin.com/sharing/share-offsite/?'.http_build_query(['url' => $url], '', '&', PHP_QUERY_RFC3986),
+            'text' => implode("\n\n", array_filter([
+                'I have joined '.implode(', ', array_filter([brand('name'), brand('tagline')])).'.',
+                'It is a free network for researchers, teachers and students, with an academic profile and a membership that anyone can check.',
+                ($public ? 'My profile: ' : 'Check my membership: ').$url,
+                settings('registration.open') ? 'Join free: '.url('/join') : null,
+            ])),
         ];
     }
 
