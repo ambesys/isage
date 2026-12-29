@@ -12,6 +12,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::middleware('account.active')->group(function () {
         Route::get('/membership/card/{format}', [MembershipController::class, 'card'])->whereIn('format', MembershipCard::FORMATS)->middleware('throttle:30,60')->name('membership.card');
         Route::put('/membership/{membership}', [MembershipController::class, 'update'])->middleware('throttle:20,60')->name('membership.update');
+        Route::post('/membership/linkedin', [MembershipController::class, 'linkedIn'])->middleware('throttle:30,60')->name('membership.linkedin');
         Route::post('/membership/{membership}/prepare', [MembershipController::class, 'prepare'])->middleware('throttle:10,60')->name('membership.prepare');
         Route::post('/membership/{membership}/replace', [MembershipController::class, 'replace'])->middleware('throttle:10,60')->name('membership.replace');
         Route::post('/membership/certificates/{certificate}/share', [MembershipController::class, 'share'])->middleware('throttle:10,60')->name('membership.certificates.share');

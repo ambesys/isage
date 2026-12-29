@@ -120,3 +120,46 @@ it('offers a ready-made LinkedIn post that links to the public profile, or else 
     settings()->set(['registration.open' => false]);
     expect($this->get('/app')->inertiaProps('pass')['linkedin']['post']['text'])->not->toContain('Join free');
 });
+
+it('suggests LinkedIn on Home at most three times, two weeks apart', function () {
+    $this->freezeSecond();
+    $member = issuedMember();
+    $due = function () use ($member): bool {
+        $answer = null;
+        $this->actingAs($member)->get('/app')->assertOk()->assertInertia(function (AssertableInertia $p) use (&$answer) {
+            $p->where('pass.linkedin.remind', function (bool $v) use (&$answer) {
+                $answer = $v;
+
+                return true;
+            });
+        });
+
+        return (bool) $answer;
+    };
+
+    foreach (range(1, 3) as $time) {
+        expect($due())->toBeTrue();
+        $this->post('/app/membership/linkedin', ['answer' => 'shown'])->assertNoContent();
+        // A second tab does not count again.
+        $this->post('/app/membership/linkedin', ['answer' => 'shown'])->assertNoContent();
+        expect($due())->toBeFalse()->and(membershipOf($member)->fresh()->linkedin_reminders)->toBe($time);
+        $this->travel(13)->days();
+        expect($due())->toBeFalse();
+        $this->travel(1)->days();
+    }
+    expect($due())->toBeFalse();
+});
+
+it('never suggests LinkedIn again once the member says so', function () {
+    $member = issuedMember();
+    $other = issuedMember();
+
+    $this->actingAs($member)->post('/app/membership/linkedin', ['answer' => 'end'])->assertNoContent();
+    $this->travel(60)->days();
+    $this->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('pass.linkedin.remind', false));
+    // Still there when they want it themselves, and other members are not affected.
+    $this->get('/app/membership')->assertInertia(fn (AssertableInertia $p) => $p->has('pass.linkedin.url'));
+    $this->actingAs($other)->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('pass.linkedin.remind', true));
+
+    $this->postJson('/app/membership/linkedin', ['answer' => 'something'])->assertUnprocessable();
+});

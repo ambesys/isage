@@ -11,7 +11,7 @@ use Modules\Shared\Contracts\MemberPass;
 /** Shown to the member only, on Home and on the membership page. */
 class MemberPassPresenter implements MemberPass
 {
-    public function __construct(private readonly MemberCardDetails $details) {}
+    public function __construct(private readonly MemberCardDetails $details, private readonly LinkedInReminder $reminder) {}
 
     public function for(int $userId): ?array
     {
@@ -32,7 +32,7 @@ class MemberPassPresenter implements MemberPass
             'member_since' => $membership->activated_at?->toFormattedDateString(),
             'verify_url' => $membership->public_id ? CertificateRenderer::verifyUrl($membership->public_id) : null,
             'certificate_ulid' => $membership->currentCertificate?->ulid,
-            'linkedin' => $membership->status === MembershipStatus::Active && $membership->currentCertificate ? [...$this->linkedIn($membership->currentCertificate), 'post' => $this->post($membership->currentCertificate, $profile)] : null,
+            'linkedin' => $membership->status === MembershipStatus::Active && $membership->currentCertificate ? [...$this->linkedIn($membership->currentCertificate), 'post' => $this->post($membership->currentCertificate, $profile), 'remind' => $this->reminder->due($membership)] : null,
             'has_card' => MembershipCard::available($membership),
             'seal_url' => settings()->assetUrl('certificate_seal'),
         ];

@@ -32,6 +32,11 @@ class MembershipPersonalData implements PersonalDataContributor
             'activated_at' => $membership->activated_at?->toIso8601String(),
             'show_name_on_verification_page' => $membership->public_name_on_verify,
             'certificate_name_latin' => $membership->certificate_name_latin,
+            'linkedin_reminder' => [
+                'times_shown' => $membership->linkedin_reminders,
+                'last_shown_at' => $membership->linkedin_reminded_at?->toIso8601String(),
+                'ended_at' => $membership->linkedin_reminder_ended_at?->toIso8601String(),
+            ],
             'status_history' => $membership->history->map(fn ($h) => [
                 'from' => $h->from_status, 'to' => $h->to_status, 'reason' => $h->reason_code, 'at' => $h->created_at->toIso8601String(),
             ])->all(),
@@ -71,6 +76,6 @@ class MembershipPersonalData implements PersonalDataContributor
             $certificate->forceFill(['pdf_path' => null, 'name_on_certificate' => 'Former member', 'roles_snapshot' => null])->save();
         }
 
-        $membership->forceFill(['display_name_snapshot' => null, 'certificate_name_latin' => null, 'public_name_on_verify' => false])->save();
+        $membership->forceFill(['display_name_snapshot' => null, 'certificate_name_latin' => null, 'public_name_on_verify' => false, 'linkedin_reminders' => 0, 'linkedin_reminded_at' => null, 'linkedin_reminder_ended_at' => null])->save();
     }
 }

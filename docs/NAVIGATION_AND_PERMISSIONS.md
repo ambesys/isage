@@ -70,6 +70,7 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /app/profile/name-change     Ask staff to change the name, or withdraw the request (form only)
 /app/profile/preview         Preview as: Public / Member / Connection
 /app/membership              iSage ID, status, certificate download/rebuild/replace, verification link
+/app/membership/linkedin     POST only: the LinkedIn popup on /app was shown, or should not come back
 /app/membership/card/{card|a4|phone}  Membership card as a PDF, or its front as a PNG (phone), own membership only and while active
 /login/google                Sign in or sign up with Google (when enabled; also `/login/google/callback`, and connected under /app/settings/account)
 /app/network                 My network, opens the connections (built)

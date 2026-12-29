@@ -32,6 +32,9 @@ use Modules\Shared\Support\PublicId;
  * @property string|null $display_name_snapshot
  * @property string|null $certificate_name_latin
  * @property bool $public_name_on_verify
+ * @property int $linkedin_reminders
+ * @property Carbon|null $linkedin_reminded_at
+ * @property Carbon|null $linkedin_reminder_ended_at
  * @property MembershipType $type
  * @property User|null $user
  * @property Organization|null $organization
@@ -55,6 +58,9 @@ class Membership extends Model
             'expires_at' => 'datetime',
             'closed_at' => 'datetime',
             'public_name_on_verify' => 'boolean',
+            'linkedin_reminders' => 'integer',
+            'linkedin_reminded_at' => 'datetime',
+            'linkedin_reminder_ended_at' => 'datetime',
         ];
     }
 
