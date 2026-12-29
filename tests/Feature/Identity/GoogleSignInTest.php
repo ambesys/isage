@@ -107,7 +107,7 @@ it('starts a new account with the sign-up form, without a second confirmation', 
         ->and(Membership::query()->where('user_id', $user->id)->exists())->toBeTrue();
     Notification::assertNotSentTo($user, VerifyEmail::class);
     Notification::assertSentToTimes($user, PlatformNotice::class, 1);
-    $this->get('/app')->assertOk();
+    $this->get('/app')->assertRedirect('/app/profile/setup'); // signed in; new members start with the setup steps
 });
 
 it('confirms another address by e-mail as usual', function (array $claims, string $email) {
