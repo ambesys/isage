@@ -1,5 +1,5 @@
 @props(['part'])
-{{-- Only after "Accept". SecurityHeaders lets Google's addresses through only on pages where this ran. --}}
+{{-- Only where Analytics allows it. SecurityHeaders lets Google's addresses through only on pages where this ran. --}}
 @php($analytics = app(\Modules\Platform\Services\Analytics::class))
 @if ($analytics->loads(request()))
     @if ($part === 'head')

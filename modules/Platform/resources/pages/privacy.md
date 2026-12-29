@@ -1,6 +1,6 @@
 You choose who sees each profile section
 Not in search engines unless you opt in
-Statistics only if you accept, and no advertising
+You can always reject statistics, and there is no advertising
 We never show IP addresses
 
 ===
@@ -22,7 +22,7 @@ For any question about your data, write to [{contact_email}](mailto:{contact_ema
 - **Verification documents:** only if you ask us to check something and choose to upload a document. They are encrypted before they are stored.
 - **Messages to us:** what you write in the contact form, in a report or in an appeal.
 - **Consent records:** which version of the terms and privacy policy you accepted, and when. The IP address is kept only as a keyed one-way code.
-- **Visit statistics:** only if you accept them. See "Google Tag Manager and Google Analytics" below.
+- **Visit statistics:** you can always reject them, and in many countries we ask you first. See "Google Tag Manager and Google Analytics" below.
 
 When you join, we suggest your country. {brand} gets this guess from Cloudflare, which derives it from your connection. You can change it, and we store only the country you confirm.
 
@@ -31,8 +31,8 @@ You must be at least {min_age} years old to have an account. If you believe that
 ## Why we use it
 
 - **To provide your account, profile and membership,** as agreed in the [terms](/terms). This includes certificates, checks you ask for, and messages about your account.
-- **Because we have a legitimate interest** in keeping the site secure, preventing abuse, handling reports, answering questions, keeping records of decisions and inviting scholars who may be interested in joining. The same applies to the public details of publications and their authors.
-- **Because you chose it.** Examples are visit statistics, being listed in search engines, connecting Google or ORCID, and invitations you asked for. You can change your mind at any time. That does not affect what happened before.
+- **Because we have a legitimate interest** in keeping the site secure, preventing abuse, handling reports, answering questions, keeping records of decisions, inviting scholars who may be interested in joining, and counting visits in the countries where we do not ask first. The same applies to the public details of publications and their authors.
+- **Because you chose it.** Examples are visit statistics in the countries where we ask first, being listed in search engines, connecting Google or ORCID, and invitations you asked for. You can change your mind at any time. That does not affect what happened before.
 - **Because the law requires it,** if an authority or a court makes a valid request.
 
 You need to give us your name, e-mail address, country, role and age confirmation to have an account. Everything else is optional. We do not sell personal data. We do not make decisions about you by automated means alone that have legal or similarly serious effects. Staff decide on verification, reports and suspensions. A work e-mail check can be confirmed automatically, and you can ask staff to look at it.
@@ -82,20 +82,26 @@ After you stop invitations or are removed, we keep only a keyed one-way code mad
 
 ## Google Tag Manager and Google Analytics
 
-We use them to see which public pages are read, how visitors find us and what does not work. **They load only after you press "Accept".** Until then, and if you press "Reject", your browser gets nothing from Google for this purpose.
+We use them to see which public pages are read, how visitors find us and what does not work. Whether we ask first depends on the country you visit from:
 
-If you accept, Google Tag Manager loads Google Analytics, and Google receives:
+- **We ask first** in the EU and EEA, the United Kingdom, Switzerland, India, Canada, Brazil and other countries whose law is based on consent, and whenever we do not know the country. Your browser gets nothing from Google for this purpose until you press "Accept".
+- **In other countries, such as the United States,** they load until you press "Reject" on the [cookie page](/cookies).
+- **Everywhere:** if your browser sends the signal "Global Privacy Control", we treat it as a "no", unless you press "Accept".
+
+Cloudflare derives the country from your connection. We do not store it for this.
+
+When they load, Google Tag Manager loads Google Analytics, and Google receives:
 
 - the address and title of the page, and how you use it: scrolling, clicks on links to other sites, downloads, videos, and that you started or sent a form;
 - the site you came from. If you came from another page of {brand}, Google learns only that, not which page;
 - your browser, device type, screen size and language, and a rough location that Google derives from your IP address. Google says that Analytics does not store IP addresses;
 - a random number from a cookie, which recognises your browser on your next visit.
 
-We load it only on general pages, such as the home page, this policy, topics and lists of organizations. We never load it on profiles, search, verification or contact pages, on pages to sign in or join with a form, or in your member area. If you are signed in and have accepted, your visits to general pages are counted too. We do not tell Google who you are. Advertising uses are switched off: we do not allow Google to use this data for advertising or to build advertising profiles.
+We load it only on general pages, such as the home page, this policy, topics and lists of organizations. We never load it on profiles, search, verification or contact pages, on pages to sign in or join with a form, or in your member area. If you are signed in, your visits to general pages are counted in the same way. We do not tell Google who you are. Advertising uses are switched off: we do not allow Google to use this data for advertising or to build advertising profiles.
 
 Google Ireland Limited (in Europe) or Google LLC (elsewhere) handles this data for us. It can be processed in the United States and other countries. We keep the data about single visits for 2 months. Totals that identify nobody have no end date.
 
-**To take back your consent,** press "Reject" on the [cookie page](/cookies). We then delete the cookies from your browser and stop loading Google Analytics. This does not affect what happened before.
+**To stop this or take back your consent,** press "Reject" on the [cookie page](/cookies). We then delete the cookies from your browser and stop loading Google Analytics. This does not affect what happened before.
 
 ## Signing in with Google
 
@@ -117,7 +123,7 @@ Your profile is excluded from search engines unless you opt in under Edit profil
 - **Cloudflare** stands between your browser and our server. It protects the site and passes on your requests, so it handles your IP address and the pages you open. Its Turnstile check on some forms looks at technical details of your browser to tell people from bots. It does not get what you type.
 - **ZeptoMail, a service of Zoho,** delivers our e-mails. It handles your e-mail address, your name if the message contains it, and the message. We do not track whether you open an e-mail or click a link in it. If we ever want to do that, we will change this policy first, and messages about your account will stay untracked.
 
-- **Google** provides Tag Manager and Analytics, only if you accept statistics.
+- **Google** provides Tag Manager and Analytics, unless you reject statistics or have not been asked yet where we ask first.
 
 If you sign in with Google or connect ORCID, they get data as described above. They are responsible for what they do with it, under their own privacy policies. Links to other sites, such as a member's website or a publisher, open only when you click them.
 
@@ -169,7 +175,7 @@ To use a right without signing in, use the [contact form](/contact). We may ask 
 
 ## Cookies
 
-Some cookies are needed to keep you signed in and to protect forms and accounts. Google Analytics sets statistics cookies only if you accept them. There are no advertising cookies. The [cookie page](/cookies) lists each one, and you can change your choice there.
+Some cookies are needed to keep you signed in and to protect forms and accounts. Google Analytics sets statistics cookies. You can always reject them, and in many countries we ask you first. There are no advertising cookies. The [cookie page](/cookies) lists each one, and you can change your choice there.
 
 ## Changes to this policy
 
