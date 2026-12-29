@@ -14,6 +14,7 @@ use Modules\Profiles\Models\ProfileLink;
 use Modules\Profiles\Rules\ContactValue;
 use Modules\Profiles\Rules\IdentifierValue;
 use Modules\Profiles\Support\PhoneNumber;
+use Modules\Profiles\Support\ProfileIcons;
 use Modules\Profiles\Support\ProfileSections;
 use Symfony\Component\Intl\Countries;
 
@@ -163,7 +164,7 @@ class ProfileItems
     /**
      * Human-readable summary for lists and the public profile.
      *
-     * @return array{title: string, subtitle: ?string, meta: ?string, url?: ?string, linked_org?: ?array{name: string, slug: string}}
+     * @return array{title: string, subtitle: ?string, meta: ?string, url?: ?string, icon?: array{name: string|null, letters: string|null}, linked_org?: ?array{name: string, slug: string}}
      */
     public function summary(ProfileItem $item, string $section): array
     {
@@ -244,6 +245,7 @@ class ProfileItems
             'awards' => ['title' => $v('title'), 'subtitle' => $v('awarding_body'), 'meta' => $v('year') ? (string) $v('year') : null, 'body' => $v('description')],
             'memberships' => ['title' => $v('body_name'), 'subtitle' => $v('membership_role'), 'meta' => $v('since_year') ? 'Since '.$v('since_year') : null],
             'links' => [
+                'icon' => ProfileIcons::link($v('type')),
                 'title' => $v('label') ?: (IdentifierTypes::person()->labels()[$v('type')] ?? $v('type')),
                 // Shown by the component <x-orcid-id>, following ORCID's own display rules.
                 'orcid' => $v('type') === 'orcid' ? ['value' => $v('value'), 'authenticated' => $v('status') === 'verified'] : null,
@@ -253,7 +255,7 @@ class ProfileItems
                     default => $v('status') === 'verified' ? 'Authenticated' : null,
                 }, 'url' => IdentifierTypes::person()->url($v('type'), $v('value')),
             ],
-            'contact' => ['title' => $this->contactValue($item), 'subtitle' => ['email' => 'E-mail', 'phone' => 'Phone', 'office' => 'Office'][$v('type')] ?? $v('type'), 'meta' => null],
+            'contact' => ['icon' => ProfileIcons::link($v('type')), 'title' => $this->contactValue($item), 'subtitle' => ['email' => 'E-mail', 'phone' => 'Phone', 'office' => 'Office'][$v('type')] ?? $v('type'), 'meta' => null],
             default => ['title' => '', 'subtitle' => null, 'meta' => null],
         };
     }
