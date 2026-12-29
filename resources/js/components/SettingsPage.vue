@@ -1,7 +1,6 @@
 <script setup>
 // Frame of every Settings tab.
-import AppLayout from '../layouts/AppLayout.vue';
-import TabRow from './TabRow.vue';
+import ListPage from './ListPage.vue';
 
 const props = defineProps({ tab: { type: String, required: true }, title: { type: String, default: null } });
 const tabs = [
@@ -13,10 +12,8 @@ const tabs = [
 </script>
 
 <template>
-    <AppLayout :title="`${props.title ?? props.tab} · Settings`" heading="Settings">
-        <template #tabs><TabRow label="Settings" :tabs="tabs" :current="props.tab" /></template>
-        <h2 v-if="props.title" class="mb-4 text-2xl font-semibold">{{ props.title }}</h2>
+    <ListPage group="Settings" :entries="tabs" :current="props.tab" :title="props.title">
         <slot />
-        <template #aside><slot name="aside" /></template>
-    </AppLayout>
+        <template v-if="$slots.aside" #aside><slot name="aside" /></template>
+    </ListPage>
 </template>
