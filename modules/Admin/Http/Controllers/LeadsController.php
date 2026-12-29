@@ -64,7 +64,7 @@ class LeadsController
             'filters' => $filters,
             'sizes' => self::PER_PAGE,
             'totals' => ['all' => Lead::query()->count(), 'joined' => Lead::query()->where('status', 'joined')->count(), 'after_invitation' => Lead::query()->where('status', 'joined')->where('invites_sent', '>', 0)->count(), 'no_mail' => Lead::query()->where('domain_check', 'no_mail')->count()],
-            'invitations' => ['missing' => $invitations->missing(), 'waiting' => Lead::query()->whereNotNull('invite_queued_at')->count(), 'per_day' => settings('invitations.per_day'), 'max' => Invitations::MAX_PER_PERSON, 'days' => Invitations::DAYS_BETWEEN],
+            'invitations' => ['missing' => $invitations->missing(), 'waiting' => Lead::query()->whereNotNull('invite_queued_at')->count(), 'per_day' => settings('invitations.per_day'), 'per_run' => settings('invitations.per_run'), 'max' => Invitations::MAX_PER_PERSON, 'days' => Invitations::DAYS_BETWEEN],
             'keepMonths' => PurgeLeads::KEEP_MONTHS,
         ]);
     }

@@ -122,6 +122,7 @@ return [
         // Invitations to leads. Off until a sending service that allows them is set up.
         'invitations.enabled' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Send invitations to leads (only after the legal check)', 'needs' => ['mail.mailers.invitations.host', 'mail.mailers.invitations.username', 'mail.mailers.invitations.password']],
         'invitations.per_day' => ['type' => 'int', 'default' => 50, 'public' => false, 'label' => 'Most invitations in 24 hours. Start low and raise it slowly', 'min' => 1, 'max' => 2000],
+        'invitations.per_run' => ['type' => 'int', 'default' => 10, 'public' => false, 'label' => 'Most invitations every 5 minutes, within the limit above. Few at a time are less likely to be seen as spam', 'min' => 1, 'max' => 100],
         'invitations.postal_address' => ['type' => 'string', 'default' => '', 'public' => false, 'optional' => true, 'label' => 'Postal address at the end of each invitation (many countries require it)'],
 
         // Services that need keys in .env. "needs" must be filled before staff can switch one on.
