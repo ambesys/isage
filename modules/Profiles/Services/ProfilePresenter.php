@@ -8,6 +8,7 @@ use Modules\Profiles\Contracts\ProfilePublications;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\ProfileItem;
 use Modules\Profiles\Models\ProfileLink;
+use Modules\Profiles\Support\ProfileIcons;
 use Modules\Profiles\Support\ProfileSections;
 use Modules\Profiles\Support\ViewerContext;
 
@@ -41,7 +42,7 @@ class ProfilePresenter
 
             $content = match (true) {
                 $key === 'about' => $profile->bio ? ['text' => $profile->bio] : null,
-                $key === 'roles' => ($roles = $profile->user->academicRoles->pluck('name')->all()) ? ['list' => $roles] : null,
+                $key === 'roles' => ($roles = $profile->user->academicRoles)->isNotEmpty() ? ['list' => $roles->pluck('name')->all(), 'icons' => $roles->map(fn ($role) => ProfileIcons::role($role->role_group))->all()] : null,
                 $key === 'interests' => ($interests = $this->interests($profile->user_id)) ? ['tags' => $interests] : null,
                 $key === 'subjects' => ($subjects = ProfileSubjects::for($profile->user_id)->pluck('name')->all()) ? ['tags' => $subjects] : null,
                 $key === 'publications' => $this->publicationList($profile->user_id),
@@ -50,7 +51,7 @@ class ProfilePresenter
             };
 
             if ($content !== null) {
-                $sections[] = ['key' => $key, 'label' => $label, 'visibility' => $profile->visibilityFor($key)->value] + $content;
+                $sections[] = ['key' => $key, 'label' => $label, 'icon' => ProfileIcons::section($key), 'visibility' => $profile->visibilityFor($key)->value] + $content;
             }
         }
 

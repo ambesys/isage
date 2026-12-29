@@ -1,12 +1,16 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Modules\Identity\Enums\RoleGroup;
 use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Profiles\Models\ProfileLink;
 use Modules\Profiles\Services\ProfileCompleteness;
 use Modules\Profiles\Services\ProfilesPersonalData;
+use Modules\Profiles\Support\ProfileIcons;
+use Modules\Profiles\Support\ProfileSections;
 
 beforeEach(function () {
     $this->user = member();
@@ -169,4 +173,30 @@ it('moves every old link and can go back', function () {
     $migration->down();
     expect(DB::table('profile_links')->count())->toBe(4)->and(DB::table('profile_links')->value('url'))->toBe('https://orcid.org/0000-0002-1825-0097');
     $migration->up();
+});
+
+it('has an icon or letters for every link, role and section of the profile', function () {
+    foreach (array_keys(IdentifierTypes::person()->labels()) as $type) {
+        $icon = ProfileIcons::link($type);
+        expect($icon['name'] ?? $icon['letters'])->not->toBeEmpty()->and($type === 'website' || $icon['name'] !== 'link')->toBeTrue();
+        $names[] = $icon['name'];
+    }
+    foreach (RoleGroup::cases() as $group) {
+        $names[] = ProfileIcons::role($group);
+    }
+    foreach (array_keys(ProfileSections::SECTIONS) as $section) {
+        $names[] = ProfileIcons::section($section);
+    }
+    foreach (array_unique(array_filter($names)) as $name) {
+        expect(Blade::render('<x-icon name="'.$name.'" />'))->toContain('<path');
+    }
+});
+
+it('shows links with their site name, and an unproven ORCID iD without the ORCID icon', function () {
+    ($this->add)(['type' => 'linkedin', 'value' => 'https://www.linkedin.com/in/maya-example']);
+    ($this->add)(['type' => 'orcid', 'value' => '0000-0002-1825-0097']);
+
+    $this->get('/profile/'.$this->profile->username)->assertOk()
+        ->assertSee('href="https://www.linkedin.com/in/maya-example"', false)->assertSeeText('linkedin.com')
+        ->assertSeeText('(unauthenticated)')->assertDontSee('ORCID-iD_icon-vector.svg');
 });

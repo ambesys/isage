@@ -245,7 +245,7 @@
 | .is-waiting / .is-playing to [data-animate] elements.
 */
 @media (prefers-reduced-motion: no-preference) {
-    .is-waiting :is(.draw, .pop, .grow) {
+    .is-waiting :is(.draw, .pop, .grow, .grow-down) {
         opacity: 0;
     }
 
@@ -263,7 +263,12 @@
         animation: art-grow 350ms ease-out both;
     }
 
-    .is-playing :is(.draw, .pop, .grow) {
+    .is-playing .grow-down {
+        transform-origin: top;
+        animation: art-grow-down 500ms ease-out both;
+    }
+
+    .is-playing :is(.draw, .pop, .grow, .grow-down) {
         animation-delay: calc(var(--step, 0) * 500ms + 200ms);
     }
 
@@ -287,6 +292,12 @@
 @keyframes art-grow {
     from {
         transform: scaleX(0);
+    }
+}
+
+@keyframes art-grow-down {
+    from {
+        transform: scaleY(0);
     }
 }
 
