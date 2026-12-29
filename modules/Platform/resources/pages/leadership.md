@@ -27,4 +27,4 @@ Write to {contact_email}, or use the [contact page](/contact). Please say which 
 
 ## How decisions are checked
 
-Staff cannot decide about their own requests or about organizations they represent. The [conflict of interest policy](/conflict-of-interest) explains the rules and names the founder's other businesses.
+Staff cannot decide about their own requests or about organizations they represent. The [conflict of interest policy](/conflict-of-interest) explains the rules and the founder's other interests.

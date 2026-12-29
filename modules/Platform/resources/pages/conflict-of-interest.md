@@ -32,7 +32,7 @@ The system refuses these decisions:
 
 Someone who reported a member, or who made the first decision, leaves the case or the appeal to a colleague when another authorised colleague is available. In a small team this is not always possible.
 
-Requests or reports involving {founder_businesses} are handled by an independent reviewer when one is available. Until then, they are disclosed publicly in the [decision record](#decision-record).
+Requests or reports involving the founder's other businesses are handled by an independent reviewer when one is available. Until then, they are disclosed publicly in the [decision record](#decision-record).
 
 For any other close connection, such as a family member, a co-author or an employer, staff are expected to say so and leave the decision to a colleague.
 
@@ -40,7 +40,7 @@ Decisions are recorded with the name of the staff member and the date, so they c
 
 ## Decision record
 
-This record lists every decision that involved {founder_businesses} and was made without an independent reviewer. Each entry gives the date, the kind of request and the result. It contains no personal data, so reports about people are described only in general terms.
+This record lists every decision that involved the founder's other businesses and was made without an independent reviewer. Each entry gives the date, the kind of request and the result. It contains no personal data, so reports about people are described only in general terms.
 
 There are no entries yet.
 
