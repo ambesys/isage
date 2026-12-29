@@ -4,6 +4,7 @@ import { router } from '@inertiajs/vue3';
 import { ask } from './ask.js';
 
 const checks = new Set();
+const savers = new Map();
 const unsaved = () => [...checks].some((check) => check());
 const onLeave = (e) => { if (unsaved()) e.preventDefault(); };
 let stop = null;
@@ -21,16 +22,33 @@ function before({ detail: { visit } }) {
     return false;
 }
 
-/** @param {() => boolean} check true while this form has unsaved changes */
-export function useUnsaved(check) {
+/** Sends an Inertia form. Resolves to true when it was saved. */
+export const send = (form, method, url, options = {}) => new Promise((resolve) => {
+    let saved = false;
+    form[method](url, { preserveScroll: true, ...options, onSuccess: (page) => { saved = true; options.onSuccess?.(page); }, onFinish: () => resolve(saved) });
+});
+
+/** Saves every changed form on the page, one after the other. Stops at the first with a mistake. */
+export async function saveAll() {
+    for (const [check, save] of [...savers]) if (check() && !(await save())) return false;
+    return true;
+}
+
+/**
+ * @param {() => boolean} check true while this form has unsaved changes
+ * @param {() => Promise<boolean>} save lets saveAll() save this form
+ */
+export function useUnsaved(check, save = null) {
     onMounted(() => {
         checks.add(check);
+        if (save) savers.set(check, save);
         if (checks.size > 1) return;
         stop = router.on('before', before);
         window.addEventListener('beforeunload', onLeave);
     });
     onBeforeUnmount(() => {
         checks.delete(check);
+        savers.delete(check);
         if (checks.size) return;
         stop?.();
         window.removeEventListener('beforeunload', onLeave);

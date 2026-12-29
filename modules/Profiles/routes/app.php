@@ -7,7 +7,9 @@ use Modules\Profiles\Http\Controllers\NameChangeController;
 use Modules\Profiles\Http\Controllers\OrcidController;
 use Modules\Profiles\Http\Controllers\ProfileController;
 use Modules\Profiles\Http\Controllers\ProfileItemController;
+use Modules\Profiles\Http\Controllers\ProfileSetupController;
 use Modules\Profiles\Support\ProfileSections;
+use Modules\Profiles\Support\ProfileSetup;
 
 // Also the way back for people who are not signed in (OrcidController::signIn). One address, because each one must be registered at ORCID.
 Route::get('/orcid/callback', [OrcidController::class, 'callback'])->middleware('throttle:10,1')->name('orcid.callback');
@@ -26,6 +28,8 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
         Route::get('/basics', [ProfileController::class, 'basics'])->name('edit');
         Route::get('/affiliations', [ProfileController::class, 'affiliations'])->name('affiliations');
         Route::get('/linked-ids', [ProfileController::class, 'linkedIds'])->name('linked-ids');
+        Route::get('/setup/{step?}', ProfileSetupController::class)->whereIn('step', array_keys(ProfileSetup::STEPS))->name('setup');
+        Route::get('/cities', [ProfileController::class, 'searchCities'])->middleware('throttle:120,1')->name('cities');
         Route::get('/visibility', [ProfileController::class, 'visibility'])->name('visibility.edit');
 
         // Old addresses.

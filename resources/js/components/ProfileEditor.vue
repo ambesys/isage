@@ -1,41 +1,29 @@
 <script setup>
-// Frame of every Edit profile tab: title with "View profile", the tabs, and the completeness meter at the side.
+// Frame of every Edit profile page: the list of parts on the left (tabs on phones), the forms on the right.
 import { computed } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '../layouts/AppLayout.vue';
-import ProgressBar from './ProgressBar.vue';
+import ProfileMeter from './ProfileMeter.vue';
+import SideNav from './SideNav.vue';
 import TabRow from './TabRow.vue';
 
 const props = defineProps({ tab: { type: String, required: true }, title: { type: String, default: null } });
 const page = usePage();
-const tabs = computed(() => [
-    { label: 'Basics', href: '/app/profile/basics' },
-    { label: 'Affiliations', href: '/app/profile/affiliations' },
-    { label: 'Linked IDs', href: '/app/profile/linked-ids' },
-    { label: 'Publications', href: '/app/profile/publications' },
-    { label: 'Visibility', href: '/app/profile/visibility' },
-    { label: 'Verification', href: '/app/profile/verification', waiting: page.props.verificationWaiting },
-]);
-const progress = computed(() => page.props.profileProgress);
+const tabs = computed(() => (page.props.profileNav ?? []).map((t) => ({ ...t, waiting: t.label === 'Verification' ? page.props.verificationWaiting : null })));
 </script>
 
 <template>
     <AppLayout :title="props.title ?? `${props.tab} · Edit profile`" heading="Edit profile">
-        <template #actions><a v-if="page.props.profileUrl" :href="page.props.profileUrl" class="btn-secondary">View profile</a></template>
-        <template #tabs>
-            <TabRow label="Edit profile" :tabs="tabs" :current="props.tab" />
+        <template #actions>
+            <div class="flex flex-wrap gap-3">
+                <Link href="/app/profile/setup" class="btn-secondary">Step by step</Link>
+                <a v-if="page.props.profileUrl" :href="page.props.profileUrl" class="btn-secondary">View profile</a>
+            </div>
         </template>
+        <template #tabs><TabRow class="lg:hidden" label="Edit profile" :tabs="tabs" :current="props.tab" /></template>
+        <template #side><SideNav label="Edit profile" :entries="tabs" :current="props.tab" /><ProfileMeter /></template>
         <h2 v-if="props.title" class="mb-4 text-2xl font-semibold">{{ props.title }}</h2>
         <slot />
-        <template #aside>
-            <section v-if="progress" class="card" aria-labelledby="progress-h">
-                <div class="flex items-baseline justify-between gap-2"><h2 id="progress-h" class="eyebrow">Profile {{ progress.score }}% complete</h2><span class="text-xs text-ink-subtle">Only you see this</span></div>
-                <ProgressBar class="mt-3" :value="progress.score" label="Profile completeness" />
-                <ul v-if="progress.missing.length" class="mt-3 space-y-1 text-sm">
-                    <li v-for="m in progress.missing.slice(0, 3)" :key="m.label"><Link :href="m.href" class="text-brand underline">{{ m.label }}</Link></li>
-                </ul>
-            </section>
-            <slot name="aside" />
-        </template>
+        <div class="mt-6 space-y-5"><ProfileMeter class="lg:hidden" /><slot name="aside" /></div>
     </AppLayout>
 </template>

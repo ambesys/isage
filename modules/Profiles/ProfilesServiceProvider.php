@@ -62,8 +62,10 @@ class ProfilesServiceProvider extends ModuleServiceProvider
         $profileUrl = fn (): ?string => Auth::check() ? IndividualProfile::query()->firstWhere('user_id', Auth::id())?->publicUrl() : null;
         Inertia::share('profileUrl', $profileUrl);
         // Beside every tab of Edit profile, also the tabs of other modules.
-        Inertia::share('profileProgress', fn (): ?array => Auth::check() && request()->is('app/profile/*')
-            && ($profile = IndividualProfile::query()->firstWhere('user_id', Auth::id())) ? app(ProfileEditor::class)->progress($profile) : null);
+        $onEditor = fn (string $method): \Closure => fn (): ?array => Auth::check() && request()->is('app/profile/*')
+            && ($profile = IndividualProfile::query()->firstWhere('user_id', Auth::id())) ? app(ProfileEditor::class)->{$method}($profile) : null;
+        Inertia::share('profileProgress', $onEditor('progress'));
+        Inertia::share('profileNav', $onEditor('navigation'));
         View::composer('components.layout.header', fn ($view) => $view->with('profileUrl', $profileUrl()));
 
         Event::listen(IndividualRegistered::class, CreateProfileForNewMember::class);

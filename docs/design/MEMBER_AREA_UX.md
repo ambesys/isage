@@ -73,6 +73,8 @@ Without a screenshot, because the test data has no example: an appeal, editing a
 | Visibility | Who sees the profile and each section, search engines, directories, "find me as a reviewer or expert" |
 | Verification | All requests for a check, and their status |
 
+> **Changed on 2026-12-28:** on computers, the parts of Edit profile are a list on the left. Phones keep the tabs. New members get the same forms as optional steps (`/app/profile/setup`).
+
 ![Edit profile, Basics](member-area/wireframes/edit-profile-basics.png)
 ![Edit profile, Affiliations](member-area/wireframes/edit-profile-affiliations.png)
 

@@ -88,7 +88,7 @@ final class ProfileSections
     /**
      * Repeatable sections: model + field schema.
      *
-     * Field types: text, textarea, url, identifier, select, month, year, checkbox, country, organization.
+     * Field types: text, textarea, url, identifier, contact, select, month, year, checkbox, country, organization.
      * "organization" maps to an organization picker storing either a linked
      * organization id or free text when the organization is not on the platform.
      *
@@ -242,7 +242,9 @@ final class ProfileSections
                 'help' => 'Contact details are private by default. Your account e-mail is never shown.',
                 'fields' => [
                     ['name' => 'type', 'type' => 'select', 'label' => 'Type', 'required' => true, 'options' => ['email' => 'Public e-mail', 'phone' => 'Phone', 'office' => 'Office address']],
-                    ['name' => 'value', 'type' => 'text', 'label' => 'Value', 'required' => true, 'max' => 300],
+                    ['name' => 'value', 'type' => 'contact', 'label' => 'E-mail, phone or address', 'required' => true, 'max' => 300, 'hints' => [
+                        'email' => 'name@university.edu', 'phone' => '+44 20 7946 0958. Without + and a country code, we use the country on your profile', 'office' => 'Room 2.14, Main Building, 1 University Road',
+                    ]],
                 ],
             ],
         ];

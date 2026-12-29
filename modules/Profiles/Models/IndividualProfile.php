@@ -29,6 +29,7 @@ use Symfony\Component\Intl\Countries;
  * @property string|null $primary_language
  * @property Visibility $visibility
  * @property int $completeness_score
+ * @property bool $setup_pending
  * @property Carbon|null $hidden_at
  * @property User $user
  * @property Media|null $photo
@@ -39,7 +40,7 @@ class IndividualProfile extends Model
 
     protected $fillable = [
         'user_id', 'username', 'given_name', 'family_name', 'display_name', 'headline', 'bio', 'photo_media_id',
-        'country_code', 'city', 'primary_language', 'visibility', 'completeness_score', 'is_demo',
+        'country_code', 'city', 'primary_language', 'visibility', 'completeness_score', 'is_demo', 'setup_pending',
     ];
 
     protected function casts(): array

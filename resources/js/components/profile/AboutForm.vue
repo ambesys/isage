@@ -1,0 +1,38 @@
+<script setup>
+import { ref, watch } from 'vue';
+import { useForm } from '@inertiajs/vue3';
+import Field from '../Field.vue';
+import { send, useUnsaved } from '../../unsaved';
+
+const props = defineProps({ profile: { type: Object, required: true }, countries: { type: Object, required: true }, languages: { type: Object, required: true }, suggestedCountry: { type: String, default: null }, inSteps: Boolean }); // inSteps: the page has one button for all its forms
+const { headline, bio, country_code, city, primary_language } = props.profile;
+const basics = useForm({ headline, bio, country_code, city, primary_language });
+if (props.suggestedCountry) basics.country_code = props.suggestedCountry;
+const save = () => send(basics, 'put', '/app/profile/basics');
+useUnsaved(() => basics.isDirty && !basics.processing, save);
+
+const cities = ref([]);
+let timer;
+watch(() => [basics.city, basics.country_code], ([q, country]) => {
+    clearTimeout(timer);
+    if (!country || (q ?? '').trim().length < 2) { cities.value = []; return; }
+    timer = setTimeout(async () => {
+        const res = await fetch(`/app/profile/cities?${new URLSearchParams({ q, country })}`, { headers: { Accept: 'application/json' } });
+        if (res.ok && q === basics.city) cities.value = await res.json();
+    }, 250);
+});
+</script>
+
+<template>
+    <form class="form-card space-y-5" @submit.prevent="save">
+        <h2 id="h-basics" class="scroll-mt-24 text-xl font-semibold">Basic information</h2>
+        <Field v-model="basics.headline" label="Professional headline" :maxlength="220" placeholder="e.g. Associate Professor of Chemistry researching catalysis" :error="basics.errors.headline" />
+        <Field v-model="basics.bio" type="textarea" label="About" :maxlength="5000" :error="basics.errors.bio" />
+        <div class="grid gap-5 sm:grid-cols-2">
+            <Field v-model="basics.country_code" type="select" label="Country" :options="countries" :error="basics.errors.country_code" :help="suggestedCountry && basics.country_code === suggestedCountry ? 'Suggested from your connection. Change it if it is wrong.' : null" />
+            <Field v-model="basics.city" label="City" :maxlength="100" :suggestions="cities" :error="basics.errors.city" />
+        </div>
+        <Field v-model="basics.primary_language" type="select" label="Primary language" :options="languages" :error="basics.errors.primary_language" />
+        <button v-if="!inSteps" class="btn-primary" :disabled="basics.processing">Save</button>
+    </form>
+</template>

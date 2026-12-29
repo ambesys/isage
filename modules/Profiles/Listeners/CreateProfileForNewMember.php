@@ -28,6 +28,7 @@ class CreateProfileForNewMember
             'display_name' => $displayName,
             'country_code' => $event->countryCode,
             'visibility' => 'public',
+            'setup_pending' => true,
         ]);
     }
 }

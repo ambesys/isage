@@ -32,7 +32,12 @@ const brandName = computed(() => page.props.platform.settings.brand.name);
             </div>
             <slot name="tabs" />
             <FlashMessages />
-            <div v-if="$slots.aside" class="page-in grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <!-- side: a list of parts, on the left. Phones get tabs instead. -->
+            <div v-if="$slots.side" class="page-in grid grid-cols-1 items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)]">
+                <div class="hidden space-y-5 lg:sticky lg:top-22 lg:block"><slot name="side" /></div>
+                <div class="min-w-0"><slot /></div>
+            </div>
+            <div v-else-if="$slots.aside" class="page-in grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <div class="min-w-0"><slot /></div>
                 <aside class="min-w-0 space-y-5 lg:sticky lg:top-22"><slot name="aside" /></aside>
             </div>
