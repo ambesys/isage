@@ -203,15 +203,31 @@ it('never invites people from older imports who did not ask', function (string $
     $this->get('/admin/leads/import')->assertInertia(fn ($p) => $p->where('imports.0.basis', fn (string $text) => str_contains($text, 'no longer accepted')));
 })->with(['contact', 'personal']);
 
-it('sends as many in one run as staff set, within the daily limit', function () {
-    foreach (range(1, 15) as $i) {
+it('spreads the hourly limit over the hour, within the daily limit', function () {
+    $this->freezeSecond();
+    foreach (range(1, 60) as $i) {
         ($this->lead)("p{$i}@example.org", ['invite_queued_at' => now()]);
     }
-    $this->artisan('leads:send-invitations');
-    expect(($this->sent)())->toHaveCount(10);
+    $this->actingAs($this->super)->put('/admin/settings', ['values' => ['invitations.per_hour' => 501]])->assertSessionHasErrors();
+    $this->put('/admin/settings', ['values' => ['invitations.per_day' => 5001]])->assertSessionHasErrors();
+    $this->put('/admin/settings', ['values' => ['invitations.per_hour' => 500, 'invitations.per_day' => 5000]])->assertSessionHasNoErrors();
+    $this->put('/admin/settings', ['values' => ['invitations.per_hour' => 30]])->assertSessionHasNoErrors();
 
-    $this->actingAs($this->super)->put('/admin/settings', ['values' => ['invitations.per_run' => 101]])->assertSessionHasErrors();
-    $this->put('/admin/settings', ['values' => ['invitations.per_run' => 100, 'invitations.per_day' => 13]])->assertSessionHasNoErrors();
+    // 30 an hour are 3 every 5 minutes, and the hour is never exceeded.
     $this->artisan('leads:send-invitations');
-    expect(($this->sent)())->toHaveCount(13);
+    expect(($this->sent)())->toHaveCount(3);
+    foreach (range(1, 11) as $run) {
+        $this->travel(5)->minutes();
+        $this->artisan('leads:send-invitations');
+    }
+    expect(($this->sent)())->toHaveCount(30);
+
+    // An hour after the first ones, there is room again, until the day is full.
+    $this->travel(5)->minutes();
+    $this->artisan('leads:send-invitations');
+    expect(($this->sent)())->toHaveCount(33);
+    $this->put('/admin/settings', ['values' => ['invitations.per_day' => 34]])->assertSessionHasNoErrors();
+    $this->travel(5)->minutes();
+    $this->artisan('leads:send-invitations');
+    expect(($this->sent)())->toHaveCount(34);
 });

@@ -39,7 +39,7 @@ watch(() => ids.value.join(), () => { form.leads = []; });
             <ul class="mt-2 list-disc space-y-1 pl-5"><li v-for="m in invitations.missing" :key="m">{{ m }}</li></ul>
             <p class="mt-3"><Link href="/admin/settings" class="text-brand underline">Settings</Link> · <Link href="/admin/emails/lead_invitation" class="text-brand underline">Edit the invitation e-mail</Link></p>
         </section>
-        <p v-else class="mb-6 text-sm">Up to {{ invitations.per_day }} invitations go out in 24 hours, {{ invitations.per_run }} at a time every 5 minutes. <Link href="/admin/settings#invitations" class="text-brand underline">Change the limits</Link> · <Link href="/admin/emails/lead_invitation" class="text-brand underline">Edit the invitation e-mail</Link></p>
+        <p v-else class="mb-6 text-sm">Up to {{ invitations.per_day }} invitations go out in 24 hours, and up to {{ invitations.per_hour }} in an hour. <Link href="/admin/settings#invitations" class="text-brand underline">Change the limits</Link> · <Link href="/admin/emails/lead_invitation" class="text-brand underline">Edit the invitation e-mail</Link></p>
         <p v-if="invitations.waiting" class="mb-6 text-sm" role="status">{{ invitations.waiting.toLocaleString() }} waiting to be sent. <button type="button" class="text-brand underline" @click="cancel">Cancel them</button></p>
 
         <div class="mb-4 flex flex-wrap items-center gap-2">
