@@ -18,6 +18,14 @@ class RorDirectory
         return RorRecord::query()->find($rorId);
     }
 
+    /** The active institution with exactly this main name, unless several share it. */
+    public function named(string $name): ?RorRecord
+    {
+        $found = $this->active(null)->where('name', $name)->limit(2)->get();
+
+        return $found->count() === 1 ? $found->first() : null;
+    }
+
     /** Enough to rank well, few enough to stay fast for words like "university". */
     private const CANDIDATES = 200;
 

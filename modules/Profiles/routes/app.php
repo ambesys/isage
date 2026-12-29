@@ -8,6 +8,7 @@ use Modules\Profiles\Http\Controllers\OrcidController;
 use Modules\Profiles\Http\Controllers\ProfileController;
 use Modules\Profiles\Http\Controllers\ProfileItemController;
 use Modules\Profiles\Http\Controllers\ProfileSetupController;
+use Modules\Profiles\Http\Controllers\ResumeImportController;
 use Modules\Profiles\Support\ProfileSections;
 use Modules\Profiles\Support\ProfileSetup;
 
@@ -29,6 +30,9 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
         Route::get('/affiliations', [ProfileController::class, 'affiliations'])->name('affiliations');
         Route::get('/linked-ids', [ProfileController::class, 'linkedIds'])->name('linked-ids');
         Route::get('/setup/{step?}', ProfileSetupController::class)->whereIn('step', array_keys(ProfileSetup::STEPS))->name('setup');
+        Route::get('/import', [ResumeImportController::class, 'create'])->name('import');
+        Route::post('/import', [ResumeImportController::class, 'read'])->middleware('throttle:10,60')->name('import.read');
+        Route::post('/import/save', [ResumeImportController::class, 'store'])->middleware('throttle:20,60')->name('import.save');
         Route::get('/cities', [ProfileController::class, 'searchCities'])->middleware('throttle:120,1')->name('cities');
         Route::get('/visibility', [ProfileController::class, 'visibility'])->name('visibility.edit');
 
