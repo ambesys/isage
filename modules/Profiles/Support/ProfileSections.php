@@ -92,7 +92,7 @@ final class ProfileSections
      * "organization" maps to an organization picker storing either a linked
      * organization id or free text when the organization is not on the platform.
      *
-     * @return array<string, array{model: class-string<ProfileItem>, label: string, help?: string, fields: array<int, array<string, mixed>>}>
+     * @return array<string, array{model: class-string<ProfileItem>, label: string, help?: string, quick?: array<string, list<string>>, fields: array<int, array<string, mixed>>}>
      */
     public static function items(): array
     {
