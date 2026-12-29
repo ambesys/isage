@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Models\User;
+use Modules\Identity\Services\SignInWays;
 use Modules\Integrations\Models\LinkedIdentifier;
 use Modules\Notifications\Notifications\PlatformNotice;
 use Modules\Platform\Services\Audit;
@@ -20,7 +21,12 @@ use Modules\Profiles\Models\ProfileLink;
  */
 class OrcidConnection
 {
-    public function __construct(private readonly Audit $audit) {}
+    public function __construct(private readonly Audit $audit, private readonly SignInWays $ways) {}
+
+    public function provenBy(User $user): ?ProfileLink
+    {
+        return ProfileLink::query()->where('user_id', $user->id)->where('type', 'orcid')->where('status', 'verified')->where('source', 'oauth')->first();
+    }
 
     public function connect(User $user, string $orcid): void
     {
@@ -57,6 +63,7 @@ class OrcidConnection
     public function disconnect(User $user, bool $keep): void
     {
         DB::transaction(function () use ($user, $keep): void {
+            $this->ways->keepOneBesides($user, 'orcid');
             $link = ProfileLink::query()->where('user_id', $user->id)->where('type', 'orcid')->where('status', 'verified')->lockForUpdate()->firstOrFail();
             $keep ? $link->unprove() : $link->delete();
             $this->audit->record('orcid.disconnected', $user, ['kept' => $keep], $user->id);

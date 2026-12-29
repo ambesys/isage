@@ -6,6 +6,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Modules\Identity\Actions\FinishSignIn;
+use Modules\Identity\Contracts\SignUpProof;
 use Modules\Identity\Enums\AccountStatus;
 use Modules\Identity\Events\IndividualRegistered;
 use Modules\Integrations\Models\LinkedIdentifier;
@@ -18,7 +19,7 @@ use Modules\Profiles\Models\ProfileLink;
  * nothing else: two-factor sign-in still follows. An iD nobody has here is kept
  * for the sign-up form, which stays the only way to get an account.
  */
-class OrcidSignIn
+class OrcidSignIn implements SignUpProof
 {
     private const PROVEN = 'orcid.proven';
 
@@ -41,6 +42,11 @@ class OrcidSignIn
         }
 
         return $this->finish->handle($request, $user);
+    }
+
+    public function isProven(Request $request): bool
+    {
+        return $this->proven($request) !== null;
     }
 
     /** The iD this visitor proved, for the sign-up form. */

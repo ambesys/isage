@@ -7,9 +7,10 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import SettingsPage from '../../../components/SettingsPage.vue';
 import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
+import ConfirmIdentity from '../../../components/ConfirmIdentity.vue';
 import { csrfToken } from '../../../csrf';
 
-const props = defineProps({ email: String, emailChange: Object, twoFactor: Object, methods: Object, status: String });
+const props = defineProps({ email: String, emailChange: Object, twoFactor: Object, methods: Object, identity: Object, status: String });
 const qr = ref(null);
 const recovery = ref([]);
 const password = useForm({ current_password: '', password: '', password_confirmation: '' });
@@ -23,10 +24,11 @@ onMounted(async () => {
     if (props.twoFactor.confirmed && props.status === 'two-factor-authentication-confirmed') recovery.value = (await getJson('/user/two-factor-recovery-codes')) ?? [];
 });
 async function showRecovery() { recovery.value = (await getJson('/user/two-factor-recovery-codes')) ?? []; }
+const ready = computed(() => props.identity.has_password || props.identity.confirmed);
 const busy = ref(false);
 const shown = computed(() => Object.fromEntries(Object.entries(props.methods).map(([key, m]) => [key, m.enabled || m.connected_at])));
 const connect = (url) => router.post(url, {}, { onStart: () => { busy.value = true; }, onFinish: () => { busy.value = false; } });
-const disconnectGoogle = async () => { if (await ask('Disconnect Google?\nYou then sign in with your e-mail address and password only.', 'Disconnect')) router.delete('/app/settings/google', { preserveScroll: true }); };
+const disconnectGoogle = async () => { if (await ask('Disconnect Google?\nYou can then no longer sign in with it.', 'Disconnect')) router.delete('/app/settings/google', { preserveScroll: true }); };
 const disconnectOrcid = async (keep) => { if (await ask('Disconnect ORCID?\nYou can then no longer sign in with it, and your profile no longer shows the iD as proven.', 'Disconnect')) router.delete('/app/orcid', { data: { keep }, preserveScroll: true }); };
 const changing = ref(false);
 const address = useForm({ email: '', password: '', code: '' });
@@ -47,11 +49,13 @@ const savePassword = () => password.put('/app/settings/password', { preserveScro
             </div>
             <button v-if="!changing" type="button" class="btn-secondary mt-4" @click="changing = true">{{ emailChange ? 'Use another address or send again' : 'Change address' }}</button>
             <form v-else class="mt-5 space-y-4 border-t border-line pt-5" @submit.prevent="saveAddress">
+                <template v-if="ready">
                 <Field v-model="address.email" type="email" label="New e-mail address" required :error="address.errors.email" help="We send a link there. Your address changes only after you open it." />
-                <Field v-model="address.password" type="password" label="Your password" required :error="address.errors.password" />
-                <Field v-if="twoFactor.confirmed" v-model="address.code" label="Two-factor code" required :error="address.errors.code" help="From your authenticator app, or a recovery code." />
+                </template>
+                <ConfirmIdentity v-model="address.password" :identity="identity" page="account" :error="address.errors.password" />
+                <Field v-if="ready && twoFactor.confirmed" v-model="address.code" label="Two-factor code" required :error="address.errors.code" help="From your authenticator app, or a recovery code." />
                 <p class="text-sm text-ink-muted">We also tell your current address. Badges for an e-mail address at your old domain end if the domain changes.</p>
-                <div class="flex flex-wrap gap-2"><button class="btn-primary" :disabled="address.processing">Send the link</button><button type="button" class="btn-secondary" @click="changing = false">Cancel</button></div>
+                <div class="flex flex-wrap gap-2"><button v-if="ready" class="btn-primary" :disabled="address.processing">Send the link</button><button type="button" class="btn-secondary" @click="changing = false">Cancel</button></div>
             </form>
         </section>
 
@@ -97,7 +101,7 @@ const savePassword = () => password.put('/app/settings/password', { preserveScro
 
         <section v-if="shown.google || shown.orcid" class="form-card mt-6" aria-labelledby="sign-in-h">
             <h2 id="sign-in-h" class="scroll-mt-24 text-xl font-semibold">Sign in with other accounts</h2>
-            <p class="mt-1 text-sm text-ink-muted">Open your account without typing your password. Your password keeps working, and two-factor codes are still asked for.</p>
+            <p class="mt-1 text-sm text-ink-muted">{{ identity.has_password ? 'Open your account without typing your password. Your password keeps working, and two-factor codes are still asked for.' : 'You have no password here and sign in this way. Two-factor codes are still asked for. To disconnect your last account, set a password first.' }}</p>
             <ul class="mt-4 divide-y divide-line border-t border-line">
                 <li v-if="shown.google" class="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
                     <img src="/images/google/g.png" alt="" width="24" height="24" class="size-6" />
@@ -131,11 +135,14 @@ const savePassword = () => password.put('/app/settings/password', { preserveScro
         </section>
 
         <form class="form-card mt-6 space-y-4" @submit.prevent="savePassword">
-            <h2 class="text-xl font-semibold">Change password</h2>
-            <Field v-model="password.current_password" type="password" label="Current password" :error="password.errors.current_password" />
+            <h2 class="text-xl font-semibold">{{ identity.has_password ? 'Change password' : 'Set a password' }}</h2>
+            <p v-if="!identity.has_password" class="text-sm text-ink-muted">Optional. It gives you a second way to sign in, with your e-mail address.</p>
+            <ConfirmIdentity v-model="password.current_password" :identity="identity" page="account" label="Current password" :error="password.errors.current_password" />
+            <template v-if="ready">
             <Field v-model="password.password" type="password" label="New password" help="At least 10 characters, with letters and numbers." :error="password.errors.password" />
             <Field v-model="password.password_confirmation" type="password" label="Confirm new password" />
-            <button class="btn-primary" :disabled="password.processing">Update password</button>
+            <button class="btn-primary" :disabled="password.processing">{{ identity.has_password ? 'Update password' : 'Set password' }}</button>
+            </template>
         </form>
         <template #aside>
             <InfoCard title="Decisions about your account"><p>What our staff decided, why, and how to appeal.</p><p><Link href="/app/settings/account/decisions" class="text-brand underline">See decisions</Link></p></InfoCard>

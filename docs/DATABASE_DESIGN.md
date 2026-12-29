@@ -45,6 +45,7 @@ users  (SD)
   email varchar(254) UQ            -- private, never public
   email_verified_at ?
   password varchar(255)            -- argon2id/bcrypt via Hash
+  has_password bool default true   -- false: joined with Google or ORCID; the password is a random one that nobody knows
   two_factor_secret ? (encrypted) · two_factor_recovery_codes ? (encrypted) · two_factor_confirmed_at ?
   account_type varchar(16)         -- individual | organization_rep (all orgs are managed by individual users)
   status varchar(16) IX            -- active | suspended | deactivated | pending_deletion | anonymized

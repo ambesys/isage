@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Modules\Identity\Services\IdentityConfirmation;
 use Modules\Integrations\Orcid\OrcidClient;
 use Modules\Integrations\Orcid\OrcidUnavailable;
 use Modules\Profiles\Actions\OrcidConnection;
@@ -21,7 +22,7 @@ class OrcidController
 
     private const MINUTES = 10;
 
-    public function __construct(private readonly OrcidClient $orcid, private readonly OrcidConnection $connection, private readonly OrcidSignIn $signIn) {}
+    public function __construct(private readonly OrcidClient $orcid, private readonly OrcidConnection $connection, private readonly OrcidSignIn $signIn, private readonly IdentityConfirmation $confirmation) {}
 
     public function start(Request $request): Response
     {
@@ -38,10 +39,18 @@ class OrcidController
         return redirect()->away($this->away($request));
     }
 
-    private function away(Request $request): string
+    /** Instead of typing a password, for members who have none. */
+    public function confirm(Request $request): RedirectResponse
+    {
+        abort_unless($this->orcid->isEnabled() && ! $request->user()->has_password && $this->connection->provenBy($request->user()) !== null, 404);
+
+        return redirect()->away($this->away($request, confirm: true));
+    }
+
+    private function away(Request $request, bool $confirm = false): string
     {
         $state = Str::random(40);
-        $request->session()->put(self::STATE, ['value' => $state, 'user' => $request->user()?->id, 'until' => now()->addMinutes(self::MINUTES)->timestamp]);
+        $request->session()->put(self::STATE, ['value' => $state, 'user' => $request->user()?->id, 'confirm' => $confirm, 'until' => now()->addMinutes(self::MINUTES)->timestamp]);
 
         return $this->orcid->signInUrl($state, route('app.orcid.callback'));
     }
@@ -56,9 +65,11 @@ class OrcidController
             return $this->back('error', 'This sign-in at ORCID is no longer valid. Please start again.');
         }
 
+        $confirming = $expected['confirm'] ?? false;
+
         $code = $request->query('code');
         if (! is_string($code) || $code === '') {
-            return $this->back('error', 'You did not connect ORCID. Nothing has changed.');
+            return $confirming ? $this->confirmation->failed('You did not continue with ORCID. Nothing has changed.') : $this->back('error', 'You did not connect ORCID. Nothing has changed.');
         }
 
         try {
@@ -66,11 +77,17 @@ class OrcidController
             if ($request->user() === null) {
                 return $this->signIn->handle($request, $orcid);
             }
+            if ($confirming) {
+                return $this->connection->provenBy($request->user())?->value === $orcid
+                    ? $this->confirmation->passed($request) : $this->confirmation->failed('That is not the ORCID iD you use here. Please sign in to the other one.');
+            }
             $this->connection->connect($request->user(), $orcid);
         } catch (OrcidUnavailable $e) {
             Log::warning('ORCID sign-in failed: '.$e->getMessage());
 
-            return $this->back('error', 'ORCID did not confirm your iD. Please try again in a few minutes.');
+            $message = 'ORCID did not confirm your iD. Please try again in a few minutes.';
+
+            return $confirming ? $this->confirmation->failed($message) : $this->back('error', $message);
         } catch (ValidationException $e) {
             return $this->back('error', $e->getMessage());
         }
@@ -78,11 +95,15 @@ class OrcidController
         return $this->back('success', 'Your ORCID iD is connected. It is on your profile, and you can now sign in with it.');
     }
 
-    /** Works while ORCID is off, so nobody is stuck with a connection. */
+    /** Works while ORCID is off, so nobody is stuck with a connection. Refused when it is the member's only way to sign in. */
     public function destroy(Request $request): RedirectResponse
     {
         $keep = (bool) $request->validate(['keep' => ['required', 'boolean']])['keep'];
-        $this->connection->disconnect($request->user(), $keep);
+        try {
+            $this->connection->disconnect($request->user(), $keep);
+        } catch (ValidationException $e) {
+            return $this->back('error', $e->getMessage());
+        }
 
         return $this->back('success', $keep ? 'ORCID is disconnected. Your iD stays on your profile as self-reported.' : 'ORCID is disconnected, and your iD is removed from your profile.');
     }

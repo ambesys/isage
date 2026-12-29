@@ -50,14 +50,13 @@
 
 ## 3. Next to build (suggested order)
 
-1. [ ] **Sign-up with Google or ORCID without a password** (approved, first after launch). ORCID may give no e-mail address, and nobody may be locked out
-2. [ ] **Small gaps** in part 4, mainly journal details and people filters
-3. [ ] **Research groups** (5b)
-4. [ ] **Questions and answers, discussions** (5b)
-5. [ ] **Messages** (5c)
-6. [ ] **Events and opportunities** (6)
-7. [ ] **Peer review recognition and mentorship** (6)
-8. [ ] **Levels, awards, courses, chapters** (7), after the decisions in part 7
+1. [ ] **Small gaps** in part 4, mainly journal details and people filters
+2. [ ] **Research groups** (5b)
+3. [ ] **Questions and answers, discussions** (5b)
+4. [ ] **Messages** (5c)
+5. [ ] **Events and opportunities** (6)
+6. [ ] **Peer review recognition and mentorship** (6)
+7. [ ] **Levels, awards, courses, chapters** (7), after the decisions in part 7
 
 ## 4. Small gaps in parts already built
 

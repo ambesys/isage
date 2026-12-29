@@ -7,8 +7,10 @@ use Illuminate\Auth\Events\Verified;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Modules\Identity\Contracts\SignUpProof;
 use Modules\Identity\Enums\AccountStatus;
 use Modules\Identity\Events\IndividualRegistered;
 use Modules\Identity\Events\SignInAccountChanged;
@@ -16,10 +18,11 @@ use Modules\Identity\Google\GoogleClient;
 use Modules\Identity\Google\GooglePerson;
 use Modules\Identity\Models\SignInAccount;
 use Modules\Identity\Models\User;
+use Modules\Identity\Services\SignInWays;
 use Modules\Platform\Services\Audit;
 
 /** What happens once Google told us who somebody is. */
-class GoogleSignIn
+class GoogleSignIn implements SignUpProof
 {
     public const PROVIDER = 'google';
 
@@ -100,9 +103,15 @@ class GoogleSignIn
         }
     }
 
+    /** @throws ValidationException when it is the member's only way to sign in */
     public function disconnect(User $user): void
     {
-        if ($this->accountOf($user)?->delete()) {
+        $ended = DB::transaction(function () use ($user): bool {
+            app(SignInWays::class)->keepOneBesides($user, self::PROVIDER);
+
+            return (bool) $this->accountOf($user)?->delete();
+        });
+        if ($ended) {
             $this->audit->record('user.google_disconnected', $user, [], $user->id);
             SignInAccountChanged::dispatch($user, self::PROVIDER, false);
         }
@@ -111,6 +120,11 @@ class GoogleSignIn
     public function accountOf(User $user): ?SignInAccount
     {
         return SignInAccount::query()->where('provider', self::PROVIDER)->where('user_id', $user->id)->first();
+    }
+
+    public function isProven(Request $request): bool
+    {
+        return $this->proven($request) !== null;
     }
 
     /** Who this visitor proved to be, for the sign-up form. */

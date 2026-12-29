@@ -24,6 +24,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property string $name
  * @property string|null $name_latin
  * @property string $email
+ * @property bool $has_password
  * @property Carbon|null $email_verified_at
  * @property AccountStatus $status
  * @property Carbon|null $two_factor_confirmed_at
@@ -40,7 +41,9 @@ class User extends Authenticatable implements MustVerifyEmail
 
     protected $fillable = ['name', 'email', 'password', 'status', 'locale', 'timezone', 'adult_attested_at', 'registration_ip_hash', 'is_demo'];
 
-    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'email', 'registration_ip_hash'];
+    protected $attributes = ['has_password' => true];
+
+    protected $hidden = ['password', 'has_password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'email', 'registration_ip_hash'];
 
     protected function casts(): array
     {
@@ -51,6 +54,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'last_login_at' => 'datetime',
             'suspended_until' => 'datetime',
             'password' => 'hashed',
+            'has_password' => 'boolean',
             'status' => AccountStatus::class,
             'is_demo' => 'boolean',
         ];

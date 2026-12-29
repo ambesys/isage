@@ -5,9 +5,12 @@ namespace Modules\Profiles\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+use Modules\Identity\Services\SignInWays;
 use Modules\Profiles\Events\ProfileItemChanged;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\ProfileItem;
+use Modules\Profiles\Models\ProfileLink;
 use Modules\Profiles\Services\ProfileCompleteness;
 use Modules\Profiles\Services\ProfileItems;
 use Modules\Profiles\Support\ProfileSections;
@@ -23,6 +26,7 @@ class ProfileItemController
     public function __construct(
         private readonly ProfileItems $items,
         private readonly ProfileCompleteness $completeness,
+        private readonly SignInWays $ways,
     ) {}
 
     public function store(Request $request, string $section): RedirectResponse
@@ -45,15 +49,23 @@ class ProfileItemController
     {
         $item = $this->ownItem($request, $section, $ulid);
         $data = $request->validate($this->items->rules($section, $item), [], $this->items->attributes($section));
-        DB::transaction(function () use ($item, $section, $data): void {
+        $save = function () use ($request, $item, $section, $data): void {
             // Locked, so that nobody can ask for a check of the old text meanwhile.
             $locked = $item->newQuery()->lockForUpdate()->findOrFail($item->getKey());
             $changed = $this->items->changesMeaning($this->items->fill($locked, $section, $data));
+            if ($locked instanceof ProfileLink && $locked->opensAccount() && $locked->isDirty(['type', 'value'])) {
+                $this->ways->keepOneBesides($request->user(), 'orcid');
+            }
             $locked->save();
             if ($changed) {
                 event(new ProfileItemChanged($locked));
             }
-        }, 3);
+        };
+        try {
+            DB::transaction($save, 3);
+        } catch (ValidationException $e) {
+            return back()->with('error', $e->getMessage());
+        }
         $this->refresh($request);
 
         return back()->with('success', 'Saved.');
@@ -61,7 +73,17 @@ class ProfileItemController
 
     public function destroy(Request $request, string $section, string $ulid): RedirectResponse
     {
-        $this->ownItem($request, $section, $ulid)->delete();
+        $item = $this->ownItem($request, $section, $ulid);
+        try {
+            DB::transaction(function () use ($request, $item): void {
+                if ($item instanceof ProfileLink && $item->opensAccount()) {
+                    $this->ways->keepOneBesides($request->user(), 'orcid');
+                }
+                $item->delete();
+            }, 3);
+        } catch (ValidationException $e) {
+            return back()->with('error', $e->getMessage());
+        }
         $this->refresh($request);
 
         return back()->with('success', 'Removed.');
