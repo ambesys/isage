@@ -52,9 +52,7 @@
                 <p class="mt-2 text-sm text-ink-subtle">
                     {{ implode(' · ', array_filter([$primary_role, $location ?: null, 'Member since '.$member_since])) }}
                 </p>
-                <p class="mt-3 text-sm text-ink-muted" title="Each verified item shows exactly what was confirmed. Everything else is self-reported.">
-                    {{ $verification_summary }} · other details self-reported
-                </p>
+                <p class="mt-3 text-sm text-ink-muted">{{ $verification_summary }}</p>
             </div>
             @if ($viewer->isOwner)
                 <a href="{{ route('app.profile.edit') }}" class="btn-primary self-start sm:self-center">Edit profile</a>
@@ -77,9 +75,9 @@
                     @if (isset($section['items']))
                         <ul class="mt-1 divide-y divide-line">
                             @foreach ($section['items'] as $item)
-                                <li class="flex flex-col gap-2 py-4 last:pb-0 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                                <li class="py-4 last:pb-0">
                                     <div class="min-w-0 break-words">
-                                        <p class="font-semibold">@if (! empty($item['page_url']))<a href="{{ $item['page_url'] }}" class="hover:underline">{{ $item['title'] }}</a>@elseif (! empty($item['url']))<a href="{{ $item['url'] }}" rel="nofollow ugc noopener" class="hover:underline">{{ $item['title'] }}</a>@else{{ $item['title'] }}@endif</p>
+                                        <p class="relative font-semibold">@if (! empty($item['page_url']))<a href="{{ $item['page_url'] }}" class="hover:underline">{{ $item['title'] }}</a>@elseif (! empty($item['url']))<a href="{{ $item['url'] }}" rel="nofollow ugc noopener" class="hover:underline">{{ $item['title'] }}</a>@else{{ $item['title'] }}@endif @if (! empty($item['badges']))<x-checked :badges="$item['badges']" />@endif</p>
                                         @if (! empty($item['warning']))<p class="text-sm font-semibold text-bad">{{ $item['warning'] }}</p>@endif
                                         @if (! empty($item['linked_org']))
                                             <p class="text-sm text-ink-muted"><a href="{{ route('organizations.show', $item['linked_org']['slug']) }}" class="text-brand underline">{{ $item['subtitle'] }}</a></p>
@@ -89,14 +87,6 @@
                                         @if ($item['meta'])<p class="text-xs text-ink-subtle">{{ $item['meta'] }}</p>@endif
                                         @if (! empty($item['body']))<p class="mt-2 max-w-reading text-sm text-ink-muted">{{ $item['body'] }}</p>@endif
                                     </div>
-                                    @if (! empty($item['badges']) || ! empty($item['self_reported']))
-                                        <div class="flex flex-col items-start gap-1.5 sm:max-w-[45%] sm:shrink-0 sm:items-end">
-                                            @foreach ($item['badges'] ?? [] as $badge)
-                                                <p class="mark-ok"><x-icon name="check" class="size-3.5 shrink-0" />{{ $badge }}</p>
-                                            @endforeach
-                                            @if (! empty($item['self_reported']))<p class="mark">Self-reported</p>@endif
-                                        </div>
-                                    @endif
                                 </li>
                             @endforeach
                         </ul>
@@ -123,8 +113,11 @@
                     <p class="mt-3 text-sm font-semibold break-words">{{ $item['title'] }}</p>
                     @foreach ($item['badges'] as $badge)<p class="text-sm text-ink-muted">{{ $badge }}</p>@endforeach
                 @empty
-                    <p class="mt-2 text-sm text-ink-muted">No item on this page has been checked yet.</p>
+                    <p class="mt-2 text-sm text-ink-muted">No item on this page has been checked yet. The member added the details.</p>
                 @endforelse
+                @if (collect($sections)->pluck('items')->filter()->collapse()->contains(fn ($i) => ! empty($i['badges'])))
+                    <p class="mt-3 text-sm text-ink-muted">These have a check mark on the page. The member added everything else.</p>
+                @endif
                 <p class="mt-3 text-sm"><a href="{{ url('/verification-policy') }}" class="text-brand underline">How we verify</a></p>
             </section>
             @if ($citations)

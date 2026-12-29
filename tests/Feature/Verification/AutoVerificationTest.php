@@ -250,6 +250,6 @@ it('never shows a generic verified tick on profiles', function () {
     $user = member();
     $html = $this->get('/profile/'.profileOf($user)->username)->getContent();
 
-    expect($html)->toContain('Registered member · other details self-reported')
+    expect($html)->toContain('Registered member')->toContain('The member added the details.')->not->toContain('aria-label="Checked: ')
         ->not->toMatch('/>\s*Verified\s*</');
 });

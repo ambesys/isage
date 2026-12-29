@@ -94,7 +94,7 @@ it('adds a publication as self-reported and creates no person', function () {
 
     $this->get('/app/profile/publications')->assertInertia(fn (AssertableInertia $p) => $p->has('publications.data', 1));
     auth()->logout();
-    $this->get(profileOf($this->member)->publicUrl())->assertOk()->assertSee('Publications')->assertSee('On testing with p < 0.05')->assertSee('Listed as Ada Example')->assertSee('Self-reported');
+    $this->get(profileOf($this->member)->publicUrl())->assertOk()->assertSee('Publications')->assertSee('On testing with p < 0.05')->assertSee('Listed as Ada Example')->assertDontSee('aria-label="Checked: ', false);
 });
 
 it('never takes the details from the browser, and needs a name from the list', function (array $data) {

@@ -121,8 +121,11 @@ it('approves with a scope note and shows a claim-specific badge next to that ite
     profileOf($user)->update(['visibility' => 'public']);
     $html = $this->get('/profile/'.profileOf($user)->username)->assertOk()->getContent();
     expect($html)->toContain('Degree reviewed by '.brand('name').' staff')
-        ->toContain('Credentials reviewed · other details self-reported')
-        ->toContain('Self-reported') // the MSc remains self-reported
+        ->toContain('Credentials reviewed')
+        // One check mark, that names what was checked. The MSc has none.
+        ->and(substr_count($html, 'aria-label="Checked: '))->toBe(1)
+        ->and($html)->toContain('aria-label="Checked: Degree reviewed by')->toContain('The member added everything else.')
+        ->not->toContain('Self-reported')
         ->not->toContain('Called the registry office');
 
     Notification::assertSentTo($user, PlatformNotice::class, fn ($n) => $n->title() === 'Verification approved');

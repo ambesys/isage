@@ -99,7 +99,6 @@
                     </li>
                     <li class="flex flex-wrap items-center justify-between gap-2 pt-3">
                         <div><p class="font-semibold">PhD, Example Institute</p><p class="text-ink-muted">Qualification</p></div>
-                        <p class="rounded-full border border-line px-2.5 py-0.5 text-xs text-ink-muted">Self-reported</p>
                     </li>
                 </ul>
             </figure>
