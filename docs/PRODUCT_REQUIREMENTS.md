@@ -2297,7 +2297,7 @@ Added 2026-12-27. Built: the list, the import, removal and invitations. Sending 
 - **Limits:** at most 3 invitations per person, at least 14 days apart. Each has a link that stops them for good, and the unsubscribe button of mail programs works too.
 - **Sending cannot be switched on** before a separate sending service is set up on the server. It also needs a postal address and open sign-ups.
 - **Still to do before the first invitation:** a lawyer checks the invitation process; a sending service that allows invitations; automatic removal after a bounce or complaint, which depends on that service.
-- Later: members refer someone (`referrer_id` is ready). The referrer confirms that the person agreed.
+- **Members invite colleagues** with a personal link on their dashboard (built 2026-12-29). They send it themselves, so we never receive an address. They see how many joined, not who. No rewards and no ranking.
 
 ## Backlog: map, tools, card and badge
 

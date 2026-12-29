@@ -14,7 +14,10 @@ use Modules\Leads\Console\SendInvitations;
 use Modules\Leads\Listeners\FollowEmailChange;
 use Modules\Leads\Listeners\LinkInvitationToAccount;
 use Modules\Leads\Listeners\MarkLeadAsJoined;
+use Modules\Leads\Listeners\RememberWhoInvited;
 use Modules\Leads\Services\LeadsPersonalData;
+use Modules\Leads\Services\PersonalInvitations;
+use Modules\Shared\Contracts\PersonalInvitation;
 use Modules\Shared\ModuleServiceProvider;
 
 class LeadsServiceProvider extends ModuleServiceProvider
@@ -27,11 +30,13 @@ class LeadsServiceProvider extends ModuleServiceProvider
     public function register(): void
     {
         $this->app->tag([LeadsPersonalData::class], 'personal-data');
+        $this->app->bind(PersonalInvitation::class, PersonalInvitations::class);
     }
 
     protected function bootModule(): void
     {
         Event::listen(Registered::class, LinkInvitationToAccount::class);
+        Event::listen(Registered::class, RememberWhoInvited::class);
         Event::listen(Verified::class, MarkLeadAsJoined::class);
         Event::listen(EmailChanged::class, FollowEmailChange::class);
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {

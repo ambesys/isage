@@ -81,6 +81,12 @@ Only our Super Administrators see the list, and we delete each entry after 12 mo
 
 After you stop invitations or are removed, we keep only a keyed one-way code made from the address, with no end date, so that you are never added again. We also keep that code if you came from this list, joined and later deleted your account.
 
+## When a member invites you
+
+Members can send colleagues a personal link. We never ask them for your address. If you open the link, you see the name of the member who sent it, and our session cookie remembers that member until you join or the session ends. If you join, we store which member's link you used until one of you deletes the account. That member sees how many people joined through the link, but not who.
+
+If you are a member, whoever opens your link sees your name, also when your profile is private. We make the link when you open your dashboard, and nobody has it until you send it.
+
 ## Google Tag Manager and Google Analytics
 
 We use them to see which public pages are read, how visitors find us and what does not work. Whether we ask first depends on the country you visit from:

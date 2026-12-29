@@ -3,6 +3,8 @@
 namespace Modules\Leads\Services;
 
 use Modules\Identity\Models\User;
+use Modules\Leads\Models\InvitedMember;
+use Modules\Leads\Models\InviteLink;
 use Modules\Leads\Models\Lead;
 use Modules\Shared\Contracts\PersonalDataContributor;
 
@@ -20,7 +22,13 @@ class LeadsPersonalData implements PersonalDataContributor
     {
         $lead = Lead::query()->with('import')->where('email', $this->email($userId))->first();
 
-        return $lead === null ? [] : $lead->only(['email', 'name', 'affiliation', 'country_code']) + ['added_at' => $lead->created_at->toIso8601String(), 'came_from' => $lead->import?->label, 'invitations_sent' => $lead->invites_sent, 'last_invited_at' => $lead->last_invited_at?->toIso8601String()];
+        $own = array_filter([
+            'your_link_for_colleagues' => InviteLink::query()->where('user_id', $userId)->value('code'),
+            // Not who invited them by name, and not whom they invited: that is the other person's data.
+            'joined_through_a_member' => InvitedMember::query()->where('user_id', $userId)->exists(),
+        ]);
+
+        return $own + ($lead === null ? [] : $lead->only(['email', 'name', 'affiliation', 'country_code']) + ['added_at' => $lead->created_at->toIso8601String(), 'came_from' => $lead->import?->label, 'invitations_sent' => $lead->invites_sent, 'last_invited_at' => $lead->last_invited_at?->toIso8601String()]);
     }
 
     public function files(int $userId): array
@@ -34,6 +42,8 @@ class LeadsPersonalData implements PersonalDataContributor
         $leads = Lead::query()->where('email', $this->email($userId))->orWhere('user_id', $userId)->get(['id', 'email']);
         $this->suppressions->add(array_values($leads->pluck('email')->all()));
         Lead::query()->whereKey($leads->modelKeys())->delete();
+        InviteLink::query()->where('user_id', $userId)->delete();
+        InvitedMember::query()->where('user_id', $userId)->orWhere('invited_by', $userId)->delete();
         Lead::query()->where('referrer_id', $userId)->update(['referrer_id' => null]);
     }
 

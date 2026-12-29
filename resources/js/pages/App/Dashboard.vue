@@ -3,13 +3,14 @@ import { computed, ref } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../layouts/AppLayout.vue';
 import DirectoryLink from '../../components/DirectoryLink.vue';
+import InviteColleagues from '../../components/InviteColleagues.vue';
 import LinkedInReminder from '../../components/LinkedInReminder.vue';
 import MemberPass from '../../components/MemberPass.vue';
 import NavIcon from '../../components/NavIcon.vue';
 import ProgressBar from '../../components/ProgressBar.vue';
 
 const props = defineProps({
-    name: String, pass: Object, card: Object, score: Number, checklist: Array, unverifiedItem: String, activity: Array, views: Object, publicUrl: String, profileVisibility: String,
+    name: String, pass: Object, invitation: Object, card: Object, score: Number, checklist: Array, unverifiedItem: String, activity: Array, views: Object, publicUrl: String, profileVisibility: String,
     twoFactorEnabled: Boolean, isStaff: Boolean, accountActive: Boolean, profileHidden: Boolean,
 });
 const page = usePage();
@@ -69,6 +70,7 @@ const isOpen = (list) => !(page.props.closedDirectories ?? []).includes(list);
                         </ul>
                     </details>
                 </section>
+                <InviteColleagues v-if="invitation" :invitation="invitation" />
                 <section class="card" aria-labelledby="activity">
                     <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 id="activity" class="text-xl font-semibold">Your activity</h2><Link v-if="activity.length" href="/app/notifications" class="text-sm text-brand underline">All notifications</Link></div>
                     <ul v-if="activity.length" class="mt-2 divide-y divide-line text-sm">

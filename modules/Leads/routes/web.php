@@ -3,6 +3,10 @@
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 use Modules\Leads\Http\Controllers\InvitationController;
+use Modules\Leads\Http\Controllers\PersonalInvitationController;
+
+// A member's own link for colleagues.
+Route::get('/i/{code}', PersonalInvitationController::class)->where('code', '[a-z0-9]{10}')->middleware('throttle:60,1')->name('personal-invitation');
 
 Route::middleware(['signed', 'throttle:30,1'])->prefix('/invitation/{lead}')->name('invitation.')->whereUlid('lead')->group(function () {
     Route::get('/', [InvitationController::class, 'open'])->name('open');
