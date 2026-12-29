@@ -13,10 +13,12 @@ use Symfony\Component\Intl\Countries;
  * E-mail addresses, phone numbers and postal addresses are left out on purpose.
  *
  * @phpstan-type Line array{text: string, size: float}
- * @phpstan-type Item array{section: string, data: array<string, mixed>, note?: string}
+ * @phpstan-type Item array{section: string, data: array<string, mixed>, note?: string, incomplete?: bool}
  */
 class ResumeReader
 {
+    public const JANUARY = 'Only the year was given, so we filled in January. Please check the months.';
+
     private const HEADINGS = [
         'summary' => ['summary', 'professional summary', 'career summary', 'profile', 'professional profile', 'about', 'about me', 'biography'],
         'experience' => ['experience', 'work experience', 'professional experience', 'employment', 'employment history', 'work history', 'career history', 'teaching experience', 'research experience', 'academic experience', 'academic appointments', 'academic positions', 'appointments', 'positions held', 'professional appointments'],
@@ -322,13 +324,13 @@ class ResumeReader
             $item = $job['current'] && $job['organization'] !== ''
                 ? ['section' => 'affiliations', 'data' => ['organization' => $organization, 'department' => null, 'position_title' => $title] + $dates]
                 : ['section' => 'experience', 'data' => ['experience_type' => $this->kind($title), 'title' => $title, 'organization' => $organization] + $dates + ['description' => mb_substr($this->paragraph($job['body']), 0, 2000) ?: null]];
-            $out[] = $item + ($job['guessed'] ? ['note' => 'Your file gives only the year, so we filled in January. Please check the months.'] : []);
+            $out[] = $item + ($job['guessed'] ? ['note' => self::JANUARY] : []);
         }
 
         return $out;
     }
 
-    private function kind(string $title): string
+    public function kind(string $title): string
     {
         return match (true) {
             preg_match('/\b(editor|editorial)\b/i', $title) === 1 => 'editorial',
@@ -416,7 +418,7 @@ class ResumeReader
         return 0;
     }
 
-    private function level(string $text): ?string
+    public function level(string $text): ?string
     {
         foreach (self::LEVELS as $level => $pattern) {
             if (preg_match($pattern, $text) === 1) {
@@ -456,7 +458,7 @@ class ResumeReader
     }
 
     /** @return list<Item> */
-    private function links(string $text): array
+    public function links(string $text): array
     {
         $text = str_replace("-\n", '-', $text); // a long address that goes on in the next line
         $types = IdentifierTypes::person();

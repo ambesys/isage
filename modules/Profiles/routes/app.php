@@ -32,6 +32,7 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
         Route::get('/setup/{step?}', ProfileSetupController::class)->whereIn('step', array_keys(ProfileSetup::STEPS))->name('setup');
         Route::get('/import', [ResumeImportController::class, 'create'])->name('import');
         Route::post('/import', [ResumeImportController::class, 'read'])->middleware('throttle:10,60')->name('import.read');
+        Route::post('/import/orcid', [ResumeImportController::class, 'readOrcid'])->middleware('throttle:10,60')->name('import.orcid');
         Route::post('/import/save', [ResumeImportController::class, 'store'])->middleware('throttle:20,60')->name('import.save');
         Route::get('/cities', [ProfileController::class, 'searchCities'])->middleware('throttle:120,1')->name('cities');
         Route::get('/visibility', [ProfileController::class, 'visibility'])->name('visibility.edit');
