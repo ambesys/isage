@@ -31,8 +31,8 @@ You must be at least {min_age} years old to have an account. If you believe that
 ## Why we use it
 
 - **To provide your account, profile and membership,** as agreed in the [terms](/terms). This includes certificates, checks you ask for, and messages about your account.
-- **Because we have a legitimate interest** in keeping the site secure, preventing abuse, handling reports, answering questions, keeping records of decisions and inviting scholars who may be interested in joining. The same applies to the public details of publications and their authors.
-- **Because you chose it.** Examples are visit statistics, being listed in search engines, connecting Google or ORCID, and invitations you asked for. You can change your mind at any time. That does not affect what happened before.
+- **Because we have a legitimate interest** in keeping the site secure, preventing abuse, handling reports, answering questions, keeping records of decisions, inviting scholars who may be interested in joining, and counting visits in the countries where we do not ask first. The same applies to the public details of publications and their authors.
+- **Because you chose it.** Examples are visit statistics in the countries where we ask first, being listed in search engines, connecting Google or ORCID, and invitations you asked for. You can change your mind at any time. That does not affect what happened before.
 - **Because the law requires it,** if an authority or a court makes a valid request.
 
 You need to give us your name, e-mail address, country, role and age confirmation to have an account. Everything else is optional. We do not sell personal data. We do not make decisions about you by automated means alone that have legal or similarly serious effects. Staff decide on verification, reports and suspensions. A work e-mail check can be confirmed automatically, and you can ask staff to look at it.
