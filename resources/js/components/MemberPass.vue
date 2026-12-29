@@ -14,6 +14,8 @@ const message = ref('');
 const linkedIn = ref(false);
 const posting = ref(false);
 const post = ref('');
+const picture = ref(null); // { blob, src, name }
+const drawing = ref(false);
 const links = computed(() => [
     props.pass.profile?.visibility === 'public' ? { label: 'My profile', copied: 'Profile link copied.', icon: 'user', url: props.pass.profile.url } : null,
     { label: 'Verification link', copied: 'Verification link copied.', icon: 'circle-check', url: props.pass.verify_url },
@@ -47,6 +49,39 @@ const writePost = () => {
     linkedIn.value = false;
     posting.value = !posting.value;
     post.value ||= props.pass.linkedin.post.text;
+    if (posting.value) drawPicture();
+};
+const drawPicture = async () => {
+    if (picture.value || drawing.value) return;
+    drawing.value = true;
+    try {
+        const { certificateImage } = await import('../certificateImage.js');
+        const blob = await certificateImage(`/app/membership/certificates/${props.pass.certificate_ulid}/download`);
+        const src = await new Promise((done) => { const r = new FileReader(); r.onload = () => done(r.result); r.readAsDataURL(blob); });
+        picture.value = { blob, src, name: 'membership-certificate.png' };
+    } catch {
+        picture.value = null; // the text and the PDF still work
+    }
+    drawing.value = false;
+};
+const canShareFile = computed(() => {
+    if (!picture.value || !navigator.canShare || !matchMedia('(pointer: coarse)').matches) return false;
+    return navigator.canShare({ files: [new File([picture.value.blob], picture.value.name, { type: 'image/png' })] });
+});
+const sharePicture = async () => {
+    try {
+        await navigator.share({ text: post.value, files: [new File([picture.value.blob], picture.value.name, { type: 'image/png' })] });
+    } catch (e) {
+        if (e.name !== 'AbortError') message.value = 'Sharing did not work. Save the picture instead.';
+    }
+};
+const copyPicture = async () => {
+    try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': picture.value.blob })]);
+        message.value = 'Picture copied. Paste it into your post on LinkedIn.';
+    } catch {
+        message.value = 'Your browser did not copy the picture. Save it instead and add it to your post.';
+    }
 };
 // A real link opens LinkedIn, so no browser blocks it as a popup. LinkedIn accepts only the address, not the text.
 const copyPost = async () => {
@@ -90,6 +125,17 @@ const copyPost = async () => {
                     <label for="pass-post-text" class="block font-semibold">Your post. Change it as you like.</label>
                     <textarea id="pass-post-text" v-model="post" rows="9" class="block w-full max-w-form rounded-md border border-line px-3 py-2"></textarea>
                     <a :href="pass.linkedin.post.url" target="_blank" rel="noopener noreferrer" class="btn-primary" @click="copyPost">Copy the text and open LinkedIn<span class="sr-only">, opens in a new window</span></a>
+                    <p v-if="drawing" class="text-ink-muted">Preparing a picture of your certificate…</p>
+                    <div v-if="picture" class="space-y-3 border-t border-line pt-3">
+                        <p class="font-semibold">Add a picture of your certificate</p>
+                        <img :src="picture.src" alt="Your certificate" class="w-full max-w-sm rounded border border-line" />
+                        <div class="flex flex-wrap gap-2">
+                            <button v-if="canShareFile" type="button" class="btn-secondary" @click="sharePicture">Share picture and text</button>
+                            <button type="button" class="btn-secondary" @click="copyPicture">Copy the picture</button>
+                            <a :href="picture.src" :download="picture.name" class="btn-secondary">Save the picture</a>
+                        </div>
+                        <p class="max-w-form text-ink-muted">Paste the text first, then come back, copy the picture and paste it too. If LinkedIn shows a preview of the link, you may have to close it first.</p>
+                    </div>
                 </div>
                 <p role="status" class="px-3 break-words" :class="{ 'py-2': message }">{{ message }}</p>
                 <div v-if="linkedIn" class="border-t border-line px-3 py-3">
