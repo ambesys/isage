@@ -25,10 +25,10 @@ use Modules\Profiles\Events\ProfileChanged;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\ProfileLink;
 use Modules\Profiles\Models\ProfileSectionVisibility;
-use Modules\Profiles\Models\ResearchInterest;
 use Modules\Profiles\Services\BasicsForm;
 use Modules\Profiles\Services\ProfileCompleteness;
 use Modules\Profiles\Services\ProfileEditor;
+use Modules\Profiles\Services\ProfileInterests;
 use Modules\Profiles\Services\ProfilePresenter;
 use Modules\Profiles\Services\ProfileSubjects;
 use Modules\Profiles\Services\ProfileVisibility;
@@ -36,7 +36,6 @@ use Modules\Profiles\Support\ProfileSections;
 use Modules\Profiles\Support\ViewerContext;
 use Modules\Shared\Enums\Visibility;
 use Symfony\Component\Intl\Countries;
-use Symfony\Component\Intl\Languages;
 
 /**
  * Member's own profile editor (/app/profile/…, one address for each tab). The tabs Publications
@@ -45,7 +44,7 @@ use Symfony\Component\Intl\Languages;
  */
 class ProfileController
 {
-    public function __construct(private readonly ProfileCompleteness $completeness, private readonly ProfileEditor $editor) {}
+    public function __construct(private readonly ProfileCompleteness $completeness, private readonly ProfileEditor $editor, private readonly ProfileInterests $interests) {}
 
     private function profile(Request $request): IndividualProfile
     {
@@ -95,13 +94,7 @@ class ProfileController
 
     public function updateBasics(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'headline' => ['nullable', 'string', 'max:220'],
-            'bio' => ['nullable', 'string', 'max:5000'],
-            'country_code' => ['nullable', Rule::in(Countries::getCountryCodes())],
-            'city' => ['nullable', 'string', 'max:100'],
-            'primary_language' => ['nullable', Rule::in(array_keys(Languages::getNames()))],
-        ]);
+        $data = $request->validate(BasicsForm::rules());
 
         $profile = $this->profile($request);
         $profile->update($data);
@@ -196,22 +189,10 @@ class ProfileController
 
     public function updateInterests(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'interests' => ['present', 'array', 'max:15'],
-            'interests.*' => ['string', 'min:2', 'max:80'],
-        ]);
+        $data = $request->validate(ProfileInterests::rules());
 
         $user = $request->user();
-        DB::transaction(function () use ($data, $user) {
-            $sync = [];
-            foreach (array_values(array_unique(array_map('trim', $data['interests']))) as $i => $name) {
-                $sync[ResearchInterest::findOrCreateByName($name)->id] = ['sort_order' => $i];
-            }
-            DB::table('profile_research_interests')->where('user_id', $user->id)->delete();
-            foreach ($sync as $interestId => $pivot) {
-                DB::table('profile_research_interests')->insert(['user_id' => $user->id, 'research_interest_id' => $interestId] + $pivot);
-            }
-        });
+        $this->interests->save($user->id, $data['interests']);
 
         $this->completeness->refresh($this->profile($request));
         ProfileChanged::dispatch($user->id);

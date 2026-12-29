@@ -8,6 +8,7 @@ import ProgressBar from '../../../components/ProgressBar.vue';
 import SectionEditor from '../../../components/SectionEditor.vue';
 import SideNav from '../../../components/SideNav.vue';
 import AboutForm from '../../../components/profile/AboutForm.vue';
+import ImportCard from '../../../components/profile/ImportCard.vue';
 import InterestsForm from '../../../components/profile/InterestsForm.vue';
 import PhotoForm from '../../../components/profile/PhotoForm.vue';
 import SubjectsForm from '../../../components/profile/SubjectsForm.vue';
@@ -45,6 +46,7 @@ async function go() {
             <p class="mt-1 mb-5 max-w-reading text-ink-muted">{{ hint }}</p>
             <div class="space-y-6">
                 <template v-if="step === 'about'">
+                    <ImportCard />
                     <PhotoForm :profile="basics.profile" />
                     <AboutForm in-steps :profile="basics.profile" :countries="basics.countries" :languages="basics.languages" :suggested-country="basics.suggestedCountry" />
                 </template>

@@ -4,8 +4,7 @@
 import { ask } from '../ask.js';
 import { computed, ref } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
-import Field from './Field.vue';
-import OrgPicker from './OrgPicker.vue';
+import EntryFields from './EntryFields.vue';
 import { send, useUnsaved } from '../unsaved';
 
 const props = defineProps({ section: { type: Object, required: true }, countries: { type: Object, default: () => ({}) }, startOpen: Boolean });
@@ -35,9 +34,6 @@ async function remove(item) {
 const checked = computed(() => props.section.items.find((i) => i.ulid === editing.value)?.badges.length > 0);
 const has = (name) => props.section.fields.some((f) => f.name === name);
 const keeps = has('is_current') ? `The badge stays if you only add an end date${has('description') ? ' or change the description' : ''}.` : '';
-const err = (name) => form.errors[name] ?? form.errors[`${name}.name`];
-const contactType = { email: 'email', phone: 'tel' };
-const inputType = (t) => ({ month: 'month', year: 'number', url: 'url' })[t] ?? 'text';
 useUnsaved(() => editing.value !== null && form.isDirty && !form.processing, submit);
 
 const asked = new URLSearchParams(usePage().url.split('?')[1]?.split('#')[0]);
@@ -80,16 +76,7 @@ else if (asked.get('add') === props.section.key || (props.startOpen && !props.se
 
         <form v-if="editing" class="mt-4 max-w-form space-y-5 border-t border-line pt-5" @submit.prevent="submit">
             <h3 class="text-lg font-semibold">{{ editing === 'new' ? 'Add' : 'Edit' }} {{ what }}</h3>
-            <template v-for="f in section.fields" :key="f.name">
-                <OrgPicker v-if="f.type === 'organization'" v-model="form[f.name]" :label="f.label" :required="f.required" :error="err(f.name)" />
-                <Field v-else-if="f.type === 'country'" v-model="form[f.name]" type="select" :label="f.label" :options="countries" :error="err(f.name)" />
-                <Field v-else-if="f.type === 'select'" v-model="form[f.name]" type="select" :label="f.label" :options="f.options" :required="f.required" :error="err(f.name)" />
-                <Field v-else-if="f.type === 'checkbox'" v-model="form[f.name]" type="checkbox" :label="f.label" />
-                <Field v-else-if="f.type === 'textarea'" v-model="form[f.name]" type="textarea" :label="f.label" :maxlength="f.max" :error="err(f.name)" />
-                <Field v-else-if="f.type === 'identifier'" v-model="form[f.name]" :label="f.label" :help="f.hints[form.type] ? `For example: ${f.hints[form.type]}` : null" :required="f.required" :maxlength="f.max" :error="err(f.name)" />
-                <Field v-else-if="f.type === 'contact'" v-model="form[f.name]" :type="contactType[form.type] ?? 'text'" :autocomplete="contactType[form.type] ?? null" :label="f.label" :help="f.hints[form.type] ? `For example: ${f.hints[form.type]}` : null" :required="f.required" :maxlength="f.max" :error="err(f.name)" />
-                <Field v-else v-model="form[f.name]" :type="inputType(f.type)" :label="f.label" :required="f.required" :maxlength="f.max" :error="err(f.name)" />
-            </template>
+            <EntryFields :fields="section.fields" :data="form" :errors="form.errors" :countries="countries" />
             <p v-if="checked" class="rounded-md border border-line bg-paper-alt p-3 text-sm">This entry was checked. If you change it, its badge ends and you can ask for a new check. {{ keeps }}</p>
             <p v-if="form.errors.entry" class="text-sm text-bad" role="alert">{{ form.errors.entry }}</p>
             <div class="flex gap-3">
