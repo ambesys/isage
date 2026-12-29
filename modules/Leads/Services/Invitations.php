@@ -3,6 +3,7 @@
 namespace Modules\Leads\Services;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
@@ -22,6 +23,9 @@ class Invitations
     public const MAX_PER_PERSON = 3;
 
     public const DAYS_BETWEEN = 14;
+
+    /** The scheduled command runs every 5 minutes. */
+    private const RUNS_PER_HOUR = 12;
 
     private const STOP_AFTER_FAILURES = 3;
 
@@ -66,16 +70,24 @@ class Invitations
         return Lead::query()->whereNotNull('invite_queued_at')->toBase()->update(['invite_queued_at' => null]);
     }
 
-    /** @return array{sent: int, failed: int} */
-    public function sendDue(int $limit): array
+    /**
+     * @param  int|null  $limit  most messages in this run, instead of an even share of the hour
+     * @return array{sent: int, failed: int}
+     */
+    public function sendDue(?int $limit = null): array
     {
         $result = ['sent' => 0, 'failed' => 0];
         if ($this->missing() !== []) {
             return $result;
         }
 
-        $sentToday = Lead::query()->where('last_invited_at', '>', now()->subDay())->count();
-        $limit = min($limit, (int) $this->settings->get('invitations.per_day') - $sentToday);
+        $perHour = (int) $this->settings->get('invitations.per_hour');
+        $sentSince = fn (Carbon $time): int => Lead::query()->where('last_invited_at', '>', $time)->count();
+        $limit = min(
+            $limit ?? (int) ceil($perHour / self::RUNS_PER_HOUR),
+            $perHour - $sentSince(now()->subHour()),
+            (int) $this->settings->get('invitations.per_day') - $sentSince(now()->subDay()),
+        );
         if ($limit < 1) {
             return $result;
         }
