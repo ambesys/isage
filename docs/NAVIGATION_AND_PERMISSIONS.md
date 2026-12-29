@@ -106,7 +106,7 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 
 ```
 /admin                       Dashboard (PRD 11.2 metrics, all DB-driven)
-/admin/members               Accounts, with photo: search, view, suspend/restore, roles, membership actions; tick several members for one action (deletion: Super Administrator only)
+/admin/members               Accounts, with photo: search, view, suspend/restore, roles, membership actions; tick several members for one action (deletion, and deleting spam accounts at once: Super Administrator only)
 /admin/memberships           IDs of people and organizations, with photo or logo: lifecycle, certificates (rebuild, replace), templates, revocations
 /admin/organizations         List, edit name, type and country, merge duplicates, representatives, claims queue
 /admin/name-changes          Names that members asked to change: approve or decline. Needs verification.decide_individual

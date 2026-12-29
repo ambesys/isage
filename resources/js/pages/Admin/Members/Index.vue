@@ -15,6 +15,7 @@ const ACTIONS = {
     restore: { label: 'Restore', reason: true, help: 'Only suspended accounts are restored.' },
     remind: { label: 'Send verification e-mail again', help: 'Only accounts with an unverified e-mail address get one.' },
     delete: { label: 'Delete', reason: true, danger: true, help: `Accounts are deleted after ${props.deletionDays} days. Until then you or the member can cancel. After that it cannot be undone.` },
+    spam: { label: 'Delete as spam', danger: true, help: 'For fake or spam accounts only. They are deleted now, get no e-mail and need no reason. This cannot be undone.' },
     keep: { label: 'Cancel deletion', help: 'Only accounts waiting for deletion are changed.' },
 };
 const form = useForm({ action: null, members: [], reason: '', confirm: false });
@@ -25,6 +26,7 @@ const all = computed({
 });
 const some = computed(() => form.members.length > 0 && !all.value);
 const chosen = computed(() => ACTIONS[form.action]);
+const needsConfirm = computed(() => ['delete', 'spam'].includes(form.action));
 const names = computed(() => props.members.data.filter((m) => form.members.includes(m.ulid)).map((m) => m.name).join(', '));
 const count = computed(() => `${form.members.length} ${form.members.length === 1 ? 'member' : 'members'}`);
 const errors = computed(() => Object.entries(form.errors).filter(([k]) => k !== 'reason' && k !== 'confirm').map(([, v]) => v));
@@ -60,9 +62,9 @@ watch(chosen, (c) => c && requestAnimationFrame(() => panel.value?.focus()));
                 <p class="text-sm">{{ names }}</p>
                 <p class="text-sm text-ink-muted">{{ chosen.help }}</p>
                 <Field v-if="chosen.reason" v-model="form.reason" type="textarea" label="Reason (sent to each member and kept in the audit log)" required :maxlength="1000" :error="form.errors.reason" />
-                <Field v-if="form.action === 'delete'" v-model="form.confirm" type="checkbox" :label="`Yes, schedule ${count} for deletion`" :error="form.errors.confirm" />
+                <Field v-if="needsConfirm" v-model="form.confirm" type="checkbox" :label="form.action === 'spam' ? `Yes, permanently delete ${count} now` : `Yes, schedule ${count} for deletion`" :error="form.errors.confirm" />
                 <p v-for="e in errors" :key="e" class="text-sm text-bad">{{ e }}</p>
-                <button class="btn-primary" :class="chosen.danger && 'bg-bad'" :disabled="form.processing || (form.action === 'delete' && !form.confirm)">{{ chosen.label }}</button>
+                <button class="btn-primary" :class="chosen.danger && 'bg-bad'" :disabled="form.processing || (needsConfirm && !form.confirm)">{{ chosen.label }}</button>
             </form>
         </section>
 

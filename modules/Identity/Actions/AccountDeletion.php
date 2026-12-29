@@ -52,6 +52,24 @@ class AccountDeletion
         return $request;
     }
 
+    /** A Super Administrator removes a spam account: at once, without a reason or a message. Works on accounts already waiting for deletion too. */
+    public function spam(User $user, User $staff): void
+    {
+        DB::transaction(function () use ($user, $staff) {
+            $user = User::query()->lockForUpdate()->findOrFail($user->id);
+            if ($user->isStaff()) {
+                throw ValidationException::withMessages(['status' => 'Remove the staff roles first, on the member’s own page.']);
+            }
+            if (! in_array($user->status, [AccountStatus::Active, AccountStatus::Suspended, AccountStatus::PendingDeletion], true)) {
+                throw ValidationException::withMessages(['status' => 'This account cannot be deleted in its current status.']);
+            }
+            $request = AccountDeletionRequest::query()->where('user_id', $user->id)->where('status', 'cooling_off')->first()
+                ?? AccountDeletionRequest::query()->create(['user_id' => $user->id, 'status' => 'cooling_off', 'status_before' => $user->status, 'scheduled_for' => now()]);
+            $this->audit->record('user.deleted_as_spam', $user, [], $staff->id, 'admin');
+            $this->complete($request, tell: false);
+        });
+    }
+
     /** The account goes back to what it was: a suspended account stays suspended. */
     public function cancel(User $user, ?User $staff = null): void
     {
@@ -73,7 +91,7 @@ class AccountDeletion
     }
 
     /** Runs from the scheduler once the cooling-off period has passed. */
-    public function complete(AccountDeletionRequest $request): void
+    public function complete(AccountDeletionRequest $request, bool $tell = true): void
     {
         $user = User::query()->findOrFail($request->user_id);
         $email = $user->email;
@@ -91,6 +109,8 @@ class AccountDeletion
             $this->audit->record('user.anonymized', $user, [], null, 'system');
         });
 
-        DataRequestUpdated::dispatch('deletion_completed', null, [], $email);
+        if ($tell) {
+            DataRequestUpdated::dispatch('deletion_completed', null, [], $email);
+        }
     }
 }
