@@ -225,7 +225,9 @@ final class ProfileSections
             'links' => [
                 'model' => ProfileLink::class,
                 'label' => 'Link',
-                'help' => 'Links to your pages elsewhere, such as ORCID or Google Scholar. They are shown as self-reported: we check that the ID or address is well formed, not that it is yours.',
+                'help' => 'Links to your pages elsewhere, such as Google Scholar, ORCID or LinkedIn. All are optional. They are shown as self-reported: we check that the ID or address is well formed, not that it is yours.',
+                // One-tap buttons that open the form with the type filled in.
+                'quick' => ['type' => ['google_scholar', 'orcid', 'linkedin', 'researchgate', 'scopus', 'github']],
                 'fields' => [
                     ['name' => 'type', 'type' => 'select', 'label' => 'Type', 'required' => true, 'options' => IdentifierTypes::person()->labels()],
                     ['name' => 'value', 'type' => 'identifier', 'label' => 'ID or address', 'required' => true, 'max' => 500, 'hints' => IdentifierTypes::person()->examples()],

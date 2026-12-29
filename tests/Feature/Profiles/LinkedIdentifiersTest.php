@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Profiles\Models\ProfileLink;
+use Modules\Profiles\Services\ProfileCompleteness;
 use Modules\Profiles\Services\ProfilesPersonalData;
 
 beforeEach(function () {
@@ -31,6 +32,16 @@ it('stores one form of what people paste', function (string $type, string $input
     ['linkedin', 'https://notlinkedin.com/in/maya-example', null],
     ['github', '@Maya-Example', 'maya-example'],
     ['x', 'https://twitter.com/MayaExample', 'mayaexample'],
+    ['bluesky', '@Maya.bsky.social', 'maya.bsky.social'],
+    ['bluesky', 'https://bsky.app/profile/maya.example', 'maya.example'],
+    ['bluesky', 'https://evil.example/profile/maya', null],
+    ['youtube', 'https://www.youtube.com/@MayaExample/videos', 'MayaExample'],
+    ['youtube', 'https://www.youtube.com/watch?v=abc', null],
+    ['facebook', 'https://m.facebook.com/maya.example?ref=x', 'maya.example'],
+    ['facebook', 'https://www.facebook.com/profile.php?id=100001234567890&sk=about', 'profile.php?id=100001234567890'],
+    ['facebook', 'https://facebook.com.evil.example/maya', null],
+    ['instagram', 'https://www.instagram.com/Maya.Example/?hl=en', 'maya.example'],
+    ['instagram', 'https://evil.example/maya', null],
     ['website', 'https://maya.example/#about', 'https://maya.example/#about'],
     ['website', 'javascript:alert(1)', null],
     ['website', "https://a.example/\n<script>", null],
@@ -40,12 +51,24 @@ it('stores one form of what people paste', function (string $type, string $input
 it('gives every type a safe link and accepts that link back', function () {
     foreach (['orcid' => '0000-0002-1825-0097', 'scopus' => '7004212771', 'researcherid' => 'A-1234-2010', 'google_scholar' => 'AbC_12-xYz90',
         'researchgate' => 'Maya', 'academia' => 'uni.academia.edu/Maya', 'vidwan' => '12345', 'linkedin' => 'maya', 'github' => 'maya', 'x' => 'maya',
-        'website' => 'https://maya.example'] as $type => $value) {
+        'bluesky' => 'maya.example', 'youtube' => 'Maya', 'facebook' => 'maya.example', 'instagram' => 'maya', 'website' => 'https://maya.example'] as $type => $value) {
         $url = IdentifierTypes::person()->url($type, $value);
         expect($url)->toStartWith('https://')->and(IdentifierTypes::person()->normalise($type, $url))->toBe($value);
         $covered[] = $type;
     }
     expect($covered)->toEqualCanonicalizing(array_keys(IdentifierTypes::person()->labels()));
+});
+
+it('asks for a linked account in the checklist, until there is one', function () {
+    $checklist = fn () => collect(app(ProfileCompleteness::class)->checklist($this->profile));
+    expect($checklist()->sum('weight'))->toBe(100)->and($checklist()->firstWhere('key', 'links')['done'])->toBeFalse();
+    $before = app(ProfileCompleteness::class)->refresh($this->profile);
+
+    $this->actingAs($this->user)->get('/app/profile/linked-ids')->assertInertia(fn ($p) => $p->where('section.quick.type.0', 'google_scholar')
+        ->where('section.quick.type', fn ($types) => collect($types)->every(fn ($t) => IdentifierTypes::person()->has($t))));
+    ($this->add)(['type' => 'google_scholar', 'value' => 'https://scholar.google.com/citations?user=AbC_12-xYz90'])->assertSessionHasNoErrors();
+
+    expect($checklist()->firstWhere('key', 'links')['done'])->toBeTrue()->and($this->profile->fresh()->completeness_score)->toBe($before + 10);
 });
 
 it('shows a link as self-reported, never as verified', function () {

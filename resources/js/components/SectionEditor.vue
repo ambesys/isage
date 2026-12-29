@@ -16,7 +16,12 @@ const form = useForm(blank());
 const what = props.section.itemLabel.toLowerCase();
 
 function open(id, data) { form.defaults(data); form.reset(); form.clearErrors(); editing.value = id; }
-const openNew = () => open('new', blank());
+const openNew = (preset = {}) => open('new', { ...blank(), ...preset });
+// Buttons for common choices that are not in the list yet, such as "Google Scholar".
+const quick = computed(() => Object.entries(props.section.quick ?? {}).flatMap(([name, values]) => {
+    const { options } = props.section.fields.find((f) => f.name === name);
+    return values.filter((v) => !props.section.items.some((i) => i[name] === v)).map((v) => ({ label: options[v], preset: { [name]: v } }));
+}));
 const openEdit = (item) => open(item.ulid, Object.fromEntries(props.section.fields.map((f) => [f.name, item[f.name] ?? (f.type === 'organization' ? noOrganization() : null)])));
 function close() { form.reset(); editing.value = null; }
 function submit() {
@@ -47,9 +52,13 @@ else if (asked.get('add') === props.section.key) openNew();
                 <h2 :id="`h-${section.key}`" class="text-xl font-semibold">{{ section.title }}</h2>
                 <p class="mt-1 text-xs text-ink-subtle">Visible to: {{ section.visibility }} · <Link href="/app/profile/visibility" class="underline">Change<span class="sr-only"> who sees {{ section.title }}</span></Link></p>
             </div>
-            <button v-if="!editing" type="button" class="btn-secondary" @click="openNew">Add<span class="sr-only"> {{ what }}</span></button>
+            <button v-if="!editing" type="button" class="btn-secondary" @click="openNew()">Add<span class="sr-only"> {{ what }}</span></button>
         </div>
         <p v-if="section.help" class="mt-3 max-w-reading text-sm text-ink-muted">{{ section.help }}</p>
+
+        <div v-if="quick.length && !editing" class="mt-4 flex flex-wrap gap-2" role="group" :aria-label="`Add ${what}`">
+            <button v-for="q in quick" :key="q.label" type="button" class="btn-secondary text-sm" @click="openNew(q.preset)"><span aria-hidden="true">+ </span><span class="sr-only">Add </span>{{ q.label }}</button>
+        </div>
 
         <ul v-if="section.items.length" class="mt-4 divide-y divide-line border-t border-line">
             <li v-for="item in section.items" :key="item.ulid" class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 py-4">

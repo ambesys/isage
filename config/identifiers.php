@@ -167,6 +167,32 @@ return [
             'case' => 'lower',
             'url' => 'https://x.com/{value}',
         ],
+        'bluesky' => [
+            'label' => 'Bluesky',
+            'example' => '@name.bsky.social, or https://bsky.app/profile/…',
+            'pattern' => '~^(?:https?://bsky\.app/profile/|@)?(?<v>(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z]{2,24})/?$~i',
+            'case' => 'lower',
+            'url' => 'https://bsky.app/profile/{value}',
+        ],
+        'youtube' => [
+            'label' => 'YouTube',
+            'example' => 'https://www.youtube.com/@…',
+            'pattern' => '~^(?:https?://(?:www\.|m\.)?youtube\.com/)?@(?<v>[\p{L}\p{N}%._-]{3,90})(?:[/?].*)?$~iu',
+            'url' => 'https://www.youtube.com/@{value}',
+        ],
+        'facebook' => [
+            'label' => 'Facebook',
+            'example' => 'https://www.facebook.com/…',
+            'pattern' => '~^https?://(?:www\.|m\.|web\.)?facebook\.com/(?<v>profile\.php\?id=\d{5,20}|(?!profile\.php)[a-z\d.]{5,50})/?(?:[?&].*)?$~i',
+            'url' => 'https://www.facebook.com/{value}',
+        ],
+        'instagram' => [
+            'label' => 'Instagram',
+            'example' => '@name, or https://www.instagram.com/…',
+            'pattern' => '~^(?:https?://(?:www\.)?instagram\.com/|@)(?<v>[a-z\d_.]{1,30})/?(?:\?.*)?$~i',
+            'case' => 'lower',
+            'url' => 'https://www.instagram.com/{value}',
+        ],
         'website' => [
             'label' => 'Website',
             'example' => 'https://…',
