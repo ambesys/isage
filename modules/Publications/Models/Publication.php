@@ -107,9 +107,18 @@ class Publication extends Model
         return $this->doiUrl() ?? $this->url;
     }
 
+    /** The length of the database column. */
+    private const SLUG_LENGTH = 100;
+
     public static function slugFor(string $title): string
     {
-        return Str::slug(Str::words($title, 12, '')) ?: 'publication';
+        $slug = Str::slug(Str::words($title, 12, ''));
+        if (strlen($slug) > self::SLUG_LENGTH) { // twelve long words; end at a whole word when there is one
+            $cut = substr($slug, 0, self::SLUG_LENGTH + 1);
+            $slug = substr($slug, 0, strrpos($cut, '-') ?: self::SLUG_LENGTH);
+        }
+
+        return $slug ?: 'publication';
     }
 
     public function publicUrl(): string

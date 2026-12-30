@@ -134,3 +134,17 @@ it('exports what the member typed and removes it with the account', function () 
     $data->anonymise($this->member->id);
     expect(Publication::query()->count())->toBe(0);
 });
+
+it('saves a publication whose title has very long words, with an address that fits', function () {
+    $title = trim(str_repeat('Electroencephalographically ', 12));
+    ($this->add)(['title' => $title])->assertSessionHasNoErrors();
+
+    $publication = Publication::query()->where('title', $title)->sole();
+    expect(strlen($publication->slug))->toBeLessThanOrEqual(100)
+        ->and($publication->slug)->toBe('electroencephalographically-electroencephalographically-electroencephalographically');
+    $this->get($publication->publicUrl())->assertOk();
+
+    expect(Publication::slugFor(str_repeat('a', 300)))->toBe(str_repeat('a', 100))
+        ->and(Publication::slugFor(str_repeat('a', 100).' next'))->toBe(str_repeat('a', 100))
+        ->and(Publication::slugFor('A short title'))->toBe('a-short-title');
+});
