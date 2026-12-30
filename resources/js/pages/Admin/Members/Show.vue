@@ -3,9 +3,10 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
 import Avatar from '../../../components/Avatar.vue';
 import Field from '../../../components/Field.vue';
+import MembershipPanel from '../../../components/MembershipPanel.vue';
 import VerificationList from '../../../components/VerificationList.vue';
 
-const props = defineProps({ member: Object, verifications: Array, staffRoleOptions: Array, actions: Array, can: Object, audit: Array });
+const props = defineProps({ member: Object, membership: Object, verifications: Array, staffRoleOptions: Array, actions: Array, can: Object, audit: Array });
 const status = useForm({ status: props.member.status === 'suspended' ? 'active' : 'suspended', reason: '' });
 const staff = useForm({ roles: [...props.member.staff_roles] });
 const help = (action) => router.post('/admin/members/bulk', { action, members: [props.member.ulid] }, { preserveScroll: true });
@@ -25,7 +26,7 @@ const opt = { preserveScroll: true };
                     <div><dt class="eyebrow">Two-factor</dt><dd>{{ member.two_factor ? 'On' : 'Off' }}</dd></div>
                     <div><dt class="eyebrow">Academic roles</dt><dd>{{ member.academic_roles.join(', ') || '—' }}</dd></div>
                     <div><dt class="eyebrow">Profile</dt><dd><a v-if="member.profile_url" :href="member.profile_url" class="text-brand underline">@{{ member.username }}</a><template v-else>—</template></dd></div>
-                    <div><dt class="eyebrow">Membership</dt><dd><Link v-if="member.membership" :href="`/admin/memberships/${member.membership.ulid}`" class="text-brand underline">{{ member.membership.public_id ?? '(pending)' }}</Link><template v-if="member.membership"> · {{ member.membership.status }}</template><template v-else>—</template></dd></div>
+                    <div><dt class="eyebrow">Membership</dt><dd><a v-if="member.membership" href="#membership" class="text-brand underline">{{ member.membership.public_id ?? '(pending)' }}</a><template v-if="member.membership"> · {{ member.membership.status }}</template><template v-else>—</template></dd></div>
                 </dl>
             </section>
             <div class="space-y-6">
@@ -53,6 +54,10 @@ const opt = { preserveScroll: true };
                 </form>
             </div>
         </div>
+        <section v-if="membership" id="membership" class="mt-10 scroll-mt-24" aria-labelledby="h-membership">
+            <h2 id="h-membership" class="mb-4 text-2xl font-semibold">Membership and certificates</h2>
+            <MembershipPanel :key="membership.membership.status" v-bind="membership" />
+        </section>
         <section v-if="verifications" id="verifications" class="card mt-6 scroll-mt-24 p-0" aria-labelledby="h-verifications">
             <h2 id="h-verifications" class="border-b border-line px-3 py-3 text-lg font-semibold">Verifications <span class="font-sans text-sm font-normal text-ink-muted">{{ verifications.length }}</span></h2>
             <VerificationList v-if="verifications.length" :requests="verifications" />

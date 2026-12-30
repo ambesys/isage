@@ -42,15 +42,15 @@ it('revokes a single certificate', function () {
     $this->get("/verify/{$certificate->public_id}")->assertSee('This certificate has been revoked.');
 });
 
-it('finds memberships by ID with or without dashes, and by certificate ID', function () {
+it('finds members by ID with or without dashes, and by certificate ID', function () {
     $membership = membershipOf(issuedMember());
     issuedMember();
     $certificate = $membership->currentCertificate()->firstOrFail();
     $admin = staff('membership_admin');
 
     foreach ([$membership->displayId(), strtolower($membership->public_id), $certificate->displayId()] as $q) {
-        $this->actingAs($admin)->get('/admin/memberships?q='.$q)
-            ->assertInertia(fn ($p) => $p->has('memberships.data', 1)->where('memberships.data.0.ulid', $membership->ulid));
+        $this->actingAs($admin)->get('/admin/members?q='.$q)
+            ->assertInertia(fn ($p) => $p->has('members.data', 1)->where('members.data.0.membership.public_id', $membership->displayId()));
     }
 });
 
@@ -93,4 +93,27 @@ it('previews a template as a PDF', function () {
     $response = $this->actingAs(staff('platform_admin'))->get("/admin/certificate-templates/{$template->ulid}/preview")->assertOk();
     expect($response->headers->get('content-type'))->toBe('application/pdf')
         ->and($response->getContent())->toStartWith('%PDF');
+});
+
+it('shows a membership on the member page and sends old links there', function () {
+    $user = issuedMember();
+    $membership = membershipOf($user);
+    $this->actingAs(staff('membership_admin'));
+
+    $this->get("/admin/memberships/{$membership->ulid}")->assertRedirect(route('admin.members.show', $user).'#membership');
+    $this->get("/admin/members/{$user->ulid}")->assertInertia(fn ($p) => $p
+        ->where('membership.membership.ulid', $membership->ulid)->has('membership.certificates', 1)->where('membership.can.lifecycle', true));
+    $this->get('/admin/memberships')->assertInertia(fn ($p) => $p->has('memberships.data', 0));
+    $this->get('/admin/members?membership=active')->assertInertia(fn ($p) => $p->has('members.data', 1));
+    $this->get('/admin/members?membership=revoked')->assertInertia(fn ($p) => $p->has('members.data', 0));
+});
+
+it('keeps organization memberships in their own list and page', function () {
+    $membership = app(IssueMembership::class)->forOrganization(organization([], member()));
+    issuedMember();
+    $this->actingAs(staff('membership_admin'));
+
+    $this->get('/admin/memberships')->assertInertia(fn ($p) => $p->has('memberships.data', 1)->where('memberships.data.0.ulid', $membership->ulid));
+    $this->get("/admin/memberships/{$membership->ulid}")->assertOk()->assertInertia(fn ($p) => $p
+        ->component('Admin/Memberships/Show')->where('details.membership.ulid', $membership->ulid)->where('details.can.lifecycle', true));
 });

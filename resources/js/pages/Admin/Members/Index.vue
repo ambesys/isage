@@ -6,9 +6,9 @@ import Avatar from '../../../components/Avatar.vue';
 import Field from '../../../components/Field.vue';
 import Pagination from '../../../components/Pagination.vue';
 
-const props = defineProps({ members: Object, filters: Object, statuses: Array, actions: Array, deletionDays: Number });
-const f = reactive({ q: props.filters.q ?? '', status: props.filters.status ?? '' });
-const search = () => router.get('/admin/members', { q: f.q || undefined, status: f.status || undefined }, { preserveState: true });
+const props = defineProps({ members: Object, filters: Object, statuses: Array, membershipStatuses: Array, actions: Array, deletionDays: Number });
+const f = reactive({ q: props.filters.q ?? '', status: props.filters.status ?? '', membership: props.filters.membership ?? '' });
+const search = () => router.get('/admin/members', { q: f.q || undefined, status: f.status || undefined, membership: f.membership || undefined }, { preserveState: true });
 
 const ACTIONS = {
     suspend: { label: 'Suspend', reason: true, danger: true, help: 'They can sign in and appeal, but nobody else sees their profile.' },
@@ -42,11 +42,14 @@ watch(chosen, (c) => c && requestAnimationFrame(() => panel.value?.focus()));
 
 <template>
     <AdminLayout title="Members">
-        <p class="-mt-4 mb-6 text-sm text-ink-muted">People and their sign-in accounts: suspend, restore or delete. IDs and certificates are under <Link href="/admin/memberships" class="text-brand underline">Memberships</Link>.</p>
+        <p class="-mt-4 mb-6 text-sm text-ink-muted">People, with their accounts, IDs and certificates. Open a person to change them. Organizations have <Link href="/admin/memberships" class="text-brand underline">their own memberships</Link>.</p>
         <form class="mb-4 flex flex-wrap gap-2" @submit.prevent="search">
-            <input v-model="f.q" type="search" placeholder="Name, username or exact e-mail" aria-label="Search members" class="w-72 rounded-md border border-line px-3 py-2 text-sm" />
+            <input v-model="f.q" type="search" placeholder="Name, username, e-mail, ID or certificate" aria-label="Search members" class="w-72 rounded-md border border-line px-3 py-2 text-sm" />
             <select v-model="f.status" aria-label="Status" class="rounded-md border border-line px-3 py-2 text-sm">
-                <option value="">All statuses</option><option v-for="s in statuses" :key="s" :value="s">{{ s }}</option>
+                <option value="">All accounts</option><option v-for="s in statuses" :key="s" :value="s">{{ s }}</option>
+            </select>
+            <select v-model="f.membership" aria-label="Membership status" class="rounded-md border border-line px-3 py-2 text-sm">
+                <option value="">All memberships</option><option v-for="s in membershipStatuses" :key="s" :value="s">{{ s }}</option>
             </select>
             <button class="btn-secondary">Search</button>
         </form>
@@ -72,17 +75,19 @@ watch(chosen, (c) => c && requestAnimationFrame(() => panel.value?.focus()));
             <table class="data-table">
                 <thead class="bg-paper-alt text-left text-ink-subtle"><tr>
                     <th v-if="actions.length" class="w-10 p-3"><input v-model="all" type="checkbox" :indeterminate="some" aria-label="Select everyone on this page" /></th>
-                    <th class="p-3">Name</th><th>E-mail</th><th>Status</th><th>Joined</th>
+                    <th class="p-3">Name</th><th>E-mail</th><th>Member ID</th><th>Membership</th><th>Account</th><th>Joined</th>
                 </tr></thead>
                 <tbody class="divide-y divide-line">
                     <tr v-for="m in members.data" :key="m.ulid" :class="form.members.includes(m.ulid) && 'bg-paper-alt'">
                         <td v-if="actions.length" class="p-3"><input v-if="selectable.includes(m.ulid)" v-model="form.members" type="checkbox" :value="m.ulid" :aria-label="`Select ${m.name}`" /></td>
                         <td class="p-3"><div class="flex items-center gap-3"><Avatar :name="m.name" :src="m.photo" /><div><Link :href="`/admin/members/${m.ulid}`" class="font-semibold text-brand underline">{{ m.name }}</Link><div class="text-xs text-ink-subtle">@{{ m.username }}<template v-if="m.is_self"> (you)</template></div></div></div></td>
                         <td>{{ m.email ?? '—' }} <span v-if="!m.verified" class="text-xs text-warn">(unverified)</span></td>
+                        <td class="whitespace-nowrap font-mono text-xs">{{ m.membership ? m.membership.public_id ?? '(pending)' : '—' }}</td>
+                        <td><template v-if="m.membership">{{ m.membership.status }} <span class="text-xs text-ink-subtle">{{ m.membership.category }}</span></template><template v-else>—</template></td>
                         <td>{{ m.status.replaceAll('_', ' ') }}</td>
                         <td>{{ m.joined }}</td>
                     </tr>
-                    <tr v-if="!members.data.length"><td :colspan="actions.length ? 5 : 4" class="p-6 text-center text-ink-muted">No members found.</td></tr>
+                    <tr v-if="!members.data.length"><td :colspan="actions.length ? 7 : 6" class="p-6 text-center text-ink-muted">No members found.</td></tr>
                 </tbody>
             </table>
         </div>

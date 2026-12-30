@@ -57,9 +57,9 @@ it('renders every admin page', function (string $url, string $component) {
         'official_name' => 'Pending Institute', 'organization_type_id' => OrganizationType::query()->where('code', 'university')->value('id'), 'country_code' => 'FR', 'claimant_position' => 'Director', 'authority_confirmed' => true,
     ]);
     expect(OrganizationClaim::query()->count())->toBe(1);
-    $membership = app(IssueMembership::class)->forUser($member);
+    app(IssueMembership::class)->forUser($member);
     $request = VerificationRequest::query()->firstOrFail(); // opened by the organization proposal
-    $url = str_replace(['{member}', '{membership}', '{request}'], [$member->ulid, $membership->ulid, $request->ulid], $url);
+    $url = str_replace(['{member}', '{request}'], [$member->ulid, $request->ulid], $url);
 
     $this->actingAs($admin)->get($url)->assertOk()->assertInertia(fn ($page) => $page->component($component));
 })->with([
@@ -74,7 +74,6 @@ it('renders every admin page', function (string $url, string $component) {
     ['/admin/audit', 'Admin/Audit'],
     ['/admin/memberships', 'Admin/Memberships/Index'],
     ['/admin/memberships?q=NET&status=active', 'Admin/Memberships/Index'],
-    ['/admin/memberships/{membership}', 'Admin/Memberships/Show'],
     ['/admin/certificate-templates', 'Admin/Memberships/Templates'],
     ['/admin/verification', 'Admin/Verification/Index'],
     ['/admin/verification?status=decided&kind=organization&assigned=none', 'Admin/Verification/Index'],

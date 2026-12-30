@@ -9,16 +9,19 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Admin\Services\MembershipDetails;
 use Modules\Admin\Services\MemberVerifications;
 use Modules\Identity\Database\Seeders\StaffRolesSeeder;
 use Modules\Identity\Enums\AccountStatus;
 use Modules\Identity\Models\User;
+use Modules\Membership\Enums\MembershipStatus;
 use Modules\Membership\Models\Membership;
 use Modules\Moderation\Actions\DecideCases;
 use Modules\Platform\Models\AuditLog;
 use Modules\Platform\Services\Audit;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Services\ProfilePhotos;
+use Modules\Shared\Support\PublicId;
 
 class MembersController
 {
@@ -27,6 +30,8 @@ class MembersController
         $canSeeEmail = $request->user()->can('members.view_private_fields');
         $q = trim((string) $request->query('q'));
         $status = $request->query('status');
+        $membershipStatus = $request->query('membership');
+        $hasMembershipFilter = is_string($membershipStatus) && MembershipStatus::tryFrom($membershipStatus) !== null;
 
         $members = User::query()
             ->leftJoin('individual_profiles', 'individual_profiles.user_id', '=', 'users.id')
@@ -35,16 +40,24 @@ class MembersController
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
                 $query->where(function ($w) use ($like, $canSeeEmail, $q) {
                     $w->where('users.name', 'like', $like)->orWhere('individual_profiles.username', 'like', $like);
+                    $id = PublicId::normalise($q);
+                    if (strlen($id) >= 4) { // short terms are names
+                        $w->orWhereIn('users.id', Membership::query()->select('user_id')->whereNotNull('user_id')->where(fn ($m) => $m
+                            ->where('public_id', 'like', "%{$id}%")
+                            ->orWhereHas('certificates', fn ($c) => $c->where('public_id', $id))));
+                    }
                     if ($canSeeEmail) {
                         $w->orWhere('users.email', mb_strtolower($q));
                     }
                 });
             })
             ->when(in_array($status, array_column(AccountStatus::cases(), 'value'), true), fn ($query) => $query->where('users.status', $status))
+            ->when($hasMembershipFilter, fn ($query) => $query->whereIn('users.id', Membership::query()->select('user_id')->whereNotNull('user_id')->where('status', $membershipStatus)))
             ->orderByDesc('users.id')
             ->paginate(25)
             ->withQueryString();
         $photos = ProfilePhotos::urls($members->pluck('id')->all());
+        $memberships = Membership::query()->with('type')->whereIn('user_id', $members->pluck('id'))->get()->keyBy('user_id');
 
         return Inertia::render('Admin/Members/Index', [
             'members' => $members->through(fn (User $u) => [
@@ -54,18 +67,20 @@ class MembersController
                 'username' => $u->getAttribute('username'),
                 'email' => $canSeeEmail ? $u->getAttributes()['email'] : null,
                 'status' => $u->status->value,
+                'membership' => ($m = $memberships->get($u->id)) ? ['public_id' => $m->displayId(), 'category' => $m->type->code, 'status' => $m->status->value] : null,
                 'verified' => $u->email_verified_at !== null,
                 'joined' => $u->created_at->toDateString(),
                 'is_self' => $u->is($request->user()),
             ]),
-            'filters' => ['q' => $q, 'status' => $status],
+            'filters' => ['q' => $q, 'status' => $status, 'membership' => $membershipStatus],
+            'membershipStatuses' => array_column(MembershipStatus::cases(), 'value'),
             'statuses' => array_column(AccountStatus::cases(), 'value'),
             'actions' => BulkMembersController::actionsFor($request->user()),
             'deletionDays' => (int) settings('privacy.deletion_cooling_off_days'),
         ]);
     }
 
-    public function show(Request $request, User $user, MemberVerifications $verifications): Response
+    public function show(Request $request, User $user, MemberVerifications $verifications, MembershipDetails $details): Response
     {
         $user->load('academicRoles', 'roles');
         $profile = IndividualProfile::query()->where('user_id', $user->id)->first();
@@ -90,6 +105,7 @@ class MembersController
                 'profile_url' => $profile ? route('profiles.show', $profile->username) : null,
                 'is_self' => $user->is($actor),
             ],
+            'membership' => $membership ? $details->of($membership, $actor) : null,
             'verifications' => $actor->can('verification.view_queue') ? $verifications->of($user, $actor) : null,
             'staffRoleOptions' => collect(StaffRolesSeeder::ROLES)->map(fn ($r, $key) => ['value' => $key, 'label' => $r['label']])->values(),
             'actions' => array_values(array_intersect(BulkMembersController::actionsFor($actor), array_filter([
