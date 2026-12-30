@@ -5,11 +5,13 @@ import { ask } from '../ask.js';
 import { computed, ref } from 'vue';
 import { Link, useForm, usePage } from '@inertiajs/vue3';
 import EntryFields from './EntryFields.vue';
+import { useProfileTarget } from '../profileTarget.js';
 import { send, useUnsaved } from '../unsaved';
 
 const props = defineProps({ section: { type: Object, required: true }, countries: { type: Object, default: () => ({}) }, startOpen: Boolean });
 const noOrganization = () => ({ ulid: null, ror_id: null, name: '' });
 const blank = () => Object.fromEntries(props.section.fields.map((f) => [f.name, f.type === 'checkbox' ? false : f.type === 'organization' ? noOrganization() : f.default ?? null]));
+const target = useProfileTarget();
 const editing = ref(null); // null = closed, 'new' or an entry
 const form = useForm(blank());
 const what = props.section.itemLabel.toLowerCase();
@@ -24,12 +26,13 @@ const quick = computed(() => Object.entries(props.section.quick ?? {}).flatMap((
 const openEdit = (item) => open(item.ulid, Object.fromEntries(props.section.fields.map((f) => [f.name, item[f.name] ?? (f.type === 'organization' ? noOrganization() : null)])));
 function close() { form.reset(); editing.value = null; }
 function submit() {
-    const base = `/app/profile/${props.section.key}`;
+    const base = `${target.base}/${props.section.key}`;
+    target.withReason(form);
     const options = { onSuccess: () => (editing.value = null) };
     return editing.value === 'new' ? send(form, 'post', base, options) : send(form, 'put', `${base}/${editing.value}`, options);
 }
 async function remove(item) {
-    if (await ask(`Remove “${item.summary.title}”?`, 'Remove', { danger: true })) form.delete(`/app/profile/${props.section.key}/${item.ulid}`, { preserveScroll: true });
+    if (await ask(`Remove “${item.summary.title}”?`, 'Remove', { danger: true })) target.withReason(form).delete(`${target.base}/${props.section.key}/${item.ulid}`, { preserveScroll: true });
 }
 const checked = computed(() => props.section.items.find((i) => i.ulid === editing.value)?.badges.length > 0);
 const has = (name) => props.section.fields.some((f) => f.name === name);
@@ -47,11 +50,11 @@ else if (asked.get('add') === props.section.key || (props.startOpen && !props.se
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
                 <h2 :id="`h-${section.key}`" class="text-xl font-semibold">{{ section.title }}</h2>
-                <p class="mt-1 text-xs text-ink-subtle">Visible to: {{ section.visibility }} · <Link href="/app/profile/visibility" class="underline">Change<span class="sr-only"> who sees {{ section.title }}</span></Link></p>
+                <p class="mt-1 text-xs text-ink-subtle">Visible to: {{ section.visibility }}<template v-if="!target.staff"> · <Link href="/app/profile/visibility" class="underline">Change<span class="sr-only"> who sees {{ section.title }}</span></Link></template></p>
             </div>
             <button v-if="!editing" type="button" class="btn-secondary" @click="openNew()">Add<span class="sr-only"> {{ what }}</span></button>
         </div>
-        <p v-if="section.help" class="mt-3 max-w-reading text-sm text-ink-muted">{{ section.help }}</p>
+        <p v-if="section.help && !target.staff" class="mt-3 max-w-reading text-sm text-ink-muted">{{ section.help }}</p>
 
         <div v-if="quick.length && !editing" class="mt-4 flex flex-wrap gap-2" role="group" :aria-label="`Add ${what}`">
             <button v-for="q in quick" :key="q.label" type="button" class="btn-secondary text-sm" @click="openNew(q.preset)"><span aria-hidden="true">+ </span><span class="sr-only">Add </span>{{ q.label }}</button>
@@ -64,7 +67,7 @@ else if (asked.get('add') === props.section.key || (props.startOpen && !props.se
                     <p v-if="item.summary.subtitle" class="text-sm text-ink-muted"><img v-if="item.summary.orcid?.authenticated" src="/images/orcid/ORCID-iD_icon-vector.svg" alt="ORCID iD" width="24" height="24" class="mr-1.5 inline-block size-6 align-middle">{{ item.summary.subtitle }}</p>
                     <p v-if="item.summary.meta" class="text-xs text-ink-subtle">{{ item.summary.meta }}</p>
                     <p v-for="b in item.badges" :key="b" class="mt-1 text-sm font-semibold text-ok">{{ b }}</p>
-                    <p v-if="section.check && !item.badges.length" class="mt-1 text-sm"><Link :href="`/app/profile/verification/new?type=${section.check}&target=${item.ulid}`" class="text-brand underline">Ask for a check<span class="sr-only"> of {{ item.summary.title }}</span></Link></p>
+                    <p v-if="section.check && !item.badges.length && !target.staff" class="mt-1 text-sm"><Link :href="`/app/profile/verification/new?type=${section.check}&target=${item.ulid}`" class="text-brand underline">Ask for a check<span class="sr-only"> of {{ item.summary.title }}</span></Link></p>
                 </div>
                 <div class="flex shrink-0 gap-3 text-sm">
                     <button type="button" class="text-brand underline" @click="openEdit(item)">Edit<span class="sr-only"> {{ item.summary.title }}</span></button>
@@ -73,11 +76,12 @@ else if (asked.get('add') === props.section.key || (props.startOpen && !props.se
             </li>
         </ul>
         <p v-else-if="!editing" class="mt-3 text-sm text-ink-muted">Nothing here yet.</p>
+        <p v-if="form.errors.entry && !editing" class="mt-3 text-sm text-bad" role="alert">{{ form.errors.entry }}</p>
 
         <form v-if="editing" class="mt-4 max-w-form space-y-5 border-t border-line pt-5" @submit.prevent="submit">
             <h3 class="text-lg font-semibold">{{ editing === 'new' ? 'Add' : 'Edit' }} {{ what }}</h3>
             <EntryFields :fields="section.fields" :data="form" :errors="form.errors" :countries="countries" />
-            <p v-if="checked" class="rounded-md border border-line bg-paper-alt p-3 text-sm">This entry was checked. If you change it, its badge ends and you can ask for a new check. {{ keeps }}</p>
+            <p v-if="checked" class="rounded-md border border-line bg-paper-alt p-3 text-sm">This entry was checked. If you change it, its badge ends and {{ target.staff ? 'the member' : 'you' }} can ask for a new check. {{ keeps }}</p>
             <p v-if="form.errors.entry" class="text-sm text-bad" role="alert">{{ form.errors.entry }}</p>
             <div class="flex gap-3">
                 <button class="btn-primary" :disabled="form.processing">Save</button>

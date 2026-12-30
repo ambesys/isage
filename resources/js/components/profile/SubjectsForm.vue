@@ -1,11 +1,13 @@
 <script setup>
 import { useForm } from '@inertiajs/vue3';
 import SubjectPicker from '../SubjectPicker.vue';
+import { useProfileTarget } from '../../profileTarget.js';
 import { send, useUnsaved } from '../../unsaved';
 
 const props = defineProps({ subjects: { type: Array, required: true }, suggestedSubjects: { type: Array, default: () => [] }, inSteps: Boolean }); // inSteps: the page has one button for all its forms
 const subjectForm = useForm({ subjects: [...props.subjects] });
-const save = () => send(subjectForm.transform((d) => ({ subjects: d.subjects.map((s) => s.slug) })), 'put', '/app/profile/subjects');
+const target = useProfileTarget();
+const save = () => send(target.withReason(subjectForm, (d) => ({ subjects: d.subjects.map((s) => s.slug) })), 'put', `${target.base}/subjects`);
 useUnsaved(() => subjectForm.isDirty && !subjectForm.processing, save);
 </script>
 

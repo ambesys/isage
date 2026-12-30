@@ -43,6 +43,37 @@ class NameChanges
         });
     }
 
+    /**
+     * Staff correct the name, because the member asked for it or agreed. Stored like an approved request.
+     *
+     * @param  array{given_name: string, family_name?: string|null, name_latin?: string|null, reason: string}  $data
+     */
+    public function byStaff(User $user, User $staff, array $data): void
+    {
+        DB::transaction(function () use ($user, $staff, $data): void {
+            $user = User::query()->lockForUpdate()->findOrFail($user->id);
+            if ($user->is($staff)) {
+                throw ValidationException::withMessages(['given_name' => 'Someone else must change your name.']);
+            }
+            if (self::pending($user) !== null) {
+                throw ValidationException::withMessages(['given_name' => 'The member already asked for a change. Decide it under Name changes.']);
+            }
+            $change = new NameChange([
+                'user_id' => $user->id, 'previous_name' => $user->name, 'previous_name_latin' => $user->name_latin,
+                'given_name' => trim($data['given_name']), 'family_name' => trim((string) ($data['family_name'] ?? '')) ?: null,
+                'name_latin' => trim((string) ($data['name_latin'] ?? '')) ?: null, 'reason' => trim($data['reason']),
+                'status' => 'approved', 'decided_by' => $staff->id, 'decided_at' => now(),
+            ]);
+            if ($change->fullName() === $user->name && $change->name_latin === $user->name_latin) {
+                throw ValidationException::withMessages(['given_name' => 'This is already the name here.']);
+            }
+            $change->save();
+            $user->forceFill(['name' => $change->fullName(), 'name_latin' => $change->name_latin])->save();
+            $this->audit->record('user.name_changed_by_staff', $user, ['request' => $change->ulid], $staff->id, 'admin');
+            NameChangeDecided::dispatch($change->setRelation('user', $user));
+        });
+    }
+
     public function withdraw(User $user): void
     {
         DB::transaction(function () use ($user) {

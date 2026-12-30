@@ -11,6 +11,7 @@ use Modules\Admin\Http\Controllers\EmailDomainsController;
 use Modules\Admin\Http\Controllers\EmailTemplatesController;
 use Modules\Admin\Http\Controllers\IdentifiersController;
 use Modules\Admin\Http\Controllers\LeadsController;
+use Modules\Admin\Http\Controllers\MemberProfileController;
 use Modules\Admin\Http\Controllers\MembersController;
 use Modules\Admin\Http\Controllers\MembershipsController;
 use Modules\Admin\Http\Controllers\MergeOrganizationsController;
@@ -25,6 +26,7 @@ use Modules\Admin\Http\Controllers\SettingsController;
 use Modules\Admin\Http\Controllers\StatisticsController;
 use Modules\Admin\Http\Controllers\VerificationController;
 use Modules\Platform\Pages\PageCatalog;
+use Modules\Profiles\Support\ProfileSections;
 
 // Prefix /admin, name admin.* — see Modules\Shared\ModuleServiceProvider.
 Route::middleware(['auth', 'verified', 'staff'])->group(function () {
@@ -36,8 +38,25 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
         Route::get('/members', [MembersController::class, 'index'])->name('members.index');
         Route::post('/members/bulk', BulkMembersController::class)->middleware('throttle:20,1')->name('members.bulk');
         Route::get('/members/{user}', [MembersController::class, 'show'])->name('members.show');
+        Route::post('/members/{user}/password-link', [MembersController::class, 'sendPasswordLink'])->middleware(['can:members.view_private_fields', 'throttle:10,60'])->name('members.password-link');
         Route::put('/members/{user}/status', [MembersController::class, 'updateStatus'])->name('members.status');
         Route::put('/members/{user}/staff-roles', [MembersController::class, 'updateStaffRoles'])->name('members.staff-roles');
+    });
+
+    // No role holds members.edit_profile, so only Super Administrators can correct a profile.
+    Route::middleware(['can:members.edit_profile', 'throttle:60,1'])->prefix('/members/{user}/profile')->name('members.profile.')->group(function () {
+        Route::get('/', [MemberProfileController::class, 'edit'])->name('edit');
+        Route::put('/basics', [MemberProfileController::class, 'basics'])->name('basics');
+        Route::put('/name', [MemberProfileController::class, 'name'])->name('name');
+        Route::put('/roles', [MemberProfileController::class, 'roles'])->name('roles');
+        Route::put('/subjects', [MemberProfileController::class, 'subjects'])->name('subjects');
+        Route::put('/interests', [MemberProfileController::class, 'interests'])->name('interests');
+        Route::delete('/photo', [MemberProfileController::class, 'removePhoto'])->name('photo');
+        Route::whereIn('section', array_keys(ProfileSections::items()))->group(function () {
+            Route::post('/{section}', [MemberProfileController::class, 'addEntry'])->name('entry.add');
+            Route::put('/{section}/{ulid}', [MemberProfileController::class, 'changeEntry'])->name('entry.change');
+            Route::delete('/{section}/{ulid}', [MemberProfileController::class, 'removeEntry'])->name('entry.remove');
+        });
     });
 
     Route::middleware('can:members.view')->group(function () {

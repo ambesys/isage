@@ -5,6 +5,7 @@ namespace Modules\Admin\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -91,7 +92,13 @@ class MembersController
             ],
             'verifications' => $actor->can('verification.view_queue') ? $verifications->of($user, $actor) : null,
             'staffRoleOptions' => collect(StaffRolesSeeder::ROLES)->map(fn ($r, $key) => ['value' => $key, 'label' => $r['label']])->values(),
+            'actions' => array_values(array_intersect(BulkMembersController::actionsFor($actor), array_filter([
+                $user->hasVerifiedEmail() || ! $user->isActive() ? null : 'remind',
+                $user->status === AccountStatus::PendingDeletion ? 'keep' : null,
+            ]))),
             'can' => [
+                'edit' => $profile !== null && $actor->can('members.edit_profile') && ! $user->is($actor) && $user->status !== AccountStatus::Anonymized,
+                'passwordLink' => $actor->can('members.view_private_fields') && $user->isActive() && ! $user->is($actor),
                 'suspend' => $actor->can('members.suspend') && ! $user->is($actor),
                 'manageStaff' => $actor->can('staff.manage') && ! $user->is($actor),
             ],
@@ -101,6 +108,19 @@ class MembersController
                 ->latest('id')->limit(20)->get()
                 ->map(fn (AuditLog $a) => ['action' => $a->action, 'changes' => $a->changes, 'at' => $a->created_at->toDateTimeString()]),
         ]);
+    }
+
+    /** The link goes to the member's own address. Staff never see it. */
+    public function sendPasswordLink(Request $request, User $user, Audit $audit): RedirectResponse
+    {
+        abort_unless($user->isActive() && ! $user->is($request->user()), 422, 'This is not possible for this account.');
+        $sent = Password::broker()->sendResetLink(['email' => $user->email]);
+        if ($sent !== Password::RESET_LINK_SENT) {
+            return back()->with('error', 'Not sent. A link was already sent a moment ago. Wait a minute and try again.');
+        }
+        $audit->record('user.password_link_sent', $user, [], $request->user()->id, 'admin');
+
+        return back()->with('success', 'The member gets an e-mail with a link to choose a new password.');
     }
 
     public function updateStatus(Request $request, User $user, DecideCases $cases): RedirectResponse

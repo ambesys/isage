@@ -17,6 +17,7 @@ For any question about your data, write to [{contact_email}](mailto:{contact_ema
 
 - **Account data:** name, e-mail address, password if you set one (stored only as a secure hash), country, academic roles and a confirmation that you meet the minimum age. We do not store your date of birth.
 - **Your name:** you choose it when you join. If you ask us to change it, we store the old name, the new name, your reason and our decision for as long as you have your account. Only you and the staff who check it see them.
+- **Corrections by our staff:** if you ask us or agree, our staff can change your profile for you. We tell you each time and keep a record of which part was changed, by whom and why.
 - **Profile data you add:** headline, biography, photo, affiliations, experience, qualifications, awards, memberships, interests, links and contact details.
 - **A résumé or LinkedIn PDF:** only if you upload one to fill in your profile. We read it on our own server and delete the file straight away. You see what we found, and only what you accept is added to your profile.
 - **Security data:** sign-in times and IP addresses, used only to protect accounts and prevent abuse. Our web server logs hold full IP addresses. Everywhere else we keep only a keyed one-way code made from the address, never the address itself. We do not show IP addresses to anyone or use them to find your city.

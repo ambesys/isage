@@ -2,13 +2,15 @@
 import { ref, watch } from 'vue';
 import { useForm } from '@inertiajs/vue3';
 import Field from '../Field.vue';
+import { useProfileTarget } from '../../profileTarget.js';
 import { send, useUnsaved } from '../../unsaved';
 
 const props = defineProps({ profile: { type: Object, required: true }, countries: { type: Object, required: true }, languages: { type: Object, required: true }, suggestedCountry: { type: String, default: null }, inSteps: Boolean }); // inSteps: the page has one button for all its forms
 const { headline, bio, country_code, city, primary_language } = props.profile;
 const basics = useForm({ headline, bio, country_code, city, primary_language });
 if (props.suggestedCountry) basics.country_code = props.suggestedCountry;
-const save = () => send(basics, 'put', '/app/profile/basics');
+const target = useProfileTarget();
+const save = () => send(target.withReason(basics), 'put', `${target.base}/basics`);
 useUnsaved(() => basics.isDirty && !basics.processing, save);
 
 const cities = ref([]);

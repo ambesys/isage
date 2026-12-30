@@ -1,10 +1,12 @@
 <script setup>
 import { useForm } from '@inertiajs/vue3';
+import { useProfileTarget } from '../../profileTarget.js';
 import { send, useUnsaved } from '../../unsaved';
 
 const props = defineProps({ roles: { type: Object, required: true } });
 const roleForm = useForm({ roles: [...props.roles.selected], primary: props.roles.primary });
-const save = () => send(roleForm, 'put', '/app/profile/roles');
+const target = useProfileTarget();
+const save = () => send(target.withReason(roleForm), 'put', `${target.base}/roles`);
 useUnsaved(() => roleForm.isDirty && !roleForm.processing, save);
 </script>
 

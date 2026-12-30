@@ -1,13 +1,14 @@
 <script setup>
-import { Link, useForm } from '@inertiajs/vue3';
+import { Link, router, useForm } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
 import Avatar from '../../../components/Avatar.vue';
 import Field from '../../../components/Field.vue';
 import VerificationList from '../../../components/VerificationList.vue';
 
-const props = defineProps({ member: Object, verifications: Array, staffRoleOptions: Array, can: Object, audit: Array });
+const props = defineProps({ member: Object, verifications: Array, staffRoleOptions: Array, actions: Array, can: Object, audit: Array });
 const status = useForm({ status: props.member.status === 'suspended' ? 'active' : 'suspended', reason: '' });
 const staff = useForm({ roles: [...props.member.staff_roles] });
+const help = (action) => router.post('/admin/members/bulk', { action, members: [props.member.ulid] }, { preserveScroll: true });
 const opt = { preserveScroll: true };
 </script>
 
@@ -28,6 +29,16 @@ const opt = { preserveScroll: true };
                 </dl>
             </section>
             <div class="space-y-6">
+                <section v-if="can.edit || can.passwordLink || actions.length" class="card">
+                    <h2 class="text-lg font-semibold">Edit and help</h2>
+                    <div class="mt-3 flex flex-wrap gap-3">
+                        <Link v-if="can.edit" :href="`/admin/members/${member.ulid}/profile`" class="btn-primary">Edit profile</Link>
+                        <button v-if="actions.includes('remind')" type="button" class="btn-secondary" @click="help('remind')">Send the verification e-mail again</button>
+                        <button v-if="actions.includes('keep')" type="button" class="btn-secondary" @click="help('keep')">Cancel the deletion</button>
+                        <button v-if="can.passwordLink" type="button" class="btn-secondary" @click="router.post(`/admin/members/${member.ulid}/password-link`, {}, opt)">Send a password link</button>
+                    </div>
+                    <p v-if="can.edit" class="mt-3 text-sm text-ink-muted">Name, headline, roles, affiliations, qualifications, links and all other parts. Only when the member asked for it or agreed.</p>
+                </section>
                 <form v-if="can.suspend" class="card space-y-3" @submit.prevent="status.put(`/admin/members/${member.ulid}/status`, opt)">
                     <h2 class="text-lg font-semibold">{{ member.status === 'suspended' ? 'Restore account' : 'Suspend account' }}</h2>
                     <Field v-model="status.reason" type="textarea" label="Reason (sent to the member and kept in the audit log)" required :maxlength="1000" :error="status.errors.reason || status.errors.status || status.errors.case" />
