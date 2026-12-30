@@ -1,10 +1,12 @@
 <script setup>
 import { computed, reactive, ref } from 'vue';
-import { useForm, router, usePage } from '@inertiajs/vue3';
+import { Link, useForm, router, usePage } from '@inertiajs/vue3';
 import AdminLayout from '../../../layouts/AdminLayout.vue';
+import Avatar from '../../../components/Avatar.vue';
 import Field from '../../../components/Field.vue';
+import VerificationList from '../../../components/VerificationList.vue';
 
-const props = defineProps({ request: Object, member: Object, claims: Array, reasonCodes: Array, reviewers: Array, can: Object, conflict: String });
+const props = defineProps({ request: Object, member: Object, verifications: Array, claims: Array, reasonCodes: Array, reviewers: Array, can: Object, conflict: String });
 const page = usePage();
 const codes = (kind) => props.reasonCodes.filter((r) => r.applies_to === kind).map((r) => ({ value: r.code, label: r.label }));
 const action = ref('approve');
@@ -19,18 +21,32 @@ const errors = computed(() => page.props.errors ?? {});
 const url = (a) => `/admin/verification/${props.request.ulid}/${a}`;
 const revoke = (c) => router.post(`/admin/verification/claims/${c.ulid}/revoke`, revokeForms[c.ulid] ?? {}, { preserveScroll: true });
 const scanNotes = { none: 'not scanned for viruses', waiting: 'waiting for the virus scan, can be opened after it', clean: 'no virus found', infected: 'virus found, file deleted' };
+const methods = { staff_review: 'review by our staff', work_email: 'by work e-mail', rep_confirmation: 'by the organization', orcid: 'by signing in at ORCID' };
+const actions = { approve: 'Approve', reject: 'Reject', 'request info': 'Ask for more', escalate: 'Pass on' };
 </script>
 
 <template>
-    <AdminLayout title="Review verification request">
+    <AdminLayout :title="request.title">
+        <p class="-mt-4 mb-6 text-sm"><Link href="/admin/verification" class="text-brand underline">Verification queue</Link></p>
         <p v-if="conflict" role="alert" class="card mb-4 text-sm text-warn">{{ conflict }}</p>
         <p v-if="errors.request" role="alert" class="mb-4 text-sm text-bad">{{ errors.request }}</p>
+        <section class="card mb-6 p-0" aria-labelledby="all-verifications">
+            <header class="flex flex-wrap items-center gap-3 border-b border-line px-3 py-3 text-sm">
+                <Avatar :name="member.name" :src="member.photo" />
+                <div class="min-w-0 break-words">
+                    <h2 id="all-verifications" class="font-sans text-base font-semibold">{{ member.name }}: {{ verifications.length === 1 ? 'one request' : `all ${verifications.length} requests` }}</h2>
+                    <p class="text-ink-muted">Account {{ member.account_age_days }} days old · {{ member.status }} · <span class="font-mono">{{ member.membership ?? 'no number' }}</span></p>
+                </div>
+                <Link :href="`/admin/members/${member.ulid}`" class="btn-secondary ml-auto">Member's page</Link>
+            </header>
+            <VerificationList :requests="verifications" :current="request.ulid" />
+        </section>
         <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <div class="space-y-6">
                 <section class="card text-sm">
-                    <h2 class="text-lg font-semibold">Request</h2>
+                    <h2 class="text-lg font-semibold">This request</h2>
                     <dl class="mt-2 grid grid-cols-[8rem_1fr] gap-y-1">
-                        <dt class="text-ink-subtle">Kind</dt><dd>{{ request.kind }}</dd>
+                        <dt class="text-ink-subtle">About</dt><dd>{{ request.kind }}</dd>
                         <dt class="text-ink-subtle">Status</dt><dd>{{ request.status }}</dd>
                         <dt class="text-ink-subtle">Submitted</dt><dd>{{ request.submitted_at }} (due {{ request.sla_due_at }})</dd>
                         <dt class="text-ink-subtle">Reviewer</dt><dd>{{ request.reviewer ?? 'Unassigned' }}</dd>
@@ -44,14 +60,8 @@ const scanNotes = { none: 'not scanned for viruses', waiting: 'waiting for the v
                         <p v-if="request.numbers.length" class="mt-1 text-xs text-ink-muted">Entered by the member. After you approve the organization, check these under Organizations → Review identifiers.</p>
                     </div>
                 </section>
-                <section class="card text-sm">
-                    <h2 class="text-lg font-semibold">Member</h2>
-                    <p class="mt-2">{{ member.name }} · account {{ member.account_age_days }} days old · {{ member.status }} · <span class="font-mono">{{ member.membership ?? 'no number' }}</span>
-                        <a :href="`/admin/members/${member.ulid}`" class="ml-1 text-brand underline">record</a></p>
-                    <p class="mt-1 text-ink-muted">Previous claims: <span v-for="(n, s) in member.prior" :key="s" class="mr-2">{{ s }} {{ n }}</span><span v-if="!Object.keys(member.prior).length">none</span></p>
-                </section>
                 <section v-for="c in claims" :key="c.ulid" class="card text-sm">
-                    <h2 class="text-lg font-semibold">{{ c.type }} <span class="text-xs text-ink-subtle">level {{ c.level }} · {{ c.method }}</span></h2>
+                    <h2 class="text-lg font-semibold">{{ c.type }} <span class="font-sans text-xs font-normal text-ink-subtle">{{ methods[c.method] ?? c.method }}</span></h2>
                     <p class="mt-1">As entered by the member: <strong>{{ c.summary }}</strong></p>
                     <p v-if="c.dispute" class="mt-3 rounded-md bg-paper-alt p-3"><strong class="text-warn">Disputed.</strong> The organization declined on {{ c.dispute.at }}{{ c.dispute.by ? ` (${c.dispute.by})` : '' }}.<strong v-if="c.dispute.name_hidden"> The member does not see this name; do not mention it to them.</strong> The member disagrees; what they sent is below. Both sides are told your decision.</p>
                     <div v-if="c.authorship" class="mt-3 space-y-1 break-words rounded-md bg-paper-alt p-3">
@@ -63,7 +73,7 @@ const scanNotes = { none: 'not scanned for viruses', waiting: 'waiting for the v
                         <p v-for="o in c.authorship.others" :key="o.ulid" class="text-bad">Also claimed by <a :href="`/admin/members/${o.ulid}`" class="underline">{{ o.name }}</a>{{ o.confirmed ? ', who is already confirmed. Revoke that verification first, if it is wrong.' : '. Approving this request hides their entry.' }}</p>
                         <p class="text-xs text-ink-muted">A matching name or a typed ORCID iD is not proof. Look for a source the member controls, such as their page at the institution.</p>
                     </div>
-                    <p class="mt-1">Status: {{ c.status }}<span v-if="c.expires_at"> · expires {{ c.expires_at }}</span></p>
+                    <p class="mt-1">Status: {{ c.status_label }}<span v-if="c.expires_at"> · expires {{ c.expires_at }}</span></p>
                     <p v-if="c.scope_note" class="mt-1 text-ink-muted">Scope: {{ c.scope_note }}</p>
                     <h3 class="mt-3 font-semibold">Evidence</h3>
                     <ul class="mt-1 space-y-1">
@@ -97,13 +107,14 @@ const scanNotes = { none: 'not scanned for viruses', waiting: 'waiting for the v
                 </section>
 
                 <section v-if="request.open && can.decide" class="card space-y-4">
+                    <div><h2 class="text-lg font-semibold">Decide this request</h2><p v-if="verifications.filter((v) => v.open).length > 1" class="text-sm text-ink-muted">Your decision is only for this request. The member's other open requests stay open.</p></div>
                     <div class="flex flex-wrap gap-2">
                         <select v-model="assignee" aria-label="Assign to" class="rounded-md border border-line px-2 py-1 text-sm"><option :value="null">Unassigned</option><option v-for="r in reviewers" :key="r.id" :value="r.id">{{ r.name }}</option></select>
                         <button type="button" class="btn-secondary" @click="router.post(url('assign'), { assignee }, { preserveScroll: true })">Assign</button>
                         <p v-if="errors.assignee" class="text-sm text-bad">{{ errors.assignee }}</p>
                     </div>
                     <div role="tablist" class="flex gap-1 border-b border-line">
-                        <button v-for="a in ['approve', 'reject', 'request info', 'escalate']" :key="a" type="button" role="tab" :aria-selected="action === a" class="px-3 py-2 text-sm" :class="action === a ? 'border-b-2 border-brand font-semibold' : 'text-ink-muted'" @click="action = a">{{ a }}</button>
+                        <button v-for="(label, a) in actions" :key="a" type="button" role="tab" :aria-selected="action === a" class="px-3 py-2 text-sm" :class="action === a ? 'border-b-2 border-brand font-semibold' : 'text-ink-muted'" @click="action = a">{{ label }}</button>
                     </div>
                     <form v-if="action === 'approve'" class="space-y-3" @submit.prevent="approve.post(url('approve'))">
                         <Field v-model="approve.scope_note" type="textarea" label="Scope: exactly what was confirmed (shown to the member and on the badge record)" required :error="approve.errors.scope_note" />

@@ -15,4 +15,14 @@ enum RequestStatus: string
     {
         return in_array($this, [self::Submitted, self::UnderReview, self::MoreInfoRequested], true);
     }
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Submitted => 'Waiting for review',
+            self::UnderReview => 'Under review',
+            self::MoreInfoRequested => 'Waiting for the member',
+            default => ucfirst($this->value),
+        };
+    }
 }

@@ -90,7 +90,7 @@ it('sends a dispute to staff and tells the organization, without what the member
     expect(noticesTo($this->rep, 'A member disputes a declined affiliation'))->toBe(1);
 
     $staff = staff('super_admin');
-    $this->actingAs($staff)->get('/admin/verification')->assertInertia(fn ($p) => $p->where('requests.data.0.disputed', true));
+    $this->actingAs($staff)->get('/admin/verification')->assertInertia(fn ($p) => $p->where('members.data.0.requests.0.disputed', true));
     $this->get("/admin/verification/{$this->claim->request->ulid}")->assertInertia(fn ($p) => $p->where('claims.0.dispute.by', 'Rina Registrar'));
 });
 

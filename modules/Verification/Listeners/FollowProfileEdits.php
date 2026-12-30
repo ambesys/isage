@@ -35,17 +35,17 @@ class FollowProfileEdits
         foreach ($claims as $claim) {
             if ($claim->status === ClaimStatus::Expired && $claim->events->last()?->event === FollowEmailChange::EVENT) {
                 // Undoing the e-mail change must not bring this badge back.
-                ClaimEvents::record($claim, self::EVENT, $event->item->user_id);
+                ClaimEvents::record($claim, self::EVENT, $event->staffId ?? $event->item->user_id);
             }
             if (! $claim->isCurrentlyApproved()) {
                 continue;
             }
 
             $claim->forceFill(['status' => ClaimStatus::Withdrawn])->save();
-            ClaimEvents::record($claim, self::EVENT, $event->item->user_id);
+            ClaimEvents::record($claim, self::EVENT, $event->staffId ?? $event->item->user_id);
             $this->effects->withdrawn($claim);
             $this->notifier->toRequester($claim->request, 'A badge on your profile ended', [
-                'You changed an entry that was checked as "'.$claim->claim_summary.'". The check does not cover the new text, so its badge was removed.',
+                ($event->staffId === null ? 'You changed' : 'Our staff changed').' an entry that was checked as "'.$claim->claim_summary.'". The check does not cover the new text, so its badge was removed.',
                 'You can ask for a new check under Edit profile → Verification.',
             ]);
         }

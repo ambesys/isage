@@ -1,6 +1,7 @@
 <script setup>
 import { ref } from 'vue';
 import { useForm } from '@inertiajs/vue3';
+import { useProfileTarget } from '../../profileTarget.js';
 import { send, useUnsaved } from '../../unsaved';
 
 const props = defineProps({ interests: { type: Array, required: true }, inSteps: Boolean }); // inSteps: the page has one button for all its forms
@@ -11,7 +12,8 @@ function addInterest() {
     if (v && !interestForm.interests.includes(v) && interestForm.interests.length < 15) interestForm.interests.push(v);
     newInterest.value = '';
 }
-const save = () => { addInterest(); return send(interestForm, 'put', '/app/profile/interests'); };
+const target = useProfileTarget();
+const save = () => { addInterest(); return send(target.withReason(interestForm), 'put', `${target.base}/interests`); };
 useUnsaved(() => (interestForm.isDirty || newInterest.value.trim() !== '') && !interestForm.processing, save);
 </script>
 
