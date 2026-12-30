@@ -16,7 +16,6 @@ const nav = computed(() => [
     { label: 'Contact messages', href: '/admin/messages', show: can('support.tickets') },
     { label: 'Members', href: '/admin/members', show: can('members.view') },
     { label: 'Leads', href: '/admin/leads', show: can('leads.manage') },
-    { label: 'Memberships', href: '/admin/memberships', show: can('members.view') },
     { label: 'Verification', href: '/admin/verification', show: can('verification.view_queue') },
     { label: 'Name changes', href: '/admin/name-changes', show: can('verification.decide_individual') },
     { label: 'Collaboration requests', href: '/admin/collaborations', show: can('moderation.view_reports') },

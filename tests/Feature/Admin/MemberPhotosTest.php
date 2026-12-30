@@ -16,7 +16,6 @@ it('shows the photo in both lists and on the member page, and links to the membe
     $id = membershipOf($user)->displayId();
 
     $this->actingAs(staff('super_admin'))->get('/admin/members?q=Mia')->assertInertia(fn ($p) => $p->where('members.data.0.photo', $url));
-    $this->get('/admin/memberships?q=Mia')->assertInertia(fn ($p) => $p->where('memberships.data.0.photo', $url));
     $this->get("/admin/members/{$user->ulid}")->assertInertia(fn ($p) => $p->where('member.photo', $url)->where('member.membership.public_id', $id));
 });
 
