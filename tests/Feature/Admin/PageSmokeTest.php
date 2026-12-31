@@ -69,6 +69,7 @@ it('renders every admin page', function (string $url, string $component) {
     ['/admin/members/{member}', 'Admin/Members/Show'],
     ['/admin/members/{member}/profile', 'Admin/Members/Profile'],
     ['/admin/organizations', 'Admin/Organizations/Index'],
+    ['/admin/organizations/partners', 'Admin/Organizations/Partners'],
     ['/admin/publications', 'Admin/Publications/Reports'],
     ['/admin/settings', 'Admin/Settings'],
     ['/admin/audit', 'Admin/Audit'],

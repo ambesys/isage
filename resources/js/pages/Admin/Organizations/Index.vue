@@ -8,7 +8,7 @@ defineProps({ pendingClaims: Number, rorUpdates: Number, identifiers: Number, em
 
 <template>
     <AdminLayout title="Organizations">
-        <p class="-mt-4 mb-6 text-sm"><Link href="/admin/memberships" class="text-brand underline">Organization memberships and certificates</Link></p>
+        <p class="-mt-4 mb-6 text-sm"><Link href="/admin/memberships" class="text-brand underline">Organization memberships and certificates</Link> · <Link href="/admin/organizations/partners" class="text-brand underline">Partner journals</Link></p>
         <p class="card text-sm">
             {{ pendingClaims }} organization claim(s) awaiting review.
             <Link href="/admin/verification?kind=organization" class="text-brand underline">Review them with their evidence in the verification queue</Link>.

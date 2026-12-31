@@ -36,6 +36,9 @@ class Workspace
         if ($canUpdate) {
             $tabs[] = ['label' => 'ROR updates', 'href' => $base.'/ror', 'waiting' => $this->rorProposal($organization) ? 1 : 0];
         }
+        if (PartnerOffers::open($organization) && Gate::forUser($user)->allows('manageRepresentatives', $organization)) {
+            $tabs[] = ['label' => 'Partner offer', 'href' => $base.'/partner'];
+        }
         $tabs[] = ['label' => 'Settings', 'href' => $base.'/settings'];
 
         return [

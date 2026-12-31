@@ -3,6 +3,7 @@
 namespace Modules\Search\Sitemaps;
 
 use Modules\Organizations\Models\Organization;
+use Modules\Organizations\Models\PartnerOffer;
 use Modules\Organizations\Seo\OrganizationSeo;
 use Modules\Platform\Http\Controllers\PageController;
 use Modules\Profiles\Models\IndividualProfile;
@@ -45,6 +46,10 @@ class SitemapSources
         yield [route('contact'), null];
         foreach (['tools', 'tools.h-index', 'tools.citation'] as $tool) {
             yield [route($tool), null];
+        }
+
+        if (PartnerOffer::query()->running()->exists()) {
+            yield [route('partners'), null];
         }
 
         // An empty directory is "noindex", and a closed one does not exist.

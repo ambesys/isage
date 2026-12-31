@@ -2530,7 +2530,9 @@ Added 2026-12-26.
 Added 2026-12-26.
 
 - Discounts or access for members, for example to databases, software and conferences.
-- Open to every member who meets the partner's published conditions. Never tied to a donation or the supporter ribbon.
+- Free or general offers are open to every member who meets the partner's published conditions.
+- **Partner journals** (built 2026-12-30): journals and publishers offer at least 20% off their publication fees. Joining is free, with the same terms for all. Staff check each offer, and `/partners` lists them by name. A partner connected to the people who run the network is labelled as such.
+- The partner journal discount is planned for the paid supporting membership (owner's decision, 2026-12-30). This replaces the earlier rule that no offer may depend on supporting. The public page says that the discounts cannot be used until it opens.
 - Labelled as a partner offer, with its end date. A partner gets no placement, ranking or verification in return (see the rules above).
 - No member data goes to a partner without that member's consent.
 
@@ -2573,6 +2575,8 @@ Backlog, an owner idea of 2026-12-27: other sites can offer "Sign in with iSage"
 - The ribbon must look clearly different from verification badges and membership levels.
 - It has no effect on credentials, levels, awards, search placement or visibility.
 - All core membership features remain free (see 2.4).
+- Planned prices (owner, 2026-12-30): $50 a year or $595 once. It adds the partner journal discount and the ribbon. Never for sale: check marks, claims, places in lists, contact details.
+- Before it opens: a payment provider, refund terms, a definition of "life", new wording on the home and conflict of interest pages, and tax advice.
 
 ### Decisions needed before this work starts
 

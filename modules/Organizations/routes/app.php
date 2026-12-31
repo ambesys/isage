@@ -5,6 +5,7 @@ use Modules\Organizations\Http\Controllers\IdentifiersController;
 use Modules\Organizations\Http\Controllers\InvitationsController;
 use Modules\Organizations\Http\Controllers\MyOrganizationsController;
 use Modules\Organizations\Http\Controllers\OrganizationLookupController;
+use Modules\Organizations\Http\Controllers\PartnerOffersController;
 use Modules\Organizations\Http\Controllers\RegistryLookupController;
 use Modules\Organizations\Http\Controllers\WorkspaceController;
 use Modules\Platform\Http\Controllers\MovedPageController;
@@ -38,6 +39,9 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
         Route::post('/ror-updates/{proposal}', [WorkspaceController::class, 'decideRorUpdate'])->name('ror-updates.decide');
         Route::post('/identifiers', [IdentifiersController::class, 'store'])->middleware('throttle:20,60')->name('identifiers.store');
         Route::delete('/identifiers/{identifier}', [IdentifiersController::class, 'destroy'])->name('identifiers.destroy');
+        Route::get('/partner', [PartnerOffersController::class, 'show'])->name('partner');
+        Route::post('/partner', [PartnerOffersController::class, 'store'])->middleware('throttle:10,60')->name('partner.store');
+        Route::delete('/partner/{offer}', [PartnerOffersController::class, 'destroy'])->name('partner.destroy');
         Route::post('/logo', [WorkspaceController::class, 'uploadLogo'])->name('logo');
         Route::post('/departments', [WorkspaceController::class, 'storeDepartment'])->name('departments.store');
         Route::delete('/departments/{department}', [WorkspaceController::class, 'destroyDepartment'])->name('departments.destroy');

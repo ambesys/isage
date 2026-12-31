@@ -6,7 +6,7 @@ Canonical detail URLs are singular entity routes. Directories are plural. Everyt
 
 ```
 /                                   Home
-/about  /membership  /verification-policy  /get-involved  /help  /contact
+/about  /membership  /verification-policy  /get-involved  /partners  /help  /contact
 /privacy  /terms  /cookies  /community-guidelines  /reports-and-takedowns  /accessibility
 /explore                            Hub: all directories + topics
 /experts                           Reviewer and expert finder (signed-in members only)
@@ -97,6 +97,7 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /app/org/{org}/affiliations  Affiliation requests and earlier decisions (owners and admins)
 /app/org/{org}/representatives  People, roles, invitations
 /app/org/{org}/ror           New details from ROR, to accept or decline (owners, admins, editors)
+/app/org/{org}/partner       Partner offer: discount on publication fees (journals and publishers; owners and admins)
 /app/org/{org}/settings      Printed name, replace the certificate (owners and admins), leave the organization
                              The old address /app/org/{org}/membership redirects to Overview
                              Later: Events, Opportunities
@@ -108,6 +109,7 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /admin                       Dashboard (PRD 11.2 metrics, all DB-driven)
 /admin/members               Accounts, with photo: search, view, suspend/restore, roles, membership actions; tick several members for one action (deletion, and deleting spam accounts at once: Super Administrator only)
 /admin/memberships           Organization memberships: IDs, lifecycle, certificates. A person's membership is on /admin/members/{member}
+/admin/organizations/partners  Partner offers: check, approve, decline, remove
 /admin/organizations         List, edit name, type and country, merge duplicates, representatives, claims queue
 /admin/name-changes          Names that members asked to change: approve or decline. Needs verification.decide_individual
 /admin/verification          Queue (filter by kind/age/assignee), claim review screen, reason codes

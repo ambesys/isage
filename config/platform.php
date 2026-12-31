@@ -156,6 +156,9 @@ return [
         'search.min_filter_count' => ['type' => 'int', 'default' => 10, 'public' => false, 'label' => 'Directory filters show their count from (results)', 'min' => 1, 'max' => 1000],
         'search.topic_min_items' => ['type' => 'int', 'default' => 10, 'public' => false, 'label' => 'A topic gets a page from (public members and publications)', 'min' => 1, 'max' => 1000],
 
+        // Partner journals: the same minimum for every journal and publisher
+        'partners.min_discount' => ['type' => 'int', 'default' => 20, 'public' => false, 'label' => 'Partner journals: smallest discount on publication fees (percent)', 'min' => 1, 'max' => 100],
+
         // Homepage: statistics stay hidden until real counts reach this number (never faked)
         'home.stats_threshold' => ['type' => 'int', 'default' => 100, 'public' => false, 'label' => 'Show homepage statistics once each count reaches', 'min' => 0, 'max' => 1000000],
     ],

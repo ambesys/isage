@@ -19,6 +19,7 @@ use Modules\Admin\Http\Controllers\ModerationController;
 use Modules\Admin\Http\Controllers\NameChangesController;
 use Modules\Admin\Http\Controllers\OrganizationsController;
 use Modules\Admin\Http\Controllers\PagesController;
+use Modules\Admin\Http\Controllers\PartnerOffersController;
 use Modules\Admin\Http\Controllers\PublicationReportsController;
 use Modules\Admin\Http\Controllers\RorUpdatesController;
 use Modules\Admin\Http\Controllers\SeoController;
@@ -132,6 +133,13 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
     });
     Route::get('/organizations/ror-updates', [RorUpdatesController::class, 'index'])->middleware('can:organizations.manage')->name('ror-updates.index');
     Route::post('/organizations/ror-updates/{proposal}', [RorUpdatesController::class, 'decide'])->middleware('can:organizations.manage')->name('ror-updates.decide');
+
+    Route::middleware('can:organizations.manage')->prefix('/organizations/partners')->name('partners.')->group(function () {
+        Route::get('/', [PartnerOffersController::class, 'index'])->name('index');
+        Route::post('/{offer}/approve', [PartnerOffersController::class, 'approve'])->name('approve');
+        Route::post('/{offer}/decline', [PartnerOffersController::class, 'decline'])->name('decline');
+        Route::post('/{offer}/remove', [PartnerOffersController::class, 'remove'])->name('remove');
+    });
 
     Route::middleware('can:organizations.manage')->prefix('/organizations/identifiers')->name('identifiers.')->group(function () {
         Route::get('/', [IdentifiersController::class, 'index'])->name('index');

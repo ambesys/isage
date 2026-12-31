@@ -22,6 +22,8 @@ Tell us how you would like to help
 
 If you may speak for a university, an institute, a journal or a publisher, you can [set up or claim its page](/join/organization). We check that you represent it. Every organization follows the same rules, and none can pay for a better place.
 
+Journals and publishers can also offer a discount on their publication fees and join our list of [partner journals](/partners). It is free.
+
 ## Offer your time
 
 We do not run a volunteer programme yet, and we do not want to promise a role that does not exist. If you would like to help, for example by testing the site, translating texts or proposing a subject group or an online talk, [write to us](/contact?topic=help). Please say:
