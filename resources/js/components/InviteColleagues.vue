@@ -28,8 +28,8 @@ const share = async () => {
 </script>
 
 <template>
-    <section class="card" aria-labelledby="invite">
-        <h2 id="invite" class="text-xl font-semibold">Invite colleagues</h2>
+    <section class="card scroll-mt-24" aria-labelledby="invite">
+        <h2 id="invite" class="scroll-mt-24 text-xl font-semibold">Invite colleagues</h2>
         <p class="mt-1 max-w-reading text-sm text-ink-muted">Send this link to people you know. Membership is free. Whoever opens it sees your name.</p>
         <p class="mt-3 rounded-md border border-line bg-paper-alt px-3 py-2 text-sm font-semibold break-all select-all">{{ invitation.url }}</p>
         <div class="mt-3 flex flex-wrap gap-2">

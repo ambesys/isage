@@ -1,10 +1,13 @@
 <?php
 
+use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia;
 use Modules\Identity\Models\User;
 use Modules\Leads\Models\InvitedMember;
 use Modules\Leads\Models\InviteLink;
 use Modules\Leads\Services\PersonalInvitations;
+use Modules\Notifications\Models\NotificationPreference;
+use Modules\Notifications\Notifications\PlatformNotice;
 
 beforeEach(function () {
     $this->inviter = member(['name' => 'Maya Inviter']);
@@ -72,4 +75,41 @@ it('forgets the link and who invited when an account is deleted', function () {
         }
     }
     expect(InvitedMember::query()->count())->toBe(0)->and(InviteLink::query()->where('user_id', $this->inviter->id)->exists())->toBeFalse();
+});
+
+it('reminds each member once, some days after joining', function () {
+    Notification::fake();
+    $run = fn () => $this->artisan('leads:remind-members')->assertSuccessful();
+    $old = ['email_verified_at' => now()->subDays(4)];
+    $this->inviter->forceFill($old)->save();
+    $new = member();
+    $new->forceFill(['email_verified_at' => now()->subDay()])->save();
+    $suspended = member();
+    $suspended->forceFill($old + ['status' => 'suspended'])->save();
+    $invitedBefore = member();
+    $invitedBefore->forceFill($old)->save();
+    InvitedMember::query()->create(['user_id' => $new->id, 'invited_by' => $invitedBefore->id]);
+
+    $run();
+    $run();
+    Notification::assertSentToTimes($this->inviter, PlatformNotice::class, 1);
+    Notification::assertSentTo($this->inviter, PlatformNotice::class, fn (PlatformNotice $n) => $n->type() === 'invite_reminder' && str_ends_with((string) $n->actionUrl(), '/app#invite'));
+    Notification::assertNotSentTo([$new, $suspended, $invitedBefore], PlatformNotice::class);
+
+    $this->travel(3)->days();
+    $run();
+    Notification::assertSentToTimes($new, PlatformNotice::class, 1);
+    Notification::assertSentToTimes($this->inviter, PlatformNotice::class, 1);
+});
+
+it('sends no reminder while sign-ups are closed, or to a member who switched it off', function () {
+    Notification::fake();
+    $this->inviter->forceFill(['email_verified_at' => now()->subDays(4)])->save();
+    settings()->set(['registration.open' => false], $this->inviter->id);
+    $this->artisan('leads:remind-members')->assertSuccessful();
+    Notification::assertNothingSent();
+
+    NotificationPreference::query()->create(['user_id' => $this->inviter->id, 'type' => 'invite_reminder', 'mail' => false, 'in_app' => false]);
+    $notice = new PlatformNotice('invite_reminder', 'Title', ['Line']);
+    expect($notice->via($this->inviter))->toBe([])->and($notice->via(member()))->toBe(['mail', 'database']);
 });
