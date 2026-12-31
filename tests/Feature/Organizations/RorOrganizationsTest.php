@@ -101,7 +101,7 @@ it('keeps the typed name when the ROR ID is unknown or retired', function (strin
     expect(Organization::count())->toBe(0)->and(DB::table('organization_affiliations')->value('organization_name_text'))->toBe('My Place');
 })->with([ROR_B, ROR_C, 'nonsense']);
 
-it('never indexes an unclaimed page, labels it, and shows the full ROR link', function () {
+it('never indexes an unclaimed page, labels it, and links to the full ROR address', function () {
     settings()->set(['seo.allow_indexing' => true]);
     app()->detectEnvironment(fn () => 'production');
     $org = pick();
@@ -109,7 +109,7 @@ it('never indexes an unclaimed page, labels it, and shows the full ROR link', fu
     $this->get(route('organizations.show', $org->slug))->assertOk()
         ->assertSee('<meta name="robots" content="noindex,follow">', false)
         ->assertSee('Details from')->assertDontSee('Unclaimed profile')
-        ->assertSee('<a href="'.ROR_A.'" rel="noopener" target="_blank" class="inline-block break-all py-1 text-brand underline">'.ROR_A.'</a>', false);
+        ->assertSee('<a href="'.ROR_A.'" rel="noopener" target="_blank"', false)->assertSeeText(substr(ROR_A, 8))->assertSee('images/ror/ror-icon-rgb.svg', false);
 
     claimOrganization($org, member());
     $this->get(route('organizations.show', $org->slug))->assertDontSee('Details from')->assertSee(ROR_A)->assertSee('content="noindex,follow"', false); // claimed, not verified yet

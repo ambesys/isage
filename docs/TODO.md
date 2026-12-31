@@ -97,7 +97,6 @@ Everything merged up to #147 is live on isage.org. No other code is waiting.
 **Profiles and members**
 - [ ] Names in Chinese, Arabic, Indic and similar scripts on certificates. Needs another PDF engine
 - [ ] A document with a name change request
-- [ ] ORCID's official "unauthenticated" icon (the owner downloads it)
 - [ ] Affiliations confirmed through ORCID, and works added to the ORCID record, after ORCID membership (import from the public record is built)
 - [ ] Members invite someone they know (the database is ready)
 - [ ] Decide whether members must accept again when the terms change

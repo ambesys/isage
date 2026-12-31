@@ -77,26 +77,29 @@
         </div>
 
         <aside class="min-w-0 space-y-6">
-            <section class="card">
-                <h2 class="eyebrow">Details</h2>
-                <dl class="mt-3 space-y-2 text-sm">
-                    @if ($organization->website_url)
-                        <div><dt class="text-ink-subtle">Website</dt><dd><a href="{{ $organization->website_url }}" rel="noopener" target="_blank" class="text-brand underline">{{ parse_url($organization->website_url, PHP_URL_HOST) }}</a></dd></div>
-                    @endif
-                    @if ($organization->established_year)
-                        <div><dt class="text-ink-subtle">Established</dt><dd>{{ $organization->established_year }}</dd></div>
-                    @endif
-                    @if ($organization->public_email)
-                        <div><dt class="text-ink-subtle">Contact</dt><dd>{{ $organization->public_email }}</dd></div>
-                    @endif
-                    @foreach ($identifiers as $identifier)
-                        <div><dt class="text-ink-subtle">{{ $identifier['label'] }}</dt><dd><a href="{{ $identifier['url'] }}" rel="{{ $identifier['note'] === 'Self-reported' ? 'nofollow ugc noopener' : 'noopener' }}" target="_blank" class="inline-block break-all py-1 text-brand underline">{{ $identifier['value'] }}</a>@if ($identifier['note']) <span class="text-xs text-ink-subtle">({{ $identifier['note'] }})</span>@endif</dd></div>
-                    @endforeach
-                    @if ($organization->parent)
-                        <div><dt class="text-ink-subtle">Part of</dt><dd>{{ $organization->parent->official_name }}</dd></div>
-                    @endif
-                </dl>
-            </section>
+            @if ($links)
+                <section class="card p-5" aria-labelledby="links">
+                    <h2 id="links" class="eyebrow flex items-center gap-2"><x-icon name="link" class="size-4! text-secondary" />Website &amp; identifiers</h2>
+                    <ul class="mt-3 space-y-1 text-sm">
+                        @foreach ($links as $link)
+                            <x-link-row :url="$link['url']" :title="$link['title']" :name="$link['icon']" :letters="$link['letters']" :image="$link['image']" :meta="$link['meta']" :rel="$link['rel']" />
+                        @endforeach
+                    </ul>
+                </section>
+            @endif
+            @if ($organization->established_year || $organization->parent)
+                <section class="card p-5">
+                    <h2 class="eyebrow">Details</h2>
+                    <dl class="mt-3 space-y-2 text-sm">
+                        @if ($organization->established_year)
+                            <div><dt class="text-ink-subtle">Established</dt><dd>{{ $organization->established_year }}</dd></div>
+                        @endif
+                        @if ($organization->parent)
+                            <div><dt class="text-ink-subtle">Part of</dt><dd>{{ $organization->parent->official_name }}</dd></div>
+                        @endif
+                    </dl>
+                </section>
+            @endif
             <section class="card">
                 <h2 class="text-lg font-semibold">Do you work or study here?</h2>
                 <p class="mt-2 text-sm text-ink-muted">Add it to your profile. No approval is needed.</p>

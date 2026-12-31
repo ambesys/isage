@@ -53,10 +53,15 @@
         {{-- Left: who this is --}}
         <div @class(['min-w-0 space-y-5', 'lg:row-span-2 xl:row-span-1' => $side])>
             <header class="card overflow-hidden p-0 text-center">
-                <div data-animate aria-hidden="true" class="relative h-24 overflow-hidden bg-brand">
-                    {{-- Our own drawing: the fine lines of the certificate seal --}}
-                    <svg viewBox="-200 -200 400 400" class="absolute top-1/2 left-1/2 size-80 -translate-1/2 text-accent" fill="none" stroke="currentColor" stroke-width="1" focusable="false">
-                        @for ($i = 0; $i < 12; $i++)<ellipse class="draw" pathLength="1" rx="190" ry="70" transform="rotate({{ $i * 15 }})" opacity="0.55" />@endfor
+                <div data-animate aria-hidden="true" class="h-24 bg-linear-to-br from-brand to-secondary">
+                    {{-- Our own drawing: people and their links, on both sides. Nothing runs behind the photo. --}}
+                    <svg viewBox="0 0 288 96" preserveAspectRatio="xMidYMid slice" class="size-full text-white" fill="currentColor" focusable="false">
+                        <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.35">
+                            <path class="draw" pathLength="1" d="M-6 30 24 18 58 38 36 66 6 78" /><path class="draw" pathLength="1" d="M24 18 36 66M58 38 88 14 122 -4" />
+                            <path class="draw" pathLength="1" d="M294 22 262 34 230 16 198 -4" /><path class="draw" pathLength="1" d="M262 34 246 68 284 82M230 16 246 68" />
+                        </g>
+                        <g opacity="0.8"><circle cx="24" cy="18" r="3" /><circle cx="36" cy="66" r="2.5" /><circle cx="88" cy="14" r="2" /><circle cx="6" cy="78" r="2" /><circle cx="230" cy="16" r="2.5" /><circle cx="246" cy="68" r="3" /><circle cx="284" cy="82" r="2" /></g>
+                        <g class="text-accent"><circle cx="58" cy="38" r="4" /><circle cx="262" cy="34" r="4" /></g>
                     </svg>
                 </div>
                 <div class="px-5 pb-5 break-words">
@@ -95,20 +100,13 @@
                     @if (isset($section['items']))
                         <ul class="mt-3 space-y-1 text-sm">
                             @foreach ($section['items'] as $item)
-                                <li class="relative -mx-2 flex items-center gap-3 rounded-md p-2 transition-colors @if (! empty($item['url'])) hover:bg-paper-alt @endif">
-                                    @if (empty($item['orcid']))<x-icon-tile :name="$item['icon']['name']" :letters="$item['icon']['letters']" />@endif
-                                    <div class="min-w-0 flex-1 break-words">
-                                        @if (! empty($item['orcid']))
-                                            <x-orcid-id :value="$item['orcid']['value']" :authenticated="$item['orcid']['authenticated']" />
-                                        @elseif (! empty($item['url']))
-                                            <a href="{{ $item['url'] }}" rel="nofollow ugc noopener" target="_blank" class="font-semibold text-brand after:absolute after:inset-0 hover:underline">{{ $item['title'] }}</a>
-                                            <span class="block text-xs text-ink-subtle">{{ Str::after((string) parse_url($item['url'], PHP_URL_HOST), 'www.') }}@if ($item['meta']) · {{ $item['meta'] }}@endif</span>
-                                        @else
-                                            <span class="block text-xs text-ink-subtle">{{ $item['subtitle'] }}</span>{{ $item['title'] }}
-                                        @endif
-                                    </div>
-                                    @if (! empty($item['url']) && empty($item['orcid']))<x-icon name="external-link" class="size-4! shrink-0 text-ink-subtle" />@endif
-                                </li>
+                                @if (! empty($item['orcid']))
+                                    <x-orcid-id :value="$item['orcid']['value']" :authenticated="$item['orcid']['authenticated']" />
+                                @elseif (! empty($item['url']))
+                                    <x-link-row :url="$item['url']" :title="$item['title']" :name="$item['icon']['name']" :letters="$item['icon']['letters']" :meta="implode(' · ', array_filter([Str::after((string) parse_url($item['url'], PHP_URL_HOST), 'www.'), $item['meta'] ?? null]))" />
+                                @else
+                                    <x-link-row :title="$item['title']" :name="$item['icon']['name']" :letters="$item['icon']['letters']" :meta="$item['subtitle']" />
+                                @endif
                             @endforeach
                         </ul>
                     @endif
