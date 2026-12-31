@@ -55,9 +55,9 @@ Without a screenshot, because the test data has no example: an appeal, editing a
 
 > **Changed on 2026-12-28:** the top bar has the same public places for everybody, and "Home" became "Dashboard" on the right. The current menus are in [NAVIGATION_AND_PERMISSIONS.md](../NAVIGATION_AND_PERMISSIONS.md).
 
-**Top bar:** Home, Directory, Organizations, Notifications (bell), Me. Search stays as an icon. The same bar is used on public pages and in the member area. On a phone, the same five places form the bottom bar.
+**Top bar:** Members, Institutions, Journals, Publications, Membership, About, then Notifications (bell), Dashboard and Me. The lists that belong together (such as Researchers and Educators) are on the left of each search page. Search stays as an icon. The same bar is used on public pages and in the member area. On a phone, the same five places form the bottom bar.
 
-- **Directory** lists researchers, educators, reviewers and experts, publications, topics and collaborations.
+- **Browse** (phones) lists researchers, educators, reviewers and experts, publications, topics and collaborations.
 - **Organizations** opens the public lists of institutions, journals and companies. The ones a member manages are under Me → My organizations.
 
 **Me menu:** View profile, Edit profile, Membership & certificates, My network, My organizations, Settings, Help, Sign out. Staff also see "Staff area".

@@ -119,7 +119,7 @@ test('history can be viewed and brought back as a draft', function () {
 test('the home page has short plain texts, and its disclaimer stays', function () {
     ($this->draft)('home', ['hero_label' => 'Free for {brand} <b>members</b>', 'never' => "First\n\nSecond"])->assertSessionHasNoErrors();
     ($this->publish)('home');
-    $this->get('/')->assertSee('Free for '.brand('name').' <b>members</b>')->assertSee('• Second')->assertSee('does not certify academic qualifications');
+    $this->get('/')->assertSee('Free for '.brand('name').' <b>members</b>')->assertSeeInOrder(['What we never do', 'First', 'Second'])->assertSee('does not certify academic qualifications');
     ($this->draft)('home', ['join_text' => '{disclaimer}'])->assertSessionHasErrors('join_text');
 });
 

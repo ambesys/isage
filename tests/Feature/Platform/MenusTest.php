@@ -23,7 +23,7 @@ it('shows members the same menus on public pages and in the member area', functi
 
     expect(array_keys($me))->toBe(['View profile', 'Edit profile', 'Membership & certificates', 'My network', 'My organizations', 'Settings', 'Help'])
         ->and($me['View profile'])->toBe('/profile/'.profileOf($user)->username)
-        ->and($directory)->toHaveKeys(['Researchers', 'Educators', 'Reviewers and experts', 'Publications']);
+        ->and($directory)->toHaveKeys(['Members', 'Researchers', 'Educators', 'Reviewers and experts', 'Publications']);
 
     $this->get('/app')->assertInertia(fn (AssertableInertia $p) => $p
         ->where('nav.me', fn ($groups) => collect($groups)->flatten(1)->pluck('href', 'label')->all() === array_diff_key($me, ['View profile' => 1]))
@@ -52,7 +52,7 @@ it('leaves closed lists out, and opens the next kind of organization', function 
     settings()->set(['directories.researchers' => false, 'directories.institutions' => false]);
     $html = $this->actingAs(member())->get('/universities')->assertOk()->getContent();
 
-    expect(menuLinks($html, 'directory-menu'))->not->toHaveKey('Researchers')->toHaveKey('Educators')
+    expect(menuLinks($html, 'directory-menu'))->not->toHaveKey('Researchers')->toHaveKeys(['Members', 'Educators'])
         ->and(tabBar($html)['Universities'])->toBe('/universities')
         ->and($html)->toContain('href="'.url('/journals').'"')->not->toContain('href="'.url('/institutions').'"');
 });
@@ -79,7 +79,7 @@ it('keeps the public places in the menu after signing in, and calls the private 
     $visitor = $this->get('/about')->getContent();
     $member = $this->actingAs(member())->get('/about')->assertSee('href="'.url('/app').'"', false)->getContent();
 
-    expect($top($visitor))->toBe(['Institutions', 'Membership', 'About'])->and($top($member))->toBe($top($visitor))
+    expect($top($visitor))->toBe(['Members', 'Institutions', 'Journals', 'Publications', 'Membership', 'About'])->and($top($member))->toBe($top($visitor))
         ->and(menuLinks($member, 'directory-menu'))->toHaveKeys(['Institutions', 'Membership', 'About'])->not->toHaveKey('Sign in');
     $this->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('nav.home.label', 'Dashboard')->where('nav.about.0.href', '/membership')->where('nav.about.1.href', '/about'));
 });

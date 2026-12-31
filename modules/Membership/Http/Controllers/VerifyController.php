@@ -32,6 +32,15 @@ class VerifyController
 
     public function show(Request $request, string $id, VerificationLookup $lookup): Response|RedirectResponse
     {
+        // Linked from the home page. Not a real ID, so nothing is looked up or counted.
+        if (mb_strtoupper($id) === 'SAMPLE') {
+            return $this->noindex(response()->view('membership::verify.result', ['robots' => 'noindex,nofollow', 'result' => [
+                'found' => true, 'id' => 'SAMPLE', 'id_display' => 'SAMPLE', 'kind' => PublicIdKind::Credential->value, 'holder_type' => 'individual',
+                'status' => 'Sample, not a real certificate', 'status_code' => 'sample', 'category' => 'Researcher', 'name' => 'Sample Member', 'name_withheld' => false,
+                'issued_at' => now()->toDateString(), 'member_id' => 'SAM-PLE-000', 'membership_status' => 'Active', 'checked_at' => now()->toIso8601String(),
+            ]]));
+        }
+
         $canonical = PublicId::normalise($id);
         if ($canonical !== $id && PublicId::kindOf($canonical)) {
             return redirect()->route('verify.show', ['id' => $canonical], 301);

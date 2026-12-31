@@ -6,7 +6,7 @@ use Modules\Platform\Support\SampleQr;
 use Modules\Shared\Support\PublicId;
 
 it('shows a sample certificate whose IDs can never be real', function () {
-    $svg = str($this->get('/')->assertOk()->getContent())->between('<svg  class="mx-auto', '</svg>')->toString();
+    $svg = str($this->get('/')->assertOk()->getContent())->betweenFirst('viewBox="0 0 480 340"', '</svg>')->toString();
     preg_match_all('/SAMP?-?[A-Z0-9-]+-0+/', $svg, $ids);
 
     expect($svg)->toContain('>SAMPLE<', brand('name'))->and($ids[0])->toHaveCount(2);

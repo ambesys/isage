@@ -37,7 +37,7 @@ class PageCatalog
         'institutions' => ['Who can join: institutions', 250, 'Universities, colleges, schools, research institutes, laboratories and academic societies.'],
         'journals' => ['Who can join: journals and publishers', 250, 'Academic journals and publishers, each treated equally, with no preferred or promoted publisher.'],
         'roles_note' => ['Note below "Who can join"', 250, 'One account can hold several roles. A professor can also be a supervisor, editor and peer reviewer.'],
-        'verification' => ['Verification you can check', 800, 'Verification is evidence-based and specific to each claim. A badge shows exactly what was confirmed, such as an affiliation or a degree, how it was confirmed and when. One check never implies the rest of a profile is verified, and self-reported details are labelled as such.'],
+        'verification' => ['Verification you can check', 800, 'Verification is evidence-based and specific to each claim. A badge shows exactly what was confirmed, such as an affiliation or a degree, how it was confirmed and when. One check never implies the rest of a profile is verified, and a detail without a check mark is what the member wrote.'],
         'never' => ['What we never do (one per line)', 1000, "Charge for membership, profiles or verification badges.\nSell impact factors, rankings or \"indexing\" to journals.\nShow invented statistics, metrics or testimonials.\nGive paying organizations or any publisher preferential visibility.\nPublish your e-mail, phone number, messages or verification documents."],
         'join_text' => ['Text beside the last "Join free"', 200, 'Free core membership, now and in the future.'],
     ];

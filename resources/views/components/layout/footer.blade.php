@@ -17,7 +17,7 @@
                 </ul>
             @endif
         </div>
-        @if ($directories = array_filter(['Researchers' => '/researchers', 'Educators' => '/educators', 'Institutions' => '/institutions', 'Journals' => '/journals', 'Publications' => '/publications', 'Free tools' => '/tools'], page_exists(...)))
+        @if ($directories = array_filter([...(isset(\Modules\Platform\Services\Navigation::lists('members')['/members']) ? ['Members' => '/members'] : ['Researchers' => '/researchers', 'Educators' => '/educators']), 'Institutions' => '/institutions', 'Journals' => '/journals', 'Publications' => '/publications', 'Free tools' => '/tools'], page_exists(...)))
             <nav aria-label="Explore">
                 <p class="eyebrow text-white/70">Explore</p>
                 <ul class="mt-3 space-y-2">
