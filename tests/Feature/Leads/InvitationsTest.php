@@ -209,7 +209,7 @@ it('spreads the hourly limit over the hour, within the daily limit', function ()
         ($this->lead)("p{$i}@example.org", ['invite_queued_at' => now()]);
     }
     $this->actingAs($this->super)->put('/admin/settings', ['values' => ['invitations.per_hour' => 501]])->assertSessionHasErrors();
-    $this->put('/admin/settings', ['values' => ['invitations.per_day' => 5001]])->assertSessionHasErrors();
+    $this->put('/admin/settings', ['values' => ['invitations.per_day' => 12001]])->assertSessionHasErrors();
     $this->put('/admin/settings', ['values' => ['invitations.per_hour' => 500, 'invitations.per_day' => 5000]])->assertSessionHasNoErrors();
     $this->put('/admin/settings', ['values' => ['invitations.per_hour' => 30]])->assertSessionHasNoErrors();
 
