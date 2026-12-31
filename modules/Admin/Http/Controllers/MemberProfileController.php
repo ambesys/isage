@@ -15,6 +15,7 @@ use Modules\Identity\Events\AcademicRolesChanged;
 use Modules\Identity\Exceptions\LastWayToSignIn;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Identity\Models\User;
+use Modules\Identity\Support\PersonTitle;
 use Modules\Identity\Support\PrintableName;
 use Modules\Integrations\Models\SubjectArea;
 use Modules\Notifications\Notifications\PlatformNotice;
@@ -48,11 +49,12 @@ class MemberProfileController
 
         return Inertia::render('Admin/Members/Profile', [
             'member' => ['ulid' => $user->ulid, 'name' => $user->name, 'name_latin' => $user->name_latin, 'profile_url' => route('profiles.show', $profile->username)],
-            'profile' => [...$profile->only(['given_name', 'family_name', 'headline', 'bio', 'country_code', 'city', 'primary_language']), 'photo_url' => $profile->photo?->url()],
+            'profile' => [...$profile->only(['title', 'given_name', 'family_name', 'headline', 'bio', 'country_code', 'city', 'primary_language']), 'photo_url' => $profile->photo?->url()],
             'roles' => ['selected' => $user->academicRoles->pluck('code'), 'primary' => $user->primaryRole()?->code, 'groups' => AcademicRole::groupedOptions()],
             'subjects' => ProfileSubjects::for($user->id)->map(fn (SubjectArea $s) => $s->option()),
             'interests' => $this->interests->of($user->id),
             'sections' => $editor->sections($profile, array_keys(ProfileSections::items())),
+            'titles' => PersonTitle::OPTIONS,
             'countries' => Countries::getNames(),
             'languages' => Languages::getNames(),
         ]);

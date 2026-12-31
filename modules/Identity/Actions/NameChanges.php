@@ -8,6 +8,7 @@ use Modules\Identity\Enums\AccountStatus;
 use Modules\Identity\Events\NameChangeDecided;
 use Modules\Identity\Models\NameChange;
 use Modules\Identity\Models\User;
+use Modules\Identity\Support\PersonTitle;
 use Modules\Platform\Services\Audit;
 
 /** The only way a member's name changes after sign-up (PRD 4.4). The audit log names the request, not the names in it. */
@@ -28,9 +29,10 @@ class NameChanges
             if (self::pending($user) !== null) {
                 throw ValidationException::withMessages(['given_name' => 'You already have a request that is waiting for our check.']);
             }
+            $name = PersonTitle::split($data['given_name'], $data['family_name'] ?? null); // the title has its own field
             $change = new NameChange([
                 'user_id' => $user->id, 'previous_name' => $user->name, 'previous_name_latin' => $user->name_latin,
-                'given_name' => trim($data['given_name']), 'family_name' => trim((string) ($data['family_name'] ?? '')) ?: null,
+                'given_name' => $name['given'], 'family_name' => $name['family'],
                 'name_latin' => trim((string) ($data['name_latin'] ?? '')) ?: null, 'reason' => trim($data['reason']), 'status' => 'pending',
             ]);
             if ($change->fullName() === $user->name && $change->name_latin === $user->name_latin) {
@@ -58,9 +60,10 @@ class NameChanges
             if (self::pending($user) !== null) {
                 throw ValidationException::withMessages(['given_name' => 'The member already asked for a change. Decide it under Name changes.']);
             }
+            $name = PersonTitle::split($data['given_name'], $data['family_name'] ?? null); // the title has its own field
             $change = new NameChange([
                 'user_id' => $user->id, 'previous_name' => $user->name, 'previous_name_latin' => $user->name_latin,
-                'given_name' => trim($data['given_name']), 'family_name' => trim((string) ($data['family_name'] ?? '')) ?: null,
+                'given_name' => $name['given'], 'family_name' => $name['family'],
                 'name_latin' => trim((string) ($data['name_latin'] ?? '')) ?: null, 'reason' => trim($data['reason']),
                 'status' => 'approved', 'decided_by' => $staff->id, 'decided_at' => now(),
             ]);

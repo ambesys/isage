@@ -12,7 +12,7 @@ import InterestsForm from '../../../components/profile/InterestsForm.vue';
 import RolesForm from '../../../components/profile/RolesForm.vue';
 import SubjectsForm from '../../../components/profile/SubjectsForm.vue';
 
-const props = defineProps({ member: Object, profile: Object, roles: Object, subjects: Array, interests: Array, sections: Array, countries: Object, languages: Object });
+const props = defineProps({ member: Object, profile: Object, roles: Object, subjects: Array, interests: Array, sections: Array, countries: Object, languages: Object, titles: Array });
 const base = `/admin/members/${props.member.ulid}/profile`;
 const why = reactive({ staff_reason: '', staff_agreed: false });
 const extra = () => ({ ...why });
@@ -57,7 +57,7 @@ async function removePhoto() {
                 <h2 class="text-xl font-semibold">Photo</h2>
                 <div class="mt-4 flex items-center gap-4"><img :src="profile.photo_url" :alt="`Photo of ${member.name}`" class="size-20 rounded-full object-cover" /><button type="button" class="text-sm text-bad underline" @click="removePhoto">Remove</button></div>
             </section>
-            <AboutForm :profile="profile" :countries="countries" :languages="languages" />
+            <AboutForm :profile="profile" :countries="countries" :languages="languages" :titles="titles" />
             <RolesForm :roles="roles" />
             <SubjectsForm :subjects="subjects" />
             <InterestsForm :interests="interests" />
