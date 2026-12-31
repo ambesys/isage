@@ -8,8 +8,8 @@
         <x-icon-tile :name="$name" :letters="$letters" />
     @endif
     <div class="min-w-0 flex-1 break-words">
-        <div>@if ($url)<a href="{{ $url }}" rel="{{ $rel }}" target="_blank" @if ($label) aria-label="{{ $label }}" @endif class="font-semibold text-brand after:absolute after:inset-0 hover:underline">{{ $title }}</a>@else{{ $title }}@endif @if ($badges)<x-checked :badges="$badges" />@endif</div>
-        @if ($meta)<span class="block text-xs text-ink-subtle">{{ $meta }}</span>@endif
+        @if ($url)<a href="{{ $url }}" rel="{{ $rel }}" target="_blank" @if ($label) aria-label="{{ $label }}" @endif class="font-semibold text-brand after:absolute after:inset-0 hover:underline">{{ $title }}</a>@else{{ $title }}@endif
+        @if ($meta || $badges)<div class="flex items-center gap-1 text-xs text-ink-subtle">{{ $meta }}@if ($badges)<x-checked :badges="$badges" />@endif</div>@endif
     </div>
     @if ($url)<x-icon name="external-link" class="size-4! shrink-0 text-ink-subtle" />@endif
 </li>
