@@ -30,6 +30,7 @@ final class NotificationTypes
         'new_follower' => ['label' => 'Someone follows you', 'group' => 'Network', 'mail' => false, 'in_app' => true, 'required' => false],
         'connection_request' => ['label' => 'Someone would like to connect', 'group' => 'Network', 'mail' => true, 'in_app' => true, 'required' => false],
         'connection_accepted' => ['label' => 'Someone accepted your request', 'group' => 'Network', 'mail' => false, 'in_app' => true, 'required' => false],
+        'invite_reminder' => ['label' => 'One reminder that you can invite colleagues', 'group' => 'Network', 'mail' => true, 'in_app' => true, 'required' => false],
         'collaboration_check' => ['label' => 'Checks of your collaboration requests', 'group' => 'Network', 'mail' => true, 'in_app' => true, 'required' => false],
         'collaboration_reply' => ['label' => 'Replies to your collaboration requests', 'group' => 'Network', 'mail' => true, 'in_app' => true, 'required' => false],
         'collaboration_answer' => ['label' => 'Answers to replies you sent', 'group' => 'Network', 'mail' => true, 'in_app' => true, 'required' => false],

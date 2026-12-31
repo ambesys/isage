@@ -23,6 +23,7 @@ class LeadsPersonalData implements PersonalDataContributor
         $lead = Lead::query()->with('import')->where('email', $this->email($userId))->first();
 
         $own = array_filter([
+            'reminded_to_invite_at' => InviteLink::query()->firstWhere('user_id', $userId)?->reminded_at?->toIso8601String(),
             'your_link_for_colleagues' => InviteLink::query()->where('user_id', $userId)->value('code'),
             // Not who invited them by name, and not whom they invited: that is the other person's data.
             'joined_through_a_member' => InvitedMember::query()->where('user_id', $userId)->exists(),

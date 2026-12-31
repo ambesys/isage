@@ -10,6 +10,7 @@ use Modules\Identity\Events\EmailChanged;
 use Modules\Leads\Console\CheckLeadDomains;
 use Modules\Leads\Console\ImportRelatedContacts;
 use Modules\Leads\Console\PurgeLeads;
+use Modules\Leads\Console\RemindMembersToInvite;
 use Modules\Leads\Console\SendInvitations;
 use Modules\Leads\Listeners\FollowEmailChange;
 use Modules\Leads\Listeners\LinkInvitationToAccount;
@@ -43,9 +44,10 @@ class LeadsServiceProvider extends ModuleServiceProvider
             $schedule->command('leads:check-domains')->everyTenMinutes()->withoutOverlapping(30);
             $schedule->command('leads:send-invitations')->everyFiveMinutes()->withoutOverlapping(30);
             $schedule->command('leads:purge')->dailyAt('03:55');
+            $schedule->command('leads:remind-members')->dailyAt('14:20')->withoutOverlapping(30);
         });
         if ($this->app->runningInConsole()) {
-            $this->commands([CheckLeadDomains::class, ImportRelatedContacts::class, PurgeLeads::class, SendInvitations::class]);
+            $this->commands([CheckLeadDomains::class, ImportRelatedContacts::class, PurgeLeads::class, RemindMembersToInvite::class, SendInvitations::class]);
         }
     }
 }
