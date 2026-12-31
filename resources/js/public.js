@@ -33,3 +33,6 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
 // The turning globe on the home page loads only where it is shown (not on phones).
 const globe = document.querySelector('[data-globe]');
 if (globe && globe.getClientRects().length) import('./globe.js').then((module) => module.default(globe)).catch(() => {});
+
+// The join pages: the certificate that fills in, and the form in three steps.
+if (document.querySelector('[data-certificate-name]')) import('./join.js').then((module) => module.default()).catch(() => {});

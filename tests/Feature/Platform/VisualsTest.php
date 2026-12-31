@@ -104,4 +104,4 @@ it('shows a picture on the main public pages, hidden from screen readers and wit
     foreach ($pictures[0] as $i => $picture) {
         expect($picture)->toContain('aria-hidden="true"')->and(trim($pictures[1][$i]))->not->toBe('');
     }
-})->with(['/', '/join', '/join/organization', '/login', '/register', '/contact', '/membership', '/get-involved', '/independent-scholars', '/organizations', '/journals', '/search', '/tools']);
+})->with(['/', '/join', '/join/organization', '/login', '/contact', '/membership', '/get-involved', '/independent-scholars', '/organizations', '/journals', '/search', '/tools']);

@@ -1,5 +1,6 @@
 {{-- Sample only: the name is a placeholder and neither ID passes the ID check. Original artwork. --}}
-@props(['numbered' => false])
+{{-- live: resources/js/join.js writes the visitor's own name and role into it. Nothing is sent. --}}
+@props(['numbered' => false, 'live' => false])
 @php($qr = \Modules\Platform\Support\SampleQr::make(url('/verify')))
 <svg {{ $attributes }} viewBox="0 0 480 340" role="img" aria-label="Sample membership certificate showing a name, {{ id_label() }}, verification code, QR code and seal" font-family="var(--font-sans)">
     <rect width="480" height="340" rx="6" fill="#fff" stroke="var(--color-line)"/>
@@ -12,13 +13,13 @@
         <text x="240" y="93" font-size="24" font-weight="600" font-family="var(--font-serif)" fill="var(--color-brand)">Certificate of Membership</text>
         <path d="M180 103h54m12 0h54" stroke="var(--color-accent)"/><path d="m240 99 5 4-5 4-5-4Z" fill="var(--color-accent)"/>
         <text x="240" y="119" font-size="8" letter-spacing="1.5" fill="#7d6426">THIS IS TO CERTIFY THAT</text>
-        <text x="240" y="146" font-size="27" font-weight="600" font-family="var(--font-serif)" fill="var(--color-ink)">Sample Member</text>
+        <text x="240" y="146" font-size="27" font-weight="600" font-family="var(--font-serif)" fill="var(--color-ink)" @if ($live) data-certificate-name @endif>{{ $live ? 'Your name' : 'Sample Member' }}</text>
     </g>
     <g fill="var(--color-ink-muted)" font-size="9" text-anchor="middle">
         <text x="240" y="164" fill="var(--color-ink)">is a registered member of {{ brand('name') }} in the category</text>
-        <text x="240" y="178" font-size="12" font-weight="600" fill="var(--color-ink)">Researcher</text>
+        <text x="240" y="178" font-size="12" font-weight="600" fill="var(--color-ink)" @if ($live) data-certificate-role @endif>{{ $live ? 'Your main role' : 'Researcher' }}</text>
         <text x="240" y="190" fill="var(--color-ink)">and part of its worldwide community of scholars.</text>
-        <text x="240" y="205" font-size="7.5" letter-spacing="1">{{ id_label() }} SAM-PLE-000 &#160;·&#160; Issued {{ now()->format('j F Y') }}</text>
+        <text x="240" y="205" font-size="7.5" letter-spacing="1">{{ id_label() }} {{ $live ? 'issued when you confirm your e-mail' : 'SAM-PLE-000' }}@unless ($live) &#160;·&#160; Issued {{ now()->format('j F Y') }}@endunless</text>
         <text x="122" y="288" font-size="8">Scan to verify</text>
         <text x="122" y="299" font-size="7" font-family="var(--font-mono)" fill="var(--color-ink)">SAMP-LE00-0000-0000</text>
     </g>
