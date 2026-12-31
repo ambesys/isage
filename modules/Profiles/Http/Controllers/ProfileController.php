@@ -84,7 +84,7 @@ class ProfileController
 
         return Inertia::render('App/Profile/Visibility', [
             'visibility' => $profile->visibility->value,
-            'sections' => collect(ProfileSections::SECTIONS)->map(fn ($label, $key) => [
+            'sections' => collect(ProfileSections::SECTIONS)->filter(fn ($label, $key) => ProfileSections::isShown($key))->map(fn ($label, $key) => [
                 'key' => $key,
                 'label' => $label,
                 'visibility' => $profile->visibilityFor($key)->value,

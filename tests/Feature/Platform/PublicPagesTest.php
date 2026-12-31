@@ -19,7 +19,7 @@ it('serves every informational page server-rendered with unique titles', functio
 
 it('shows the version and date on every policy', function () {
     foreach (['/privacy', '/terms', '/cookies', '/community-guidelines', '/verification-policy', '/reports-and-takedowns', '/accessibility', '/conflict-of-interest'] as $url) {
-        $version = ['/privacy' => '1.9', '/cookies' => '1.4', '/terms' => '1.2', '/conflict-of-interest' => '1.2'][$url] ?? '1.0';
+        $version = ['/privacy' => '2.0', '/cookies' => '1.4', '/terms' => '1.2', '/conflict-of-interest' => '1.2'][$url] ?? '1.0';
         $day = in_array($url, ['/privacy', '/terms', '/conflict-of-interest'], true) ? 30 : 28;
         $this->get($url)->assertSee("Version {$version}, {$day} December 2026")->assertDontSee('Draft pending legal review');
     }
@@ -38,7 +38,7 @@ it('gets a new version number whenever a built-in policy text changes', function
         'verification-policy' => '1.0 164e453393cb',
         'conflict-of-interest' => '1.2 cbf5ecbcf898',
         'accessibility' => '1.0 b57fe4d54c39',
-        'privacy' => '1.9 86075c994d75',
+        'privacy' => '2.0 0ee357b6754f',
         'terms' => '1.2 6f39b45abd3a',
         'cookies' => '1.4 e8473b6168e9',
         'community-guidelines' => '1.0 cbf0d9f3783f',

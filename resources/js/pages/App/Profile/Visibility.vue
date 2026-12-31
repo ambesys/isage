@@ -15,10 +15,8 @@ useUnsaved(() => [who, found].some((f) => f.isDirty && !f.processing));
 const wholeOptions = [['public', 'Everyone'], ['members', 'Signed-in members'], ['private', 'Only me']];
 const columns = { public: 'Everyone', members: 'Members', connections: 'Connections', private: 'Only me' };
 const hidden = computed(() => who.visibility === 'private');
-// "All sections" hides contact details but never opens them: that takes a choice of its own.
-const covered = (value) => Object.keys(who.sections).filter((key) => key !== 'contact' || value === 'private');
-const all = computed(() => Object.keys(columns).find((value) => covered(value).every((key) => who.sections[key] === value)));
-const setAll = (value) => covered(value).forEach((key) => (who.sections[key] = value));
+const all = computed(() => Object.keys(columns).find((value) => Object.values(who.sections).every((chosen) => chosen === value)));
+const setAll = (value) => Object.keys(who.sections).forEach((key) => (who.sections[key] = value));
 // One button for the page. The two halves are kept by different parts of the site.
 const save = () => {
     const saveFound = () => found.isDirty && found.put('/app/settings/privacy', { preserveScroll: true, onSuccess: () => found.defaults() });
@@ -55,7 +53,7 @@ const save = () => {
                 <p v-if="hidden" class="mt-6 rounded-md border border-line bg-paper-alt p-4 text-sm" role="status">Nobody else can open your profile. Your choices for each section are kept for when you share it again.</p>
                 <template v-else>
                     <h3 class="mt-6 font-semibold">Each section</h3>
-                    <p class="mt-1 text-sm text-ink-muted">"Connections" are members you are connected with. "All sections" never opens your contact details to others; choose that yourself.<template v-if="who.visibility === 'members'"> Your profile is for signed-in members, so "Everyone" means every member here.</template></p>
+                    <p class="mt-1 text-sm text-ink-muted">"Connections" are members you are connected with.<template v-if="who.visibility === 'members'"> Your profile is for signed-in members, so "Everyone" means every member here.</template></p>
                     <!-- Phones: the four columns do not fit, so one list box for each section. -->
                     <div class="mt-3 divide-y divide-line sm:hidden">
                         <label class="flex items-center justify-between gap-3 bg-paper-alt p-2 text-sm font-semibold">All sections

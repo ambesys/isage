@@ -44,6 +44,12 @@ final class ProfileSections
         'contact' => 'Contact',
     ];
 
+    /** Contact details are shown to nobody, whatever the member chose earlier (owner, 2026-12-30). Members can still remove theirs. */
+    public static function isShown(string $section): bool
+    {
+        return $section !== 'contact';
+    }
+
     public static function defaultVisibility(string $section): Visibility
     {
         return $section === 'contact' ? Visibility::Private : Visibility::Public;
@@ -239,7 +245,7 @@ final class ProfileSections
             'contact' => [
                 'model' => ProfileContact::class,
                 'label' => 'Contact detail',
-                'help' => 'Contact details are private by default. Your account e-mail is never shown.',
+                'help' => 'Contact details are no longer part of a profile: nobody else sees them. You can remove yours here.',
                 'fields' => [
                     ['name' => 'type', 'type' => 'select', 'label' => 'Type', 'required' => true, 'options' => ['email' => 'Public e-mail', 'phone' => 'Phone', 'office' => 'Office address']],
                     ['name' => 'value', 'type' => 'contact', 'label' => 'E-mail, phone or address', 'required' => true, 'max' => 300, 'hints' => [

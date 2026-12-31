@@ -1854,7 +1854,7 @@ Users must control:
 - Search-engine indexing preference.
 - Notification preferences.
 
-Never expose private email addresses, phone numbers, private messages or verification documents publicly.
+Never expose private email addresses, phone numbers, private messages or verification documents publicly. Since 2026-12-30 (owner), profiles show no contact details to anyone; members can only remove entries they added earlier.
 
 ## 14.2 Data protection
 

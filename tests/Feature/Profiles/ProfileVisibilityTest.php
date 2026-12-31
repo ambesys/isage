@@ -33,10 +33,21 @@ it('shows a public profile to visitors, server-rendered', function () {
         ->assertSee('<link rel="canonical" href="'.url($this->url).'">', false);
 });
 
-it('never shows the account e-mail, and hides contact details by default', function () {
-    $this->get($this->url)
-        ->assertDontSee('owner-private@example.org')
-        ->assertDontSee('+31 555 0100');
+it('never shows the account e-mail or contact details to anyone, whatever was chosen earlier', function () {
+    setSection($this->profile, 'contact', 'public');
+
+    foreach ([null, member(), $this->owner] as $viewer) {
+        ($viewer ? $this->actingAs($viewer) : $this)->get($this->url)->assertOk()
+            ->assertDontSee('owner-private@example.org')->assertDontSee('555 0100')->assertDontSee('id="s-contact"', false);
+    }
+});
+
+it('lets members remove contact details they added earlier, and offers no setting for them', function () {
+    $this->actingAs($this->owner)->get('/app/profile/basics')->assertInertia(fn ($page) => $page->has('contact.items', 1)->where('contact.visibility', null));
+    $this->get('/app/profile/visibility')->assertInertia(fn ($page) => $page->where('sections', fn ($sections) => ! collect($sections)->contains('key', 'contact')));
+
+    $this->delete('/app/profile/contact/'.ProfileContact::query()->sole()->ulid)->assertSessionHasNoErrors();
+    $this->get('/app/profile/basics')->assertInertia(fn ($page) => $page->where('contact', null));
 });
 
 it('applies section visibility per viewer', function (string $level, bool $guest, bool $member, bool $owner) {

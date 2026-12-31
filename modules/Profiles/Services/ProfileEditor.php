@@ -36,7 +36,7 @@ class ProfileEditor
                 'help' => $definition['help'] ?? null,
                 'fields' => $definition['fields'],
                 'quick' => $definition['quick'] ?? null,
-                'visibility' => $profile->visibilityFor($section)->label(),
+                'visibility' => ProfileSections::isShown($section) ? $profile->visibilityFor($section)->label() : null,
                 'check' => self::CHECKS[$section] ?? null,
                 'items' => $items->map(fn (ProfileItem $item) => $this->items->toForm($item, $section) + ['badges' => $badges[$item->getKey()] ?? []])->values()->all(),
             ];
@@ -61,7 +61,7 @@ class ProfileEditor
         return [
             ['label' => 'Basics', 'href' => '/app/profile/basics', 'items' => [
                 $basics('Photo', 'photo'), $basics('Name', 'name'), $basics('Headline and about', 'basics'), $basics('Profile address', 'address'),
-                $item('roles'), $item('subjects'), $item('interests'), $item('contact'),
+                $item('roles'), $item('subjects'), $item('interests'), ...(empty($counts['contact']) ? [] : [$item('contact')]),
             ]],
             ['label' => 'Affiliations', 'href' => '/app/profile/affiliations', 'items' => array_map($item, ProfileSections::TABS['affiliations'])],
             ['label' => 'Linked IDs', 'href' => '/app/profile/linked-ids', 'items' => []],
