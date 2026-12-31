@@ -15,7 +15,7 @@ class PageCatalog
         'home' => ['title' => 'Home page'],
         'about' => ['title' => 'About'],
         'membership' => ['title' => 'Membership', 'required' => ['disclaimer']],
-        'verification-policy' => ['title' => 'Verification policy', 'version' => ['1.0', '2026-12-28']],
+        'verification-policy' => ['title' => 'Verification policy', 'version' => ['1.1', '2026-12-31']],
         'independent-scholars' => ['title' => 'How independent scholars can verify'],
         'get-involved' => ['title' => 'Get involved'],
         'help' => ['title' => 'Help'],
@@ -23,10 +23,10 @@ class PageCatalog
         'conflict-of-interest' => ['title' => 'Conflict of interest policy', 'required' => ['founder_interests'], 'legal' => true, 'version' => ['1.2', '2026-12-30']],
         'accessibility' => ['title' => 'Accessibility', 'version' => ['1.0', '2026-12-28']],
         'privacy' => ['title' => 'Privacy policy', 'required' => ['operator', 'contact_email', 'ai_training'], 'policy' => true, 'version' => ['2.0', '2026-12-30']],
-        'terms' => ['title' => 'Terms of service', 'required' => ['operator', 'disclaimer', 'governing_law'], 'policy' => true, 'version' => ['1.2', '2026-12-30']],
+        'terms' => ['title' => 'Terms of service', 'required' => ['operator', 'disclaimer', 'governing_law'], 'policy' => true, 'version' => ['1.3', '2026-12-31']],
         'cookies' => ['title' => 'Cookies', 'required' => ['cookie_choice'], 'version' => ['1.4', '2026-12-28']],
-        'community-guidelines' => ['title' => 'Code of conduct and acceptable use', 'version' => ['1.0', '2026-12-28']],
-        'reports-and-takedowns' => ['title' => 'Reports and takedowns', 'version' => ['1.0', '2026-12-28']],
+        'community-guidelines' => ['title' => 'Code of conduct and acceptable use', 'version' => ['1.1', '2026-12-31']],
+        'reports-and-takedowns' => ['title' => 'Reports and takedowns', 'version' => ['1.1', '2026-12-31']],
     ];
 
     /** Plain-text parts of the home page: label, longest text and built-in text. */
@@ -34,7 +34,7 @@ class PageCatalog
         'hero_label' => ['Line above the tagline', 60, 'Free academic membership'],
         'researchers' => ['Who can join: researchers', 250, 'Research scholars, doctoral and postdoctoral researchers, scientists and independent researchers.'],
         'educators' => ['Who can join: educators', 250, 'Professors, lecturers, teachers, faculty, supervisors, mentors and academic librarians.'],
-        'institutions' => ['Who can join: institutions', 250, 'Universities, colleges, schools, research institutes, laboratories and academic societies.'],
+        'institutions' => ['Who can join: organizations', 250, 'Universities, colleges, schools, research institutes, laboratories and academic societies.'],
         'journals' => ['Who can join: journals and publishers', 250, 'Academic journals and publishers, each treated equally, with no preferred or promoted publisher.'],
         'roles_note' => ['Note below "Who can join"', 250, 'One account can hold several roles. A professor can also be a supervisor, editor and peer reviewer.'],
         'verification' => ['Verification you can check', 800, 'Verification is evidence-based and specific to each claim. A badge shows exactly what was confirmed, such as an affiliation or a degree, how it was confirmed and when. One check never implies the rest of a profile is verified, and a detail without a check mark is what the member wrote.'],

@@ -18,7 +18,7 @@ Tell us how you would like to help
 - **Post a collaboration request** if you look for a co-author, a reviewer for a project or a partner. Members aged 18 or over can post one.
 - **Suggest a subject** that is missing from our list. [Write to us](/contact?topic=help) and say where you would expect to find it.
 
-## For your institution or journal
+## For your organization or journal
 
 If you may speak for a university, an institute, a journal or a publisher, you can [set up or claim its page](/join/organization). We check that you represent it. Every organization follows the same rules, and none can pay for a better place.
 

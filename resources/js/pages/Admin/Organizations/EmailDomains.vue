@@ -25,13 +25,13 @@ const pick = (d) => chosen[d.ulid] ?? (d.options.length === 1 ? d.options[0] : n
 <template>
     <AdminLayout title="E-mail domains">
         <p class="mb-6 text-sm"><Link href="/admin/organizations" class="text-brand underline">← Back to organizations</Link></p>
-        <p class="mb-6 max-w-reading text-sm text-ink-muted">Members asked to confirm a work e-mail here, but ROR lists no matching domain. Open the website and check that the institution gives its staff addresses at this domain. An approval works for everyone there. It gives nobody control of the page.</p>
+        <p class="mb-6 max-w-reading text-sm text-ink-muted">Members asked to confirm a work e-mail here, but ROR lists no matching domain. Open the website and check that the organization gives its staff addresses at this domain. An approval works for everyone there. It gives nobody control of the page.</p>
         <ul v-if="pending.data.length" class="space-y-6">
             <li v-for="d in pending.data" :key="d.ulid" class="card break-words">
                 <p class="eyebrow">{{ d.waiting }} member(s) waiting · since {{ d.since }}</p>
                 <h2 class="mt-1 text-xl font-semibold"><a v-if="d.public_url" :href="d.public_url" class="text-brand underline">{{ d.organization }}</a><span v-else>{{ d.organization }}</span></h2>
                 <p class="mt-1 text-sm">{{ d.place }} · <a :href="d.website" rel="noopener noreferrer" target="_blank" class="text-brand underline">{{ d.website }}</a></p>
-                <p v-if="d.others.length" class="mt-3 text-sm text-bad">Also on this domain: {{ d.others.join(', ') }}. Approve only the institution's own host name.</p>
+                <p v-if="d.others.length" class="mt-3 text-sm text-bad">Also on this domain: {{ d.others.join(', ') }}. Approve only the organization's own host name.</p>
                 <fieldset class="mt-4 space-y-2 text-sm">
                     <legend class="font-semibold">Accept addresses at</legend>
                     <label v-for="o in d.options" :key="o" class="flex items-start gap-3"><input type="radio" class="mt-1" :name="d.ulid" :checked="pick(d) === o" @change="chosen[d.ulid] = o" /><span>{{ o }}</span></label>

@@ -71,7 +71,7 @@ const actions = { approve: 'Approve', reject: 'Reject', 'request info': 'Ask for
                         <p v-if="!c.authorship.typed">ORCID iD from the publisher: {{ c.authorship.publisher_orcid ?? 'none' }}</p>
                         <p>{{ c.authorship.member_orcid_proven ? 'ORCID iD the member proved by signing in' : 'ORCID iD the member typed' }}: {{ c.authorship.member_orcid ?? 'none' }}</p>
                         <p v-for="o in c.authorship.others" :key="o.ulid" class="text-bad">Also claimed by <a :href="`/admin/members/${o.ulid}`" class="underline">{{ o.name }}</a>{{ o.confirmed ? ', who is already confirmed. Revoke that verification first, if it is wrong.' : '. Approving this request hides their entry.' }}</p>
-                        <p class="text-xs text-ink-muted">A matching name or a typed ORCID iD is not proof. Look for a source the member controls, such as their page at the institution.</p>
+                        <p class="text-xs text-ink-muted">A matching name or a typed ORCID iD is not proof. Look for a source the member controls, such as their page at the organization.</p>
                     </div>
                     <p class="mt-1">Status: {{ c.status_label }}<span v-if="c.expires_at"> · expires {{ c.expires_at }}</span></p>
                     <p v-if="c.scope_note" class="mt-1 text-ink-muted">Scope: {{ c.scope_note }}</p>

@@ -65,7 +65,7 @@ class LaunchReadiness
             $this->check('E-mail sending', config('mail.default') === 'smtp' && filled(config('mail.mailers.smtp.username')) && filled(config('mail.mailers.smtp.password')), 'Set up the mail service on the server.'),
             $this->check('Bot check', $this->turnstileIsReal(), 'Use real Turnstile keys on the server, and switch it on in the settings.', $settings),
             $this->check('Virus scanner', filled(config('services.clamav.address')), 'Install the scanner on the server.'),
-            $this->check('Institution list', DB::table('ror_records')->exists(), 'Import the ROR list on the server.'),
+            $this->check('Organization list', DB::table('ror_records')->exists(), 'Import the ROR list on the server.'),
             $this->check('Journal list', DB::table('crossref_journals')->exists(), 'Import the journal list on the server.'),
             $this->check('Public site', app()->isProduction() && ! config('app.debug') && str_starts_with((string) config('app.url'), 'https://'), 'This is still the test site. It becomes the public site on launch day.'),
             $this->check('No test accounts', User::query()->where('is_demo', true)->doesntExist(), 'Test accounts must not be on the public site.', '/admin/members'),

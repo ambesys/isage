@@ -54,7 +54,7 @@ class WorkEmailVerification
         $organization = Organization::query()->find($affiliation->getAttribute('organization_id'));
 
         if (! $organization || ! $organization->isPublic()) {
-            throw ValidationException::withMessages(['target' => 'Choose the institution from the list on your profile first. A name typed by hand cannot be confirmed by e-mail.']);
+            throw ValidationException::withMessages(['target' => 'Choose the organization from the list on your profile first. A name typed by hand cannot be confirmed by e-mail.']);
         }
 
         $domain = $this->domainOf($email);

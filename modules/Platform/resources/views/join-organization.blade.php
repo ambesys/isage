@@ -5,7 +5,7 @@
         <x-layout.columns>
             <div class="card sm:p-10"><div class="max-w-reading">
         <h1 class="text-4xl font-semibold">Register an organization</h1>
-        <p class="mt-3 text-lg text-ink-muted">Organization profiles are managed by named, authorised people, so that nobody can take control of an institution simply by typing its name.</p>
+        <p class="mt-3 text-lg text-ink-muted">Organization profiles are managed by named, authorised people, so that nobody can take control of an organization simply by typing its name.</p>
 
         <ol class="mt-10 space-y-6">
             <li class="border-t border-line pt-6"><x-icon name="user-plus" class="mb-3 size-8 text-brand" /><p class="eyebrow">Step 1</p><h2 class="mt-1 text-xl font-semibold">Create your personal account</h2><p class="mt-2 text-sm text-ink-muted">Every representative uses their own individual account. Organizations do not share passwords.</p></li>

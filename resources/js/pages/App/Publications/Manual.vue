@@ -18,7 +18,7 @@ watch(list, (now, before) => {
     me.value = now.length === before.length ? (now[at] ?? null) : null;
 });
 
-const place = computed(() => ({ thesis: 'University', book: 'Series', report: 'Institution or series', book_chapter: 'Title of the book', conference_paper: 'Conference or proceedings', proceedings: 'Conference' })[form.type] ?? 'Journal, book or place');
+const place = computed(() => ({ thesis: 'University', book: 'Series', report: 'Organization or series', book_chapter: 'Title of the book', conference_paper: 'Conference or proceedings', proceedings: 'Conference' })[form.type] ?? 'Journal, book or place');
 const listError = computed(() => Object.entries(form.errors).find(([key]) => key.startsWith('authors'))?.[1]);
 function save() {
     form.transform((data) => ({ ...data, authors: list.value, author: me.value === null ? null : list.value.indexOf(me.value) }));

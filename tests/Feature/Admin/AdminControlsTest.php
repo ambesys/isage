@@ -65,7 +65,7 @@ it('closes a list everywhere and leaves the rest open', function (string $list) 
         $this->get($public)->assertOk()->assertDontSee('href="'.url($page).'"', false);
     }
     expect(collect(app(SitemapSources::class)->all()['pages']())->pluck(0))->not->toContain(url($page));
-})->with(['researchers', 'educators', 'experts', 'institutions', 'universities', 'colleges', 'research-organizations', 'journals', 'publishers', 'publications', 'topics', 'collaborations']);
+})->with(['researchers', 'educators', 'experts', 'organizations', 'universities', 'colleges', 'research-organizations', 'journals', 'publishers', 'publications', 'topics', 'collaborations']);
 
 it('has a switch for every list, and only for lists that exist', function () {
     $lists = collect(app('router')->getRoutes())->filter(fn ($route) => in_array('directory.open', $route->gatherMiddleware(), true))

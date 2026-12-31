@@ -15,7 +15,7 @@ class Navigation
 {
     /** The menu goes to the first open one and has its name, so that the menu and the page always match. */
     public const ORGANIZATIONS = [
-        '/institutions' => 'All institutions', '/universities' => 'Universities', '/colleges' => 'Colleges',
+        '/organizations' => 'All organizations', '/universities' => 'Universities', '/colleges' => 'Colleges',
         '/research-organizations' => 'Research organizations', '/journals' => 'Journals', '/publishers' => 'Publishers',
     ];
 
@@ -74,7 +74,7 @@ class Navigation
         $place = fn (string $label, string $href, string ...$also): ?array => page_exists($href) ? ['active' => collect([$href, ...$also])->contains(fn (string $h) => $this->isAt($request, $h))] + $item($label, $href) : null;
         $members = self::lists('members');
         $first = array_key_first($members);
-        $orgs = $organizations ? ['active' => collect($organizations)->contains(fn (string $href) => $this->isAt($request, $href)) || $request->is('organization/*')] + $item($organizations[0] === '/institutions' ? 'Institutions' : self::ORGANIZATIONS[$organizations[0]], $organizations[0]) : null;
+        $orgs = $organizations ? ['active' => collect($organizations)->contains(fn (string $href) => $this->isAt($request, $href)) || $request->is('organization/*')] + $item($organizations[0] === '/organizations' ? 'Organizations' : self::ORGANIZATIONS[$organizations[0]], $organizations[0]) : null;
         $about = [$item('Membership', '/membership'), $item('About', '/about')];
         $places = array_values(array_filter([
             $first ? $place($first === '/members' ? 'Members' : $members[$first], $first, ...array_keys($members)) : null,

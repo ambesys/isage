@@ -42,7 +42,7 @@ class RorReport
 
             return [
                 (string) $import->error,
-                $current ? "The last good copy ({$current->version}) is still in use." : 'There is no ROR copy yet, so institution search has no ROR results.',
+                $current ? "The last good copy ({$current->version}) is still in use." : 'There is no ROR copy yet, so organization search has no ROR results.',
                 'After solving the cause, run the import again with: php artisan ror:sync',
             ];
         }

@@ -53,7 +53,7 @@
     @endif
     <p class="text-sm text-ink-muted">
         @if ($source === 'ROR')
-            "I work or study here" adds the institution to your profile. No approval is needed. Official representatives can <a href="{{ route('app.organizations.claim') }}" rel="nofollow" class="underline">ask to manage a page</a>.
+            "I work or study here" adds the organization to your profile. No approval is needed. Official representatives can <a href="{{ route('app.organizations.claim') }}" rel="nofollow" class="underline">ask to manage a page</a>.
         @else
             Adding a journal is for people who may represent it, such as its editor or publisher. Our staff review every request.
         @endif

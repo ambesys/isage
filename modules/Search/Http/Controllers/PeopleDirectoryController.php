@@ -23,7 +23,7 @@ class PeopleDirectoryController
 {
     public const DIRECTORIES = [
         // Everybody in the other two lists while they are open, and nobody else.
-        'members' => ['title' => 'Members', 'group' => null, 'intro' => 'Researchers and educators who chose to be listed. Pick a type, or narrow the list by subject, institution or country.'],
+        'members' => ['title' => 'Members', 'group' => null, 'intro' => 'Researchers and educators who chose to be listed. Pick a type, or narrow the list by subject, organization or country.'],
         'researchers' => ['title' => 'Researchers', 'group' => RoleGroup::Researcher, 'intro' => 'Research scholars, doctoral and postdoctoral researchers, scientists and independent researchers.'],
         'educators' => ['title' => 'Educators', 'group' => RoleGroup::Educator, 'intro' => 'Professors, lecturers, teachers, supervisors, librarians and academic administrators.'],
     ];
@@ -75,7 +75,7 @@ class PeopleDirectoryController
             'options' => [
                 'role' => ['label' => 'Role', 'any' => 'All roles', 'values' => $roles],
                 'subject' => ['label' => 'Subject', 'any' => 'All subjects', 'values' => $filters->subjects($directory, $base, $audience, $subject)],
-                'institution' => ['label' => 'Institution', 'any' => 'All institutions', 'values' => $filters->organizations($directory, $base, $audience, $organization)],
+                'institution' => ['label' => 'Organization', 'any' => 'All organizations', 'values' => $filters->organizations($directory, $base, $audience, $organization)],
                 'country' => ['label' => 'Country', 'any' => 'All countries', 'values' => $filters->countries($directory, $base, $audience)],
             ],
             'isMember' => $audience === Audience::MEMBERS,

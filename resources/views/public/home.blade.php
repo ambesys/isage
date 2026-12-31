@@ -49,7 +49,7 @@
                     <h2 id="find" class="text-xl font-semibold">Search the network</h2>
                     <fieldset class="mt-3 flex flex-wrap gap-2 text-sm">
                         <legend class="sr-only">What to look for</legend>
-                        @foreach (['' => 'All', 'people' => 'People', 'organizations' => 'Institutions & journals', 'publications' => 'Publications'] as $type => $label)
+                        @foreach (['' => 'All', 'people' => 'People', 'organizations' => 'Organizations', 'publications' => 'Publications'] as $type => $label)
                             <label class="cursor-pointer rounded-full border border-line px-3 py-1.5 hover:border-brand has-checked:border-brand has-checked:bg-brand has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand">
                                 <input type="radio" name="type" value="{{ $type }}" class="sr-only" @checked($type === '')>{{ $label }}
                             </label>
@@ -89,7 +89,7 @@
             </div>
             <div>
                 <x-art.picture name="campus" class="mb-3 h-auto w-full" />
-                <h3 class="border-t-2 border-accent pt-3 text-lg font-semibold">Institutions</h3>
+                <h3 class="border-t-2 border-accent pt-3 text-lg font-semibold">Organizations</h3>
                 <p class="mt-1 text-sm text-ink-muted">{{ $text['institutions'] }}</p>
             </div>
             <div>

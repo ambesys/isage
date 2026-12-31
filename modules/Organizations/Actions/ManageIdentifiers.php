@@ -140,7 +140,7 @@ class ManageIdentifiers
         }
         // Members are linked to that page, and the monthly ROR update relies on the ID.
         if ($holder->type === 'ror') {
-            $this->fail('Another organization page already uses this ROR ID. If both describe the same institution, merge them.');
+            $this->fail('Another organization page already uses this ROR ID. If both describe the same organization, merge them.');
         }
 
         $holder->update(['status' => 'rejected', 'exclusive_key' => null, 'verified_at' => null, 'verified_by' => null, 'review_note' => 'Our staff found that it belongs to another organization.']);

@@ -108,9 +108,9 @@ final class ProfileSections
             'affiliations' => [
                 'model' => OrganizationAffiliation::class,
                 'label' => 'Affiliation',
-                'help' => 'Your institutional affiliations. An affiliation can be confirmed with a work e-mail, by the institution or by staff review.',
+                'help' => 'Your institutional affiliations. An affiliation can be confirmed with a work e-mail, by the organization or by staff review.',
                 'fields' => [
-                    ['name' => 'organization', 'type' => 'organization', 'label' => 'Institution or organization', 'required' => true, 'columns' => ['id' => 'organization_id', 'text' => 'organization_name_text']],
+                    ['name' => 'organization', 'type' => 'organization', 'label' => 'Organization', 'required' => true, 'columns' => ['id' => 'organization_id', 'text' => 'organization_name_text']],
                     ['name' => 'department', 'type' => 'text', 'label' => 'Department', 'max' => 200],
                     ['name' => 'position_title', 'type' => 'text', 'label' => 'Position', 'required' => true, 'max' => 200],
                     ['name' => 'start_date', 'label' => 'From'] + $months,
@@ -145,7 +145,7 @@ final class ProfileSections
                     ]],
                     ['name' => 'degree_name', 'type' => 'text', 'label' => 'Degree', 'required' => true, 'max' => 200],
                     ['name' => 'field_of_study', 'type' => 'text', 'label' => 'Field of study', 'max' => 200],
-                    ['name' => 'institution', 'type' => 'organization', 'label' => 'Institution', 'required' => true, 'columns' => ['id' => 'institution_id', 'text' => 'institution_name_text']],
+                    ['name' => 'institution', 'type' => 'organization', 'label' => 'University, college or other organization', 'required' => true, 'columns' => ['id' => 'institution_id', 'text' => 'institution_name_text']],
                     ['name' => 'country_code', 'type' => 'country', 'label' => 'Country'],
                     ['name' => 'start_year', 'type' => 'year', 'label' => 'Start year'],
                     ['name' => 'end_year', 'type' => 'year', 'label' => 'Completion year'],
@@ -159,7 +159,7 @@ final class ProfileSections
                 'fields' => [
                     ['name' => 'title', 'type' => 'text', 'label' => 'Title', 'required' => true, 'max' => 500],
                     ['name' => 'role', 'type' => 'text', 'label' => 'Your role (e.g. Principal investigator)', 'max' => 150],
-                    ['name' => 'organization', 'type' => 'organization', 'label' => 'Institution', 'columns' => ['id' => 'organization_id', 'text' => 'organization_name_text']],
+                    ['name' => 'organization', 'type' => 'organization', 'label' => 'University, college or other organization', 'columns' => ['id' => 'organization_id', 'text' => 'organization_name_text']],
                     ['name' => 'funder', 'type' => 'text', 'label' => 'Funded by', 'max' => 300],
                     ['name' => 'start_date', 'label' => 'From'] + $months,
                     ['name' => 'end_date', 'label' => 'Until'] + $months,
@@ -193,7 +193,7 @@ final class ProfileSections
                         'doctorate' => 'Doctorate', 'masters' => "Master's", 'bachelors' => "Bachelor's", 'other' => 'Other',
                     ]],
                     ['name' => 'role', 'type' => 'select', 'label' => 'Your role', 'required' => true, 'options' => ['supervisor' => 'Supervisor', 'co_supervisor' => 'Co-supervisor']],
-                    ['name' => 'institution', 'type' => 'organization', 'label' => 'Institution', 'columns' => ['id' => 'institution_id', 'text' => 'institution_name_text']],
+                    ['name' => 'institution', 'type' => 'organization', 'label' => 'University, college or other organization', 'columns' => ['id' => 'institution_id', 'text' => 'institution_name_text']],
                     ['name' => 'year', 'type' => 'year', 'label' => 'Year completed'],
                     ['name' => 'is_current', 'type' => 'checkbox', 'label' => 'In progress'],
                 ],

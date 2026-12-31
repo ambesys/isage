@@ -32,7 +32,7 @@ it('lists each organization in the directories of its type', function () {
     $all = ['Alpha University', 'Beta College', 'Gamma Lab', 'Delta Journal', 'Epsilon Press', 'Zeta Works', 'Hidden University'];
 
     foreach ([
-        'institutions' => ['Alpha University', 'Beta College', 'Gamma Lab', 'Zeta Works'], 'universities' => ['Alpha University'], 'colleges' => ['Beta College'],
+        'organizations' => ['Alpha University', 'Beta College', 'Gamma Lab', 'Zeta Works'], 'universities' => ['Alpha University'], 'colleges' => ['Beta College'],
         'research-organizations' => ['Gamma Lab'], 'journals' => ['Delta Journal'], 'publishers' => ['Epsilon Press'],
     ] as $path => $listed) {
         $page = $this->get('/'.$path)->assertOk();
@@ -47,10 +47,10 @@ it('filters by type, country and verified status', function () {
     ($this->org)('Beta College', 'college', ['country_code' => 'NL']);
 
     foreach (['type=university', 'country=in', 'status=verified', 'type=university&country=IN&status=verified'] as $query) {
-        $this->get('/institutions?'.$query)->assertOk()->assertSee('Alpha University')->assertSee('Verified organization')->assertDontSee('Beta College');
+        $this->get('/organizations?'.$query)->assertOk()->assertSee('Alpha University')->assertSee('Verified organization')->assertDontSee('Beta College');
     }
     foreach (['type=nonsense', 'type=academic_journal', 'country=XX', 'status=nonsense'] as $query) {
-        $this->get('/institutions?'.$query)->assertOk()->assertSee('Nothing matches')->assertDontSee('Alpha University');
+        $this->get('/organizations?'.$query)->assertOk()->assertSee('Nothing matches')->assertDontSee('Alpha University');
     }
 });
 
@@ -139,13 +139,13 @@ it('also searches the full list of institutions, without making pages', function
     rorTestRecord('https://ror.org/05dxps055', ['name' => 'Closed Testbridge College', 'status' => 'inactive']);
     commitForSearch();
 
-    $this->get('/institutions')->assertSee('search all 2 institutions above')->assertDontSee('Testbridge')->assertViewHas('robots', 'noindex,follow');
-    $this->get('/institutions?q=testbridge')->assertOk()->assertSee('University of Testbridge')->assertSee('Universidad de Testbridge')->assertDontSee('Closed Testbridge')
+    $this->get('/organizations')->assertSee('search all 2 organizations above')->assertDontSee('Testbridge')->assertViewHas('robots', 'noindex,follow');
+    $this->get('/organizations?q=testbridge')->assertOk()->assertSee('University of Testbridge')->assertSee('Universidad de Testbridge')->assertDontSee('Closed Testbridge')
         ->assertSee('Testbridge, United Kingdom')->assertSee('href="https://ror.org/013meh722"', false)->assertSee('/app/profile/affiliations?add=affiliations&amp;ror=013meh722', false)->assertSee('I work or study here')
         ->assertDontSee('Nothing matches this search')->assertViewHas('robots', 'noindex,follow');
-    $this->get('/institutions?q=testbridge&country=CO')->assertSee('Universidad de Testbridge')->assertDontSee('University of Testbridge');
-    $this->get('/institutions?q=https://ror.org/013meh722')->assertSee('University of Testbridge')->assertDontSee('Universidad');
-    foreach (['/institutions?q=testbridge&status=verified', '/institutions?q=testbridge&type=university', '/institutions?q=nowhere', '/universities?q=testbridge', '/institutions?q=05dxps055'] as $url) {
+    $this->get('/organizations?q=testbridge&country=CO')->assertSee('Universidad de Testbridge')->assertDontSee('University of Testbridge');
+    $this->get('/organizations?q=https://ror.org/013meh722')->assertSee('University of Testbridge')->assertDontSee('Universidad');
+    foreach (['/organizations?q=testbridge&status=verified', '/organizations?q=testbridge&type=university', '/organizations?q=nowhere', '/universities?q=testbridge', '/organizations?q=05dxps055'] as $url) {
         $this->get($url)->assertOk()->assertDontSee('University of Testbridge')->assertDontSee('Closed Testbridge')->assertSee('Nothing matches this search');
     }
     expect(Organization::query()->count())->toBe(0);
@@ -157,10 +157,10 @@ it('shows an institution once, as soon as it has a page here, and not at all whi
     $org->identifiers()->create(['type' => 'ror', 'value' => 'https://ror.org/013meh722', 'status' => 'imported', 'source' => 'registry', 'exclusive_key' => 'ror:https://ror.org/013meh722']);
     commitForSearch();
 
-    $this->get('/institutions?q=testbridge')->assertSee('/organization/university-of-testbridge')->assertDontSee('id="registry"', false);
+    $this->get('/organizations?q=testbridge')->assertSee('/organization/university-of-testbridge')->assertDontSee('id="registry"', false);
     $org->forceFill(['status' => 'suspended'])->save();
     commitForSearch();
-    $this->get('/institutions?q=testbridge')->assertDontSee('id="registry"', false)->assertDontSee('/organization/university-of-testbridge');
+    $this->get('/organizations?q=testbridge')->assertDontSee('id="registry"', false)->assertDontSee('/organization/university-of-testbridge');
 });
 
 it('also searches the full list of journals by title and ISSN', function () {
@@ -206,17 +206,17 @@ it('starts with an A to Z list of the visitor\'s country while few organizations
     rorTestRecord('https://ror.org/05dxps055', ['name' => 'Alpha Company', 'country_code' => 'IN', 'types' => ['company']]);
     rorTestRecord('https://ror.org/01an7q238', ['name' => 'Dutch University', 'country_code' => 'NL']);
 
-    $this->get('/institutions')->assertDontSee('id="registry"', false)->assertSee('Choose a country to start')->assertDontSee('Nothing is listed here yet'); // country unknown
-    $this->get('/institutions', ['CF-IPCountry' => 'IN'])->assertSee('Universities and colleges: India')->assertSeeInOrder(['Alpha University', 'Beta College'])->assertSee('2 names')
+    $this->get('/organizations')->assertDontSee('id="registry"', false)->assertSee('Choose a country to start')->assertDontSee('Nothing is listed here yet'); // country unknown
+    $this->get('/organizations', ['CF-IPCountry' => 'IN'])->assertSee('Universities and colleges: India')->assertSeeInOrder(['Alpha University', 'Beta College'])->assertSee('2 names')
         ->assertDontSee('Alpha Company')->assertDontSee('Dutch University')->assertDontSee('Nothing is listed here yet')->assertViewHas('robots', 'noindex,follow');
-    $this->get('/institutions?country=NL', ['CF-IPCountry' => 'IN'])->assertSee('Dutch University')->assertDontSee('Alpha University')->assertDontSee('Nothing matches');
-    $this->get('/institutions', ['CF-IPCountry' => 'XX'])->assertOk()->assertDontSee('id="registry"', false);
-    $this->get('/institutions?list=9', ['CF-IPCountry' => 'IN'])->assertOk();
+    $this->get('/organizations?country=NL', ['CF-IPCountry' => 'IN'])->assertSee('Dutch University')->assertDontSee('Alpha University')->assertDontSee('Nothing matches');
+    $this->get('/organizations', ['CF-IPCountry' => 'XX'])->assertOk()->assertDontSee('id="registry"', false);
+    $this->get('/organizations?list=9', ['CF-IPCountry' => 'IN'])->assertOk();
 
     foreach (range(1, 24) as $n) {
         ($this->org)("Own University {$n}", 'university');
     }
-    $this->get('/institutions', ['CF-IPCountry' => 'IN'])->assertSee('24 institutions')->assertDontSee('id="registry"', false)->assertViewHas('robots', null);
+    $this->get('/organizations', ['CF-IPCountry' => 'IN'])->assertSee('24 organizations')->assertDontSee('id="registry"', false)->assertViewHas('robots', null);
 });
 
 it('goes through a long list page by page', function () {
@@ -224,8 +224,8 @@ it('goes through a long list page by page', function () {
         rorTestRecord(sprintf('https://ror.org/0%08d', $n), ['name' => sprintf('Testford College %02d', $n), 'country_code' => 'IN']);
     }
 
-    $this->get('/institutions?country=IN')->assertSee('Testford College 24')->assertDontSee('Testford College 25')->assertSee('country=IN&amp;list=2', false)->assertSee('Page 1 of 2');
-    $this->get('/institutions?country=IN&list=2')->assertSee('Testford College 25')->assertDontSee('Testford College 24');
+    $this->get('/organizations?country=IN')->assertSee('Testford College 24')->assertDontSee('Testford College 25')->assertSee('country=IN&amp;list=2', false)->assertSee('Page 1 of 2');
+    $this->get('/organizations?country=IN&list=2')->assertSee('Testford College 25')->assertDontSee('Testford College 24');
 });
 
 it('lists journals by their first letter', function () {
@@ -246,6 +246,10 @@ it('says what the registry knows about an institution, and skips what is not usa
     rorTestRecord('https://ror.org/02mhbdp94', ['name' => 'Testbridge Fund', 'types' => ['funder'], 'website' => 'javascript:alert(1)']);
     commitForSearch();
 
-    $this->get('/institutions?q=testbridge')->assertSee('TIT · Education')->assertDontSee('Instituto de Testbridge')
+    $this->get('/organizations?q=testbridge')->assertSee('TIT · Education')->assertDontSee('Instituto de Testbridge')
         ->assertSee('href="https://www.testbridge.example/en"', false)->assertSee('testbridge.example</a>', false)->assertSee('Testbridge Fund')->assertDontSee('javascript:', false);
+});
+
+it('sends the old address of the list to the new one, with its filters', function () {
+    $this->get('/institutions?q=alpha&country=IN')->assertStatus(301)->assertRedirect(url('/organizations?country=IN&q=alpha'));
 });

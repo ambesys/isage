@@ -6,7 +6,7 @@
             <h1 class="text-3xl font-semibold sm:text-4xl">Search</h1>
             <form action="{{ route('search') }}" method="get" role="search" class="mt-4 flex max-w-2xl gap-2">
                 <label for="q" class="sr-only">Search people, organizations and publications</label>
-                <input id="q" name="q" type="search" maxlength="200" value="{{ $text }}" placeholder="Name, subject, institution, title or DOI" class="w-full min-w-0 rounded-md border border-line bg-paper px-4 py-3 text-base" @if ($text === '') autofocus @endif>
+                <input id="q" name="q" type="search" maxlength="200" value="{{ $text }}" placeholder="Name, subject, organization, title or DOI" class="w-full min-w-0 rounded-md border border-line bg-paper px-4 py-3 text-base" @if ($text === '') autofocus @endif>
                 @if ($only)<input type="hidden" name="type" value="{{ $only }}">@endif
                 <button type="submit" class="btn-primary px-5">Search</button>
             </form>
@@ -20,7 +20,7 @@
             <div class="card p-6">
                 <h2 class="text-xl font-semibold">Or browse</h2>
                 <ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                    @foreach (['directory.researchers' => 'Researchers', 'directory.educators' => 'Educators', 'directory.institutions' => 'Institutions', 'directory.journals' => 'Journals', 'directory.publishers' => 'Publishers', 'directory.publications' => 'Publications'] as $route => $label)
+                    @foreach (['directory.researchers' => 'Researchers', 'directory.educators' => 'Educators', 'directory.organizations' => 'Organizations', 'directory.journals' => 'Journals', 'directory.publishers' => 'Publishers', 'directory.publications' => 'Publications'] as $route => $label)
                         <li><a href="{{ route($route) }}" class="block py-1 text-brand underline">{{ $label }}</a></li>
                     @endforeach
                 </ul>

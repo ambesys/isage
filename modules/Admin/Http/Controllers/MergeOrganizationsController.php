@@ -33,7 +33,7 @@ class MergeOrganizationsController
 
     public function store(Request $request, Organization $organization, MergeOrganizations $merge): RedirectResponse
     {
-        $data = $request->validate(['into' => ['required', 'string', 'size:26'], 'confirmed' => ['accepted']], ['confirmed.accepted' => 'Please confirm that both pages describe the same institution.']);
+        $data = $request->validate(['into' => ['required', 'string', 'size:26'], 'confirmed' => ['accepted']], ['confirmed.accepted' => 'Please confirm that both pages describe the same organization.']);
         $kept = Organization::query()->public()->where('ulid', $data['into'])->firstOrFail();
         $merge->handle($kept, $organization, $request->user());
 

@@ -31,7 +31,7 @@ class OrganizationSeo
         [$list, $path] = match (true) {
             $isJournal => ['Journals', '/journals'],
             in_array($type->code, self::PUBLISHERS, true) => ['Publishers', '/publishers'],
-            default => ['Institutions', '/institutions'],
+            default => ['Organizations', '/organizations'],
         };
         $trail = ['Home' => url('/'), $list => url($path), $organization->official_name => $url];
 

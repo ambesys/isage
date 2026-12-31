@@ -36,7 +36,7 @@ class Analytics
 
     private const ROUTES = [
         'home', 'join', 'join.organization', 'pages.*', 'topics.index', 'topics.show', 'tools',
-        'directory.universities', 'directory.colleges', 'directory.institutions', 'directory.research-organizations', 'directory.journals', 'directory.publishers',
+        'directory.universities', 'directory.colleges', 'directory.organizations', 'directory.research-organizations', 'directory.journals', 'directory.publishers',
     ];
 
     /** Set on the request once the page really contains the script, so that its security header allows it. */

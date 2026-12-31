@@ -2,10 +2,10 @@
 @section('body')
 <p>This page lists the open data and the work of others that we use, with thanks.</p>
 <h2>Data sources</h2>
-<p>Open registries help us name institutions, journals, companies and publications correctly. We never create a member or a profile from their data. None of them endorses {{ brand('name') }} or is responsible for what we show.</p>
+<p>Open registries help us name organizations, journals, companies and publications correctly. We never create a member or a profile from their data. None of them endorses {{ brand('name') }} or is responsible for what we show.</p>
 <h3>In use</h3>
 <ul>
-<li><a href="https://ror.org" rel="noopener">Research Organization Registry (ROR)</a>: names, places and identifiers of institutions. Its data is dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">CC0 1.0</a>. We keep our own copy and check for a new release every month.</li>
+<li><a href="https://ror.org" rel="noopener">Research Organization Registry (ROR)</a>: names, places and identifiers of organizations. Its data is dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">CC0 1.0</a>. We keep our own copy and check for a new release every month.</li>
 <li><a href="https://www.crossref.org" rel="noopener">Crossref</a>: details of publications, found by DOI, and names and ISSNs of journals. We keep our own copy of the journal names and ISSNs and renew it every month. We do not copy abstracts. Crossref treats most of its metadata as facts in the public domain (<a href="https://www.crossref.org/documentation/retrieve-metadata/" rel="noopener">its terms</a>).</li>
 <li><a href="https://datacite.org" rel="noopener">DataCite</a>: details of datasets, software and other works that Crossref does not have, under <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">CC0 1.0</a>.</li>
 <li><a href="https://openalex.org" rel="noopener">OpenAlex</a>: the list of subjects, the subjects of publications, citation counts, lists of works for an ORCID iD, and names of journals that Crossref does not have, under <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener">CC0 1.0</a>.</li>

@@ -50,7 +50,7 @@ class ExpertFinderController
             'options' => [
                 'for' => ['label' => 'Open to', 'any' => 'Either', 'values' => ExpertChoices::LABELS],
                 'subject' => ['label' => 'Subject', 'any' => 'All subjects', 'values' => $filters->subjects('experts', $base, $audience, $subject)],
-                'institution' => ['label' => 'Institution', 'any' => 'All institutions', 'values' => $filters->organizations('experts', $base, $audience, $organization)],
+                'institution' => ['label' => 'Organization', 'any' => 'All organizations', 'values' => $filters->organizations('experts', $base, $audience, $organization)],
                 'region' => ['label' => 'Region', 'any' => 'All regions', 'values' => $filters->regions('experts', $base, $audience)],
             ],
         ]);

@@ -78,7 +78,7 @@ test('two people cannot overwrite each other', function () {
 
 test('new terms get their own version, and consents point to it', function () {
     $texts = app(PageTexts::class);
-    expect($texts->policyVersion('terms'))->toBe('1.2');
+    expect($texts->policyVersion('terms'))->toBe('1.3');
 
     $this->travelTo('2027-02-03 10:00');
     ($this->draft)('terms', ['body' => "New terms.\n\n{operator}\n\n{disclaimer}\n\n{governing_law}"], 0, ['legal_draft' => false]);

@@ -16,7 +16,7 @@ Canonical detail URLs are singular entity routes. Directories are plural. Everyt
 Directories (index, filterable, paginated)          Detail pages (canonical)
 /researchers                                         /profile/{username}
 /educators                                           /profile/{username}
-/institutions                                        /organization/{slug}
+/organizations                                       /organization/{slug}
   /universities  /colleges  /research-organizations  (curated filtered landing pages, own canonical)
 /journals                                            /organization/{slug}
 /publishers                                          /organization/{slug}

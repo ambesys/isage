@@ -20,7 +20,7 @@ class OrganizationDirectoryController
 {
     /** "types" are the only ones listed, "except" are the ones left out. */
     public const DIRECTORIES = [
-        'institutions' => ['title' => 'Institutions', 'noun' => 'institution', 'except' => ['academic_journal', 'journal_publisher', 'publishing_house'], 'intro' => 'Universities, colleges, research organizations, societies and other organizations in academic life.'],
+        'organizations' => ['title' => 'Organizations', 'except' => ['academic_journal', 'journal_publisher', 'publishing_house'], 'intro' => 'Universities, colleges, research organizations, societies and other organizations in academic life.'],
         'universities' => ['title' => 'Universities', 'types' => ['university'], 'intro' => 'Universities that our members work or study at, or that joined themselves.'],
         'colleges' => ['title' => 'Colleges', 'types' => ['college'], 'intro' => 'Colleges that our members work or study at, or that joined themselves.'],
         'research-organizations' => ['title' => 'Research organizations', 'types' => ['research_institute', 'research_center', 'laboratory', 'research_organization', 'think_tank'], 'intro' => 'Research institutes, centers and laboratories.'],
@@ -77,7 +77,7 @@ class OrganizationDirectoryController
         $base = new SearchQuery(EntityType::ORGANIZATION, kinds: $codes);
         $options = [
             'type' => ['label' => 'Type', 'any' => 'All types', 'values' => count($types) > 1 ? $filters->types($directory, $base, $audience, $types) : []],
-            'country' => ['label' => 'Country', 'any' => 'All countries', 'values' => $this->countries($filters->countries($directory, $base, $audience), $directory === 'institutions' && $registrySize > 0)],
+            'country' => ['label' => 'Country', 'any' => 'All countries', 'values' => $this->countries($filters->countries($directory, $base, $audience), $directory === 'organizations' && $registrySize > 0)],
             'status' => ['label' => 'Status', 'any' => 'All pages', 'values' => ['verified' => 'Verified organizations']],
         ];
 
