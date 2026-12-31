@@ -6,6 +6,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Modules\Integrations\Models\LinkedIdentifier;
 use Modules\Integrations\Support\IdentifierTypes;
 use Modules\Organizations\Contracts\OrganizationPeople;
@@ -39,7 +40,7 @@ class OrganizationPageController
             'organization' => $organization,
             'claimed' => $claimed,
             'claimable' => ! $organization->hasOwner(),
-            'identifiers' => $this->identifiers($organization),
+            'links' => $this->links($organization),
             'people' => $people->preview($organization, $request->user()),
             'seo' => $seo->describe($organization),
             // Null = the site-wide rule.
@@ -47,18 +48,35 @@ class OrganizationPageController
         ]);
     }
 
-    /** @return array<int, array{label: string, value: string, url: ?string, note: ?string}> */
-    private function identifiers(Organization $organization): array
+    /**
+     * Website, contact address and identifiers, in the order they are shown.
+     *
+     * @return array<int, array{title: string, url: string|null, meta: string|null, icon: string|null, letters: string|null, image: string|null, rel: string}>
+     */
+    private function links(Organization $organization): array
     {
         $types = IdentifierTypes::organization($organization->type->code);
+        $row = ['icon' => null, 'letters' => null, 'image' => null, 'rel' => 'noopener'];
+        $links = [];
+        if ($organization->website_url) {
+            $links[] = ['title' => Str::after((string) parse_url($organization->website_url, PHP_URL_HOST), 'www.'), 'url' => $organization->website_url, 'meta' => 'Website', 'icon' => 'world'] + $row;
+        }
+        if ($organization->public_email) {
+            $links[] = ['title' => $organization->public_email, 'url' => null, 'meta' => 'Contact', 'icon' => 'mail'] + $row;
+        }
 
-        return $organization->identifiers()->whereNotIn('status', LinkedIdentifier::HIDDEN)->get()
+        return [...$links, ...$organization->identifiers()->whereNotIn('status', LinkedIdentifier::HIDDEN)->get()
             ->filter(fn (LinkedIdentifier $i) => $types->has($i->type))
+            // ROR first: it is the one that other systems use most.
+            ->sortBy(fn (LinkedIdentifier $i) => $i->type === 'ror' ? 0 : 1)
             ->map(fn (LinkedIdentifier $i) => [
-                'label' => $types->labels()[$i->type],
-                'value' => $i->value,
+                // ROR's display rules allow the short form next to its own icon, linked to the full address.
+                'title' => $i->type === 'ror' ? Str::after($i->value, 'https://') : $i->value,
                 'url' => $types->url($i->type, $i->value),
-                'note' => ['self_reported' => 'Self-reported', 'staff_reviewed' => 'Checked by our staff'][$i->status] ?? null,
-            ])->values()->all();
+                'meta' => implode(' · ', array_filter([$types->labels()[$i->type], ['self_reported' => 'Self-reported', 'staff_reviewed' => 'Checked by our staff'][$i->status] ?? null])),
+                'image' => $i->type === 'ror' ? 'images/ror/ror-icon-rgb.svg' : null,
+                'icon' => $i->type === 'ror' ? null : 'id',
+                'rel' => $i->status === 'self_reported' ? 'nofollow ugc noopener' : 'noopener',
+            ] + $row)->values()->all()];
     }
 }

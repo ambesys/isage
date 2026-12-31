@@ -47,7 +47,7 @@ it('stores one form of each type and links to it', function (string $type, strin
 it('shows a shared type at once as self-reported and asks staff nothing', function () {
     ($this->add)('wikidata', 'Q49108')->assertSessionHasNoErrors();
 
-    $this->get('/organization/'.$this->org->slug)->assertSee('https://www.wikidata.org/wiki/Q49108')->assertSee('(Self-reported)');
+    $this->get('/organization/'.$this->org->slug)->assertSee('https://www.wikidata.org/wiki/Q49108')->assertSee('· Self-reported');
     expect(LinkedIdentifier::query()->forReview()->count())->toBe(0);
 });
 
@@ -66,7 +66,7 @@ it('lets staff confirm an identifier with one holder', function () {
 
     expect($identifier->fresh())->status->toBe('staff_reviewed')->exclusive_key->toBe('lei:'.LEI)->verified_by->toBe($staff->id);
     Notification::assertSentTo($this->owner, PlatformNotice::class);
-    $this->get('/organization/'.$this->org->slug)->assertSee('(Checked by our staff)');
+    $this->get('/organization/'.$this->org->slug)->assertSee('· Checked by our staff');
     ($this->decide)($identifier, 'approve')->assertSessionHasErrors(['value' => 'This identifier was already handled.']);
 });
 

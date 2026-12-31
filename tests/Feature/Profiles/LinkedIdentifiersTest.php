@@ -81,7 +81,7 @@ it('shows a link as self-reported, never as verified', function () {
     expect(ProfileLink::query()->sole()->status)->toBe('self_reported');
     auth()->logout();
     $this->get('/profile/'.$this->profile->username)->assertOk()
-        ->assertSee('href="https://orcid.org/0000-0002-1825-0097"', false)->assertSee('(unauthenticated)')
+        ->assertSee('href="https://orcid.org/0000-0002-1825-0097"', false)->assertSee('ORCID-iD_icon-unauthenticated.png')
         ->assertSee('No item on this page has been checked yet.');
 });
 
@@ -192,11 +192,12 @@ it('has an icon or letters for every link, role and section of the profile', fun
     }
 });
 
-it('shows links with their site name, and an unproven ORCID iD without the ORCID icon', function () {
+it('shows links with their site name, and an unproven ORCID iD with its own icon', function () {
     ($this->add)(['type' => 'linkedin', 'value' => 'https://www.linkedin.com/in/maya-example']);
     ($this->add)(['type' => 'orcid', 'value' => '0000-0002-1825-0097']);
 
     $this->get('/profile/'.$this->profile->username)->assertOk()
         ->assertSee('href="https://www.linkedin.com/in/maya-example"', false)->assertSeeText('linkedin.com')
-        ->assertSeeText('(unauthenticated)')->assertDontSee('ORCID-iD_icon-vector.svg');
+        ->assertDontSeeText('(unauthenticated)')->assertSee('ORCID-iD_icon-unauthenticated.png')->assertDontSee('ORCID-iD_icon-vector.svg')
+        ->assertDontSeeText('https://orcid.org/');
 });
