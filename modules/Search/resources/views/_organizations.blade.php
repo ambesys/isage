@@ -10,7 +10,7 @@
                 <{{ $heading ?? 'h2' }} class="text-base font-semibold leading-snug"><a href="{{ $card['url'] }}" class="after:absolute after:inset-0 hover:underline">{{ $card['name'] }}</a></{{ $heading ?? 'h2' }}>
                 <p class="mt-0.5 text-ink-muted">{{ implode(' · ', array_filter([$card['type'], $card['location']])) }}</p>
                 @if ($card['issn'])<p class="text-ink-subtle">ISSN {{ $card['issn'] }}</p>@endif
-                @if ($card['verified'])<p class="mt-2 text-xs font-semibold text-ok">Verified organization</p>@elseif (! $card['claimed'])<p class="mt-2 text-xs text-ink-subtle">Unclaimed page · information from ROR</p>@endif
+                @if ($card['verified'])<p class="mt-2 text-xs font-semibold text-ok">Verified organization</p>@endif
             </div>
         </li>
     @endforeach

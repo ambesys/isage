@@ -63,14 +63,19 @@ it('rejects invalid registrations', function (array $overrides, string $field) {
     $this->post('/register', registration($overrides))->assertSessionHasErrors($field);
     expect(User::query()->count())->toBe(0);
 })->with([
-    'no roles' => [['roles' => []], 'roles'],
+    'no roles' => [['roles' => [], 'primary_role' => ''], 'roles'],
     'unknown role' => [['roles' => ['wizard'], 'primary_role' => 'wizard'], 'roles.0'],
-    'primary not selected' => [['primary_role' => 'lecturer'], 'primary_role'],
+    'no main role' => [['primary_role' => ''], 'primary_role'],
     'invalid country' => [['country_code' => 'XX'], 'country_code'],
     'terms not accepted' => [['terms' => null], 'terms'],
     'age not confirmed' => [['age_confirmed' => null], 'age_confirmed'],
     'weak password' => [['password' => 'short', 'password_confirmation' => 'short'], 'password'],
 ]);
+
+it('needs only the main role', function () {
+    $this->post('/register', array_diff_key(registration(), ['roles' => 1]))->assertRedirect('/app');
+    expect(User::query()->sole()->academicRoles->pluck('code')->all())->toBe(['professor']);
+});
 
 it('rejects a duplicate e-mail regardless of case', function () {
     member(['email' => 'grace@example.org']);

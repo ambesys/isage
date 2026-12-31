@@ -108,11 +108,11 @@ it('never indexes an unclaimed page, labels it, and shows the full ROR link', fu
 
     $this->get(route('organizations.show', $org->slug))->assertOk()
         ->assertSee('<meta name="robots" content="noindex,follow">', false)
-        ->assertSee('Unclaimed profile')
+        ->assertSee('Details from')->assertDontSee('Unclaimed profile')
         ->assertSee('<a href="'.ROR_A.'" rel="noopener" target="_blank" class="inline-block break-all py-1 text-brand underline">'.ROR_A.'</a>', false);
 
     claimOrganization($org, member());
-    $this->get(route('organizations.show', $org->slug))->assertDontSee('Unclaimed profile')->assertSee(ROR_A)->assertSee('content="noindex,follow"', false); // claimed, not verified yet
+    $this->get(route('organizations.show', $org->slug))->assertDontSee('Details from')->assertSee(ROR_A)->assertSee('content="noindex,follow"', false); // claimed, not verified yet
     $org->refresh()->forceFill(['verification_status' => 'verified'])->save();
     $this->get(route('organizations.show', $org->slug))->assertSee('content="index,follow"', false);
 });

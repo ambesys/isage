@@ -19,9 +19,9 @@
                 <p class="eyebrow">{{ $organization->type->name }}</p>
                 <h1 class="mt-1 text-3xl font-semibold sm:text-4xl">{{ $organization->official_name }}</h1>
                 <p class="mt-2 text-ink-muted">{{ implode(', ', array_filter([$organization->city, $organization->region, $organization->countryName()])) }}</p>
-                <p class="mt-3 inline-flex rounded-full border border-line bg-paper px-3 py-1 text-xs text-ink-muted">
-                    {{ ! $claimed ? 'Unclaimed profile · information from ROR' : ($organization->verification_status === 'verified' ? 'Verified organization' : 'Profile approved · verification pending') }}
-                </p>
+                @if ($claimed)<p class="mt-3 inline-flex rounded-full border border-line bg-paper px-3 py-1 text-xs text-ink-muted">
+                    {{ ($organization->verification_status === 'verified' ? 'Verified organization' : 'Profile approved · verification pending') }}
+                </p>@endif
             </div>
             @isset($follow)<x-follow-button :follow="$follow" class="shrink-0 self-start sm:ml-auto sm:self-center" />@endisset
         </div></header>
@@ -32,10 +32,7 @@
                 <p class="card text-ink-muted">This organization has not added a description yet.</p>
             @endif
             @unless ($claimed)
-                <section class="card" aria-labelledby="unclaimed">
-                    <h2 id="unclaimed" class="text-xl font-semibold">About this page</h2>
-                    <p class="mt-3 max-w-reading text-ink-muted">A member named this organization on their profile. The details come from ROR, a public registry of research organizations. Nobody at the organization has confirmed them or manages this page yet.</p>
-                </section>
+                <p class="px-1 text-sm text-ink-subtle">Details from <a href="https://ror.org" rel="noopener" class="underline">ROR</a>, the public registry of research organizations. The organization does not manage this page.</p>
             @endunless
 
             @if ($organization->description)
@@ -100,11 +97,16 @@
                     @endif
                 </dl>
             </section>
+            <section class="card">
+                <h2 class="text-lg font-semibold">Do you work or study here?</h2>
+                <p class="mt-2 text-sm text-ink-muted">Add it to your profile. No approval is needed.</p>
+                <a href="{{ route('app.profile.affiliations', ['add' => 'affiliations', 'organization' => $organization->ulid]) }}" rel="nofollow" class="btn-primary mt-4">Add to my profile</a>
+            </section>
             @if ($claimable)
-                <section class="card">
-                    <h2 class="text-lg font-semibold">Do you represent this organization?</h2>
-                    <p class="mt-2 text-sm text-ink-muted">Ask to manage this page. It is free, and our staff check every request.</p>
-                    <a href="{{ route('app.organizations.claim', ['organization' => $organization->ulid]) }}" rel="nofollow" class="btn-secondary mt-4">Claim this page</a>
+                <section class="px-2 text-sm">
+                    <h2 class="font-semibold">Official representatives only</h2>
+                    <p class="mt-1 text-ink-muted">If the organization asked you to run its page, you can ask to manage it. Our staff check every request.</p>
+                    <a href="{{ route('app.organizations.claim', ['organization' => $organization->ulid]) }}" rel="nofollow" class="mt-1 inline-block text-ink-muted underline">Claim this page</a>
                 </section>
             @endif
             <p class="text-sm"><a href="{{ route('contact', ['page' => '/'.request()->path()]) }}" rel="nofollow" class="text-ink-muted underline">Report a problem with this page</a></p>

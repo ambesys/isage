@@ -118,7 +118,7 @@ class RegistryListings
                 'details' => implode(', ', array_filter([$r['city'], Countries::exists($r['country_code']) ? Countries::getName($r['country_code']) : $r['country_code']])),
                 'number' => $r['ror_id'],
                 'link' => $r['ror_id'],
-                'action' => route('app.organizations.claim', ['ror' => basename($r['ror_id'])]),
+                'action' => route('app.profile.affiliations', ['add' => 'affiliations', 'ror' => basename($r['ror_id'])]),
                 'kind' => $this->kind($r['types']),
                 'short' => $this->acronym($r['name'], $r['names_search']),
                 'website' => RorFields::website($r['links']),

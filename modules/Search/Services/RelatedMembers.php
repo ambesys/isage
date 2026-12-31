@@ -17,7 +17,7 @@ use Modules\Search\Support\SearchQuery;
 
 /**
  * Confirmed co-authors first, then members with the same subject, then members
- * at the same organization. Each reason uses only what the viewer can see on
+ * at the same organization, then members with the same role. Each reason uses only what the viewer can see on
  * both profiles. Counts of publications or citations play no part.
  */
 class RelatedMembers implements RelatedProfiles
@@ -71,6 +71,11 @@ class RelatedMembers implements RelatedProfiles
                     $add($this->having('organization', (string) $organization->id, $viewer), 'Also at '.$organization->official_name);
                 }
             }
+        }
+
+        $role = $can($profile, 'roles') ? $profile->user->primaryRole() : null;
+        if ($people->count() < self::SHOWN && $role !== null) {
+            $add((new Collection($this->having('role', $role->code, $viewer)))->filter(fn ($p) => $p instanceof IndividualProfile && $can($p, 'roles')), $role->name);
         }
 
         $ids = $people->keys()->all();
