@@ -18,13 +18,13 @@ const me = computed(() => {
 });
 const tabs = computed(() => [
     { ...nav.value.home, icon: 'home' },
-    nav.value.directory.length ? { label: 'Directory', menu: 'directory-menu', look: 'directory-tab', icon: 'users', active: nav.value.directoryActive } : null,
+    nav.value.directory.length ? { label: 'Browse', menu: 'directory-menu', look: 'directory-tab', icon: 'users', active: nav.value.directoryActive } : null,
     nav.value.organizations ? { ...nav.value.organizations, icon: 'building-bank' } : null,
     { label: 'Alerts', href: '/app/notifications', icon: 'bell', active: nav.value.alertsActive },
     { label: 'Me', menu: 'me-menu', look: 'me-tab', icon: 'user', active: nav.value.meActive },
 ].filter(Boolean));
 // The bar at the top: the same places for everybody. What belongs to the member is on the right.
-const places = computed(() => [...tabs.value.filter((t) => t.look === 'directory-tab' || t.icon === 'building-bank'), ...nav.value.about]);
+const places = computed(() => nav.value.places);
 
 // Pages of the member area and admin load inside this one. Public pages load as a whole.
 const Go = ({ to }, { slots }) => h(/^\/(app|admin)(\/|$)/.test(to.href) ? Link : 'a', { href: to.href, 'aria-current': to.active ? 'page' : undefined }, slots);
@@ -41,10 +41,7 @@ const item = (i) => ['block rounded px-3 py-2 hover:bg-paper-alt', { 'font-semib
                 <a href="/" aria-label="Public site" class="shrink-0"><BrandMark dark /></a>
                 <span v-if="props.admin" class="eyebrow text-white/85">Staff area</span>
                 <nav aria-label="Primary" class="ml-auto hidden items-center gap-1 text-sm lg:flex">
-                    <template v-for="t in places" :key="t.label">
-                        <button v-if="t.menu" type="button" :popovertarget="t.menu" class="directory-toggle rounded-md px-3 py-2 font-medium hover:bg-white/10 hover:text-white" :class="t.active ? 'bg-white/15 text-white' : 'text-white/85'">Directory <span aria-hidden="true">▾</span></button>
-                        <Go v-else :to="t" class="rounded-md px-3 py-2 font-medium hover:bg-white/10 hover:text-white" :class="t.active ? 'bg-white/15 text-white' : 'text-white/85'">{{ t.label }}</Go>
-                    </template>
+                    <Go v-for="t in places" :key="t.href" :to="t" class="rounded-md px-2.5 py-1.5 font-medium hover:bg-white/10 hover:text-white" :class="t.active ? 'bg-white/15 text-white' : 'text-white/85'">{{ t.label }}</Go>
                 </nav>
                 <div class="flex items-center gap-1.5 sm:gap-3">
                     <button type="button" popovertarget="site-search" class="search-toggle flex size-9 items-center justify-center rounded-full border border-white/40 hover:bg-white/10"><NavIcon name="search" class="size-5" /><span class="sr-only">Search</span></button>
@@ -68,7 +65,7 @@ const item = (i) => ['block rounded px-3 py-2 hover:bg-paper-alt', { 'font-semib
                 </form>
             </div>
             <div id="directory-menu" popover class="nav-menu bg-paper" @click="close">
-                <nav aria-label="Directory">
+                <nav aria-label="Browse">
                     <template v-for="(group, n) in nav.directory" :key="n">
                         <hr v-if="n" class="my-1 border-line" />
                         <Go v-for="i in group" :key="i.href" :to="i" :class="item(i)">{{ i.label }}</Go>

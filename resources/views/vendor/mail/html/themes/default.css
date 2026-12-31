@@ -80,7 +80,7 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #f7f4ec;
+    background-color: #eaefeb;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -126,9 +126,9 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #f7f4ec;
-    border-bottom: 1px solid #f7f4ec;
-    border-top: 1px solid #f7f4ec;
+    background-color: #eaefeb;
+    border-bottom: 1px solid #eaefeb;
+    border-top: 1px solid #eaefeb;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -273,7 +273,7 @@ img {
 }
 
 .panel-content {
-    background-color: #f7f4ec;
+    background-color: #eaefeb;
     color: #52525b;
     padding: 16px;
 }

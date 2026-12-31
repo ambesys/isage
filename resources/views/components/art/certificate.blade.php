@@ -3,7 +3,7 @@
 @php($qr = \Modules\Platform\Support\SampleQr::make(url('/verify')))
 <svg {{ $attributes }} viewBox="0 0 480 340" role="img" aria-label="Sample membership certificate showing a name, {{ id_label() }}, verification code, QR code and seal" font-family="var(--font-sans)">
     <rect width="480" height="340" rx="6" fill="#fff" stroke="var(--color-line)"/>
-    <rect x="18" y="18" width="444" height="304" fill="var(--color-paper-alt)" stroke="var(--color-brand)" stroke-width="8"/><rect x="23" y="23" width="434" height="294" fill="none" stroke="var(--color-accent)" stroke-width="2.5"/>
+    <rect x="18" y="18" width="444" height="304" fill="var(--color-certificate)" stroke="var(--color-brand)" stroke-width="8"/><rect x="23" y="23" width="434" height="294" fill="none" stroke="var(--color-accent)" stroke-width="2.5"/>
     @php($left = 240 - (38 + mb_strlen((string) brand('name')) * 11.5) / 2)
     <image href="{{ settings()->assetUrl('logo_light') }}" x="{{ $left }}" y="30" width="26" height="26"/>
     <text x="{{ $left + 36 }}" y="50" font-size="24" font-weight="700" font-family="var(--font-serif)" fill="var(--color-brand)">{{ brand('name') }}</text>

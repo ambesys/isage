@@ -6,7 +6,7 @@
     $tabs = $user
         ? array_filter([
             ['icon' => 'home'] + $nav['home'],
-            $nav['directory'] ? ['label' => 'Directory', 'menu' => 'directory-menu', 'class' => 'directory-tab', 'icon' => 'users', 'active' => $nav['directoryActive']] : null,
+            $nav['directory'] ? ['label' => 'Browse', 'menu' => 'directory-menu', 'class' => 'directory-tab', 'icon' => 'users', 'active' => $nav['directoryActive']] : null,
             $nav['organizations'] ? ['icon' => 'building-bank'] + $nav['organizations'] : null,
             ['label' => 'Alerts', 'href' => '/app/notifications', 'icon' => 'bell', 'active' => $nav['alertsActive']],
             ['label' => 'Me', 'menu' => 'me-menu', 'class' => 'me-tab', 'icon' => 'user', 'active' => $nav['meActive']],

@@ -1,4 +1,4 @@
-<ul class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+<ul class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
     @foreach ($cards as $card)
         <li class="card relative flex min-w-0 gap-3 p-4 hover:border-brand">
             @if ($card['logo'])

@@ -19,8 +19,9 @@ Minimalist, academic and accessible. No decorative gradients, no animation beyon
 | `--color-ink-muted` | `#4A5360` | Secondary text | no |
 | `--color-ink-subtle` | `#616975` | Captions, eyebrow labels | no |
 | `--color-paper` | `#FFFFFF` | Surfaces | no |
-| `--color-paper-alt` | `#F7F4EC` cream | Section backgrounds and certificate paper. With `paper` it is the section tint pair; a test checks text contrast on both | no |
-| `--color-line` | `#DFDACE` | Borders, dividers | no |
+| `--color-certificate` | `#F7F4EC` cream | Certificate paper only | no |
+| `--color-paper-alt` | `#EAEFEB` sage | Section backgrounds. With `paper` it is the section tint pair; a test checks text contrast on both | no |
+| `--color-line` | `#D3DBD5` | Borders, dividers | no |
 | `--color-ok / warn / bad / info` | `#4F6F5B / #8A5A00 / #A1262A / #18284A` | Membership & verification status | no |
 
 Brand colours are validated on save: they must be `#RRGGBB`. The primary and secondary colours also need **≥ 4.5:1 contrast against white** (WCAG AA), so an administrator can't pick an inaccessible colour. The accent colour has no such rule, because it is never used for text. The focus outline is the primary colour on light areas and white on the top bar and footer (`bar-dark`). A unit test checks that every default meets this rule.

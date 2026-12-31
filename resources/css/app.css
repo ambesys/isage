@@ -36,8 +36,10 @@
     --color-ink-subtle: #616975;
     /* paper and paper-alt are also the section tint pair (tests check text contrast on both) */
     --color-paper: #ffffff;
-    --color-paper-alt: #f7f4ec;
-    --color-line: #dfdace;
+    --color-paper-alt: #eaefeb;
+    --color-line: #d3dbd5;
+    /* Certificates keep their cream paper */
+    --color-certificate: #f7f4ec;
 
     /* Status (verification / membership); all >= 4.5:1 on white */
     --color-ok: #4f6f5b;
@@ -46,9 +48,10 @@
     --color-info: #18284a;
 
     /* Widths: every page uses one container; long text and forms are narrower inside it. */
-    --container-shell: 87.5rem; /* 1,400 px */
-    --container-reading: 45rem; /* 720 px */
-    --container-form: 40rem; /* 640 px */
+    --container-shell: 93.34rem; /* 1,400 px at the 15 px base of computers */
+    --container-reading: 48rem; /* 720 px */
+    --container-form: 42.67rem; /* 640 px */
+    --text-xs: 0.8rem; /* 12 px on computers */
 
     --radius-card: 0.5rem;
     --shadow-card: 0 1px 2px rgb(16 24 40 / 0.06), 0 1px 3px rgb(16 24 40 / 0.08);
@@ -61,6 +64,13 @@
         scroll-padding-top: 5rem; /* the top bar is sticky */
         scroll-padding-bottom: 5rem; /* phones have a bar at the bottom */
         -webkit-font-smoothing: antialiased;
+    }
+
+    /* Computers: everything a little more compact. A percentage, so the reader's own text size still counts. */
+    @media (width >= 64rem) {
+        html {
+            font-size: 93.75%;
+        }
     }
 
     h1,
@@ -301,6 +311,21 @@
     }
 }
 
+/* The oval behind our drawings: sage on white, white on sage. */
+.bg-paper-alt { --art-ground: var(--color-paper); }
+.bg-paper, .card { --art-ground: var(--color-sage-tint); }
+
+/* Search pages: filters on the left, results on the right. */
+@utility finder {
+    display: grid;
+    gap: --spacing(5);
+    align-items: start;
+
+    @variant lg {
+        grid-template-columns: 16.5rem minmax(0, 1fr);
+    }
+}
+
 /* Outside the layers, so it also wins over the text-brand class. */
 a.text-brand:hover {
     color: var(--color-secondary);
@@ -356,12 +381,8 @@ a.text-brand:hover {
         width: 17rem;
         max-height: calc(100dvh - 5.5rem);
     }
-    @supports (anchor-name: --directory) {
-        .directory-toggle { anchor-name: --directory; }
-        #directory-menu { left: anchor(--directory left); right: auto; }
-    }
 }
-:root:has(#directory-menu:popover-open) .directory-toggle, :root:has(#me-menu:popover-open) .me-toggle { background: rgb(255 255 255 / 0.15); }
+:root:has(#me-menu:popover-open) .me-toggle { background: rgb(255 255 255 / 0.15); }
 :root:has(#directory-menu:popover-open) .directory-tab, :root:has(#me-menu:popover-open) .me-tab { color: var(--color-brand); font-weight: 600; }
 /* Older browsers cannot open it. Search stays on the home page and /search. */
 @supports not selector(:popover-open) {

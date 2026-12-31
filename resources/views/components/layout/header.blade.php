@@ -4,7 +4,8 @@
     $user = auth()->user();
     $nav = app(\Modules\Platform\Services\Navigation::class)->for(request());
     $unread = $user?->unreadNotifications()->count() ?? 0;
-    $places = array_filter(['directory' => $nav['directory'] ? true : null, $nav['organizations'], ...$nav['about']]);
+    // Computers show these as plain links. Phones have them in the menu, with the lists that belong to them.
+    $rest = array_filter([$nav['organizations'], ...$nav['about']]);
     $searchable = page_exists('/search') && ! request()->is('search'); // The search page has a larger box of its own.
     $link = 'block rounded px-3 py-2 hover:bg-paper-alt';
 @endphp
@@ -16,12 +17,8 @@
         </a>
 
         <nav aria-label="Primary" class="ml-auto hidden items-center gap-1 text-sm lg:flex">
-            @foreach ($places as $key => $place)
-                @if ($key === 'directory')
-                    <button type="button" popovertarget="directory-menu" @class(['directory-toggle rounded-md px-3 py-2 font-medium hover:bg-white/10 hover:text-white', $nav['directoryActive'] ? 'bg-white/15 text-white' : 'text-white/85'])>Directory <span aria-hidden="true">▾</span></button>
-                @else
-                    <a href="{{ url($place['href']) }}" @class(['rounded-md px-3 py-2 font-medium hover:bg-white/10 hover:text-white', $place['active'] ? 'bg-white/15 text-white' : 'text-white/85']) @if ($place['active']) aria-current="page" @endif>{{ $place['label'] }}</a>
-                @endif
+            @foreach ($nav['places'] as $place)
+                <a href="{{ url($place['href']) }}" @class(['rounded-md px-2.5 py-1.5 font-medium hover:bg-white/10 hover:text-white', $place['active'] ? 'bg-white/15 text-white' : 'text-white/85']) @if ($place['active']) aria-current="page" @endif>{{ $place['label'] }}</a>
             @endforeach
         </nav>
 
@@ -54,7 +51,7 @@
     @if ($searchable)<x-layout.search-bar />@endif
 
     <div id="directory-menu" popover @class(['nav-menu bg-paper', 'is-top' => ! $user])>
-        <nav aria-label="Directory">
+        <nav aria-label="Browse">
             @foreach ($nav['directory'] as $group)
                 @if (! $loop->first)<hr class="my-1 border-line">@endif
                 @foreach ($group as $item)
@@ -63,8 +60,8 @@
             @endforeach
             <div class="lg:hidden">
                 <hr class="my-1 border-line">
-                @foreach ($places as $key => $place)
-                    @if ($key !== 'directory')<a href="{{ url($place['href']) }}" class="{{ $link }}">{{ $place['label'] }}</a>@endif
+                @foreach ($rest as $place)
+                    <a href="{{ url($place['href']) }}" class="{{ $link }}">{{ $place['label'] }}</a>
                 @endforeach
                 @guest<a href="{{ route('login') }}" class="{{ $link }}">Sign in</a>@endguest
             </div>

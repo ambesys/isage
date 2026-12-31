@@ -19,10 +19,33 @@ class Navigation
         '/research-organizations' => 'Research organizations', '/journals' => 'Journals', '/publishers' => 'Publishers',
     ];
 
+    /** Kinds of lists that belong together: the menu shows one name, the page shows the rest beside the results. */
+    private const LISTS = [
+        'members' => ['/members' => 'All members', '/researchers' => 'Researchers', '/educators' => 'Educators', '/experts' => 'Reviewers and experts', '/collaborations' => 'Collaboration requests'],
+        'organizations' => self::ORGANIZATIONS,
+        'publications' => ['/publications' => 'All publications'],
+    ];
+
+    /**
+     * The open lists of one kind, for the left side of a search page.
+     *
+     * @return array<string, string> address => name
+     */
+    public static function lists(string $kind): array
+    {
+        $open = array_filter(self::LISTS[$kind], fn (string $href) => page_exists($href) && ($href !== '/experts' || auth()->check()), ARRAY_FILTER_USE_KEY);
+        if (! isset($open['/researchers']) && ! isset($open['/educators'])) {
+            unset($open['/members']);
+        }
+
+        return $open;
+    }
+
     /**
      * @return array{
      *     home: array{label: string, href: string, active: bool},
      *     about: list<array{label: string, href: string, active: bool}>,
+     *     places: list<array{label: string, href: string, active: bool}>,
      *     directory: list<list<array{label: string, href: string, active: bool}>>,
      *     directoryActive: bool,
      *     organizations: array{label: string, href: string, active: bool}|null,
@@ -40,12 +63,27 @@ class Navigation
         $open = fn (array $links): array => collect($links)->filter(fn (string $href) => page_exists($href))->map(fn (string $href, string $label) => $item($label, $href))->values()->all();
 
         $directory = array_values(array_filter([
-            $open(['Researchers' => '/researchers', 'Educators' => '/educators', ...($user ? ['Reviewers and experts' => '/experts'] : [])]),
+            $open([...(isset(self::lists('members')['/members']) ? ['Members' => '/members'] : []), 'Researchers' => '/researchers', 'Educators' => '/educators', ...($user ? ['Reviewers and experts' => '/experts'] : [])]),
             $open(['Publications' => '/publications', 'Topics' => '/topics', 'Collaborations' => '/collaborations']),
             // Appear by themselves when they are built.
             $open(['Research groups' => '/research-groups', 'Discussions' => '/discussions', 'Questions' => '/questions', 'Opportunities' => '/opportunities', 'Events' => '/events']),
         ]));
         $organizations = array_values(array_filter(array_keys(self::ORGANIZATIONS), page_exists(...)));
+
+        // The bar at the top: one plain link for each kind of list.
+        $place = fn (string $label, string $href, string ...$also): ?array => page_exists($href) ? ['active' => collect([$href, ...$also])->contains(fn (string $h) => $this->isAt($request, $h))] + $item($label, $href) : null;
+        $members = self::lists('members');
+        $first = array_key_first($members);
+        $orgs = $organizations ? ['active' => collect($organizations)->contains(fn (string $href) => $this->isAt($request, $href)) || $request->is('organization/*')] + $item($organizations[0] === '/institutions' ? 'Institutions' : self::ORGANIZATIONS[$organizations[0]], $organizations[0]) : null;
+        $journals = $orgs && $organizations[0] !== '/journals' ? $place('Journals', '/journals', '/publishers') : null;
+        $about = [$item('Membership', '/membership'), $item('About', '/about')];
+        $places = array_values(array_filter([
+            $first ? $place($first === '/members' ? 'Members' : $members[$first], $first, ...array_keys($members)) : null,
+            $orgs && $journals && $journals['active'] ? ['active' => false] + $orgs : $orgs,
+            $journals,
+            $place('Publications', '/publications', '/topics'),
+            ...$about,
+        ]));
 
         $me = $user ? [
             [
@@ -64,10 +102,11 @@ class Navigation
         return [
             'home' => $user ? $item('Dashboard', '/app') : $item('Home', '/'),
             // The same for everybody: signing in adds things on the right and never takes a public page away.
-            'about' => [$item('Membership', '/membership'), $item('About', '/about')],
+            'about' => $about,
+            'places' => $places,
             'directory' => $directory,
             'directoryActive' => collect($directory)->flatten(1)->contains('active', true),
-            'organizations' => $organizations ? ['active' => collect($organizations)->contains(fn (string $href) => $this->isAt($request, $href)) || $request->is('organization/*')] + $item($organizations[0] === '/institutions' ? 'Institutions' : self::ORGANIZATIONS[$organizations[0]], $organizations[0]) : null,
+            'organizations' => $orgs,
             'alertsActive' => $request->is('app/notifications'),
             'me' => $me,
             // Every member page belongs to "Me", except the dashboard and the notifications.

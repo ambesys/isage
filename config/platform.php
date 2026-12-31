@@ -131,6 +131,7 @@ return [
         'features.orcid' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Members can connect their ORCID iD, and sign in with it', 'needs' => ['integrations.orcid.client_id', 'integrations.orcid.client_secret', 'integrations.orcid.terms_reviewed_on']],
 
         // Lists of people, organizations and content. The key is the first part of the address.
+        'directories.members' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'All members (researchers and educators together)'],
         'directories.researchers' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Researchers'],
         'directories.educators' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Educators'],
         'directories.experts' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Reviewers and experts (members only)'],

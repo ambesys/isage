@@ -18,10 +18,12 @@ use Modules\Search\Support\EntityType;
 use Modules\Search\Support\SearchQuery;
 use Symfony\Component\Intl\Countries;
 
-/** /researchers and /educators: members by the group their academic roles belong to. */
+/** /members, and /researchers and /educators: the same members by the group their academic roles belong to. */
 class PeopleDirectoryController
 {
     public const DIRECTORIES = [
+        // Everybody in the other two lists while they are open, and nobody else.
+        'members' => ['title' => 'Members', 'group' => null, 'intro' => 'Researchers and educators who chose to be listed. Pick a type, or narrow the list by subject, institution or country.'],
         'researchers' => ['title' => 'Researchers', 'group' => RoleGroup::Researcher, 'intro' => 'Research scholars, doctoral and postdoctoral researchers, scientists and independent researchers.'],
         'educators' => ['title' => 'Educators', 'group' => RoleGroup::Educator, 'intro' => 'Professors, lecturers, teachers, supervisors, librarians and academic administrators.'],
     ];
@@ -32,7 +34,10 @@ class PeopleDirectoryController
     {
         ['title' => $title, 'group' => $group, 'intro' => $intro] = self::DIRECTORIES[$directory];
         $audience = Audience::of($request->user());
-        $roles = AcademicRole::query()->active()->where('role_group', $group->value)->orderBy('sort_order')->pluck('name', 'code')->all();
+        $groups = collect($group ? [$group] : array_column(self::DIRECTORIES, 'group'))->filter()
+            ->filter(fn (RoleGroup $g) => settings()->directoryOpen(collect(self::DIRECTORIES)->search(fn (array $d) => $d['group'] === $g)))->map(fn (RoleGroup $g) => $g->value)->all();
+        abort_if($groups === [], 404);
+        $roles = AcademicRole::query()->active()->whereIn('role_group', $groups)->orderBy('sort_order')->pluck('name', 'code')->all();
 
         $chosen = DirectoryInput::chosen($request, ['q', 'role', 'subject', 'country', 'institution']);
         $organization = isset($chosen['institution']) ? Organization::query()->public()->where('slug', $chosen['institution'])->first() : null;
