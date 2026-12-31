@@ -19,6 +19,7 @@ use Symfony\Component\Intl\Countries;
  * @property int $user_id
  * @property string $ulid
  * @property string $username
+ * @property string|null $title
  * @property string $given_name
  * @property string|null $family_name
  * @property string $display_name
@@ -39,7 +40,7 @@ class IndividualProfile extends Model
     use HasPublicUlid, SoftDeletes;
 
     protected $fillable = [
-        'user_id', 'username', 'given_name', 'family_name', 'display_name', 'headline', 'bio', 'photo_media_id',
+        'user_id', 'username', 'title', 'given_name', 'family_name', 'display_name', 'headline', 'bio', 'photo_media_id',
         'country_code', 'city', 'primary_language', 'visibility', 'completeness_score', 'is_demo', 'setup_pending',
     ];
 
@@ -72,6 +73,12 @@ class IndividualProfile extends Model
         $row = $this->sectionVisibility->firstWhere('section', $section);
 
         return $row ? Visibility::from($row->visibility) : ProfileSections::defaultVisibility($section);
+    }
+
+    /** For pages about this person. The title is the member's own word, so nothing official shows it. */
+    public function titledName(): string
+    {
+        return trim($this->title.' '.$this->display_name);
     }
 
     public function countryName(): ?string

@@ -15,6 +15,7 @@ use Modules\Identity\Models\EmailChange;
 use Modules\Identity\Models\User;
 use Modules\Identity\Models\UserConsent;
 use Modules\Identity\Rules\PasswordRules;
+use Modules\Identity\Support\PersonTitle;
 use Modules\Platform\Pages\PageTexts;
 use Modules\Platform\Services\Audit;
 use Modules\Platform\Services\BotProtection;
@@ -58,6 +59,7 @@ class RegisterIndividual implements CreatesNewUsers
         }
 
         $data = Validator::make($input, [
+            'title' => ['nullable', 'string', Rule::in(PersonTitle::OPTIONS)],
             'given_name' => ['required', 'string', 'max:100'],
             'family_name' => ['nullable', 'string', 'max:100'],
             'email' => ['required', 'string', 'email:rfc', 'max:254', Rule::unique(User::class, 'email'), function (string $attribute, mixed $value, callable $fail): void {
@@ -80,7 +82,8 @@ class RegisterIndividual implements CreatesNewUsers
         ])->validate();
 
         return DB::transaction(function () use ($data, $needsPassword) {
-            $name = trim($data['given_name'].' '.($data['family_name'] ?? ''));
+            $person = PersonTitle::split($data['given_name'], $data['family_name'] ?? null);
+            $name = trim($person['given'].' '.$person['family']);
             $ip = request()->ip();
 
             $user = User::query()->create([
@@ -109,7 +112,7 @@ class RegisterIndividual implements CreatesNewUsers
 
             // Synchronous listeners (Profiles module) run inside this transaction,
             // so account and profile are created atomically.
-            IndividualRegistered::dispatch($user, $data['given_name'], $data['family_name'] ?? null, $data['country_code']);
+            IndividualRegistered::dispatch($user, $person['given'], $person['family'], $data['country_code'], $data['title'] ?? $person['title']);
 
             return $user;
         });

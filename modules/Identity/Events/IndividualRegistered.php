@@ -17,5 +17,6 @@ class IndividualRegistered
         public readonly string $givenName,
         public readonly ?string $familyName,
         public readonly string $countryCode,
+        public readonly ?string $title = null,
     ) {}
 }

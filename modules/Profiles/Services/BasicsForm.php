@@ -7,6 +7,7 @@ use Illuminate\Validation\Rule;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Identity\Models\NameChange;
 use Modules\Identity\Models\User;
+use Modules\Identity\Support\PersonTitle;
 use Modules\Identity\Support\PrintableName;
 use Modules\Integrations\Models\SubjectArea;
 use Modules\Profiles\Contracts\ProfilePublications;
@@ -24,6 +25,7 @@ class BasicsForm
     public static function rules(): array
     {
         return [
+            'title' => ['sometimes', 'nullable', Rule::in(PersonTitle::OPTIONS)],
             'headline' => ['nullable', 'string', 'max:220'],
             'bio' => ['nullable', 'string', 'max:5000'],
             'country_code' => ['nullable', Rule::in(Countries::getCountryCodes())],
@@ -41,7 +43,7 @@ class BasicsForm
 
         return [
             'profile' => [
-                ...$profile->only(['username', 'given_name', 'family_name', 'headline', 'bio', 'country_code', 'city', 'primary_language']),
+                ...$profile->only(['username', 'title', 'given_name', 'family_name', 'headline', 'bio', 'country_code', 'city', 'primary_language']),
                 'photo_url' => $profile->photo?->url(),
             ],
             'suggestedCountry' => $profile->country_code === null ? VisitorCountry::guess($request) : null,
@@ -56,6 +58,7 @@ class BasicsForm
             'interests' => $this->interests->of($user->id),
             // Only for members who added some earlier, so that they can remove them.
             'contact' => ($contact = $this->editor->sections($profile, ['contact'])[0])['items'] === [] ? null : $contact,
+            'titles' => PersonTitle::OPTIONS,
             'countries' => Countries::getNames(),
             'languages' => Languages::getNames(),
         ];

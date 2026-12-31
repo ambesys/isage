@@ -70,7 +70,7 @@
                     @else
                         <span aria-hidden="true" class="relative mx-auto -mt-16 flex size-32 items-center justify-center rounded-full bg-secondary font-serif text-4xl font-semibold text-white ring-4 ring-paper">{{ mb_strtoupper(mb_substr($profile->given_name, 0, 1).mb_substr((string) $profile->family_name, 0, 1)) }}</span>
                     @endif
-                    <h1 class="mt-3 text-2xl font-semibold leading-tight">{{ $name }}</h1>
+                    <h1 class="mt-3 text-2xl font-semibold leading-tight">{{ $profile->titledName() }}</h1>
                     @if ($profile->user->name_latin && $profile->user->name_latin !== $name)<p class="text-ink-muted">{{ $profile->user->name_latin }}</p>@endif
                     @if ($headline)<p class="mt-1 text-ink-muted">{{ $headline }}</p>@endif
                     @if ($primary_role)<p class="mt-3"><span class="inline-block rounded-full bg-sage-tint px-3 py-1 text-sm font-semibold text-brand">{{ $primary_role }}</span></p>@endif

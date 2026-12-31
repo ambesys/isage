@@ -48,7 +48,7 @@ async function go() {
                 <template v-if="step === 'about'">
                     <ImportCard />
                     <PhotoForm :profile="basics.profile" />
-                    <AboutForm in-steps :profile="basics.profile" :countries="basics.countries" :languages="basics.languages" :suggested-country="basics.suggestedCountry" />
+                    <AboutForm in-steps :profile="basics.profile" :countries="basics.countries" :languages="basics.languages" :titles="basics.titles" :suggested-country="basics.suggestedCountry" />
                 </template>
                 <template v-else-if="step === 'field'">
                     <SubjectsForm in-steps :subjects="basics.subjects" :suggested-subjects="basics.suggestedSubjects" />

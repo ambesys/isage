@@ -12,7 +12,7 @@ import UsernameForm from '../../../components/profile/UsernameForm.vue';
 
 defineProps({
     profile: Object, name: Object, roles: Object, interests: Array, subjects: Array, suggestedSubjects: Array, contact: Object,
-    countries: Object, languages: Object, suggestedCountry: String,
+    countries: Object, languages: Object, titles: Array, suggestedCountry: String,
 });
 </script>
 
@@ -22,7 +22,7 @@ defineProps({
             <ImportCard />
             <PhotoForm :profile="profile" />
             <NameForm :profile="profile" :name="name" />
-            <AboutForm :profile="profile" :countries="countries" :languages="languages" :suggested-country="suggestedCountry" />
+            <AboutForm :profile="profile" :countries="countries" :languages="languages" :titles="titles" :suggested-country="suggestedCountry" />
             <UsernameForm :profile="profile" />
             <RolesForm :roles="roles" />
             <SubjectsForm :subjects="subjects" :suggested-subjects="suggestedSubjects" />

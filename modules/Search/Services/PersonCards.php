@@ -44,7 +44,7 @@ class PersonCards
             $affiliation = $can('affiliations') ? $work->get($p->user_id) : null;
 
             return [
-                'name' => $p->display_name,
+                'name' => $p->titledName(),
                 'url' => $p->publicUrl(),
                 'photo' => $p->photo?->url(),
                 'initials' => mb_strtoupper(mb_substr($p->given_name, 0, 1).mb_substr((string) $p->family_name, 0, 1)),

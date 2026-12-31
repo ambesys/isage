@@ -23,6 +23,7 @@ class CreateProfileForNewMember
                 $displayName,
                 fn (string $slug) => IndividualProfile::withTrashed()->where('username', $slug)->exists(),
             ),
+            'title' => $event->title,
             'given_name' => $event->givenName,
             'family_name' => $event->familyName,
             'display_name' => $displayName,
