@@ -88,6 +88,12 @@ Members can send colleagues a personal link. We never ask them for your address.
 
 If you are a member, whoever opens your link sees your name, also when your profile is private. We make the link when you open your dashboard, and nobody has it until you send it.
 
+## If you support us with a payment
+
+Supporting us is optional. You pay on PayPal's own page, and PayPal handles your payment details under its own privacy policy. We never see your card or bank details. In our PayPal account we see what PayPal shows to a seller, such as your name, e-mail address, the member ID you enter there, the amount and the transaction ID.
+
+On {brand} we store the plan you chose, the transaction ID you entered, the start and end dates and our decision. We also store your discount code and the date when a journal first checked it, because refunds depend on this. If you give your code to a partner journal, the journal learns from us only whether the code is valid and how large its discount is, not who you are. We delete all of this with your account. PayPal keeps its own records.
+
 ## Google Tag Manager and Google Analytics
 
 We use them to see which public pages are read, how visitors find us and what does not work. Whether we ask first depends on the country you visit from:

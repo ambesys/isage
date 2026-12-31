@@ -7,7 +7,7 @@ import InfoCard from '../../../components/InfoCard.vue';
 import Field from '../../../components/Field.vue';
 import { useUnsaved } from '../../../unsaved';
 
-const props = defineProps({ workspace: Object, offers: Array, least: Number, dates: Object });
+const props = defineProps({ workspace: Object, offers: Array, least: Number, supporting: Boolean, dates: Object });
 const base = `/app/org/${props.workspace.ulid}/partner`;
 const labels = { submitted: 'Waiting for our check', approved: 'On the public list', declined: 'Not accepted', withdrawn: 'Withdrawn', ended: 'Ended', expired: 'Last day has passed' };
 const current = computed(() => props.offers.filter((o) => ['submitted', 'approved'].includes(o.status)));
@@ -53,7 +53,8 @@ const stop = async (o) => (await ask(o.status === 'approved' ? 'End this offer?\
         <template #aside>
             <InfoCard title="How it works">
                 <p>Approved offers appear on the public list of <a href="/partners" class="text-brand underline">partner journals</a>, in order of name.</p>
-                <p>Members cannot use the discounts yet. They are planned for an optional supporting membership, which is not open. We tell you before it opens.</p>
+                <p v-if="supporting">Supporting members give you their code. Check it under "Discount codes", or let your website do it.</p>
+                <p v-else>Members cannot use the discounts yet. They are planned for an optional supporting membership, which is not open. We tell you before it opens.</p>
                 <p>Partners get no check mark, no better place in search and no member data.</p>
             </InfoCard>
         </template>

@@ -25,6 +25,7 @@ use Modules\Admin\Http\Controllers\RorUpdatesController;
 use Modules\Admin\Http\Controllers\SeoController;
 use Modules\Admin\Http\Controllers\SettingsController;
 use Modules\Admin\Http\Controllers\StatisticsController;
+use Modules\Admin\Http\Controllers\SupportersController;
 use Modules\Admin\Http\Controllers\VerificationController;
 use Modules\Platform\Pages\PageCatalog;
 use Modules\Profiles\Support\ProfileSections;
@@ -118,6 +119,14 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
         Route::post('/remove', [LeadsController::class, 'remove'])->name('remove');
         Route::post('/invite', [LeadsController::class, 'invite'])->name('invite');
         Route::post('/invite/cancel', [LeadsController::class, 'cancelInvitations'])->name('invite.cancel');
+    });
+
+    Route::middleware('can:memberships.manage_lifecycle')->prefix('/supporters')->name('supporters.')->group(function () {
+        Route::get('/', [SupportersController::class, 'index'])->name('index');
+        Route::post('/', [SupportersController::class, 'store'])->name('store');
+        Route::post('/{payment}/confirm', [SupportersController::class, 'confirm'])->name('confirm');
+        Route::post('/{payment}/decline', [SupportersController::class, 'decline'])->name('decline');
+        Route::post('/{payment}/end', [SupportersController::class, 'end'])->name('end');
     });
 
     Route::get('/organizations', [OrganizationsController::class, 'index'])->middleware('can:organizations.manage')->name('organizations.index');

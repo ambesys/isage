@@ -25,6 +25,7 @@ class PartnerOffersController
             'offers' => PartnerOffer::query()->running()->with(['organization.type', 'organization.logo'])->get()
                 ->sortBy(fn (PartnerOffer $o) => mb_strtolower($o->organization->official_name))->values(),
             'least' => (int) settings('partners.min_discount'),
+            'supporting' => (bool) settings('supporters.open'),
         ]);
     }
 
@@ -41,6 +42,7 @@ class PartnerOffersController
                 'status' => $o->status === 'approved' && $o->isOver() ? 'expired' : $o->status,
             ]),
             'least' => (int) settings('partners.min_discount'),
+            'supporting' => (bool) settings('supporters.open'),
             'dates' => ['min' => today()->addMonth()->toDateString(), 'max' => today()->addYears(3)->toDateString()],
         ]);
     }

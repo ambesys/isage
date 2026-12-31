@@ -159,6 +159,13 @@ return [
         // Partner journals: the same minimum for every journal and publisher
         'partners.min_discount' => ['type' => 'int', 'default' => 20, 'public' => false, 'label' => 'Partner journals: smallest discount on publication fees (percent)', 'min' => 1, 'max' => 100],
 
+        // Supporting membership: optional, closed until staff switch it on and a partner journal is listed
+        'supporters.open' => ['type' => 'bool', 'default' => false, 'public' => false, 'label' => 'Members can become supporters'],
+        'supporters.year_price' => ['type' => 'int', 'default' => 50, 'public' => false, 'label' => 'Price for one year, in US dollars. Must match PayPal', 'min' => 1, 'max' => 10000],
+        'supporters.year_url' => ['type' => 'url', 'default' => 'https://www.paypal.com/ncp/payment/STKXP887DGBAY', 'public' => false, 'optional' => true, 'pattern' => '#^https://www\.paypal\.com/#i', 'label' => 'PayPal link for one year'],
+        'supporters.life_price' => ['type' => 'int', 'default' => 595, 'public' => false, 'label' => 'Price for life, in US dollars. Must match PayPal', 'min' => 1, 'max' => 10000],
+        'supporters.life_url' => ['type' => 'url', 'default' => 'https://www.paypal.com/ncp/payment/LE68UYZHDA6PL', 'public' => false, 'optional' => true, 'pattern' => '#^https://www\.paypal\.com/#i', 'label' => 'PayPal link for life'],
+
         // Homepage: statistics stay hidden until real counts reach this number (never faked)
         'home.stats_threshold' => ['type' => 'int', 'default' => 100, 'public' => false, 'label' => 'Show homepage statistics once each count reaches', 'min' => 0, 'max' => 1000000],
     ],

@@ -7,6 +7,8 @@ use Modules\Membership\Actions\ChangeMembershipStatus;
 use Modules\Membership\Enums\MembershipStatus;
 use Modules\Membership\Models\Membership;
 use Modules\Membership\Models\MembershipCertificate;
+use Modules\Membership\Models\Supporter;
+use Modules\Membership\Models\SupporterPayment;
 use Modules\Shared\Contracts\PersonalDataContributor;
 
 class MembershipPersonalData implements PersonalDataContributor
@@ -20,12 +22,18 @@ class MembershipPersonalData implements PersonalDataContributor
 
     public function export(int $userId): array
     {
+        $supporter = Supporter::query()->with('payments')->firstWhere('user_id', $userId);
+        $support = $supporter ? ['supporter' => [
+            'discount_code' => $supporter->displayCode(),
+            'code_first_checked_at' => $supporter->first_checked_at?->toIso8601String(),
+            'payments' => $supporter->payments->map(fn (SupporterPayment $p) => $p->only(['plan', 'reference', 'status', 'reason']) + ['from' => $p->starts_on?->toDateString(), 'until' => $p->ends_on?->toDateString()])->all(),
+        ]] : [];
         $membership = Membership::query()->with(['type', 'history', 'certificates'])->where('user_id', $userId)->first();
         if (! $membership) {
-            return [];
+            return $support;
         }
 
-        return [
+        return $support + [
             'public_id' => $membership->displayId(),
             'category' => $membership->type->name,
             'status' => $membership->status->value,
@@ -60,6 +68,7 @@ class MembershipPersonalData implements PersonalDataContributor
     /** Closes the membership but keeps the public ID reserved forever. */
     public function anonymise(int $userId): void
     {
+        Supporter::query()->where('user_id', $userId)->first()?->delete(); // with its payments
         $membership = Membership::query()->where('user_id', $userId)->first();
         if (! $membership) {
             return;

@@ -75,12 +75,10 @@ class Navigation
         $members = self::lists('members');
         $first = array_key_first($members);
         $orgs = $organizations ? ['active' => collect($organizations)->contains(fn (string $href) => $this->isAt($request, $href)) || $request->is('organization/*')] + $item($organizations[0] === '/institutions' ? 'Institutions' : self::ORGANIZATIONS[$organizations[0]], $organizations[0]) : null;
-        $journals = $orgs && $organizations[0] !== '/journals' ? $place('Journals', '/journals', '/publishers') : null;
         $about = [$item('Membership', '/membership'), $item('About', '/about')];
         $places = array_values(array_filter([
             $first ? $place($first === '/members' ? 'Members' : $members[$first], $first, ...array_keys($members)) : null,
-            $orgs && $journals && $journals['active'] ? ['active' => false] + $orgs : $orgs,
-            $journals,
+            $orgs, // journals and publishers are in the list on the left of that page
             $place('Publications', '/publications', '/topics'),
             ...$about,
         ]));

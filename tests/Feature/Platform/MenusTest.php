@@ -79,7 +79,7 @@ it('keeps the public places in the menu after signing in, and calls the private 
     $visitor = $this->get('/about')->getContent();
     $member = $this->actingAs(member())->get('/about')->assertSee('href="'.url('/app').'"', false)->getContent();
 
-    expect($top($visitor))->toBe(['Members', 'Institutions', 'Journals', 'Publications', 'Membership', 'About'])->and($top($member))->toBe($top($visitor))
+    expect($top($visitor))->toBe(['Members', 'Institutions', 'Publications', 'Membership', 'About'])->and($top($member))->toBe($top($visitor))
         ->and(menuLinks($member, 'directory-menu'))->toHaveKeys(['Institutions', 'Membership', 'About'])->not->toHaveKey('Sign in');
     $this->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('nav.home.label', 'Dashboard')->where('nav.about.0.href', '/membership')->where('nav.about.1.href', '/about'));
 });

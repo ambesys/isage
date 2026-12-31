@@ -8,7 +8,11 @@
                 <h1 class="mt-3 text-4xl font-semibold">Partner journals</h1>
                 <p class="mt-3 max-w-reading text-ink-muted">Journals and publishers that agreed to give at least {{ $least }}% off their publication fees.</p>
                 <p role="note" class="mt-5 max-w-reading rounded-md border-l-4 border-brand bg-paper-alt px-4 py-3 text-sm">
-                    <strong>These discounts cannot be used yet.</strong> They are planned for an optional supporting membership, which is not open. Everything that is free today stays free.
+                    @if ($supporting && $offers->isNotEmpty())
+                        The discounts are for members with an optional <a href="{{ url('/supporters') }}" class="text-brand underline">supporting membership</a>. Everything else on {{ brand('name') }} stays free.
+                    @else
+                        <strong>These discounts cannot be used yet.</strong> They are planned for an optional supporting membership, which is not open. Everything that is free today stays free.
+                    @endif
                 </p>
                 @if ($offers->isEmpty())
                     <p class="mt-8 max-w-reading">There are no partner journals yet. We list the first ones here as soon as they join.</p>
