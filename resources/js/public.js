@@ -29,3 +29,7 @@ if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-
         observer.observe(el);
     });
 }
+
+// The turning globe on the home page loads only where it is shown (not on phones).
+const globe = document.querySelector('[data-globe]');
+if (globe && globe.getClientRects().length) import('./globe.js').then((module) => module.default(globe)).catch(() => {});

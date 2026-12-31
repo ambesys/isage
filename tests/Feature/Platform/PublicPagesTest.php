@@ -132,6 +132,23 @@ it('hides homepage statistics until real counts reach the threshold', function (
     $this->get('/')->assertSee('Platform statistics')->assertSee('Members');
 });
 
+it('lights up only countries of public profiles on the home page globe', function () {
+    $this->get('/')->assertDontSee('data-globe', false)->assertSee('images/home/globe.svg');
+
+    $row = fn (int $id, string $type, string $audience, ?string $country) => DB::table('search_documents')->insert([
+        'entity_type' => $type, 'entity_id' => $id, 'audience' => $audience, 'country_code' => $country,
+        'title' => 'Test', 'body' => 'Test', 'indexed_at' => now(),
+    ]);
+    $row(1, 'person', 'public', 'IN');
+    $row(2, 'person', 'public', 'IN');
+    $row(3, 'person', 'members', 'BR');
+    $row(4, 'organization', 'public', 'FR');
+    $row(5, 'person', 'public', null);
+    Cache::forget('home.countries');
+
+    $this->get('/')->assertSee('data-countries="IN"', false)->assertSee(': India')->assertDontSee('Brazil')->assertDontSee(': France');
+});
+
 it('shows the signed-in state in the header', function () {
     $this->actingAs(member())->get('/')->assertSee('id="me-menu"', false)->assertSee('Sign out')->assertDontSee('>Sign in</a>', false);
     auth()->logout();
