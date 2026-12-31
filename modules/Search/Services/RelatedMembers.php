@@ -39,8 +39,8 @@ class RelatedMembers implements RelatedProfiles
     {
         $audience = Audience::of($viewer);
         $can = fn (IndividualProfile $p, string $section) => $this->profiles->canViewSection(Audience::viewer($audience), $p, $section);
-        // Nor does a profile show someone its owner blocked, or the reverse.
-        $hidden = [...$this->blocks->hiddenFrom($profile->user_id), ...($viewer ? $this->blocks->hiddenFrom($viewer->id) : [])];
+        // Nor does a profile show someone its owner blocked, or the reverse. Visitors do not see themselves either.
+        $hidden = [...$this->blocks->hiddenFrom($profile->user_id), ...($viewer ? [$viewer->id, ...$this->blocks->hiddenFrom($viewer->id)] : [])];
         /** @var Collection<int, IndividualProfile> $people by user ID */
         $people = new Collection;
         $reasons = [];

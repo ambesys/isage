@@ -48,7 +48,8 @@ it('hides both profiles from each other, but not from anyone else', function () 
 
 it('hides them from each other in every list of members', function () {
     $org = organization(['official_name' => 'Block University', 'slug' => 'block-university']);
-    foreach ([$this->ada, $this->ben, $this->cem] as $user) {
+    $dora = ($this->person)('Dorothea');
+    foreach ([$this->ada, $this->ben, $this->cem, $dora] as $user) {
         $work = new OrganizationAffiliation(['position_title' => 'Fellow', 'organization_id' => $org->id, 'is_current' => true]);
         $work->user_id = $user->id;
         $work->save();
@@ -70,9 +71,11 @@ it('hides them from each other in every list of members', function () {
     // Cemile's page shows neither of them to the other. Adabel's page shows Benedikt to nobody.
     $related = fn (User $whose) => collect($this->get(profileOf($whose)->publicUrl())->assertOk()->viewData('related'))->pluck('name')->sort()->values()->all();
     $this->actingAs($this->ada);
-    expect($related($this->cem))->toBe(['Adabel']);
+    expect($related($this->cem))->toBe(['Dorothea']); // not herself either
     $this->actingAs($this->cem);
-    expect($related($this->ada))->toBe(['Cemile']);
+    expect($related($this->ada))->toBe(['Dorothea']);
+    $this->actingAs($dora);
+    expect($related($this->cem))->toBe(['Adabel', 'Benedikt'])->and($related($this->ada))->toBe(['Cemile']);
 });
 
 it('hides them on publication pages and as co-authors', function () {
