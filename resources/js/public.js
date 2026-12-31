@@ -36,3 +36,7 @@ if (globe && globe.getClientRects().length) import('./globe.js').then((module) =
 
 // The join pages: the certificate that fills in, and the form in three steps.
 if (document.querySelector('[data-certificate-name]')) import('./join.js').then((module) => module.default()).catch(() => {});
+
+// The pencils on the member's own profile page.
+const editor = document.querySelector('[data-profile-edit]');
+if (editor) import('./profileEdit.js').then((module) => module.default(editor)).catch(() => {});

@@ -6,6 +6,7 @@ import { ask } from './ask.js';
 const checks = new Set();
 const savers = new Map();
 const unsaved = () => [...checks].some((check) => check());
+export const hasUnsaved = unsaved;
 const onLeave = (e) => { if (unsaved()) e.preventDefault(); };
 let stop = null;
 let leaving = false;

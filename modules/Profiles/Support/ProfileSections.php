@@ -68,11 +68,22 @@ final class ProfileSections
             $section === 'links' => 'linked-ids',
             $section === 'contact' => 'basics#contact',
             $section === 'about' => 'basics#h-basics',
+            in_array($section, ['photo', 'name'], true) => 'basics#h-'.$section,
             in_array($section, ['roles', 'subjects', 'interests'], true) => 'basics#h-'.$section,
             in_array($section, ['affiliations', 'publications'], true) => $section,
             in_array($section, self::TABS['publications'], true) => 'publications#'.$section,
             default => 'affiliations#'.$section,
         };
+    }
+
+    /**
+     * What a member can edit on the profile page itself. Publications have pages of their own.
+     *
+     * @return list<string>
+     */
+    public static function panels(): array
+    {
+        return ['photo', 'name', 'about', 'roles', 'subjects', 'interests', ...array_values(array_diff(array_keys(self::items()), ['contact']))];
     }
 
     public static function exists(string $section): bool
