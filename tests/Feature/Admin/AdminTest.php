@@ -1,5 +1,6 @@
 <?php
 
+use Modules\Identity\Database\Seeders\StaffRolesSeeder;
 use Modules\Platform\Models\AuditLog;
 
 it('shows live counts on the dashboard', function () {
@@ -9,6 +10,44 @@ it('shows live counts on the dashboard', function () {
     $this->actingAs(staff())->get('/admin')
         ->assertOk()
         ->assertInertia(fn ($page) => $page->component('Admin/Dashboard')->where('stats.members_suspended', 1)->where('stats.members_total', 3));
+});
+
+it('lists the newest members on the dashboard, only for staff who may see members', function () {
+    member([], ['country_code' => 'IN', 'display_name' => 'Newest Member']);
+
+    $this->actingAs(staff('membership_admin'))->get('/admin')->assertInertia(fn ($page) => $page
+        ->where('newMembers', fn ($list) => collect($list)->contains(fn ($m) => $m['name'] === 'Newest Member' && $m['country'] === 'India' && $m['verified'] === true)));
+    foreach (array_keys(StaffRolesSeeder::ROLES) as $role) {
+        $staff = staff($role);
+        $this->actingAs($staff)->get('/admin')->assertInertia(fn ($page) => $page->where('newMembers', fn ($list) => ($list !== null) === $staff->can('members.view')));
+    }
+});
+
+it('sorts members by a column, with empty values last, and filters by country', function () {
+    $admin = staff('membership_admin');
+    profileOf($admin)?->update(['country_code' => null]);
+    foreach ([['Zed One', 'CH', 10, 3], ['ann two', 'DE', 90, null], ['Bob Three', 'IN', 50, 1]] as [$name, $country, $score, $daysAgo]) {
+        $user = member(['last_login_at' => $daysAgo ? now()->subDays($daysAgo) : null], ['display_name' => $name, 'country_code' => $country]);
+        profileOf($user)->forceFill(['completeness_score' => $score])->saveQuietly();
+    }
+    $names = fn (string $query) => collect($this->actingAs($admin)->get('/admin/members?'.$query)->assertOk()->inertiaPage()['props']['members']['data'])
+        ->pluck('name')->intersect(['Zed One', 'ann two', 'Bob Three'])->values()->all();
+
+    expect($names(''))->toBe(['Bob Three', 'ann two', 'Zed One'])
+        ->and($names('sort=joined&dir=asc'))->toBe(['Zed One', 'ann two', 'Bob Three'])
+        ->and($names('sort=name'))->toBe(['ann two', 'Bob Three', 'Zed One'])
+        ->and($names('sort=country'))->toBe(['ann two', 'Bob Three', 'Zed One']) // Germany, India, Switzerland
+        ->and($names('sort=country&dir=desc'))->toBe(['Zed One', 'Bob Three', 'ann two'])
+        ->and($names('sort=profile'))->toBe(['ann two', 'Bob Three', 'Zed One'])
+        ->and($names('sort=last_login'))->toBe(['Bob Three', 'Zed One', 'ann two'])
+        ->and($names('sort=last_login&dir=asc'))->toBe(['Zed One', 'Bob Three', 'ann two'])
+        ->and($names('sort=email;drop&dir=x'))->toBe(['Bob Three', 'ann two', 'Zed One'])
+        ->and($names('country=IN'))->toBe(['Bob Three']);
+});
+
+it('does not sort by e-mail for staff who cannot see addresses', function () {
+    $this->actingAs(staff('content_moderator'))->get('/admin/members?sort=email')->assertInertia(fn ($page) => $page->where('sort.by', 'joined'));
+    $this->actingAs(staff('membership_admin'))->get('/admin/members?sort=email')->assertInertia(fn ($page) => $page->where('sort.by', 'email'));
 });
 
 it('hides member e-mail addresses from staff without the private-fields permission', function () {
