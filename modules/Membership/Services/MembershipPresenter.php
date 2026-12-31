@@ -36,6 +36,8 @@ class MembershipPresenter
             'code' => $membership->type->code,
             'activated_at' => $membership->activated_at?->toFormattedDateString(),
             'public_name_on_verify' => $membership->public_name_on_verify,
+            'show_title' => $membership->show_title,
+            'checked_title' => CertificateName::checkedTitle($membership),
             'certificate_name_latin' => $membership->certificate_name_latin,
             'needs_printable_name' => $membership->public_id !== null && CertificateName::forMembership($membership) === null,
             'has_card' => MembershipCard::available($membership),

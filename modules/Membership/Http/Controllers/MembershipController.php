@@ -52,6 +52,7 @@ class MembershipController
 
         $data = $request->validate([
             'public_name_on_verify' => ['required', 'boolean'],
+            'show_title' => ['sometimes', 'boolean'],
             // Organizations only. A member's name changes by request (Identity, NameChanges).
             'certificate_name_latin' => [Rule::excludeIf($membership->isIndividual()), 'nullable', 'string', 'max:200', function (string $attr, mixed $value, \Closure $fail) {
                 if ($value !== null && ! CertificateName::printable(trim((string) $value))) {
@@ -68,11 +69,12 @@ class MembershipController
 
         $membership->forceFill([
             'public_name_on_verify' => (bool) $data['public_name_on_verify'],
+            'show_title' => (bool) ($data['show_title'] ?? $membership->show_title),
             'certificate_name_latin' => ($latin = trim((string) ($data['certificate_name_latin'] ?? ''))) === '' ? null : $latin,
         ])->save();
 
         $audit->record('membership.settings_updated', $membership, [
-            'public_name_on_verify' => $membership->public_name_on_verify, 'certificate_name_changed' => $latinChanged,
+            'public_name_on_verify' => $membership->public_name_on_verify, 'show_title' => $membership->show_title, 'certificate_name_changed' => $latinChanged,
         ]);
 
         // The first certificate may have waited for this name. An existing one updates when it is opened.

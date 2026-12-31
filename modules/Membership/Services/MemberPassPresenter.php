@@ -23,7 +23,7 @@ class MemberPassPresenter implements MemberPass
         $profile = $this->details->profile($userId);
 
         return [
-            'name' => $membership->user?->name,
+            'name' => CertificateName::onPages($membership),
             'profile' => $profile,
             'public_id' => $membership->displayId(),
             'status' => $membership->status->value,

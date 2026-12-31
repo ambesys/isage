@@ -15,7 +15,7 @@ const cardUrl = (format) => `/app/membership/card/${format}${props.hasPhoto && !
 const m = computed(() => props.membership);
 const page = usePage();
 const idLabel = computed(() => `${page.props.platform.settings.brand.short_name} ID`);
-const form = useForm({ public_name_on_verify: m.value?.public_name_on_verify ?? false });
+const form = useForm({ public_name_on_verify: m.value?.public_name_on_verify ?? false, show_title: m.value?.show_title ?? true });
 const save = () => form.put(`/app/membership/${m.value.ulid}`, { preserveScroll: true });
 </script>
 
@@ -30,7 +30,7 @@ const save = () => form.put(`/app/membership/${m.value.ulid}`, { preserveScroll:
 
             <CertificateCard :membership="m" manage :share-url="shareUrl">
                 <template #name><a href="/app/profile/basics#h-name" class="underline">Add your name in Latin letters to your profile</a>. We create the certificate once our staff have approved it.</template>
-                <template #note> Titles such as Dr. or Prof. are not printed. Is the name wrong? <a href="/app/profile/basics#h-name" class="text-brand underline">Ask for a change</a>.</template>
+                <template #note> Is the name wrong? <a href="/app/profile/basics#h-name" class="text-brand underline">Ask for a change</a>.</template>
                 <ReplaceCertificate v-if="m.status === 'active' && m.certificate" class="border-t border-line pt-3" :membership="m" />
             </CertificateCard>
 
@@ -47,10 +47,12 @@ const save = () => form.put(`/app/membership/${m.value.ulid}`, { preserveScroll:
             </section>
 
             <section class="card" aria-labelledby="set-h">
-                <h2 id="set-h" class="text-xl font-semibold">Verification page</h2>
+                <h2 id="set-h" class="text-xl font-semibold">How your name is shown</h2>
                 <form class="mt-4 max-w-form space-y-4" @submit.prevent="save">
                     <Field v-model="form.public_name_on_verify" type="checkbox" label="Show my name on the public verification page" />
                     <p class="-mt-3 text-sm text-ink-muted">Off by default. When off, people who look up your {{ idLabel }} only see that the membership is valid. People who scan a certificate's QR code or enter its verification code always see the name printed on it.</p>
+                    <Field v-if="m.checked_title" v-model="form.show_title" type="checkbox" :label="`Show my title (${m.checked_title}) on my certificate and card`" />
+                    <p v-else class="text-sm text-ink-muted">A title such as Dr. or Prof. appears on your certificate and card once we have checked it. <a href="/app/profile/verification/new" class="text-brand underline">Ask for a check</a></p>
                     <button class="btn-primary" :disabled="form.processing">Save</button>
                 </form>
             </section>

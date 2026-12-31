@@ -89,7 +89,7 @@ class VerificationLookup
         $name = match (true) {
             $membership->status === MembershipStatus::Closed => null,
             // Organization names are public information.
-            ! $membership->isIndividual(), $membership->public_name_on_verify => $membership->holderName(),
+            ! $membership->isIndividual(), $membership->public_name_on_verify => CertificateName::onPages($membership),
             default => null,
         };
 

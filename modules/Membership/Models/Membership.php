@@ -32,6 +32,7 @@ use Modules\Shared\Support\PublicId;
  * @property string|null $display_name_snapshot
  * @property string|null $certificate_name_latin
  * @property bool $public_name_on_verify
+ * @property bool $show_title a checked title stands before the name on the certificate and the card
  * @property int $linkedin_reminders
  * @property Carbon|null $linkedin_reminded_at
  * @property Carbon|null $linkedin_reminder_ended_at
@@ -46,7 +47,7 @@ class Membership extends Model
 
     protected $fillable = [
         'holder_type', 'user_id', 'organization_id', 'membership_type_id', 'status',
-        'display_name_snapshot', 'certificate_name_latin', 'public_name_on_verify',
+        'display_name_snapshot', 'certificate_name_latin', 'public_name_on_verify', 'show_title',
     ];
 
     protected function casts(): array
@@ -58,6 +59,7 @@ class Membership extends Model
             'expires_at' => 'datetime',
             'closed_at' => 'datetime',
             'public_name_on_verify' => 'boolean',
+            'show_title' => 'boolean',
             'linkedin_reminders' => 'integer',
             'linkedin_reminded_at' => 'datetime',
             'linkedin_reminder_ended_at' => 'datetime',
