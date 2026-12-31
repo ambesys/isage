@@ -32,12 +32,12 @@ class CertificateName
         return PrintableName::check($name);
     }
 
-    /** What the certificate prints: the name, after the title if we checked that. */
+    /** What the certificate and the card print: the name, after the title if we checked that and the member wants it. */
     public static function forMembership(Membership $membership): ?string
     {
         $name = self::withoutTitle($membership);
 
-        return $name === null ? null : trim(self::checkedTitle($membership).' '.$name);
+        return $name === null ? null : trim(self::title($membership).' '.$name);
     }
 
     /** The name printed on a certificate, for /verify. A title goes as soon as its check ends, not when the PDF is made again. */
@@ -45,12 +45,26 @@ class CertificateName
     {
         $plain = $membership->isIndividual() ? PersonTitle::strip($printed) : $printed;
 
-        return $plain === $printed || $printed === self::checkedTitle($membership).' '.$plain ? $printed : $plain;
+        return $plain === $printed || $printed === self::title($membership).' '.$plain ? $printed : $plain;
     }
 
-    private static function checkedTitle(Membership $membership): ?string
+    /** The same name in its own script, for pages. */
+    public static function onPages(Membership $membership): string
+    {
+        $title = self::title($membership);
+
+        return $title === null ? $membership->holderName() : $title.' '.self::plain($membership->holderName());
+    }
+
+    /** Checked, whether or not the member wants it shown. */
+    public static function checkedTitle(Membership $membership): ?string
     {
         return $membership->user_id !== null ? app(CheckedTitles::class)->for($membership->user_id) : null;
+    }
+
+    private static function title(Membership $membership): ?string
+    {
+        return $membership->show_title ? self::checkedTitle($membership) : null;
     }
 
     public static function withoutTitle(Membership $membership): ?string

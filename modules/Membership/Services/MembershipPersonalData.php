@@ -39,6 +39,7 @@ class MembershipPersonalData implements PersonalDataContributor
             'status' => $membership->status->value,
             'activated_at' => $membership->activated_at?->toIso8601String(),
             'show_name_on_verification_page' => $membership->public_name_on_verify,
+            'show_checked_title' => $membership->show_title,
             'certificate_name_latin' => $membership->certificate_name_latin,
             'linkedin_reminder' => [
                 'times_shown' => $membership->linkedin_reminders,
