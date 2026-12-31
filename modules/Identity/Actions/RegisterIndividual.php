@@ -52,6 +52,11 @@ class RegisterIndividual implements CreatesNewUsers
 
         $roleCodes = AcademicRole::query()->active()->pluck('code')->all();
 
+        // The form asks for one main role first. The others are optional.
+        if (is_string($input['primary_role'] ?? null) && $input['primary_role'] !== '' && is_array($input['roles'] ?? [])) {
+            $input['roles'] = array_values(array_unique([$input['primary_role'], ...($input['roles'] ?? [])], SORT_REGULAR));
+        }
+
         $data = Validator::make($input, [
             'given_name' => ['required', 'string', 'max:100'],
             'family_name' => ['nullable', 'string', 'max:100'],

@@ -6,7 +6,7 @@ Canonical detail URLs are singular entity routes. Directories are plural. Everyt
 
 ```
 /                                   Home
-/about  /membership  /verification-policy  /get-involved  /help  /contact
+/about  /membership  /verification-policy  /get-involved  /partners  /help  /contact
 /privacy  /terms  /cookies  /community-guidelines  /reports-and-takedowns  /accessibility
 /explore                            Hub: all directories + topics
 /experts                           Reviewer and expert finder (signed-in members only)
@@ -49,7 +49,7 @@ One list of menu items for the whole site: `Modules\Platform\Services\Navigation
 - **Breadcrumbs:** on pages below a list (profiles, organizations, publications, topics, information pages) and in the organization workspace (`Breadcrumbs.vue`). Not on top-level pages.
 - **Directory:** Researchers, Educators, Reviewers and experts (members only), Publications, Topics, Collaborations.
 - **Institutions:** opens the first open list and has that list's name (owner, 2026-12-28). Links at the top lead to universities, colleges, research organizations, journals and publishers.
-- **Me:** View profile, Edit profile, Membership & certificates, My network, My organizations, Settings, Help, Staff area (staff only), Sign out.
+- **Me:** View profile, Edit profile, Membership & certificates, My network, Organizations I manage, Settings, Help, Staff area (staff only), Sign out.
 - The browser itself opens and closes the menus (`popover`), so public pages need no JavaScript for them.
 
 Later modules (discussions, questions, events, opportunities, research groups) join the Directory menu when they are built.
@@ -97,6 +97,7 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /app/org/{org}/affiliations  Affiliation requests and earlier decisions (owners and admins)
 /app/org/{org}/representatives  People, roles, invitations
 /app/org/{org}/ror           New details from ROR, to accept or decline (owners, admins, editors)
+/app/org/{org}/partner       Partner offer: discount on publication fees (journals and publishers; owners and admins)
 /app/org/{org}/settings      Printed name, replace the certificate (owners and admins), leave the organization
                              The old address /app/org/{org}/membership redirects to Overview
                              Later: Events, Opportunities
@@ -108,6 +109,7 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /admin                       Dashboard (PRD 11.2 metrics, all DB-driven)
 /admin/members               Accounts, with photo: search, view, suspend/restore, roles, membership actions; tick several members for one action (deletion, and deleting spam accounts at once: Super Administrator only)
 /admin/memberships           Organization memberships: IDs, lifecycle, certificates. A person's membership is on /admin/members/{member}
+/admin/organizations/partners  Partner offers: check, approve, decline, remove
 /admin/organizations         List, edit name, type and country, merge duplicates, representatives, claims queue
 /admin/name-changes          Names that members asked to change: approve or decline. Needs verification.decide_individual
 /admin/verification          Queue (filter by kind/age/assignee), claim review screen, reason codes

@@ -17,6 +17,7 @@ use Modules\Integrations\Models\SubjectArea;
 use Modules\Integrations\Orcid\OrcidClient;
 use Modules\Integrations\Ror\RorDirectory;
 use Modules\Integrations\Subjects\SubjectDirectory;
+use Modules\Organizations\Services\RequestedOrganization;
 use Modules\Platform\Models\AuditLog;
 use Modules\Platform\Services\Audit;
 use Modules\Platform\Services\ImageUploader;
@@ -56,10 +57,12 @@ class ProfileController
         return Inertia::render('App/Profile/Basics', $form->props($request, $this->profile($request)));
     }
 
-    public function affiliations(Request $request): Response
+    public function affiliations(Request $request, RequestedOrganization $requested): Response
     {
         return Inertia::render('App/Profile/Affiliations', [
             'sections' => $this->editor->sections($this->profile($request), ProfileSections::TABS['affiliations']),
+            // From "I work or study here": the form opens with this organization chosen.
+            'organization' => $requested->from($request),
             'countries' => Countries::getNames(),
         ]);
     }

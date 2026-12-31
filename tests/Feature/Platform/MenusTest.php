@@ -21,7 +21,7 @@ it('shows members the same menus on public pages and in the member area', functi
     $me = menuLinks($html, 'me-menu');
     $directory = menuLinks($html, 'directory-menu');
 
-    expect(array_keys($me))->toBe(['View profile', 'Edit profile', 'Membership & certificates', 'My network', 'My organizations', 'Settings', 'Help'])
+    expect(array_keys($me))->toBe(['View profile', 'Edit profile', 'Membership & certificates', 'My network', 'Organizations I manage', 'Settings', 'Help'])
         ->and($me['View profile'])->toBe('/profile/'.profileOf($user)->username)
         ->and($directory)->toHaveKeys(['Members', 'Researchers', 'Educators', 'Reviewers and experts', 'Publications']);
 
@@ -65,7 +65,7 @@ it('marks where the member is', function (string $path, string $place) {
     ['/app/profile/basics', 'Edit profile'],
     ['/app/profile/verification', 'Edit profile'],
     ['/app/network/connections', 'My network'],
-    ['/app/organizations', 'My organizations'],
+    ['/app/organizations', 'Organizations I manage'],
     ['/app/settings/data', 'Settings'],
 ]);
 

@@ -52,31 +52,35 @@
         </fieldset>
 
         <fieldset>
-            <legend class="font-serif text-xl font-semibold">2. Your academic roles</legend>
-            <p class="mt-1 text-sm text-ink-muted">Select every role that applies, and mark one as your primary role. Roles describe you; they are not verified credentials.</p>
-            @error('roles')<p class="mt-2 text-sm text-bad">{{ $message }}</p>@enderror
-            @error('primary_role')<p class="mt-2 text-sm text-bad">{{ $message }}</p>@enderror
-            <div class="mt-4 grid gap-6 sm:grid-cols-2">
-                @foreach ($roleGroups as $group)
-                    <div>
-                        <p class="eyebrow">{{ $group['label'] }}</p>
-                        <ul class="mt-2 space-y-1.5">
-                            @foreach ($group['roles'] as $role)
-                                <li class="flex items-center justify-between gap-3 text-sm">
-                                    <label class="flex items-center gap-2">
-                                        <input type="checkbox" name="roles[]" value="{{ $role['code'] }}" @checked(in_array($role['code'], old('roles', []), true))>
-                                        {{ $role['name'] }}
-                                    </label>
-                                    <label class="flex items-center gap-1 text-xs text-ink-subtle">
-                                        <input type="radio" name="primary_role" value="{{ $role['code'] }}" @checked(old('primary_role') === $role['code'])>
-                                        primary
-                                    </label>
-                                </li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endforeach
+            <legend class="font-serif text-xl font-semibold">2. Your role</legend>
+            <div class="mt-3 space-y-1">
+                <label for="primary_role" class="block text-sm font-medium">What describes you best?<span class="text-bad"> *</span></label>
+                <select id="primary_role" name="primary_role" required class="block w-full rounded-md border border-line bg-paper px-3 py-2 text-sm">
+                    <option value="">Choose one</option>
+                    @foreach ($roleGroups as $group)
+                        <optgroup label="{{ $group['label'] }}">
+                            @foreach ($group['roles'] as $role)<option value="{{ $role['code'] }}" @selected(old('primary_role') === $role['code'])>{{ $role['name'] }}</option>@endforeach
+                        </optgroup>
+                    @endforeach
+                </select>
+                @error('primary_role')<p class="text-sm text-bad">{{ $message }}</p>@enderror
+                @error('roles')<p class="text-sm text-bad">{{ $message }}</p>@enderror
             </div>
+            <details class="mt-3 text-sm" @if (count(old('roles', [])) > 1) open @endif>
+                <summary class="cursor-pointer font-medium text-brand">I have other roles too (optional)</summary>
+                <div class="mt-3 grid gap-5 sm:grid-cols-2">
+                    @foreach ($roleGroups as $group)
+                        <div>
+                            <p class="eyebrow">{{ $group['label'] }}</p>
+                            <ul class="mt-2 space-y-1.5">
+                                @foreach ($group['roles'] as $role)
+                                    <li><label class="flex items-center gap-2"><input type="checkbox" name="roles[]" value="{{ $role['code'] }}" @checked(in_array($role['code'], old('roles', []), true))> {{ $role['name'] }}</label></li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endforeach
+                </div>
+            </details>
         </fieldset>
 
         <fieldset class="space-y-5">

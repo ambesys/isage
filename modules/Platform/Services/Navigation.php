@@ -90,7 +90,7 @@ class Navigation
                 ['active' => $request->is('app/profile/*')] + $item('Edit profile', '/app/profile/basics'),
                 $item('Membership & certificates', '/app/membership'),
                 $item('My network', '/app/network'),
-                ['active' => $request->is('app/organizations*', 'app/org/*')] + $item('My organizations', '/app/organizations'),
+                ['active' => $request->is('app/organizations*', 'app/org/*')] + $item('Organizations I manage', '/app/organizations'),
             ],
             [
                 ['active' => $request->is('app/settings/*')] + $item('Settings', '/app/settings/privacy'),

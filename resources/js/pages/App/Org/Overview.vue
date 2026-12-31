@@ -59,7 +59,7 @@ const missing = computed(() => [!props.summary.logo_url && 'logo', !props.summar
         </div>
         <template #aside>
             <section class="card" aria-labelledby="orgs-h">
-                <h2 id="orgs-h" class="eyebrow">My organizations</h2>
+                <h2 id="orgs-h" class="eyebrow">Organizations I manage</h2>
                 <ul class="mt-2 space-y-1 text-sm">
                     <li class="font-semibold">{{ workspace.name }}</li>
                     <li v-for="o in others" :key="o.ulid"><Link :href="`/app/org/${o.ulid}`" class="text-brand underline">{{ o.name }}</Link></li>

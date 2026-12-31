@@ -43,6 +43,7 @@
                 <li><a href="{{ url('/contact') }}" class="text-white/85 hover:text-white hover:underline">Contact</a></li>
                 <li><a href="{{ url('/about') }}" class="text-white/85 hover:text-white hover:underline">About</a></li>
                 <li><a href="{{ url('/get-involved') }}" class="text-white/85 hover:text-white hover:underline">Get involved</a></li>
+                <li><a href="{{ url('/partners') }}" class="text-white/85 hover:text-white hover:underline">Partner journals</a></li>
                 <li><a href="{{ url('/leadership') }}" class="text-white/85 hover:text-white hover:underline">Leadership</a></li>
                 <li><a href="{{ url('/conflict-of-interest') }}" class="text-white/85 hover:text-white hover:underline">Conflict of interest</a></li>
                 <li><a href="{{ url('/privacy') }}" class="text-white/85 hover:text-white hover:underline">Privacy</a></li>

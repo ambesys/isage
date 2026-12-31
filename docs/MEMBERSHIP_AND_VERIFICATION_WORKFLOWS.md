@@ -54,7 +54,7 @@ flowchart TD
   H -- reject --> J[Reason shown, appeal possible; org stays unclaimed]
 ```
 
-Until approved, a proposed org is **not public**. An unclaimed org imported from ROR is public but `noindex`, labelled "Unclaimed profile — information from ROR", and has no public ID. **Organizations only get an ID after an approved claim** (`membership:backfill` skips unclaimed imports).
+Until approved, a proposed org is **not public**. An unclaimed org imported from ROR is public but `noindex`, with one line saying that its details come from ROR, and has no public ID. **Organizations only get an ID after an approved claim** (`membership:backfill` skips unclaimed imports).
 
 ## 2. Membership lifecycle
 

@@ -8,7 +8,7 @@ import EntryFields from './EntryFields.vue';
 import { useProfileTarget } from '../profileTarget.js';
 import { send, useUnsaved } from '../unsaved';
 
-const props = defineProps({ section: { type: Object, required: true }, countries: { type: Object, default: () => ({}) }, startOpen: Boolean });
+const props = defineProps({ section: { type: Object, required: true }, countries: { type: Object, default: () => ({}) }, startOpen: Boolean, preset: { type: Object, default: () => ({}) } });
 const noOrganization = () => ({ ulid: null, ror_id: null, name: '' });
 const blank = () => Object.fromEntries(props.section.fields.map((f) => [f.name, f.type === 'checkbox' ? false : f.type === 'organization' ? noOrganization() : f.default ?? null]));
 const target = useProfileTarget();
@@ -42,7 +42,7 @@ useUnsaved(() => editing.value !== null && form.isDirty && !form.processing, sub
 const asked = new URLSearchParams(usePage().url.split('?')[1]?.split('#')[0]);
 const wanted = props.section.items.find((i) => i.ulid === asked.get('edit'));
 if (wanted) openEdit(wanted);
-else if (asked.get('add') === props.section.key || (props.startOpen && !props.section.items.length)) openNew();
+else if (asked.get('add') === props.section.key || (props.startOpen && !props.section.items.length)) openNew(props.preset);
 </script>
 
 <template>

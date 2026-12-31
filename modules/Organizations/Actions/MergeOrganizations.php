@@ -18,6 +18,7 @@ use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationDepartment;
 use Modules\Organizations\Models\OrganizationMember;
 use Modules\Organizations\Ror\FollowRorChanges;
+use Modules\Organizations\Services\PartnerOffers;
 use Modules\Platform\Services\Audit;
 use Modules\Platform\Services\Slugs;
 
@@ -73,6 +74,7 @@ class MergeOrganizations
                 'departments' => $this->moveDepartments($kept, $duplicate),
             ];
             $this->moveDomains($kept, $duplicate);
+            app(PartnerOffers::class)->moveTo($kept, $duplicate);
             $this->moveAffiliationDomains($kept, $duplicate);
             $duplicate->invitations()->update(['organization_id' => $kept->id]);
             $duplicate->rorProposals()->where('status', 'pending')->update(['status' => 'superseded']);

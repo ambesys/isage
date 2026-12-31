@@ -13,6 +13,7 @@ use Modules\Moderation\Models\ModerationCase;
 use Modules\Networking\Models\CollaborationRequest;
 use Modules\Organizations\Models\AffiliationDomain;
 use Modules\Organizations\Models\Organization;
+use Modules\Organizations\Models\PartnerOffer;
 use Modules\Organizations\Models\RorUpdateProposal;
 use Modules\Platform\Models\SupportTicket;
 use Modules\Publications\Models\PublicationReport;
@@ -108,6 +109,8 @@ class Attention
                 'query' => AffiliationDomain::query()->where('status', 'pending')->whereHas('organization')],
             'identifiers' => ['label' => 'Organization identifiers to check', 'can' => 'organizations.manage', 'url' => '/admin/organizations/identifiers', 'since' => 'created_at',
                 'query' => LinkedIdentifier::query()->forReview()->whereIn('organization_id', Organization::query()->reviewed()->select('id'))],
+            'partner_offers' => ['label' => 'Partner offers to check', 'can' => 'organizations.manage', 'url' => '/admin/organizations/partners', 'since' => 'created_at',
+                'query' => PartnerOffer::query()->waiting()],
             'ror_updates' => ['label' => 'ROR updates to decide', 'can' => 'organizations.manage', 'url' => '/admin/organizations/ror-updates', 'since' => 'created_at',
                 'query' => RorUpdateProposal::query()->pending()->forStaff()->whereHas('organization')],
         ];

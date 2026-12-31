@@ -8,7 +8,7 @@ const props = defineProps({ workspace: { type: Object, required: true }, tab: { 
 
 <template>
     <ListPage group="Organization" :entries="props.workspace.tabs" :current="props.tab" :heading="props.workspace.name" :subtitle="props.workspace.about">
-        <template #trail><Breadcrumbs :trail="[{ label: 'Dashboard', href: '/app' }, { label: 'My organizations', href: '/app/organizations' }, { label: props.workspace.name }]" /></template>
+        <template #trail><Breadcrumbs :trail="[{ label: 'Dashboard', href: '/app' }, { label: 'Organizations I manage', href: '/app/organizations' }, { label: props.workspace.name }]" /></template>
         <template #actions><a v-if="props.workspace.public_url" :href="props.workspace.public_url" class="btn-secondary">View public page</a></template>
         <slot />
         <template v-if="$slots.aside" #aside><slot name="aside" /></template>

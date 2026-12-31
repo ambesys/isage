@@ -7,6 +7,7 @@ use Modules\Identity\Models\User;
 use Modules\Organizations\Models\OrganizationClaim;
 use Modules\Organizations\Models\OrganizationInvitation;
 use Modules\Organizations\Models\OrganizationMember;
+use Modules\Organizations\Models\PartnerOffer;
 use Modules\Shared\Contracts\PersonalDataContributor;
 
 class OrganizationsPersonalData implements PersonalDataContributor
@@ -27,6 +28,8 @@ class OrganizationsPersonalData implements PersonalDataContributor
                     'statement' => $c->statement, 'status' => $c->status,
                 ])->all(),
             'email_domain_requests' => DB::table('affiliation_domain_requests')->join('organization_affiliation_domains as d', 'd.id', '=', 'affiliation_domain_id')->where('user_id', $userId)->pluck('d.domain')->all(),
+            'partner_offers_sent' => PartnerOffer::query()->with('organization')->where('submitted_by', $userId)->get()
+                ->map(fn (PartnerOffer $o) => ['organization' => $o->organization->official_name, 'discount_percent' => $o->discount_percent, 'sent' => $o->created_at->toIso8601String()])->all(),
             'invitations_sent' => OrganizationInvitation::query()->where('invited_by', $userId)->count(),
         ];
     }
@@ -40,6 +43,7 @@ class OrganizationsPersonalData implements PersonalDataContributor
     {
         OrganizationMember::query()->where('user_id', $userId)->delete();
         DB::table('affiliation_domain_requests')->where('user_id', $userId)->delete();
+        PartnerOffer::query()->where('submitted_by', $userId)->update(['submitted_by' => null]);
         OrganizationClaim::query()->where('claimant_user_id', $userId)->update(['claimant_position' => 'Removed', 'claimant_work_email' => null, 'statement' => null, 'decision_reason' => null]);
 
         $email = User::query()->whereKey($userId)->value('email');

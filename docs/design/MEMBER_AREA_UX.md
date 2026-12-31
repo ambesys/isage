@@ -58,9 +58,9 @@ Without a screenshot, because the test data has no example: an appeal, editing a
 **Top bar:** Members, Institutions, Journals, Publications, Membership, About, then Notifications (bell), Dashboard and Me. The lists that belong together (such as Researchers and Educators) are on the left of each search page. Search stays as an icon. The same bar is used on public pages and in the member area. On a phone, the same five places form the bottom bar.
 
 - **Browse** (phones) lists researchers, educators, reviewers and experts, publications, topics and collaborations.
-- **Organizations** opens the public lists of institutions, journals and companies. The ones a member manages are under Me → My organizations.
+- **Organizations** opens the public lists of institutions, journals and companies. The ones a member manages are under Me → Organizations I manage.
 
-**Me menu:** View profile, Edit profile, Membership & certificates, My network, My organizations, Settings, Help, Sign out. Staff also see "Staff area".
+**Me menu:** View profile, Edit profile, Membership & certificates, My network, Organizations I manage, Settings, Help, Sign out. Staff also see "Staff area".
 
 **Edit profile**, with "View profile" beside the title on every tab:
 
@@ -89,7 +89,7 @@ Without a screenshot, because the test data has no example: an appeal, editing a
 
 ![Settings, Account](member-area/wireframes/settings-account.png)
 
-**My organizations → one organization:**
+**Organizations I manage → one organization:**
 
 | Tab | Contains |
 |---|---|

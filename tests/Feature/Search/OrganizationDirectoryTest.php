@@ -70,7 +70,7 @@ it('finds a journal by its ISSN, and hides numbers under dispute', function () {
 it('says when nobody manages a page', function () {
     ($this->org)('Unclaimed Institute', 'research_institute', ['created_via' => 'ror_import']);
 
-    $this->get('/research-organizations')->assertSee('Unclaimed Institute')->assertSee('Unclaimed page')->assertDontSee('Verified organization</p>', false);
+    $this->get('/research-organizations')->assertSee('Unclaimed Institute')->assertDontSee('Unclaimed page')->assertDontSee('Verified organization</p>', false);
 });
 
 it('offers only the plain first page to search engines', function () {
@@ -141,7 +141,7 @@ it('also searches the full list of institutions, without making pages', function
 
     $this->get('/institutions')->assertSee('search all 2 institutions above')->assertDontSee('Testbridge')->assertViewHas('robots', 'noindex,follow');
     $this->get('/institutions?q=testbridge')->assertOk()->assertSee('University of Testbridge')->assertSee('Universidad de Testbridge')->assertDontSee('Closed Testbridge')
-        ->assertSee('Testbridge, United Kingdom')->assertSee('href="https://ror.org/013meh722"', false)->assertSee('/app/organizations/claim?ror=013meh722', false)
+        ->assertSee('Testbridge, United Kingdom')->assertSee('href="https://ror.org/013meh722"', false)->assertSee('/app/profile/affiliations?add=affiliations&amp;ror=013meh722', false)->assertSee('I work or study here')
         ->assertDontSee('Nothing matches this search')->assertViewHas('robots', 'noindex,follow');
     $this->get('/institutions?q=testbridge&country=CO')->assertSee('Universidad de Testbridge')->assertDontSee('University of Testbridge');
     $this->get('/institutions?q=https://ror.org/013meh722')->assertSee('University of Testbridge')->assertDontSee('Universidad');

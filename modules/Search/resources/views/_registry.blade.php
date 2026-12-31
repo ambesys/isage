@@ -43,7 +43,7 @@
                         @if ($entry['website'])<p><a href="{{ $entry['website'] }}" rel="nofollow noopener" class="text-brand underline">{{ Str::limit(preg_replace('#^www\.#', '', (string) parse_url($entry['website'], PHP_URL_HOST)), 40) }}</a></p>@endif
                         <p class="text-xs text-ink-subtle">@if ($entry['link'])<a href="{{ $entry['link'] }}" rel="nofollow noopener" class="underline">{{ $entry['number'] }}</a>@else{{ $entry['number'] }}@endif</p>
                     </div>
-                    <a href="{{ $entry['action'] }}" rel="nofollow" class="py-1 font-semibold text-brand hover:underline">{{ $source === 'ROR' ? 'Claim' : 'Add' }}<span class="sr-only"> {{ $entry['name'] }}</span> <span aria-hidden="true">→</span></a>
+                    <a href="{{ $entry['action'] }}" rel="nofollow" class="py-1 font-semibold text-brand hover:underline">{{ $source === 'ROR' ? 'I work or study here' : 'Add' }}<span class="sr-only">: {{ $entry['name'] }}</span> <span aria-hidden="true">→</span></a>
                 </div>
             </li>
         @endforeach
@@ -53,7 +53,7 @@
     @endif
     <p class="text-sm text-ink-muted">
         @if ($source === 'ROR')
-            Claiming is for people who may represent the institution. If you work or study there, choose it on your profile under Affiliations instead.
+            "I work or study here" adds the institution to your profile. No approval is needed. Official representatives can <a href="{{ route('app.organizations.claim') }}" rel="nofollow" class="underline">ask to manage a page</a>.
         @else
             Adding a journal is for people who may represent it, such as its editor or publisher. Our staff review every request.
         @endif

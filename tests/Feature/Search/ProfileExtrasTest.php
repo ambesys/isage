@@ -44,7 +44,7 @@ beforeEach(function () {
 
         return $this->get(profileOf($whose)->publicUrl())->assertOk();
     };
-    $this->related = fn (User $whose, ?User $viewer = null) => collect(($this->open)($whose, $viewer)->viewData('related'))->pluck('reason', 'name')->all();
+    $this->related = fn (User $whose, ?User $viewer = null) => collect(($this->open)($whose, $viewer)->viewData('related'))->pluck('reason', 'name')->reject(fn (string $reason) => $reason === 'Professor')->all(); // same role: has its own test
 });
 
 it('shows confirmed co-authors, then the same subject, then the same organization', function () {
@@ -63,7 +63,20 @@ it('shows confirmed co-authors, then the same subject, then the same organizatio
     $this->artisan('search:rebuild')->assertSuccessful();
 
     expect(($this->related)($ada))->toBe(['Ben' => 'Co-author', 'Cem' => 'Also works on '.$topic->name, 'Dia' => 'Also at Related University']);
-    ($this->open)($ada)->assertSee('Related members')->assertSee('Co-author');
+    ($this->open)($ada)->assertSee('Similar members')->assertSee('Co-author');
+});
+
+it('fills up with members of the same role, but not when either hides it', function () {
+    [$ada, $ben] = array_map($this->person, ['Ada', 'Ben']);
+    $names = fn () => array_column(($this->open)($ada)->viewData('related'), 'reason', 'name');
+    $this->artisan('search:rebuild')->assertSuccessful();
+    expect($names())->toBe(['Ben' => 'Professor']);
+
+    ($this->section)($ben, 'roles', 'private');
+    expect($names())->toBe([]);
+    ($this->section)($ben, 'roles', 'public');
+    ($this->section)($ada, 'roles', 'private');
+    expect($names())->toBe([]);
 });
 
 it('never counts an unconfirmed co-author', function () {
