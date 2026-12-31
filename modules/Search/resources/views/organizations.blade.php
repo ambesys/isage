@@ -15,7 +15,7 @@
         <div class="min-w-0 space-y-5">
         @include('partials.directory-empty', ['noun' => $noun, 'nobody' => 'Nothing matches this search', 'elsewhere' => $listings !== [],
             'start' => $source === 'ROR' && $registrySize > 0 ? 'Choose a country to start' : null,
-            'empty' => $source === 'ROR' && $registrySize > 0 ? 'You see its universities and colleges from A to Z. Or search all '.number_format($registrySize).' institutions above, by name or number.' : 'Organizations appear here when they join, or when a member names them on a profile.'.($registrySize > 0 ? ' You can also search '.number_format($registrySize).' entries from '.$source.' above, by name or number.' : '')])
+            'empty' => $source === 'ROR' && $registrySize > 0 ? 'You see its universities and colleges from A to Z. Or search all '.number_format($registrySize).' organizations above, by name or number.' : 'Organizations appear here when they join, or when a member names them on a profile.'.($registrySize > 0 ? ' You can also search '.number_format($registrySize).' entries from '.$source.' above, by name or number.' : '')])
 
         @if ($cards->isNotEmpty())
             @include('search::_organizations')

@@ -135,7 +135,7 @@ return [
         'directories.researchers' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Researchers'],
         'directories.educators' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Educators'],
         'directories.experts' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Reviewers and experts (members only)'],
-        'directories.institutions' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Institutions'],
+        'directories.organizations' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Organizations'],
         'directories.universities' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Universities'],
         'directories.colleges' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Colleges'],
         'directories.research-organizations' => ['type' => 'bool', 'default' => true, 'public' => false, 'label' => 'Research organizations'],

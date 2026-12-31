@@ -26,7 +26,7 @@ class RegistryListings
     public const LIMIT = 24;
 
     /** directory => registry */
-    private const SOURCES = ['institutions' => 'ror', 'journals' => 'crossref'];
+    private const SOURCES = ['organizations' => 'ror', 'journals' => 'crossref'];
 
     public function __construct(private readonly RorDirectory $ror, private readonly JournalList $journals) {}
 

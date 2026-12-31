@@ -12,12 +12,12 @@ Verification is **claim-specific**. We never use a single "verified" badge to su
 
 - **Registered.** E-mail confirmed and membership active. This says nothing about academic claims.
 - **Identity linked.** Control of an ORCID iD, proven by signing in to ORCID, where this is switched on.
-- **Affiliation confirmed.** Confirmed through a work e-mail address at the institution, by an authorised representative of the institution, or by staff review of evidence. The member sees the representative's name or only the role, as the representative chooses. Our staff can always see who decided; the public sees only the institution. A member can dispute a declined request, and our staff then decide.
+- **Affiliation confirmed.** Confirmed through a work e-mail address at the organization, by an authorised representative of the organization, or by staff review of evidence. The member sees the representative's name or only the role, as the representative chooses. Our staff can always see who decided; the public sees only the organization. A member can dispute a declined request, and our staff then decide.
 - **Credentials reviewed.** A degree or appointment reviewed by staff from documents you provide. Documents are stored privately, seen only by authorised reviewers and deleted after review.
 - **Authorship confirmed.** Staff checked that a member is an author of one publication. A matching name is never enough. Only one member can be confirmed for each author.
 - **Organization verified.** The organization exists, and the person managing its profile is authorised to represent it.
 
-No institution? See [how independent scholars can verify](/independent-scholars).
+No organization? See [how independent scholars can verify](/independent-scholars).
 
 ## How a badge reads
 

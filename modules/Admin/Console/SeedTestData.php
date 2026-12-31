@@ -237,7 +237,7 @@ class SeedTestData extends Command
             'city' => $data['city'] ?? null,
             'headline' => $data['headline'] ?? null,
             'bio' => isset($data['headline'])
-                ? 'This is a test profile. The person, the work and the institutions named here are made up, and exist only to try out the site before it opens.'
+                ? 'This is a test profile. The person, the work and the organizations named here are made up, and exist only to try out the site before it opens.'
                 : null,
         ]);
 

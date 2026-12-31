@@ -134,7 +134,7 @@ it('describes the site on the home page', function () {
 
 it('gives every public page its own title and a description', function () {
     $titles = [];
-    foreach (['/', '/about', '/membership', '/privacy', '/terms', '/contact', '/join', '/credits', '/tools', '/tools/h-index', '/tools/citation', '/verify', '/search', '/topics', '/publications', '/researchers', '/educators', '/institutions', '/universities', '/colleges', '/research-organizations', '/journals', '/publishers'] as $url) {
+    foreach (['/', '/about', '/membership', '/privacy', '/terms', '/contact', '/join', '/credits', '/tools', '/tools/h-index', '/tools/citation', '/verify', '/search', '/topics', '/publications', '/researchers', '/educators', '/organizations', '/universities', '/colleges', '/research-organizations', '/journals', '/publishers'] as $url) {
         $html = $this->get($url)->assertOk()->getContent();
         expect(preg_match('#<title>(.+?)</title>#', $html, $title))->toBe(1)
             ->and(preg_match('#<meta name="description" content=".{20,}">#', $html))->toBe(1, $url)->and(substr_count($html, 'rel="canonical"'))->toBe(1);

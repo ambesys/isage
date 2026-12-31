@@ -21,7 +21,7 @@
 ## Verification
 
 - **What is checked, and how:** [How we verify](/verification-policy).
-- **You have no institution:** [How independent scholars can verify](/independent-scholars).
+- **You have no organization:** [How independent scholars can verify](/independent-scholars).
 - **Ask for a check, or see where it stands:** [Verification](/app/profile/verification).
 
 ## Organizations

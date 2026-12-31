@@ -19,8 +19,8 @@ it('serves every informational page server-rendered with unique titles', functio
 
 it('shows the version and date on every policy', function () {
     foreach (['/privacy', '/terms', '/cookies', '/community-guidelines', '/verification-policy', '/reports-and-takedowns', '/accessibility', '/conflict-of-interest'] as $url) {
-        $version = ['/privacy' => '2.0', '/cookies' => '1.4', '/terms' => '1.2', '/conflict-of-interest' => '1.2'][$url] ?? '1.0';
-        $day = in_array($url, ['/privacy', '/terms', '/conflict-of-interest'], true) ? 30 : 28;
+        $version = ['/privacy' => '2.0', '/cookies' => '1.4', '/terms' => '1.3', '/verification-policy' => '1.1', '/community-guidelines' => '1.1', '/reports-and-takedowns' => '1.1', '/conflict-of-interest' => '1.2'][$url] ?? '1.0';
+        $day = ['/privacy' => 30, '/conflict-of-interest' => 30, '/terms' => 31, '/verification-policy' => 31, '/community-guidelines' => 31, '/reports-and-takedowns' => 31][$url] ?? 28;
         $this->get($url)->assertSee("Version {$version}, {$day} December 2026")->assertDontSee('Draft pending legal review');
     }
     $this->get('/about')->assertDontSee('Draft pending legal review')->assertDontSee('Version ');
@@ -35,14 +35,14 @@ it('gets a new version number whenever a built-in policy text changes', function
         }
     }
     expect($texts)->toBe([
-        'verification-policy' => '1.0 164e453393cb',
+        'verification-policy' => '1.1 f35f44c64b8a',
         'conflict-of-interest' => '1.2 cbf5ecbcf898',
         'accessibility' => '1.0 b57fe4d54c39',
         'privacy' => '2.0 0ee357b6754f',
-        'terms' => '1.2 6f39b45abd3a',
+        'terms' => '1.3 148d0818bfec',
         'cookies' => '1.4 e8473b6168e9',
-        'community-guidelines' => '1.0 cbf0d9f3783f',
-        'reports-and-takedowns' => '1.0 50ae3e6444c2',
+        'community-guidelines' => '1.1 069b79f513f5',
+        'reports-and-takedowns' => '1.1 8dbeac6f7eee',
     ]);
 });
 

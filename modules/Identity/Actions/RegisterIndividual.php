@@ -68,7 +68,7 @@ class RegisterIndividual implements CreatesNewUsers
                     $fail(__('validation.unique', ['attribute' => 'email']));
                 }
             }],
-            ...($needsPassword ? ['password' => PasswordRules::rules()] : []),
+            ...($needsPassword ? ['password' => PasswordRules::rules(twice: false)] : []),
             'country_code' => ['required', 'string', Rule::in(Countries::getCountryCodes())],
             'roles' => ['required', 'array', 'min:1', 'max:10'],
             'roles.*' => ['string', 'distinct', Rule::in($roleCodes)],

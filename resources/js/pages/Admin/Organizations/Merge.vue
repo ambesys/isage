@@ -21,13 +21,13 @@ const rows = [
 <template>
     <AdminLayout title="Merge two pages">
         <p class="mb-6 text-sm"><Link href="/admin/organizations" class="text-brand underline">← Back to organizations</Link></p>
-        <p class="mb-6 max-w-reading text-sm text-ink-muted">Use this when two pages describe the same institution. Compare the name, place and website first. A department or campus is not a duplicate.</p>
+        <p class="mb-6 max-w-reading text-sm text-ink-muted">Use this when two pages describe the same organization. Compare the name, place and website first. A department or campus is not a duplicate.</p>
 
         <section v-if="!keep" class="form-card space-y-5">
             <h2 class="text-xl font-semibold">{{ duplicate.name }}</h2>
             <p class="text-sm text-ink-muted">This page will be removed. Which page should stay?</p>
             <OrgPicker v-model="picked" label="Page to keep" required must-choose />
-            <p v-if="picked.ror_id" class="text-sm text-bad" role="alert">This institution has no page here yet, so there is nothing to merge into.</p>
+            <p v-if="picked.ror_id" class="text-sm text-bad" role="alert">This organization has no page here yet, so there is nothing to merge into.</p>
         </section>
 
         <template v-else>
@@ -57,7 +57,7 @@ const rows = [
                     <li>The old address leads to the page that stays.</li>
                 </ul>
                 <p class="text-sm font-semibold">This cannot be undone.</p>
-                <Field v-model="form.confirmed" type="checkbox" label="I checked that both pages describe the same institution." :error="form.errors.confirmed" />
+                <Field v-model="form.confirmed" type="checkbox" label="I checked that both pages describe the same organization." :error="form.errors.confirmed" />
                 <p v-if="form.errors.merge" class="text-sm text-bad" role="alert">{{ form.errors.merge }}</p>
                 <button class="btn-primary" :disabled="form.processing || !form.confirmed">Merge the pages</button>
             </form>

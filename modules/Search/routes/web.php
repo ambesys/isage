@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Platform\Http\Controllers\MovedPageController;
 use Modules\Search\Http\Controllers\CrawlerFilesController;
 use Modules\Search\Http\Controllers\ExpertFinderController;
 use Modules\Search\Http\Controllers\OrganizationDirectoryController;
@@ -20,6 +21,8 @@ foreach (array_keys(PeopleDirectoryController::DIRECTORIES) as $directory) {
 foreach (array_keys(OrganizationDirectoryController::DIRECTORIES) as $directory) {
     Route::get('/'.$directory, OrganizationDirectoryController::class)->defaults('directory', $directory)->middleware(['directory.open', 'throttle:directory'])->name('directory.'.$directory);
 }
+
+Route::get('/institutions', MovedPageController::class)->defaults('to', '/organizations'); // its address until January 2027
 
 Route::get('/organization/{slug}/people', OrganizationPeopleController::class)->where('slug', '[a-z0-9-]+')->middleware('throttle:directory')->name('organizations.people');
 

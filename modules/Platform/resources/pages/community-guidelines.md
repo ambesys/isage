@@ -9,7 +9,7 @@ These rules apply to everyone who uses {brand}: members, representatives of orga
 ## How we treat each other
 
 - **Be accurate.** Describe your roles, affiliations and work truthfully. Correct mistakes when you notice them.
-- **Be respectful.** Disagree about ideas, not people. Beginners and experts, and people with and without an institution, deserve the same respect.
+- **Be respectful.** Disagree about ideas, not people. Beginners and experts, and people with and without an organization, deserve the same respect.
 - **Give credit.** Name the people whose work you build on.
 - **Respect privacy.** Do not share other people's personal data or private messages.
 

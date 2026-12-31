@@ -274,7 +274,7 @@ Create separate searchable directories:
 
 - /researchers
 - /educators
-- /institutions
+- /organizations (the old address /institutions leads here)
 - /universities
 - /colleges
 - /research-organizations

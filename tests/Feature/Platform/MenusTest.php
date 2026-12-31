@@ -27,7 +27,7 @@ it('shows members the same menus on public pages and in the member area', functi
 
     $this->get('/app')->assertInertia(fn (AssertableInertia $p) => $p
         ->where('nav.me', fn ($groups) => collect($groups)->flatten(1)->pluck('href', 'label')->all() === array_diff_key($me, ['View profile' => 1]))
-        ->where('nav.directory', fn ($groups) => collect($groups)->flatten(1)->pluck('href', 'label')->all() === array_diff_key($directory, ['Institutions' => 1, 'Membership' => 1, 'About' => 1]))
+        ->where('nav.directory', fn ($groups) => collect($groups)->flatten(1)->pluck('href', 'label')->all() === array_diff_key($directory, ['Organizations' => 1, 'Membership' => 1, 'About' => 1]))
         ->where('nav.home.active', true)->where('nav.meActive', false)
         ->where('profileUrl', profileOf($user)->publicUrl()));
 
@@ -44,17 +44,17 @@ it('offers the staff area to staff only', function () {
 it('gives visitors no Me menu and no members-only list', function () {
     $html = $this->get('/about')->assertOk()->assertDontSee('id="me-menu"', false)->getContent();
 
-    expect(menuLinks($html, 'directory-menu'))->toHaveKeys(['Researchers', 'Institutions', 'Membership', 'About', 'Sign in'])
+    expect(menuLinks($html, 'directory-menu'))->toHaveKeys(['Researchers', 'Organizations', 'Membership', 'About', 'Sign in'])
         ->not->toHaveKey('Reviewers and experts');
 });
 
 it('leaves closed lists out, and opens the next kind of organization', function () {
-    settings()->set(['directories.researchers' => false, 'directories.institutions' => false]);
+    settings()->set(['directories.researchers' => false, 'directories.organizations' => false]);
     $html = $this->actingAs(member())->get('/universities')->assertOk()->getContent();
 
     expect(menuLinks($html, 'directory-menu'))->not->toHaveKey('Researchers')->toHaveKeys(['Members', 'Educators'])
         ->and(tabBar($html)['Universities'])->toBe('/universities')
-        ->and($html)->toContain('href="'.url('/journals').'"')->not->toContain('href="'.url('/institutions').'"');
+        ->and($html)->toContain('href="'.url('/journals').'"')->not->toContain('href="'.url('/organizations').'"');
 });
 
 it('marks where the member is', function (string $path, string $place) {
@@ -79,7 +79,7 @@ it('keeps the public places in the menu after signing in, and calls the private 
     $visitor = $this->get('/about')->getContent();
     $member = $this->actingAs(member())->get('/about')->assertSee('href="'.url('/app').'"', false)->getContent();
 
-    expect($top($visitor))->toBe(['Members', 'Institutions', 'Publications', 'Membership', 'About'])->and($top($member))->toBe($top($visitor))
-        ->and(menuLinks($member, 'directory-menu'))->toHaveKeys(['Institutions', 'Membership', 'About'])->not->toHaveKey('Sign in');
+    expect($top($visitor))->toBe(['Members', 'Organizations', 'Publications', 'Membership', 'About'])->and($top($member))->toBe($top($visitor))
+        ->and(menuLinks($member, 'directory-menu'))->toHaveKeys(['Organizations', 'Membership', 'About'])->not->toHaveKey('Sign in');
     $this->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('nav.home.label', 'Dashboard')->where('nav.about.0.href', '/membership')->where('nav.about.1.href', '/about'));
 });

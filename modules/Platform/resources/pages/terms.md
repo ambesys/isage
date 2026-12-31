@@ -60,7 +60,7 @@ You can delete your account at any time under [Settings → Your data](/app/sett
 
 ## Information from others
 
-Members write their own profiles. Unless an item is marked as verified, we have not checked it. Details of publications, institutions and journals come from public sources, listed under [data sources](/credits), and can contain mistakes. A listing is not a recommendation.
+Members write their own profiles. Unless an item is marked as verified, we have not checked it. Details of publications, organizations and journals come from public sources, listed under [data sources](/credits), and can contain mistakes. A listing is not a recommendation.
 
 Nothing on the site is legal, medical, financial or career advice.
 

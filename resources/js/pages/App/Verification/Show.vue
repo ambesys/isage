@@ -65,7 +65,7 @@ const tone = (s) => ({ approved: 'text-ok', rejected: 'text-bad', revoked: 'text
         </div>
         <template #aside>
             <InfoCard title="How a check works">
-                <ol class="list-decimal space-y-1.5 pl-5"><li>You choose one item on your profile.</li><li>You confirm a work e-mail, ask the institution or upload documents.</li><li>The item gets a badge that says what was checked, how and when.</li></ol>
+                <ol class="list-decimal space-y-1.5 pl-5"><li>You choose one item on your profile.</li><li>You confirm a work e-mail, ask the organization or upload documents.</li><li>The item gets a badge that says what was checked, how and when.</li></ol>
                 <p><a href="/verification-policy" class="text-brand underline">How we verify</a></p>
             </InfoCard>
             <InfoCard title="Your documents"><p>Encrypted, seen only by verification staff and deleted after the decision.</p></InfoCard>

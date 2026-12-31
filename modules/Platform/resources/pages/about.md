@@ -4,7 +4,7 @@ Every journal and publisher is treated equally
 
 ===
 
-{brand} is an international network that connects researchers, educators, academic institutions, journals and publishers in one place. It is free to join.
+{brand} is an international network that connects researchers, educators, academic organizations, journals and publishers in one place. It is free to join.
 
 {formal_name}
 
@@ -14,7 +14,7 @@ Every journal and publisher is treated equally
 
 - Give every eligible academic a free, professional profile that they control.
 - Issue a permanent {id_label} and a digital certificate that anyone can check.
-- Help people and institutions find one another and work together.
+- Help people and organizations find one another and work together.
 - Verify specific claims, such as an affiliation, with evidence and say exactly what was checked.
 
 ## Independence
@@ -29,7 +29,7 @@ The [leadership page](/leadership) names the people responsible for {brand}. Nam
 
 ## Take part
 
-You can [get involved](/get-involved) by improving your profile, reporting mistakes, posting collaboration requests or setting up a page for your institution.
+You can [get involved](/get-involved) by improving your profile, reporting mistakes, posting collaboration requests or setting up a page for your organization.
 
 ## Principles
 

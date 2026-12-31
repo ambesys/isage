@@ -142,3 +142,16 @@ it('tells signed-in members that they already have an account', function () {
         $this->get($page)->assertRedirect('/app');
     }
 });
+
+it('asks for the password once, and shows a certificate that fills in', function () {
+    $this->get('/register')->assertOk()->assertDontSee('name="password_confirmation"', false)->assertSee('data-certificate-name', false)->assertSee('data-join-steps', false);
+    $this->get('/join')->assertOk()->assertSee('data-certificate-name', false)->assertSee('What happens after you join');
+
+    $this->post('/register', array_diff_key(registration(['title' => 'Prof.']), ['password_confirmation' => 1]))->assertRedirect('/app');
+    expect(profileOf(User::query()->where('email', 'grace@example.org')->firstOrFail())->title)->toBe('Prof.');
+});
+
+it('shows only a sample certificate while sign-ups are closed', function () {
+    settings()->set(['registration.open' => false]);
+    $this->get('/join')->assertOk()->assertSee('Sample Member')->assertDontSee('data-certificate-name', false);
+});

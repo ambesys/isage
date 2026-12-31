@@ -10,7 +10,7 @@ Core membership is free. There is no joining fee, no yearly fee and no fee for y
 
 Researchers, research scholars, doctoral and postdoctoral researchers, professors, lecturers, teachers, academic administrators, editors, reviewers, librarians and students, as well as universities, colleges, research institutes, laboratories, academic societies, journals and publishers. One person can hold several roles on a single account.
 
-You do not need an institution. See [how independent scholars can verify](/independent-scholars).
+You do not need an organization. See [how independent scholars can verify](/independent-scholars).
 
 ## Criteria
 

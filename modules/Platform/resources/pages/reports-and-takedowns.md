@@ -12,7 +12,7 @@ If somebody is in immediate danger, contact the emergency services first.
 
 - **You are a member:** choose "Report this member" on the profile, or the report link on a publication or collaboration request.
 - **You have no account:** use the [contact form](/contact?topic=report) and choose "Report a problem or impersonation".
-- **A page about an institution or journal:** use the contact form too.
+- **A page about an organization or journal:** use the contact form too.
 
 Please include:
 

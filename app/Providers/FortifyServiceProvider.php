@@ -19,6 +19,7 @@ use Modules\Identity\Google\GoogleClient;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Identity\Models\User;
 use Modules\Identity\Services\SignInWays;
+use Modules\Identity\Support\PersonTitle;
 use Modules\Integrations\Orcid\OrcidClient;
 use Modules\Profiles\Actions\OrcidSignIn;
 use Modules\Shared\Support\ClientNetwork;
@@ -43,6 +44,7 @@ class FortifyServiceProvider extends ServiceProvider
 
         Fortify::loginView(fn () => view('auth.login', ['google' => app(GoogleClient::class)->isEnabled(), 'orcid' => app(OrcidClient::class)->isEnabled()]));
         Fortify::registerView(fn (Request $request) => view('auth.register', [
+            'titles' => PersonTitle::OPTIONS,
             'roleGroups' => AcademicRole::groupedOptions(),
             'countries' => Countries::getNames(),
             'suggestedCountry' => VisitorCountry::guess($request),

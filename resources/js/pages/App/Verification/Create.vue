@@ -22,10 +22,10 @@ const submit = () => {
 };
 const emailHelp = computed(() => {
     const org = selected.value?.organization;
-    if (!org) return 'Choose the institution from the list on your profile first.';
+    if (!org) return 'Choose the organization from the list on your profile first.';
     return org.domains.length
         ? `Fastest. Use an address at ${org.domains.join(', ')}.`
-        : 'If your address matches the institution’s website, our staff check the domain once. Then you get your code.';
+        : 'If your address matches the organization’s website, our staff check the domain once. Then you get your code.';
 });
 const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.errors }));
 </script>
@@ -50,7 +50,7 @@ const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.err
 
             <template v-if="method === 'documents'">
                 <Field v-if="authorship" v-model="docs.statement" type="textarea" label="How can we check that this is you?" :maxlength="2000" :error="errors.statement"
-                    help="For example, a link to your page at the institution that lists this publication. A matching name is not enough." />
+                    help="For example, a link to your page at the organization that lists this publication. A matching name is not enough." />
                 <div class="space-y-1">
                     <label for="files" class="block text-sm font-medium">Supporting documents <span v-if="authorship" class="font-normal text-ink-subtle">(optional)</span><span v-else class="text-bad" aria-hidden="true">*</span></label>
                     <input id="files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="file-field" @change="pickFiles" />
@@ -64,9 +64,9 @@ const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.err
         </form>
         <template #aside>
             <InfoCard title="How a check works">
-                <ol class="list-decimal space-y-1.5 pl-5"><li>You choose one item on your profile.</li><li>You confirm a work e-mail, ask the institution or upload documents.</li><li>The item gets a badge that says what was checked, how and when.</li></ol>
+                <ol class="list-decimal space-y-1.5 pl-5"><li>You choose one item on your profile.</li><li>You confirm a work e-mail, ask the organization or upload documents.</li><li>The item gets a badge that says what was checked, how and when.</li></ol>
                 <p><a href="/verification-policy" class="text-brand underline">How we verify</a></p>
-                <p><a href="/independent-scholars" class="text-brand underline">No institution? Your ways to verify</a></p>
+                <p><a href="/independent-scholars" class="text-brand underline">No organization? Your ways to verify</a></p>
             </InfoCard>
             <InfoCard title="Your documents"><p>Encrypted, seen only by verification staff and deleted after the decision.</p></InfoCard>
         </template>

@@ -14,7 +14,11 @@
                 </div>
             </div>
             <x-slot:aside>
-                <x-art.picture :name="$picture ?? 'desk'" class="hidden h-auto w-full lg:block" />
+                @hasSection('preview')
+                    @yield('preview')
+                @else
+                    <x-art.picture :name="$picture ?? 'desk'" class="hidden h-auto w-full lg:block" />
+                @endif
                 @yield('aside')
                 <section class="card">
                     <h2 class="eyebrow">Need help?</h2>
