@@ -5,6 +5,7 @@ namespace Modules\Membership\Services;
 use Modules\Identity\Support\PersonTitle;
 use Modules\Identity\Support\PrintableName;
 use Modules\Membership\Models\Membership;
+use Modules\Shared\Contracts\CheckedTitles;
 
 /**
  * The PDF engine (DomPDF) cannot shape complex scripts (Arabic, Indic, …) and
@@ -18,7 +19,7 @@ class CertificateName
     /** Degrees after a name. Only after a comma, and MD or MA only in capitals, because "Md" and "Ma" are also names. "PhD" never is one. */
     private const DEGREES = '/(?:,\s*(?:ph\.?\s?d|d\.?\s?phil|(?-i:M\.?D|M\.?A|B\.?A)|m\.?sc|b\.?sc|d\.?sc|mba|m\.?tech|b\.?tech|m\.?phil|ed\.?d|ll\.?[bmd]|mbbs|frcp|frs)\.?|\s+ph\.?\s?d\.?)+$/iu';
 
-    /** The plain name. Titles are not printed, because nobody checked them (PRD 4.4). */
+    /** The plain name. A title that was typed into it is not printed, because nobody checked it (PRD 4.4). */
     public static function plain(string $name): string
     {
         $plain = PersonTitle::strip((string) preg_replace(self::DEGREES, '', trim($name)));
@@ -31,7 +32,28 @@ class CertificateName
         return PrintableName::check($name);
     }
 
+    /** What the certificate prints: the name, after the title if we checked that. */
     public static function forMembership(Membership $membership): ?string
+    {
+        $name = self::withoutTitle($membership);
+
+        return $name === null ? null : trim(self::checkedTitle($membership).' '.$name);
+    }
+
+    /** The name printed on a certificate, for /verify. A title goes as soon as its check ends, not when the PDF is made again. */
+    public static function stillTrue(string $printed, Membership $membership): string
+    {
+        $plain = $membership->isIndividual() ? PersonTitle::strip($printed) : $printed;
+
+        return $plain === $printed || $printed === self::checkedTitle($membership).' '.$plain ? $printed : $plain;
+    }
+
+    private static function checkedTitle(Membership $membership): ?string
+    {
+        return $membership->user_id !== null ? app(CheckedTitles::class)->for($membership->user_id) : null;
+    }
+
+    public static function withoutTitle(Membership $membership): ?string
     {
         $plain = fn (?string $name) => $membership->isIndividual() ? self::plain((string) $name) : trim((string) $name);
         $name = $plain($membership->holderName());

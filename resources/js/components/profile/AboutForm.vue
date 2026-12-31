@@ -28,7 +28,7 @@ watch(() => [basics.city, basics.country_code], ([q, country]) => {
 <template>
     <form class="form-card space-y-5" @submit.prevent="save">
         <h2 id="h-basics" class="scroll-mt-24 text-xl font-semibold">Basic information</h2>
-        <Field v-model="basics.title" type="select" label="Title (optional)" :options="Object.fromEntries(titles.map((t) => [t, t]))" :error="basics.errors.title" help="Shown before your name on your profile and in lists. Certificates and membership cards show the name only." />
+        <Field v-model="basics.title" type="select" label="Title (optional)" :options="Object.fromEntries(titles.map((t) => [t, t]))" :error="basics.errors.title" help="Shown before your name on your profile and in lists. Your certificate shows it once we have checked your doctorate or your position as a professor. Ask for the check under Verification." />
         <Field v-model="basics.headline" label="Professional headline" :maxlength="220" placeholder="e.g. Associate Professor of Chemistry researching catalysis" :error="basics.errors.headline" />
         <Field v-model="basics.bio" type="textarea" label="About" :maxlength="5000" :error="basics.errors.bio" />
         <div class="grid gap-5 sm:grid-cols-2">

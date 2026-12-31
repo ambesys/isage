@@ -16,6 +16,7 @@ use Modules\Profiles\Events\OrcidDisconnected;
 use Modules\Profiles\Events\ProfileItemChanged;
 use Modules\Publications\Events\PublicationRewritten;
 use Modules\Publications\Models\PublicationClaim;
+use Modules\Shared\Contracts\CheckedTitles;
 use Modules\Shared\Contracts\MemberCardDetails;
 use Modules\Shared\ModuleServiceProvider;
 use Modules\Verification\Console\MaintainVerification;
@@ -30,6 +31,7 @@ use Modules\Verification\Listeners\MoveVerificationToMergedOrganization;
 use Modules\Verification\Models\VerificationRequest;
 use Modules\Verification\Services\AffiliationRequestsPart;
 use Modules\Verification\Services\ApprovedClaimBadges;
+use Modules\Verification\Services\ApprovedTitles;
 use Modules\Verification\Services\CardDetails;
 use Modules\Verification\Services\VerificationPersonalData;
 
@@ -44,6 +46,7 @@ class VerificationServiceProvider extends ModuleServiceProvider
     {
         $this->app->bind(ClaimBadges::class, ApprovedClaimBadges::class);
         $this->app->bind(MemberCardDetails::class, CardDetails::class);
+        $this->app->bind(CheckedTitles::class, ApprovedTitles::class);
         $this->app->tag([VerificationPersonalData::class], 'personal-data');
         $this->app->tag([AffiliationRequestsPart::class], 'organization-workspace');
     }
