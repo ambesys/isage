@@ -42,12 +42,12 @@
             $checks = $all->pluck('items')->filter()->collapse()->filter(fn ($i) => ! empty($i['badges']));
             $facts = array_filter(['map-pin' => $location ?: null, 'calendar' => 'Member since '.$member_since]);
             $tags = $all->only(['subjects', 'interests']);
-            $main = $all->except(['about', 'bio', 'roles', 'subjects', 'interests', 'links', 'contact']);
+            $main = $all->except(['about', 'bio', 'roles', 'subjects', 'interests', 'links']);
             $about = $all->only(['about', 'bio']);
             // Short lists stand side by side, so that a new profile does not look empty.
             $short = $main->filter(fn ($s) => isset($s['items']) && count($s['items']) <= 2)->keys();
             $wide = $short->count() % 2 ? $short->last() : null;
-            $side = ! empty($mine) || ! empty($related) || $checks->isNotEmpty() || $citations;
+            $side = ! empty($mine) || ! empty($related) || $citations || ($viewer->isMember && ! $viewer->isOwner && ! $viewer->previewAs);
         @endphp
         <div @class(['grid items-start gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]', 'xl:grid-cols-[18rem_minmax(0,1fr)_18rem]' => $side])>
         {{-- Left: who this is --}}
@@ -94,18 +94,16 @@
                     </div>
                 @endif
             </header>
-            @foreach ($all->only(['links', 'contact']) as $section)
+            @foreach ($all->only(['links']) as $section)
                 <section class="card p-5" aria-labelledby="s-{{ $section['key'] }}">
                     <h2 id="s-{{ $section['key'] }}" class="eyebrow flex scroll-mt-24 items-center gap-2"><x-icon :name="$section['icon']" class="size-4! text-secondary" />{{ $section['label'] }}</h2>
                     @if (isset($section['items']))
                         <ul class="mt-3 space-y-1 text-sm">
                             @foreach ($section['items'] as $item)
                                 @if (! empty($item['orcid']))
-                                    <x-orcid-id :value="$item['orcid']['value']" :authenticated="$item['orcid']['authenticated']" />
-                                @elseif (! empty($item['url']))
-                                    <x-link-row :url="$item['url']" :title="$item['title']" :name="$item['icon']['name']" :letters="$item['icon']['letters']" :meta="implode(' · ', array_filter([Str::after((string) parse_url($item['url'], PHP_URL_HOST), 'www.'), $item['meta'] ?? null]))" />
+                                    <x-orcid-id :value="$item['orcid']['value']" :authenticated="$item['orcid']['authenticated']" :badges="$item['badges']" />
                                 @else
-                                    <x-link-row :title="$item['title']" :name="$item['icon']['name']" :letters="$item['icon']['letters']" :meta="$item['subtitle']" />
+                                    <x-link-row :badges="$item['badges']" :url="$item['url']" :title="$item['title']" :name="$item['icon']['name']" :letters="$item['icon']['letters']" :meta="implode(' · ', array_filter([Str::after((string) parse_url((string) $item['url'], PHP_URL_HOST), 'www.')]))" />
                                 @endif
                             @endforeach
                         </ul>
@@ -186,15 +184,6 @@
                     <p class="mt-3"><strong>{{ number_format($mine['views']['total']) }}</strong> profile {{ Str::plural('view', $mine['views']['total']) }} in the last {{ $mine['views']['days'] }} days</p>
                     <p class="mt-1">Profile {{ $mine['score'] }}% complete</p>
                     @if ($mine['missing'])<ul class="mt-3 space-y-1.5">@foreach ($mine['missing'] as $item)<li><a href="{{ $item['href'] }}" class="text-brand underline">{{ $item['label'] }}</a></li>@endforeach</ul>@endif
-                </section>
-            @endif
-            @if ($checks->isNotEmpty())
-                <section class="card p-5">
-                    <h2 class="eyebrow">What has been checked</h2>
-                    @foreach ($checks as $item)
-                        <p class="mt-3 text-sm font-semibold break-words">{{ $item['title'] }}</p>
-                        @foreach ($item['badges'] as $badge)<p class="text-sm text-ink-muted">{{ $badge }}</p>@endforeach
-                    @endforeach
                 </section>
             @endif
             @if ($citations)

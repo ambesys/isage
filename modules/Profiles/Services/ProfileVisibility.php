@@ -3,6 +3,7 @@
 namespace Modules\Profiles\Services;
 
 use Modules\Profiles\Models\IndividualProfile;
+use Modules\Profiles\Support\ProfileSections;
 use Modules\Profiles\Support\ViewerContext;
 use Modules\Shared\Enums\Visibility;
 
@@ -28,7 +29,7 @@ class ProfileVisibility
 
     public function canViewSection(ViewerContext $viewer, IndividualProfile $profile, string $section): bool
     {
-        if (! $this->canViewProfile($viewer, $profile)) {
+        if (! ProfileSections::isShown($section) || ! $this->canViewProfile($viewer, $profile)) {
             return false;
         }
 

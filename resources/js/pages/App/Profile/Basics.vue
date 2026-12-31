@@ -27,7 +27,7 @@ defineProps({
             <RolesForm :roles="roles" />
             <SubjectsForm :subjects="subjects" :suggested-subjects="suggestedSubjects" />
             <InterestsForm :interests="interests" />
-            <SectionEditor :section="contact" :countries="countries" />
+            <SectionEditor v-if="contact" :section="contact" :countries="countries" />
         </div>
     </ProfileEditor>
 </template>

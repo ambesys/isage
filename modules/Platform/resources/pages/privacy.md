@@ -18,7 +18,7 @@ For any question about your data, write to [{contact_email}](mailto:{contact_ema
 - **Account data:** name, e-mail address, password if you set one (stored only as a secure hash), country, academic roles and a confirmation that you meet the minimum age. We do not store your date of birth.
 - **Your name:** you choose it when you join. If you ask us to change it, we store the old name, the new name, your reason and our decision for as long as you have your account. Only you and the staff who check it see them.
 - **Corrections by our staff:** if you ask us or agree, our staff can change your profile for you. We tell you each time and keep a record of which part was changed, by whom and why.
-- **Profile data you add:** headline, biography, photo, affiliations, experience, qualifications, awards, memberships, interests, links and contact details.
+- **Profile data you add:** headline, biography, photo, affiliations, experience, qualifications, awards, memberships, interests and links. We keep contact details you added earlier until you remove them.
 - **A résumé or LinkedIn PDF:** only if you upload one to fill in your profile. We read it on our own server and delete the file straight away. You see what we found, and only what you accept is added to your profile.
 - **Security data:** sign-in times and IP addresses, used only to protect accounts and prevent abuse. Our web server logs hold full IP addresses. Everywhere else we keep only a keyed one-way code made from the address, never the address itself. We do not show IP addresses to anyone or use them to find your city.
 - **Verification documents:** only if you ask us to check something and choose to upload a document. They are encrypted before they are stored.
@@ -41,7 +41,7 @@ You need to give us your name, e-mail address, country, role and age confirmatio
 
 ## Who can see your data
 
-You choose, for each profile section, whether it is public, visible to members, visible to connections, or private. Your account e-mail address, messages and verification documents are never public. Contact details are private by default.
+You choose, for each profile section, whether it is public, visible to members, visible to connections, or private. Your account e-mail address, messages and verification documents are never public. We do not show members' e-mail addresses, phone numbers or office addresses on profiles, even if you added them earlier.
 
 Active members can be found in the [researchers](/researchers) and [educators](/educators) directories, unless their profile is private. Members-only profiles and sections can be found only by signed-in members. You can leave the directories under Edit profile → Visibility. Signed-in members can find you as a reviewer or expert only if you choose that there. Other profiles can show yours as related, for example because you share a subject. Visitors see it there only if you allow search engines. Publications you list can be found in the [publications](/publications) directory by anyone who may see them on your profile. Search engines are told not to list the member and publication directories.
 

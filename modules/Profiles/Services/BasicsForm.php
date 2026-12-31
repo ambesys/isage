@@ -54,7 +54,8 @@ class BasicsForm
             'subjects' => ProfileSubjects::for($user->id)->map(fn (SubjectArea $s) => $s->option()),
             'suggestedSubjects' => $this->publications->subjects($user->id),
             'interests' => $this->interests->of($user->id),
-            'contact' => $this->editor->sections($profile, ['contact'])[0],
+            // Only for members who added some earlier, so that they can remove them.
+            'contact' => ($contact = $this->editor->sections($profile, ['contact'])[0])['items'] === [] ? null : $contact,
             'countries' => Countries::getNames(),
             'languages' => Languages::getNames(),
         ];
