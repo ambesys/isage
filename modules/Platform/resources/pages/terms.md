@@ -1,6 +1,6 @@
 One person, one account
 You keep ownership of what you add
-Membership is free
+Core membership is free
 Decisions can be appealed
 
 ===
@@ -26,6 +26,17 @@ Keep your password to yourself and tell us if you think somebody else has used y
 Core membership, the profile, the certificate and verification are free. We never sell badges or better placement.
 
 You may show your certificate and membership card to others. Do not change them, and do not present them as an identity document, a licence, a degree or an academic title.
+
+## Supporting membership
+
+Supporting {brand} with a payment is optional. When it is open, the page about it shows the prices. These terms then apply:
+
+- It gives you a personal code for a discount on the publication fees of our [partner journals](/partners), and nothing else. The journal gives the discount, under the conditions on that list.
+- One year means 12 months from the day we confirm your payment. It does not renew by itself.
+- "Life" means for as long as {brand} runs, at the journals that are partners at the time. Journals can join, change their offer or leave.
+- You get a full refund if you ask within 14 days of paying and have not used the discount. Write to [{contact_email}](mailto:{contact_email}). Consumer rights you have by law stay as they are.
+- The code is personal. We can replace it or end the support if it is shared or sold.
+- If you delete your account, the support ends.
 
 ## Your content
 
@@ -57,7 +68,7 @@ Nothing on the site is legal, medical, financial or career advice.
 
 We work to keep the site available and correct, but we cannot promise that it always is. We may change or end features. If we ever close the site, we will give you time to download your data, unless the law or an emergency prevents it.
 
-We provide the site as it is, free of charge. As far as the law allows, we are not liable for losses that come from relying on information added by members, from content on other sites, or from interruptions we could not reasonably prevent.
+We provide the site as it is. As far as the law allows, we are not liable for losses that come from relying on information added by members, from content on other sites, or from interruptions we could not reasonably prevent.
 
 Nothing in these terms limits a liability that the law does not let us limit, or takes away rights you have as a consumer where you live.
 

@@ -33,7 +33,7 @@ You can [get involved](/get-involved) by improving your profile, reporting mista
 
 ## Principles
 
-- Membership is free, with no fees. Profiles, certificates and verification are free too.
+- Core membership is free, and so are profiles, certificates and verification. Supporting us with money is optional and never buys visibility.
 - Membership is not an academic qualification, and verification is never sold.
 - We do not invent metrics, rankings, impact factors or statistics.
 - Members control their own data and who sees it.

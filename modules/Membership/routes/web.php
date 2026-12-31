@@ -2,7 +2,10 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Membership\Http\Controllers\CertificateShareController;
+use Modules\Membership\Http\Controllers\SupporterController;
 use Modules\Membership\Http\Controllers\VerifyController;
+
+Route::get('/supporters', [SupporterController::class, 'about'])->name('supporters');
 
 Route::get('/verify', [VerifyController::class, 'form'])->middleware('throttle:verify')->name('verify.form');
 Route::get('/verify/{id}', [VerifyController::class, 'show'])->middleware('throttle:verify')

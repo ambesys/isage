@@ -1,10 +1,10 @@
-Free, with no fees
+Core membership is free
 One account can hold several roles
 Your {id_label} never changes
 
 ===
 
-Membership is free. There is no joining fee, no yearly fee and no fee for your profile, certificate or verification.
+Core membership is free. There is no joining fee, no yearly fee and no fee for your profile, certificate or verification.
 
 ## Who can join
 
@@ -46,4 +46,6 @@ Membership can be suspended or ended when somebody breaks the [code of conduct](
 
 ## Paid services
 
-There are no paid services and no paid levels. Any optional services offered in future will never be required for membership, a profile or verification, and will never buy visibility.
+Your profile, {id_label}, certificate and checks are free for everyone, and they stay free.
+
+We may offer an optional supporting membership. It costs money and gives a discount on publication fees at [partner journals](/partners). Nobody needs it to be a member. It never gives a check mark, a faster check or a better place in lists and search.

@@ -20,10 +20,10 @@ class PageCatalog
         'get-involved' => ['title' => 'Get involved'],
         'help' => ['title' => 'Help'],
         'leadership' => ['title' => 'Leadership'],
-        'conflict-of-interest' => ['title' => 'Conflict of interest policy', 'required' => ['founder_interests'], 'legal' => true, 'version' => ['1.1', '2026-12-28']],
+        'conflict-of-interest' => ['title' => 'Conflict of interest policy', 'required' => ['founder_interests'], 'legal' => true, 'version' => ['1.2', '2026-12-30']],
         'accessibility' => ['title' => 'Accessibility', 'version' => ['1.0', '2026-12-28']],
-        'privacy' => ['title' => 'Privacy policy', 'required' => ['operator', 'contact_email', 'ai_training'], 'policy' => true, 'version' => ['1.8', '2026-12-28']],
-        'terms' => ['title' => 'Terms of service', 'required' => ['operator', 'disclaimer', 'governing_law'], 'policy' => true, 'version' => ['1.1', '2026-12-28']],
+        'privacy' => ['title' => 'Privacy policy', 'required' => ['operator', 'contact_email', 'ai_training'], 'policy' => true, 'version' => ['1.9', '2026-12-30']],
+        'terms' => ['title' => 'Terms of service', 'required' => ['operator', 'disclaimer', 'governing_law'], 'policy' => true, 'version' => ['1.2', '2026-12-30']],
         'cookies' => ['title' => 'Cookies', 'required' => ['cookie_choice'], 'version' => ['1.4', '2026-12-28']],
         'community-guidelines' => ['title' => 'Code of conduct and acceptable use', 'version' => ['1.0', '2026-12-28']],
         'reports-and-takedowns' => ['title' => 'Reports and takedowns', 'version' => ['1.0', '2026-12-28']],
@@ -38,7 +38,7 @@ class PageCatalog
         'journals' => ['Who can join: journals and publishers', 250, 'Academic journals and publishers, each treated equally, with no preferred or promoted publisher.'],
         'roles_note' => ['Note below "Who can join"', 250, 'One account can hold several roles. A professor can also be a supervisor, editor and peer reviewer.'],
         'verification' => ['Verification you can check', 800, 'Verification is evidence-based and specific to each claim. A badge shows exactly what was confirmed, such as an affiliation or a degree, how it was confirmed and when. One check never implies the rest of a profile is verified, and a detail without a check mark is what the member wrote.'],
-        'never' => ['What we never do (one per line)', 1000, "Charge for membership, profiles or verification badges.\nSell impact factors, rankings or \"indexing\" to journals.\nShow invented statistics, metrics or testimonials.\nGive paying organizations or any publisher preferential visibility.\nPublish your e-mail, phone number, messages or verification documents."],
+        'never' => ['What we never do (one per line)', 1000, "Charge for profiles, member IDs, certificates or verification badges.\nSell impact factors, rankings or \"indexing\" to journals.\nShow invented statistics, metrics or testimonials.\nGive paying organizations or any publisher preferential visibility.\nPublish your e-mail, phone number, messages or verification documents."],
         'join_text' => ['Text beside the last "Join free"', 200, 'Free core membership, now and in the future.'],
     ];
 

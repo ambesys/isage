@@ -21,6 +21,7 @@ const nav = computed(() => [
     { label: 'Collaboration requests', href: '/admin/collaborations', show: can('moderation.view_reports') },
     { label: 'Reported members', href: '/admin/moderation', show: can('moderation.view_reports') },
     { label: 'Organizations', href: '/admin/organizations', show: can('organizations.manage') },
+    { label: 'Supporters', href: '/admin/supporters', show: can('memberships.manage_lifecycle') },
     { label: 'Publications', href: '/admin/publications', show: can('publications.resolve_corrections') },
     { label: 'Certificate templates', href: '/admin/certificate-templates', show: can('memberships.configure') },
     { label: 'Search engines', href: '/admin/seo', show: can('seo.manage') },

@@ -14,11 +14,12 @@ const form = useForm({ values });
 const problems = computed(() => Object.values(props.groups).flat()
     .map((s) => ({ key: s.key, label: s.label, message: form.errors[`values.${s.key}`] || form.errors[s.key] }))
     .filter((p) => p.message));
-const groupTitles = { brand: 'Brand identity', social: 'Social links', announcement: 'Announcement', contact: 'Contact', email: 'E-mail sender', membership: 'Membership', verification: 'Verification', attention: 'Late after', privacy: 'Privacy', seo: 'Search engines', registration: 'Sign-ups', invitations: 'Invitations', features: 'Services', directories: 'Lists that are open', search: 'Directories and topics', policy: 'Policy', home: 'Homepage' };
+const groupTitles = { brand: 'Brand identity', social: 'Social links', announcement: 'Announcement', contact: 'Contact', email: 'E-mail sender', membership: 'Membership', verification: 'Verification', attention: 'Late after', privacy: 'Privacy', seo: 'Search engines', registration: 'Sign-ups', invitations: 'Invitations', features: 'Services', partners: 'Partner journals', supporters: 'Supporting membership', directories: 'Lists that are open', search: 'Directories and topics', policy: 'Policy', home: 'Homepage' };
 const inputType = { int: 'number', email: 'email', url: 'url', color: 'text', bool: 'checkbox', text: 'textarea', date: 'date' };
 const groupHelp = {
     attention: 'The admin home marks work as late when it has waited longer than this.',
     announcement: 'One message at the top of every page, for visitors and members. It appears and disappears by itself on the dates you choose.',
+    supporters: 'The page opens only when it is switched on and at least one partner journal is on the public list.',
     directories: 'A closed list shows "not found" and disappears from menus and sitemaps. Single pages, the site search and the member list of an organization still work.',
 };
 </script>

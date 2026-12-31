@@ -16,9 +16,10 @@ The [leadership page](/leadership) lists the roles that run {brand}. Other inter
 
 ## Equal treatment
 
-- No person, journal, publisher or university can pay for membership, verification or a better place in lists and search results.
+- No person, journal, publisher or university can pay for core membership, verification or a better place in lists and search results.
 - {brand} gives no publisher preferential treatment. This includes publishers connected to the founder.
 - An organization connected to the founder or to staff follows the same rules as any other: the same forms, the same checks and the same place in lists.
+- [Partner journals](/partners) that offer our members a discount all join on the same terms, free of charge. The list says so if a journal is connected to the people who run {brand}. Nobody can approve the offer of an organization they represent.
 - {brand} does not rank journals, and a listing is not a recommendation.
 
 ## Rules for staff decisions

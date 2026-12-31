@@ -144,7 +144,7 @@ Everything merged up to #147 is live on isage.org. No other code is waiting.
 - [ ] Free courses, guides and online talks
 - [ ] Open Badges 3.0 export
 - [ ] Grants and other partner benefits (partner journals are built: `/partners`)
-- [ ] Supporting membership: $50 a year or $595 once, after about 10 partner journals from several publishers have joined
+- [ ] Supporting membership ($50 a year or $595 once): built 2026-12-30 with PayPal links and a check by staff, closed until it is switched on. Still open: payments confirmed by themselves, a supporter mark on the profile, automatic discounts on the partners' own sites
 - [ ] Paid plans for institutions and journals, after asking the first organizations what they would pay for
 - [ ] Adding many members or organizations at once, with each person's consent
 - [ ] More languages, app-like use on phones, a map of projects and events

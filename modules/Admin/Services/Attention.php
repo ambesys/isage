@@ -8,6 +8,7 @@ use Illuminate\Support\Carbon;
 use Modules\Identity\Models\NameChange;
 use Modules\Identity\Models\User;
 use Modules\Integrations\Models\LinkedIdentifier;
+use Modules\Membership\Models\SupporterPayment;
 use Modules\Moderation\Models\ModerationAppeal;
 use Modules\Moderation\Models\ModerationCase;
 use Modules\Networking\Models\CollaborationRequest;
@@ -109,6 +110,8 @@ class Attention
                 'query' => AffiliationDomain::query()->where('status', 'pending')->whereHas('organization')],
             'identifiers' => ['label' => 'Organization identifiers to check', 'can' => 'organizations.manage', 'url' => '/admin/organizations/identifiers', 'since' => 'created_at',
                 'query' => LinkedIdentifier::query()->forReview()->whereIn('organization_id', Organization::query()->reviewed()->select('id'))],
+            'supporters' => ['label' => 'Supporter payments to check', 'can' => 'memberships.manage_lifecycle', 'url' => '/admin/supporters', 'since' => 'created_at',
+                'query' => SupporterPayment::query()->where('status', 'reported')->whereHas('supporter', fn (Builder $q) => $q->where('user_id', '!=', $staff->id))],
             'partner_offers' => ['label' => 'Partner offers to check', 'can' => 'organizations.manage', 'url' => '/admin/organizations/partners', 'since' => 'created_at',
                 'query' => PartnerOffer::query()->waiting()],
             'ror_updates' => ['label' => 'ROR updates to decide', 'can' => 'organizations.manage', 'url' => '/admin/organizations/ror-updates', 'since' => 'created_at',
