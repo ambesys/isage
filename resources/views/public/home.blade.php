@@ -23,7 +23,22 @@
                     </dl>
                 @endif
             </div>
-            <img src="{{ asset('images/home/globe.svg') }}" alt="" width="500" height="500" class="mx-auto hidden h-auto w-full max-w-md lg:block">
+            {{-- resources/js/globe.js turns this into a moving globe. Lit countries are real; without the script the drawing stays. --}}
+            <div class="group/globe relative mx-auto hidden w-full max-w-md lg:block" @if ($countries) data-globe data-map="{{ asset('images/home/world.json') }}?v=1" data-countries="{{ implode(',', array_keys($countries)) }}" @endif>
+                <img src="{{ asset('images/home/globe.svg') }}" alt="" width="500" height="500" class="h-auto w-full group-[.is-ready]/globe:hidden">
+                @if ($countries)
+                    <div class="hidden group-[.is-ready]/globe:block">
+                        <canvas class="aspect-square w-full cursor-grab active:cursor-grabbing" aria-hidden="true"></canvas>
+                        <div class="flex items-center justify-center gap-2 text-sm text-white/85">
+                            <button type="button" class="flex size-11 items-center justify-center rounded-full hover:bg-white/10" aria-label="Stop the globe">
+                                <svg data-when="playing" viewBox="0 0 24 24" class="size-4" fill="currentColor" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>
+                                <svg data-when="stopped" viewBox="0 0 24 24" class="size-4" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+                            </button>
+                            <p>Lit in gold: where our members are<span class="sr-only">: {{ implode(', ', $countries) }}</span></p>
+                        </div>
+                    </div>
+                @endif
+            </div>
         </div>
     </section>
 

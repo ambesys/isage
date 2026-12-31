@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Platform\Models\PageVersion;
 use Modules\Platform\Pages\PageRenderer;
 use Modules\Platform\Pages\PageTexts;
+use Symfony\Component\Intl\Countries;
 
 class HomeController
 {
@@ -37,7 +38,14 @@ class HomeController
             'Countries represented' => $stats['members'] >= $threshold && $stats['countries'] > 0 ? $stats['countries'] : null,
         ]);
 
-        return view('public.home', ['stats' => $visibleStats, 'text' => array_map($this->renderer->plain(...), $this->texts->content('home', $version)), 'jsonLd' => [
+        // For the globe: only countries that visitors can already see on public profiles, and no numbers.
+        $countries = Cache::remember('home.countries', now()->addMinutes(10), fn () => DB::table('search_documents')
+            ->where('entity_type', 'person')->where('audience', 'public')->whereNotNull('country_code')
+            ->distinct()->orderBy('country_code')->pluck('country_code')
+            ->filter(fn (string $code) => Countries::exists($code))
+            ->mapWithKeys(fn (string $code) => [$code => Countries::getName($code)])->all());
+
+        return view('public.home', ['stats' => $visibleStats, 'countries' => $countries, 'text' => array_map($this->renderer->plain(...), $this->texts->content('home', $version)), 'jsonLd' => [
             [
                 '@type' => 'Organization', '@id' => url('/').'#organization', 'name' => brand('name'), 'url' => url('/'), 'description' => brand('description'),
                 'logo' => settings()->assetUrl('logo_light'), 'sameAs' => array_values(array_filter(settings()->group('social'))),
