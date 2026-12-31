@@ -116,7 +116,7 @@ class VerificationLookup
 
         $membership = $certificate->membership;
         $revoked = $certificate->status === CertificateStatus::Revoked;
-        $name = $membership->status === MembershipStatus::Closed ? null : $certificate->name_on_certificate;
+        $name = $membership->status === MembershipStatus::Closed ? null : CertificateName::stillTrue($certificate->name_on_certificate, $membership);
 
         return [
             'found' => true,

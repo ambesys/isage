@@ -43,7 +43,7 @@
                     <option value="">No title</option>
                     @foreach ($titles as $title)<option @selected(old('title') === $title)>{{ $title }}</option>@endforeach
                 </select>
-                <p class="text-xs text-ink-subtle">Optional. Shown on your profile, not on your certificate.</p>
+                <p class="text-xs text-ink-subtle">Optional. Shown on your profile. We add it to your certificate once we have checked it.</p>
                 @error('title')<p class="text-sm text-bad">{{ $message }}</p>@enderror
             </div>
             <p class="text-sm text-ink-muted">Please check your name. It is printed on your certificate, and after you join, changes need our approval.</p>

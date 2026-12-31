@@ -45,7 +45,7 @@ class MembershipCard
     public static function available(Membership $membership): bool
     {
         return $membership->isIndividual() && $membership->status === MembershipStatus::Active
-            && $membership->public_id !== null && CertificateName::forMembership($membership) !== null;
+            && $membership->public_id !== null && CertificateName::withoutTitle($membership) !== null;
     }
 
     /** The PDF for `card` and `a4`, or the PNG of the front for `phone`. */
@@ -82,7 +82,7 @@ class MembershipCard
         $printable = array_values(array_filter($all, fn (array $row) => PrintableName::check($row['organization'])));
         $listed = $this->listed($pdf, $printable);
         $front = $printable[0] ?? null;
-        $printed = (string) CertificateName::forMembership($membership);
+        $printed = (string) CertificateName::withoutTitle($membership);
         $name = $this->fit($pdf, $printed, 52, 17, 9, 2, 'certificate display');
 
         return [

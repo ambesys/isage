@@ -4,7 +4,7 @@ namespace Modules\Identity\Support;
 
 /**
  * Titles such as "Dr." have a field of their own: a name that starts with one is sorted and printed wrongly.
- * Members choose their title themselves and nobody checks it, so certificates, cards and /verify never show it.
+ * Members choose their title themselves. A certificate prints it only after a check (Shared\Contracts\CheckedTitles).
  */
 final class PersonTitle
 {
@@ -41,6 +41,22 @@ final class PersonTitle
         }
 
         return ['title' => $found === [] ? null : self::known($found[0]), 'given' => $rest, 'family' => $family === '' ? null : $family];
+    }
+
+    /**
+     * The professor's title that belongs to a position such as "Associate Professor of Chemistry". Null for any other
+     * position, also "Adjunct Professor", "Visiting Professor" and "Assistant to Professor Lee".
+     */
+    public static function rankOf(string $position): ?string
+    {
+        $found = preg_match('/(?:^|[,;\/&]|\band\b)\s*(?:(?:full|senior|distinguished|tenured|university)\s+)*(assoc(?:iate|\.)?|ass(?:istan)?t\.?)?\s*prof(?:essor\b|\.|$)/iu', trim($position), $m);
+
+        return match (true) {
+            $found !== 1 => null,
+            ($m[1] ?? '') === '' => 'Prof.',
+            stripos($m[1], 'assoc') === 0 => 'Assoc. Prof.',
+            default => 'Asst. Prof.',
+        };
     }
 
     private static function known(string $typed): ?string
