@@ -17,6 +17,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class SecurityHeaders
 {
+    /** Request attribute of the few pages that our own pages show in a frame. Other sites never can. */
+    public const OWN_FRAME = 'own_frame';
+
     private const TURNSTILE = 'https://challenges.cloudflare.com';
 
     private const TAG_MANAGER = 'https://www.googletagmanager.com';
@@ -32,18 +35,19 @@ class SecurityHeaders
         $response = $next($request);
         $headers = $response->headers;
         $isPage = $this->isPage($response);
+        $ownFrame = $request->attributes->getBoolean(self::OWN_FRAME);
 
         $defaults = [
             'X-Content-Type-Options' => 'nosniff',
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
             'Permissions-Policy' => 'camera=(), geolocation=(), microphone=(), payment=(), usb=()',
-            // Staff see evidence documents in a frame on our own page. Pages are never framed.
-            'X-Frame-Options' => $isPage ? 'DENY' : 'SAMEORIGIN',
+            // Staff see evidence documents in a frame on our own page. Pages are never framed, except OWN_FRAME.
+            'X-Frame-Options' => $isPage && ! $ownFrame ? 'DENY' : 'SAMEORIGIN',
         ];
 
         // The local development server sends scripts from another port.
         if (! Vite::isRunningHot()) {
-            $defaults['Content-Security-Policy'] = $isPage ? $this->pagePolicy($request->attributes->getBoolean(Analytics::LOADED)) : "frame-ancestors 'self'";
+            $defaults['Content-Security-Policy'] = $isPage ? $this->pagePolicy($request->attributes->getBoolean(Analytics::LOADED), $ownFrame) : "frame-ancestors 'self'";
         }
 
         if ($request->isSecure()) {
@@ -65,7 +69,7 @@ class SecurityHeaders
         return str_contains((string) $response->headers->get('Content-Type', 'text/html'), 'text/html');
     }
 
-    private function pagePolicy(bool $analytics): string
+    private function pagePolicy(bool $analytics, bool $ownFrame): string
     {
         $turnstile = filled(config('services.turnstile.site_key')) ? ' '.self::TURNSTILE : '';
 
@@ -82,7 +86,7 @@ class SecurityHeaders
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",
-            "frame-ancestors 'none'",
+            $ownFrame ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
         ]);
     }
 }

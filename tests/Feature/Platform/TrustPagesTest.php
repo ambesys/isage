@@ -79,7 +79,8 @@ test('help and the legal pages open from every signed-in page', function () {
         expect(file_get_contents(resource_path("js/layouts/{$layout}Layout.vue")))->toContain('<SlimFooter');
     }
     foreach (File::allFiles(resource_path('js/pages')) as $page) {
-        if (! str_starts_with($page->getRelativePathname(), 'Dev/')) {
+        // The panel is a frame inside the member's profile page, which has the footer.
+        if (! str_starts_with($page->getRelativePathname(), 'Dev/') && $page->getRelativePathname() !== 'App/Profile/Panel.vue') {
             expect($page->getContents())->toMatch('/<((App|Admin)Layout|ProfileEditor|SettingsPage|OrgWorkspace)/', $page->getRelativePathname());
         }
     }

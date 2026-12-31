@@ -47,6 +47,7 @@
             // Short lists stand side by side, so that a new profile does not look empty.
             $short = $main->filter(fn ($s) => isset($s['items']) && count($s['items']) <= 2)->keys();
             $wide = $short->count() % 2 ? $short->last() : null;
+            $edits = $viewer->isOwner && ! $viewer->previewAs;
             $side = ! empty($mine) || ! empty($related) || $citations || ($viewer->isMember && ! $viewer->isOwner && ! $viewer->previewAs);
         @endphp
         <div @class(['grid items-start gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]', 'xl:grid-cols-[18rem_minmax(0,1fr)_18rem]' => $side])>
@@ -65,12 +66,15 @@
                     </svg>
                 </div>
                 <div class="px-5 pb-5 break-words">
+                    <div class="relative mx-auto w-32">
                     @if ($photo_url)
                         <img src="{{ $photo_url }}" alt="Photo of {{ $name }}" width="128" height="128" class="relative mx-auto -mt-16 size-32 rounded-full border border-line bg-paper object-cover ring-4 ring-paper">
                     @else
                         <span aria-hidden="true" class="relative mx-auto -mt-16 flex size-32 items-center justify-center rounded-full bg-secondary font-serif text-4xl font-semibold text-white ring-4 ring-paper">{{ mb_strtoupper(mb_substr($profile->given_name, 0, 1).mb_substr((string) $profile->family_name, 0, 1)) }}</span>
                     @endif
-                    <h1 class="mt-3 text-2xl font-semibold leading-tight">{{ $profile->titledName() }}</h1>
+                    @if ($edits)<x-edit-part part="photo" label="photo" class="absolute right-0 bottom-0 border border-line bg-paper shadow-sm" />@endif
+                    </div>
+                    <h1 class="mt-3 text-2xl font-semibold leading-tight">{{ $profile->titledName() }}@if ($edits)<x-edit-part part="about" label="title, headline and place" class="ml-1 align-middle" />@endif</h1>
                     @if ($profile->user->name_latin && $profile->user->name_latin !== $name)<p class="text-ink-muted">{{ $profile->user->name_latin }}</p>@endif
                     @if ($headline)<p class="mt-1 text-ink-muted">{{ $headline }}</p>@endif
                     @if ($primary_role)<p class="mt-3"><span class="inline-block rounded-full bg-sage-tint px-3 py-1 text-sm font-semibold text-brand">{{ $primary_role }}</span></p>@endif
@@ -79,7 +83,8 @@
                         <li class="flex items-center justify-center gap-1.5">@if ($checks->isNotEmpty())<x-icon name="circle-check" class="size-4! shrink-0 text-ok" />@endif{{ $verification_summary }}</li>
                     </ul>
                     @if ($viewer->isOwner)
-                        <a href="{{ route('app.profile.edit') }}" class="btn-primary mt-4 w-full">Edit profile</a>
+                        <a href="{{ route('app.profile.edit') }}" class="btn-primary mt-4 w-full">Edit all details</a>
+                        @if ($edits)<p class="mt-2 text-sm"><x-edit-part part="name" label="name" class="size-auto! px-2 text-brand underline">Change my name</x-edit-part></p>@endif
                     @elseif (isset($follow))
                         <div class="mt-4 flex flex-wrap justify-center gap-3">
                             <x-follow-button :follow="$follow" />
@@ -89,14 +94,14 @@
                 </div>
                 @if ($all->has('roles') && count($all['roles']['list'] ?? []) > 1)
                     <div class="border-t border-line px-5 py-4 text-left">
-                        <h2 id="s-roles" class="eyebrow scroll-mt-24">{{ $all['roles']['label'] }}</h2>
+                        <div class="flex items-center justify-between gap-2"><h2 id="s-roles" class="eyebrow scroll-mt-24">{{ $all['roles']['label'] }}</h2>@if ($edits)<x-edit-part part="roles" label="academic roles" />@endif</div>
                         <p class="mt-1.5 text-sm">{{ implode(' · ', $all['roles']['list']) }}</p>
                     </div>
                 @endif
             </header>
             @foreach ($all->only(['links']) as $section)
                 <section class="card p-5" aria-labelledby="s-{{ $section['key'] }}">
-                    <h2 id="s-{{ $section['key'] }}" class="eyebrow flex scroll-mt-24 items-center gap-2"><x-icon :name="$section['icon']" class="size-4! text-secondary" />{{ $section['label'] }}</h2>
+                    <div class="flex items-center gap-1"><h2 id="s-{{ $section['key'] }}" class="eyebrow mr-auto flex scroll-mt-24 items-center gap-2"><x-icon :name="$section['icon']" class="size-4! shrink-0 text-secondary" />{{ $section['label'] }}</h2>@if ($edits)<x-edit-part :part="$section['key']" :label="$section['label']" add /><x-edit-part :part="$section['key']" :label="$section['label']" />@endif</div>
                     @if (isset($section['items']))
                         <ul class="mt-3 space-y-1 text-sm">
                             @foreach ($section['items'] as $item)
@@ -123,7 +128,7 @@
             @endif
             @foreach ($about as $section)
                 <section class="card p-5 md:col-span-2" aria-labelledby="s-{{ $section['key'] }}">
-                    <h2 id="s-{{ $section['key'] }}" class="scroll-mt-24 text-lg font-semibold">{{ $section['label'] }}</h2>
+                    <div class="flex items-center justify-between gap-2"><h2 id="s-{{ $section['key'] }}" class="scroll-mt-24 text-lg font-semibold">{{ $section['label'] }}</h2>@if ($edits)<x-edit-part part="about" :label="$section['label']" />@endif</div>
                     <p class="mt-2 max-w-reading whitespace-pre-line text-ink-muted">{{ $section['text'] ?? '' }}</p>
                 </section>
             @endforeach
@@ -131,7 +136,7 @@
                 <div class="card space-y-4 p-5 md:col-span-2">
                     @foreach ($tags as $section)
                         <section aria-labelledby="s-{{ $section['key'] }}">
-                            <h2 id="s-{{ $section['key'] }}" class="scroll-mt-24 text-lg font-semibold">{{ $section['label'] }}</h2>
+                            <div class="flex items-center justify-between gap-2"><h2 id="s-{{ $section['key'] }}" class="scroll-mt-24 text-lg font-semibold">{{ $section['label'] }}</h2>@if ($edits)<x-edit-part :part="$section['key']" :label="$section['label']" />@endif</div>
                             <ul class="mt-2 flex flex-wrap gap-2">@foreach ($section['tags'] ?? [] as $tag)<li class="rounded-full bg-sage-tint px-3 py-1 text-sm">{{ $tag }}</li>@endforeach</ul>
                         </section>
                     @endforeach
@@ -140,7 +145,7 @@
             @foreach ($main as $section)
                 @php($timeline = in_array($section['key'], ['affiliations', 'experience', 'qualifications'], true))
                 <section data-animate @class(['card min-w-0 self-stretch p-5', 'md:col-span-2' => ! $short->contains($section['key']) || $wide === $section['key']]) aria-labelledby="s-{{ $section['key'] }}">
-                    <div class="flex items-center gap-3"><x-icon-tile :name="$section['icon']" /><h2 id="s-{{ $section['key'] }}" class="scroll-mt-24 text-lg font-semibold">{{ $section['label'] }}</h2></div>
+                    <div class="flex items-center gap-3"><x-icon-tile :name="$section['icon']" /><h2 id="s-{{ $section['key'] }}" class="mr-auto min-w-0 scroll-mt-24 text-lg font-semibold">{{ $section['label'] }}</h2>@if ($edits)<span class="flex shrink-0">@if ($section['key'] !== 'publications')<x-edit-part :part="$section['key']" :label="$section['label']" add />@endif<x-edit-part :part="$section['key']" :label="$section['label']" /></span>@endif</div>
                     @if (isset($section['text']))
                         <p class="mt-4 max-w-reading whitespace-pre-line text-ink-muted">{{ $section['text'] }}</p>
                     @endif
@@ -170,7 +175,13 @@
                     @endif
                 </section>
             @endforeach
-            @if ($main->isEmpty() && $about->isEmpty() && $tags->isEmpty())
+            @if ($edits && ! empty($mine['empty']))
+                <section class="rounded-[var(--radius-card)] border border-dashed border-secondary p-5 md:col-span-2" aria-labelledby="add-parts">
+                    <h2 id="add-parts" class="text-lg font-semibold">Add to your profile</h2>
+                    <p class="mt-1 text-sm text-ink-muted">Only you see this box. Empty parts are not shown to anyone.</p>
+                    <div class="mt-3 flex flex-wrap gap-2">@foreach ($mine['empty'] as $key => $label)<x-edit-part :part="$key" :label="$label" add class="size-auto! gap-1 border border-line bg-paper px-3 py-1.5 text-sm"><x-icon name="plus" class="size-4!" />{{ $label }}</x-edit-part>@endforeach</div>
+                </section>
+            @elseif ($main->isEmpty() && $about->isEmpty() && $tags->isEmpty())
                 <p class="card text-ink-muted md:col-span-2">This member has not added public profile details yet.</p>
             @endif
             <p class="px-1 text-sm text-ink-subtle md:col-span-2">{{ $checks->isEmpty() ? 'No item on this page has been checked yet. ' : 'We checked the items with a check mark. ' }}The member added {{ $checks->isEmpty() ? 'the details' : 'everything else' }}. <a href="{{ url('/verification-policy') }}" class="underline">How we verify</a></p>
@@ -220,5 +231,10 @@
         </aside>
         </div>
     </div>
+    @if ($edits)
+        <dialog data-profile-edit aria-label="Edit profile" class="m-auto h-[min(48rem,calc(100dvh-2rem))] w-[min(46rem,calc(100%-1rem))] overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper-alt p-0 shadow-xl backdrop:bg-ink/50">
+            <iframe title="Edit profile" class="size-full border-0"></iframe>
+        </dialog>
+    @endif
     @endif
 @endsection

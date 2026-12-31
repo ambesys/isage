@@ -13,6 +13,7 @@ use Modules\Profiles\Services\ProfileCompleteness;
 use Modules\Profiles\Services\ProfilePresenter;
 use Modules\Profiles\Services\ProfileViews;
 use Modules\Profiles\Services\ProfileVisibility;
+use Modules\Profiles\Support\ProfileSections;
 use Modules\Profiles\Support\ViewerContext;
 
 /**
@@ -48,6 +49,7 @@ class ProfilePageController
                 'score' => $completeness->refresh($profile),
                 'missing' => array_slice(array_values(array_filter($completeness->checklist($profile), fn (array $item) => ! $item['done'])), 0, 3),
                 'views' => $views->recent($profile->user_id),
+                'empty' => array_filter(ProfileSections::SECTIONS, fn (string $key) => ProfileSections::isShown($key) && ! in_array($key, array_column($data['sections'], 'key'), true), ARRAY_FILTER_USE_KEY),
             ] : null,
         ]);
     }
