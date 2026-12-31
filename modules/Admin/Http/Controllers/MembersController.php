@@ -10,6 +10,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Modules\Admin\Services\MembershipDetails;
+use Modules\Admin\Services\MemberSorting;
 use Modules\Admin\Services\MemberVerifications;
 use Modules\Identity\Database\Seeders\StaffRolesSeeder;
 use Modules\Identity\Enums\AccountStatus;
@@ -22,10 +23,11 @@ use Modules\Platform\Services\Audit;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Services\ProfilePhotos;
 use Modules\Shared\Support\PublicId;
+use Symfony\Component\Intl\Countries;
 
 class MembersController
 {
-    public function index(Request $request): Response
+    public function index(Request $request, MemberSorting $sorting): Response
     {
         $canSeeEmail = $request->user()->can('members.view_private_fields');
         $q = trim((string) $request->query('q'));
@@ -33,9 +35,12 @@ class MembersController
         $membershipStatus = $request->query('membership');
         $hasMembershipFilter = is_string($membershipStatus) && MembershipStatus::tryFrom($membershipStatus) !== null;
 
-        $members = User::query()
+        $sort = $sorting->chosen($request->query('sort'), $request->query('dir'), $canSeeEmail);
+        $country = $request->query('country');
+
+        $members = User::query()->with('academicRoles')
             ->leftJoin('individual_profiles', 'individual_profiles.user_id', '=', 'users.id')
-            ->select('users.*', 'individual_profiles.username', 'individual_profiles.display_name')
+            ->select('users.*', 'individual_profiles.username', 'individual_profiles.display_name', 'individual_profiles.country_code', 'individual_profiles.completeness_score')
             ->when($q !== '', function ($query) use ($q, $canSeeEmail) {
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
                 $query->where(function ($w) use ($like, $canSeeEmail, $q) {
@@ -53,7 +58,8 @@ class MembersController
             })
             ->when(in_array($status, array_column(AccountStatus::cases(), 'value'), true), fn ($query) => $query->where('users.status', $status))
             ->when($hasMembershipFilter, fn ($query) => $query->whereIn('users.id', Membership::query()->select('user_id')->whereNotNull('user_id')->where('status', $membershipStatus)))
-            ->orderByDesc('users.id')
+            ->when(is_string($country) && $country !== '', fn ($query) => $query->where('individual_profiles.country_code', $country))
+            ->tap(fn ($query) => $sorting->apply($query, $sort))
             ->paginate(25)
             ->withQueryString();
         $photos = ProfilePhotos::urls($members->pluck('id')->all());
@@ -69,10 +75,16 @@ class MembersController
                 'status' => $u->status->value,
                 'membership' => ($m = $memberships->get($u->id)) ? ['public_id' => $m->displayId(), 'category' => $m->type->code, 'status' => $m->status->value] : null,
                 'verified' => $u->email_verified_at !== null,
+                'country' => ($code = $u->getAttribute('country_code')) && Countries::exists($code) ? Countries::getName($code) : null,
+                'role' => $u->primaryRole()?->name,
+                'profile' => $u->getAttribute('completeness_score'),
+                'last_login' => $u->last_login_at?->toDateString(),
                 'joined' => $u->created_at->toDateString(),
                 'is_self' => $u->is($request->user()),
             ]),
-            'filters' => ['q' => $q, 'status' => $status, 'membership' => $membershipStatus],
+            'filters' => ['q' => $q, 'status' => $status, 'membership' => $membershipStatus, 'country' => $country],
+            'sort' => $sort,
+            'countries' => $sorting->countries(),
             'membershipStatuses' => array_column(MembershipStatus::cases(), 'value'),
             'statuses' => array_column(AccountStatus::cases(), 'value'),
             'actions' => BulkMembersController::actionsFor($request->user()),

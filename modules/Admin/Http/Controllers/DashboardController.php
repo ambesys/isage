@@ -12,6 +12,8 @@ use Modules\Admin\Services\ServerHealth;
 use Modules\Identity\Models\User;
 use Modules\Organizations\Models\Organization;
 use Modules\Platform\Models\AuditLog;
+use Modules\Profiles\Models\IndividualProfile;
+use Modules\Profiles\Services\ProfilePhotos;
 
 /**
  * Admin dashboard. Every figure is a live database count (PRD 11.2).
@@ -42,6 +44,7 @@ class DashboardController
                 'registrations_7d' => User::query()->where('created_at', '>=', now()->subDays(7))->count(),
                 'organizations_active' => Organization::query()->claimed()->where('status', 'active')->count(),
             ],
+            'newMembers' => $staff->can('members.view') ? $this->newMembers() : null,
             'server' => $staff->can('system.health') ? $health->checks() : null,
             // Until the site is open to search engines, it is not launched.
             'launch' => $staff->can('settings.general') && ! settings('seo.allow_indexing')
@@ -50,5 +53,23 @@ class DashboardController
             'recentAudit' => AuditLog::query()->latest('id')->limit(10)->get(['action', 'actor_type', 'created_at'])
                 ->map(fn (AuditLog $a) => ['action' => $a->action, 'actor' => $a->actor_type, 'at' => $a->created_at->diffForHumans()]),
         ]);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function newMembers(): array
+    {
+        $users = User::query()->with('academicRoles')->where('status', '!=', 'anonymized')->latest('id')->limit(8)->get();
+        $profiles = IndividualProfile::query()->whereIn('user_id', $users->modelKeys())->get()->keyBy('user_id');
+        $photos = ProfilePhotos::urls($users->modelKeys());
+
+        return $users->map(fn (User $u) => [
+            'ulid' => $u->ulid,
+            'name' => $profiles->get($u->id)->display_name ?? $u->name,
+            'photo' => $photos[$u->id] ?? null,
+            'country' => $profiles->get($u->id)?->countryName(),
+            'role' => $u->primaryRole()?->name,
+            'verified' => $u->hasVerifiedEmail(),
+            'joined' => $u->created_at->diffForHumans(),
+        ])->all();
     }
 }

@@ -1,8 +1,9 @@
 <script setup>
 import { Link } from '@inertiajs/vue3';
 import AdminLayout from '../../layouts/AdminLayout.vue';
+import Avatar from '../../components/Avatar.vue';
 import NavIcon from '../../components/NavIcon.vue';
-defineProps({ attention: Array, limits: Object, canSetLimits: Boolean, launch: Object, stats: Object, byRoleGroup: Object, recentAudit: Array, server: Array });
+defineProps({ attention: Array, limits: Object, canSetLimits: Boolean, launch: Object, stats: Object, byRoleGroup: Object, newMembers: Array, recentAudit: Array, server: Array });
 const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
 const labels = {
     members_total: 'Accounts', members_active: 'Active members', members_unverified: 'E-mail not verified', members_suspended: 'Suspended',
@@ -59,6 +60,23 @@ const labels = {
                     <ul class="mt-2 list-disc space-y-1 pl-5"><li v-for="a in launch.after" :key="a">{{ a }}</li></ul>
                 </div>
             </div>
+        </section>
+        <section v-if="newMembers" class="card mt-6" aria-labelledby="new-title">
+            <div class="flex flex-wrap items-baseline justify-between gap-3">
+                <h2 id="new-title" class="text-lg font-semibold">New members</h2>
+                <Link href="/admin/members" class="text-sm text-brand underline">All members</Link>
+            </div>
+            <ul class="mt-2 grid gap-x-8 text-sm lg:grid-cols-2">
+                <li v-for="m in newMembers" :key="m.ulid" class="flex items-center gap-3 border-b border-line py-3">
+                    <Avatar :name="m.name" :src="m.photo" />
+                    <div class="min-w-0 flex-1 break-words">
+                        <Link :href="`/admin/members/${m.ulid}`" class="font-semibold text-brand underline">{{ m.name }}</Link>
+                        <p class="text-ink-muted">{{ [m.role, m.country].filter(Boolean).join(' · ') || 'No role or country yet' }}</p>
+                    </div>
+                    <p class="shrink-0 text-right text-xs text-ink-subtle">{{ m.joined }}<span v-if="!m.verified" class="block text-warn">E-mail not verified</span></p>
+                </li>
+            </ul>
+            <p v-if="!newMembers.length" class="text-sm text-ink-muted">No members yet.</p>
         </section>
         <section v-if="server" class="card mt-6" aria-labelledby="server-title">
             <h2 id="server-title" class="text-lg font-semibold">Server</h2>
