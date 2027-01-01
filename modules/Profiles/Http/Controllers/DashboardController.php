@@ -11,14 +11,13 @@ use Inertia\Response;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Services\ProfileCompleteness;
 use Modules\Profiles\Services\ProfilePresenter;
-use Modules\Profiles\Services\ProfileViews;
 use Modules\Profiles\Support\ViewerContext;
 use Modules\Shared\Contracts\MemberPass;
 use Modules\Shared\Contracts\PersonalInvitation;
 
 class DashboardController
 {
-    public function __invoke(Request $request, ProfileCompleteness $completeness, ProfilePresenter $presenter, ProfileViews $views, MemberPass $pass, PersonalInvitation $invitation): Response|RedirectResponse
+    public function __invoke(Request $request, ProfileCompleteness $completeness, ProfilePresenter $presenter, MemberPass $pass, PersonalInvitation $invitation): Response|RedirectResponse
     {
         $user = $request->user();
         $profile = IndividualProfile::query()->where('user_id', $user->id)->firstOrFail();
@@ -39,11 +38,6 @@ class DashboardController
             'name' => $profile->given_name,
             'pass' => $pass->for($user->id),
             'invitation' => $user->isActive() && $user->hasVerifiedEmail() ? $invitation->for($user->id) : null,
-            'card' => [
-                'headline' => $profile->headline ?? $page['primary_role'],
-                'email_confirmed' => $user->hasVerifiedEmail(),
-                'badges' => $items->pluck('badges')->collapse()->values(),
-            ],
             'unverifiedItem' => $items->firstWhere('self_reported', true)['title'] ?? null,
             'activity' => $user->notifications()->limit(5)->get()->map(fn (DatabaseNotification $n) => [
                 'id' => $n->id,
@@ -51,11 +45,8 @@ class DashboardController
                 'body' => $n->data['body'] ?? '',
                 'at' => Carbon::parse($n->getAttribute('created_at'))->diffForHumans(),
             ]),
-            'views' => $views->recent($user->id),
             'score' => $score,
             'checklist' => $completeness->checklist($profile),
-            'publicUrl' => $profile->publicUrl(),
-            'profileVisibility' => $profile->visibility->value,
             'profileHidden' => $profile->hidden_at !== null,
             'twoFactorEnabled' => $user->hasConfirmedTwoFactor(),
             'isStaff' => $user->can('admin.access'),

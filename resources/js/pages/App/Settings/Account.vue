@@ -100,8 +100,8 @@ const savePassword = () => password.put('/app/settings/password', { preserveScro
         </section>
 
         <section v-if="shown.google || shown.orcid" class="form-card mt-6" aria-labelledby="sign-in-h">
-            <h2 id="sign-in-h" class="scroll-mt-24 text-xl font-semibold">Sign in with other accounts</h2>
-            <p class="mt-1 text-sm text-ink-muted">{{ identity.has_password ? 'Open your account without typing your password. Your password keeps working, and two-factor codes are still asked for.' : 'You have no password here and sign in this way. Two-factor codes are still asked for. To disconnect your last account, set a password first.' }}</p>
+            <h2 id="sign-in-h" class="scroll-mt-24 text-xl font-semibold">Connected accounts</h2>
+            <p class="mt-1 text-sm text-ink-muted">{{ identity.has_password ? 'Sign in with Google or ORCID, and open your account without typing your password. Your password keeps working, and two-factor codes are still asked for.' : 'You have no password here and sign in this way. Two-factor codes are still asked for. To disconnect your last account, set a password first.' }}</p>
             <ul class="mt-4 divide-y divide-line border-t border-line">
                 <li v-if="shown.google" class="flex flex-wrap items-center gap-x-4 gap-y-3 py-4">
                     <img src="/images/google/g.png" alt="" width="24" height="24" class="size-6" />

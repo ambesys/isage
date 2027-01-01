@@ -9,6 +9,7 @@ use Modules\Integrations\Models\SubjectArea;
 use Modules\Profiles\Models\OrganizationAffiliation;
 use Modules\Profiles\Models\ProfileSectionVisibility;
 use Modules\Profiles\Services\ProfilesPersonalData;
+use Modules\Profiles\Services\ProfileViews;
 use Modules\Publications\Models\Publication;
 use Modules\Publications\Models\PublicationClaim;
 use Modules\Shared\Enums\Visibility;
@@ -131,7 +132,7 @@ it('counts views without storing who looked, and only the owner sees them', func
     $row = (array) DB::table('profile_views')->sole();
     expect(array_keys($row))->toBe(['id', 'user_id', 'viewed_on', 'members', 'visitors'])
         ->and([$row['user_id'], $row['members'], $row['visitors']])->toEqual([$ada->id, 1, 1]);
-    $this->actingAs($ada)->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('views', ['days' => 30, 'total' => 2, 'members' => 1, 'visitors' => 1]));
+    expect(app(ProfileViews::class)->recent($ada->id))->toBe(['days' => 30, 'total' => 2, 'members' => 1, 'visitors' => 1]);
     expect(app(ProfilesPersonalData::class)->export($ada->id)['profile_views_per_day'])->toHaveCount(1);
     app(ProfilesPersonalData::class)->anonymise($ada->id);
     expect(DB::table('profile_views')->count())->toBe(0);
@@ -154,7 +155,7 @@ it('forgets view totals after a year', function () {
     foreach ([0, 29, 30, 365, 366] as $days) {
         DB::table('profile_views')->insert(['user_id' => $ada->id, 'viewed_on' => now()->subDays($days)->toDateString(), 'visitors' => 1]);
     }
-    $this->actingAs($ada)->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('views.total', 2));
+    expect(app(ProfileViews::class)->recent($ada->id)['total'])->toBe(2);
     $this->artisan('profiles:purge-views')->assertSuccessful();
     expect(DB::table('profile_views')->count())->toBe(4);
 });

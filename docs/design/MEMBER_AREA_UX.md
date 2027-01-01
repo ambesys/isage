@@ -136,7 +136,7 @@ Every old address keeps working through a permanent redirect, because it is in e
 | `/app/org/{id}/membership` | `/app/org/{id}` (certificate) and `/settings` (replace it) | Yes, to Overview |
 | `/app/invitations/{code}` | Same | – |
 | `/app/settings/security` | `/app/settings/account` | Yes |
-| `/app/settings/privacy` | Same. Search engine, directory and reviewer choices move to Edit profile → Visibility | – |
+| `/app/settings/privacy` | Same. Since January 2027 it also holds everything that was under Edit profile → Visibility | – |
 | `/app/settings/notifications`, `/data` | Same | – |
 | `/app/decisions` | `/app/settings/account/decisions` | Yes |
 | Google and ORCID return addresses | **Never change.** They are registered with Google and ORCID | – |

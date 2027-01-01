@@ -25,7 +25,7 @@
 
         <p class="text-center text-sm text-ink-subtle">
             Listed by name, never by number of publications. Members write their own details; a confirmed detail says so.
-            @if ($isMember)You also see members-only profiles, because you are signed in. <a href="{{ url('/app/profile/visibility#h-sections') }}" class="underline">Change whether you are listed</a>.@else Some members can be found only by signed-in members.@endif
+            @if ($isMember)You also see members-only profiles, because you are signed in. <a href="{{ url('/app/settings/privacy#h-sections') }}" class="underline">Change whether you are listed</a>.@else Some members can be found only by signed-in members.@endif
         </p>
         </div>
         </div>

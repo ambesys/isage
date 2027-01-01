@@ -1,5 +1,5 @@
 <script setup>
-// Frame of the pages around the profile: Publications, Visibility and Verification.
+// Frame of the pages around the profile: Publications and Verification.
 import { computed } from 'vue';
 import { usePage } from '@inertiajs/vue3';
 import ListPage from './ListPage.vue';

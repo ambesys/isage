@@ -26,7 +26,6 @@ it('renders every member-area page', function (string $url, string $component) {
     ['/app', 'App/Dashboard'],
     ['/app/profile/panel/about', 'App/Profile/Panel'],
     ['/app/profile/panel/affiliations', 'App/Profile/Panel'],
-    ['/app/profile/visibility', 'App/Profile/Visibility'],
     ['/app/settings/account', 'App/Settings/Account'],
     ['/app/settings/privacy', 'App/Settings/Privacy'],
     ['/app/profile/publications', 'App/Publications/Index'],

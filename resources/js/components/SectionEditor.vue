@@ -50,7 +50,7 @@ else if (asked.get('add') === props.section.key || (props.startOpen && !props.se
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
                 <h2 :id="`h-${section.key}`" class="text-xl font-semibold">{{ section.title }}</h2>
-                <p v-if="section.visibility" class="mt-1 text-xs text-ink-subtle">Visible to: {{ section.visibility }}<template v-if="!target.staff"> · <Link href="/app/profile/visibility" class="underline">Change<span class="sr-only"> who sees {{ section.title }}</span></Link></template></p>
+                <p v-if="section.visibility" class="mt-1 text-xs text-ink-subtle">Visible to: {{ section.visibility }}<template v-if="!target.staff"> · <Link href="/app/settings/privacy" class="underline">Change<span class="sr-only"> who sees {{ section.title }}</span></Link></template></p>
             </div>
             <button v-if="!editing && section.visibility" type="button" class="btn-secondary" @click="openNew()">Add<span class="sr-only"> {{ what }}</span></button>
         </div>

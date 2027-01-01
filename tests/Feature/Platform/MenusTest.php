@@ -62,7 +62,8 @@ it('marks where the member is', function (string $path, string $place) {
         ->where('nav.meActive', true)->where('nav.home.active', false)
         ->where('nav.me', fn ($groups) => collect($groups)->flatten(1)->where('active', true)->pluck('label')->all() === [$place]));
 })->with([
-    ['/app/profile/visibility', 'My profile'],
+    ['/app/profile/publications', 'My profile'],
+    ['/app/settings/privacy', 'Settings'],
     ['/app/profile/verification', 'My profile'],
     ['/app/network/connections', 'My network'],
     ['/app/organizations', 'Organizations I manage'],

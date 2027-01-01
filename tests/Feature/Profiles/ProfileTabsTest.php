@@ -40,7 +40,7 @@ it('keeps the number in the old address of one request', function () {
 });
 
 it('asks visitors to sign in on every tab', function () {
-    foreach (['publications', 'visibility', 'verification'] as $tab) {
+    foreach (['publications', 'verification'] as $tab) {
         $this->get("/app/profile/{$tab}")->assertRedirect('/login');
     }
 });
@@ -77,7 +77,7 @@ it('works for a member whose profile nobody else can open', function () {
 });
 
 it('shows the meter beside every tab, and nowhere else', function () {
-    foreach (['publications', 'visibility', 'verification'] as $tab) {
+    foreach (['publications', 'verification'] as $tab) {
         $this->actingAs($this->user)->get("/app/profile/{$tab}")->assertInertia(fn (AssertableInertia $p) => $p->has('profileProgress.score')->has('profileProgress.missing.0.href')->where('verificationWaiting', 0));
     }
     $this->get('/app/membership')->assertInertia(fn (AssertableInertia $p) => $p->where('profileProgress', null));
@@ -106,12 +106,18 @@ it('offers the right kind of check beside each entry, until it has a badge', fun
 it('saves who sees the profile together with the sections', function () {
     $this->actingAs($this->user)->put('/app/profile/visibility', ['visibility' => 'members', 'sections' => ['awards' => 'private']])->assertSessionHasNoErrors();
     expect(profileOf($this->user)->fresh()->visibility->value)->toBe('members');
-    $this->get('/app/profile/visibility')->assertInertia(fn (AssertableInertia $p) => $p->where('visibility', 'members')
+    $this->get('/app/settings/privacy')->assertInertia(fn (AssertableInertia $p) => $p->where('visibility', 'members')
         ->where('sections', fn ($s) => collect($s)->firstWhere('key', 'awards')['visibility'] === 'private'));
 
     $this->put('/app/profile/visibility', ['visibility' => 'everyone', 'sections' => ['awards' => 'private']])->assertSessionHasErrors('visibility');
     $this->put('/app/profile/basics', ['headline' => 'Chemist'])->assertSessionHasNoErrors();
     expect(profileOf($this->user)->fresh()->visibility->value)->toBe('members');
+});
+
+it('shows every privacy choice on one page', function () {
+    $this->actingAs($this->user)->get('/app/settings/privacy')->assertOk()->assertInertia(fn (AssertableInertia $p) => $p->component('App/Settings/Privacy')
+        ->where('visibility', 'public')->has('sections.0.edit_url')->has('blocked', 0)
+        ->where('preferences', fn ($p) => collect($p)->keys()->sort()->values()->all() === ['accepts_connection_requests', 'indexing_opt_in', 'open_to_expert_requests', 'open_to_review', 'show_in_directories']));
 });
 
 it('keeps the other choices when one page saves its own', function () {

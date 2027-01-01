@@ -219,7 +219,7 @@
                     @if ($mine['missing'])<ul class="mt-2 space-y-1.5">@foreach ($mine['missing'] as $item)<li><a href="{{ url($item['href']) }}" class="text-brand underline">{{ $item['label'] }}</a></li>@endforeach</ul>@endif
                     <p class="mt-3"><strong>{{ number_format($mine['views']['total']) }}</strong> profile {{ Str::plural('view', $mine['views']['total']) }} in the last {{ $mine['views']['days'] }} days</p>
                     <ul class="mt-3 space-y-1.5 border-t border-line pt-3">
-                        <li><a href="{{ route('app.profile.visibility.edit') }}" class="text-brand underline">Choose who sees what</a></li>
+                        <li><a href="{{ route('app.settings.privacy') }}" class="text-brand underline">Choose who sees what</a></li>
                         <li><a href="{{ route('app.profile.preview', ['as' => 'public']) }}" class="text-brand underline">See it as a visitor</a></li>
                         <li><a href="{{ url('/app/profile/verification') }}" class="text-brand underline">My verification requests</a></li>
                         <li><a href="{{ route('app.profile.import') }}" class="text-brand underline">Fill in from my résumé or ORCID</a></li>

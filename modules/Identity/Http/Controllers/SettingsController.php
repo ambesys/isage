@@ -52,7 +52,7 @@ class SettingsController
         return back()->with('success', $first ? 'Your password is set. You can now also sign in with your e-mail address and password.' : 'Password updated.');
     }
 
-    /** Used by Settings → Privacy and by Edit profile → Visibility. Each sends only its own choices. */
+    /** From Settings → Privacy. Choices that are not sent stay as they are. */
     public function updatePrivacy(Request $request): RedirectResponse
     {
         $data = $request->validate([

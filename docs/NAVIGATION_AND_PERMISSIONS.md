@@ -64,7 +64,6 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /app/profile/panel/{part}    The form inside that popup (a frame on our own pages only)
 /app/membership/popup/{kind} "Add to LinkedIn" and "Share a post", in the same popup
 /app/profile/publications    List · Import by DOI · Suggestions · Add manually (/new) · projects, patents, theses
-/app/profile/visibility      Who sees the profile and each section, search engines, directories. One Save button; "All sections" sets every section, but never opens contact details
 /app/profile/verification    My claims: status per claim, submit new (/new), respond to "more info"
                              Old addresses (/app/profile, /app/profile/{section}, /app/publications, /app/verification) redirect
 /app/profile/name-change     Ask staff to change the name, or withdraw the request (form only)
@@ -87,10 +86,10 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /app/settings/account/email/{ulid}  Confirm a new e-mail address (signed link, sign-in needed, 24 hours)
 /account/email-change/{ulid}  "This wasn't me": undo the change and secure the account (signed link, no sign-in, 7 days)
 /app/settings/account/decisions  Staff decisions about the account, and appeals. Also open to suspended members
-/app/settings/privacy        Who may ask to connect, blocked members (the Me menu opens this tab)
+/app/settings/privacy        Who sees the profile and each section, search engines, directories, reviewer finder, who may ask to connect (one Save button), blocked members. The Me menu opens this tab
 /app/settings/notifications  Every notification, including Network
 /app/settings/data           Download, delete the account
-                             Old addresses (/app/settings/security, /app/decisions, /app/network/blocked, /app/network/notifications) redirect
+                             Old addresses (/app/profile/visibility, /app/settings/security, /app/decisions, /app/network/blocked, /app/network/notifications) redirect
 /app/organizations           Orgs I represent · Claim an organization · Register a new organization
 /app/org/{org}               One organization, for its representatives. Tabs: Overview (to do, ID, certificate)
 /app/org/{org}/edit          Edit page: details, logo, identifiers, units ("Page details", read-only, for viewers)

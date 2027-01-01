@@ -9,8 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use Inertia\Inertia;
-use Inertia\Response;
 use Modules\Identity\Events\AcademicRolesChanged;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Integrations\Models\SubjectArea;
@@ -41,23 +39,6 @@ class ProfileController
     private function profile(Request $request): IndividualProfile
     {
         return IndividualProfile::query()->with(['photo', 'sectionVisibility'])->where('user_id', $request->user()->id)->firstOrFail();
-    }
-
-    public function visibility(Request $request): Response
-    {
-        $profile = $this->profile($request);
-
-        return Inertia::render('App/Profile/Visibility', [
-            'visibility' => $profile->visibility->value,
-            'sections' => collect(ProfileSections::SECTIONS)->filter(fn ($label, $key) => ProfileSections::isShown($key))->map(fn ($label, $key) => [
-                'key' => $key,
-                'label' => $label,
-                'visibility' => $profile->visibilityFor($key)->value,
-                'edit_url' => ProfileSections::editUrl($key),
-            ])->values(),
-            'visibilityOptions' => Visibility::options(),
-            'preferences' => $request->user()->preferences->only(['indexing_opt_in', 'show_in_directories', 'open_to_review', 'open_to_expert_requests']),
-        ]);
     }
 
     public function updateBasics(Request $request): RedirectResponse

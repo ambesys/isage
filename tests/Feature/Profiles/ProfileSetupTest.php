@@ -47,7 +47,7 @@ it('lists the pages around the profile on the left, with the number of own entri
         $this->actingAs($who)->post('/app/profile/projects', ['title' => 'A project'])->assertSessionHasNoErrors();
     }
     $nav = collect($this->actingAs($user)->get('/app/profile/publications')->inertiaProps('profileNav'));
-    expect($nav->pluck('label')->all())->toBe(['Profile', 'Publications', 'Visibility', 'Verification'])
+    expect($nav->pluck('label')->all())->toBe(['Profile', 'Publications', 'Verification'])
         ->and(collect($nav[1]['items'])->firstWhere('href', '/app/profile/publications#projects')['count'])->toBe(1);
 });
 
