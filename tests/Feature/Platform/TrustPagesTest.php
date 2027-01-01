@@ -80,7 +80,7 @@ test('help and the legal pages open from every signed-in page', function () {
     }
     foreach (File::allFiles(resource_path('js/pages')) as $page) {
         // The panel is a frame inside the member's profile page, which has the footer.
-        if (! str_starts_with($page->getRelativePathname(), 'Dev/') && $page->getRelativePathname() !== 'App/Profile/Panel.vue') {
+        if (! str_starts_with($page->getRelativePathname(), 'Dev/') && ! in_array($page->getRelativePathname(), ['App/Profile/Panel.vue', 'App/Membership/Popup.vue'], true)) {
             expect($page->getContents())->toMatch('/<((App|Admin)Layout|ProfileEditor|SettingsPage|OrgWorkspace)/', $page->getRelativePathname());
         }
     }
@@ -99,6 +99,6 @@ test('every link on the help page leads somewhere', function () {
     }
     $this->actingAs(issuedMember())->withSession(['auth.password_confirmed_at' => time()]); // Security asks for the password first
     foreach ($private as $link) {
-        expect($this->get($link)->status())->toBe(200, $link);
+        expect($this->followingRedirects()->get($link)->status())->toBe(200, $link);
     }
 });

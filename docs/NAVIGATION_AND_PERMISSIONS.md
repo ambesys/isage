@@ -60,9 +60,9 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /app                         Dashboard: profile completeness, membership card, verification status, suggestions, notifications
 /app/profile/setup/{step}    Setup in six optional steps. Opens once, on a new member's first visit to the dashboard. Same forms as Edit profile
 /app/profile/import          Fill the profile from a résumé (.docx, PDF) or LinkedIn's PDF: upload, check, add. The file is deleted once it is read
-/app/profile/basics          Edit profile: photo, name, about, address, roles, subjects, interests, contact
-/app/profile/affiliations    Affiliations, experience, qualifications, certifications, awards, memberships
-/app/profile/linked-ids      ORCID and other links. ORCID is connected under /app/settings/account (when enabled; also `/login/orcid` for visitors)
+/app/profile/edit/{part}     Opens the member's own public page with the popup of that part; without a part, the page itself
+/app/profile/panel/{part}    The form inside that popup (a frame on our own pages only)
+/app/membership/popup/{kind} "Add to LinkedIn" and "Share a post", in the same popup
 /app/profile/publications    List · Import by DOI · Suggestions · Add manually (/new) · projects, patents, theses
 /app/profile/visibility      Who sees the profile and each section, search engines, directories. One Save button; "All sections" sets every section, but never opens contact details
 /app/profile/verification    My claims: status per claim, submit new (/new), respond to "more info"

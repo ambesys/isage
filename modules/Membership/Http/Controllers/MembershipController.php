@@ -20,11 +20,12 @@ use Modules\Membership\Models\Membership;
 use Modules\Membership\Models\MembershipCertificate;
 use Modules\Membership\Services\CertificateName;
 use Modules\Membership\Services\LatestCertificate;
-use Modules\Membership\Services\LinkedInReminder;
 use Modules\Membership\Services\MembershipCard;
 use Modules\Membership\Services\MembershipPresenter;
+use Modules\Membership\Services\SharePrompts;
 use Modules\Organizations\Enums\OrgRole;
 use Modules\Organizations\Models\Organization;
+use Modules\Platform\Http\Middleware\SecurityHeaders;
 use Modules\Platform\Services\Audit;
 use Modules\Shared\Contracts\MemberCardDetails;
 use Modules\Shared\Contracts\MemberPass;
@@ -85,17 +86,27 @@ class MembershipController
         return back()->with('success', 'Membership settings saved.'.($latinChanged ? ' Your certificate will show the new name when you download it.' : ''));
     }
 
-    /** Asks again for a first certificate that never arrived. */
-    /** The popup on Home was shown, or the member does not want it again. */
-    public function linkedIn(Request $request, LinkedInReminder $reminder): HttpResponse
+    /** One of the two popups on Home was shown, or the member does not want it again. */
+    public function prompt(Request $request, SharePrompts $prompts): HttpResponse
     {
-        $answer = $request->validate(['answer' => ['required', Rule::in(['shown', 'end'])]])['answer'];
+        $data = $request->validate(['kind' => ['required', Rule::in(SharePrompts::KINDS)], 'answer' => ['required', Rule::in(['shown', 'end'])]]);
         $membership = Membership::query()->where('user_id', $request->user()->id)->firstOrFail();
-        $answer === 'end' ? $reminder->end($membership) : $reminder->shown($membership);
+        $data['answer'] === 'end' ? $prompts->end($membership, $data['kind']) : $prompts->shown($membership, $data['kind']);
 
         return response()->noContent();
     }
 
+    /** "Add to LinkedIn" and "Share a post", in a popup over the member's own profile page. */
+    public function popup(Request $request, string $kind, MemberPass $pass): Response
+    {
+        $request->attributes->set(SecurityHeaders::OWN_FRAME, true);
+        $data = $pass->for($request->user()->id);
+        abort_unless(isset($data['linkedin']), 404);
+
+        return Inertia::render('App/Membership/Popup', ['kind' => $kind, 'pass' => $data]);
+    }
+
+    /** Asks again for a first certificate that never arrived. */
     public function prepare(Request $request, Membership $membership): RedirectResponse
     {
         $this->queueCertificate($request, $membership, replace: false);

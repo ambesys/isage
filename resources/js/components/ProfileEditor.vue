@@ -1,7 +1,7 @@
 <script setup>
-// Frame of every Edit profile page.
+// Frame of the pages around the profile: Publications, Visibility and Verification.
 import { computed } from 'vue';
-import { Link, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import ListPage from './ListPage.vue';
 import ProfileMeter from './ProfileMeter.vue';
 
@@ -11,11 +11,10 @@ const entries = computed(() => (page.props.profileNav ?? []).map((t) => ({ ...t,
 </script>
 
 <template>
-    <ListPage group="Edit profile" :entries="entries" :current="props.tab" :title="props.title">
+    <ListPage group="My profile" :entries="entries" :current="props.tab" :title="props.title">
         <template #actions>
             <div class="flex flex-wrap gap-3">
-                <Link href="/app/profile/setup" class="btn-secondary">Step by step</Link>
-                <a v-if="page.props.profileUrl" :href="page.props.profileUrl" class="btn-secondary">View profile</a>
+                <a v-if="page.props.profileUrl" :href="page.props.profileUrl" class="btn-secondary">Back to my profile</a>
             </div>
         </template>
         <template #side><ProfileMeter /></template>

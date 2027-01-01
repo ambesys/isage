@@ -57,7 +57,7 @@ function save() {
         </form>
         <template #aside>
             <InfoCard title="Has it got a DOI?"><p>Then <Link href="/app/profile/publications" class="text-brand underline">add it by DOI</Link>. The details come from the registry, and your co-authors can list the same publication.</p></InfoCard>
-            <InfoCard title="How it is shown"><p>As self-reported, with a note that you typed the details. We do not create profiles for the other people you name.</p></InfoCard>
+            <InfoCard title="How it is shown"><p>Without a check mark, and with a note that you typed the details. We do not create profiles for the other people you name.</p></InfoCard>
             <InfoCard v-if="ulid" title="If you asked for a check"><p>Saving a change ends an open authorship check, because our staff would be looking at old details. You can ask again.</p></InfoCard>
             <InfoCard v-else title="Getting it confirmed"><p>After you add it, you can ask our staff to check that you are the author. Once confirmed, you can no longer change the details.</p></InfoCard>
         </template>

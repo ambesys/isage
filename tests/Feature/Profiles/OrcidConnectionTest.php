@@ -50,7 +50,7 @@ it('is off by default and cannot be used', function () {
 
     $this->actingAs($this->user)->post('/app/orcid/connect')->assertNotFound();
     $this->get('/app/orcid/callback?code=abc&state=x')->assertNotFound();
-    $this->get('/app/profile/linked-ids')->assertInertia(fn ($p) => $p->where('orcid', ['available' => false, 'connected' => null]));
+    $this->get('/app/profile/panel/links')->assertInertia(fn ($p) => $p->where('orcid', ['available' => false, 'connected' => null]));
 });
 
 it('is on only when everything it needs is there', function (array $changes, bool $production, bool $expected) {
@@ -128,7 +128,7 @@ it('hides the same iD on other profiles until the proof ends', function () {
     expect(($this->linkOf)($before)->status)->toBe('disputed')->and(($this->linkOf)($after)->status)->toBe('disputed');
     Notification::assertSentTo($before, PlatformNotice::class);
     ($this->public)($before)->assertDontSee(PROVEN_ORCID);
-    $this->actingAs($before)->get('/app/profile/linked-ids')->assertInertia(fn ($p) => $p->where('section.items.0.summary.meta', fn (string $meta) => str_starts_with($meta, 'Hidden.')));
+    $this->actingAs($before)->get('/app/profile/panel/links')->assertInertia(fn ($p) => $p->where('section.items.0.summary.meta', fn (string $meta) => str_starts_with($meta, 'Hidden.')));
 
     ($this->connect)($before)->assertSessionHas('error'); // proven twice, but it stays with the first account
     expect(($this->linkOf)($this->user)->status)->toBe('verified');

@@ -13,7 +13,7 @@ const back = `/collaborations/${props.post.id}`;
     <AppLayout :title="`Reply to ${props.post.author}`">
         <div v-if="props.obstacle" class="form-card space-y-5">
             <p>{{ props.obstacle }}</p>
-            <div class="flex flex-wrap gap-3"><a href="/app/profile/basics" class="btn-primary">Your profile</a><a :href="back" class="btn-secondary">Back</a></div>
+            <div class="flex flex-wrap gap-3"><a href="/app/profile/edit" class="btn-primary">Your profile</a><a :href="back" class="btn-secondary">Back</a></div>
         </div>
         <form v-else class="form-card space-y-5" @submit.prevent="form.post(`/app/network/collaborations/${props.post.id}/reply`)">
             <p>Their request: <strong>{{ props.post.title }}</strong></p>

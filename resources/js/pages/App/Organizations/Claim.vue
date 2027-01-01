@@ -13,7 +13,7 @@ const form = useForm({
     claimant_position: '', claimant_work_email: '', statement: '', authority_confirmed: false,
 });
 const orgError = computed(() => form.errors.organization ?? form.errors['organization.ulid'] ?? form.errors['organization.ror_id']);
-const mine = `/app/profile/affiliations?add=affiliations${props.organization ? (props.organization.ulid ? `&organization=${props.organization.ulid}` : `&ror=${props.organization.ror_id.split('/').pop()}`) : ''}`;
+const mine = `/app/profile/edit/affiliations?add=affiliations${props.organization ? (props.organization.ulid ? `&organization=${props.organization.ulid}` : `&ror=${props.organization.ror_id.split('/').pop()}`) : ''}`;
 </script>
 
 <template>

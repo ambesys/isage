@@ -103,7 +103,7 @@
             <section class="card">
                 <h2 class="text-lg font-semibold">Do you work or study here?</h2>
                 <p class="mt-2 text-sm text-ink-muted">Add it to your profile. No approval is needed.</p>
-                <a href="{{ route('app.profile.affiliations', ['add' => 'affiliations', 'organization' => $organization->ulid]) }}" rel="nofollow" class="btn-primary mt-4">Add to my profile</a>
+                <a href="{{ route('app.profile.edit', ['section' => 'affiliations', 'add' => 'affiliations', 'organization' => $organization->ulid]) }}" rel="nofollow" class="btn-primary mt-4">Add to my profile</a>
             </section>
             @if ($claimable)
                 <section class="px-2 text-sm">

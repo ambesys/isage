@@ -9,7 +9,7 @@
 
 ## Profile and privacy
 
-- **Change your profile:** [Edit profile](/app/profile/basics).
+- **Change your profile:** [Edit profile](/app/profile/edit).
 - **Choose who can see what:** [Edit profile → Visibility](/app/profile/visibility). The [privacy policy](/privacy) explains what we store and for how long.
 
 ## Membership and certificates

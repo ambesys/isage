@@ -5,7 +5,7 @@ use Modules\Platform\Models\AuditLog;
 
 it('requires sign-in for the member area', function () {
     $this->get('/app')->assertRedirect('/login');
-    $this->get('/app/profile/basics')->assertRedirect('/login');
+    $this->get('/app/profile/edit')->assertRedirect('/login');
 });
 
 it('records the last sign-in time', function () {

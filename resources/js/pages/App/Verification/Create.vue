@@ -35,7 +35,7 @@ const errors = computed(() => ({ ...docs.errors, ...email.errors, ...confirm.err
         <form class="form-card space-y-5" @submit.prevent="submit">
             <Field v-model="docs.claim_type" type="select" label="What would you like verified?" :options="types" @update:model-value="docs.target = null; method = 'documents'" />
             <Field v-model="docs.target" type="select" label="Which item on your profile?" :options="items.map((i) => ({ value: i.ulid, label: i.label }))" placeholder="Choose an item" :error="errors.target" />
-            <p v-if="!items.length" class="text-sm text-ink-muted">You have no items of this kind yet. <Link :href="authorship ? '/app/profile/publications' : '/app/profile/affiliations'" class="text-brand underline">Add them to your profile</Link> first.</p>
+            <p v-if="!items.length" class="text-sm text-ink-muted">You have no items of this kind yet. <Link :href="authorship ? '/app/profile/publications' : '/app/profile/edit/affiliations'" class="text-brand underline">Add them to your profile</Link> first.</p>
 
             <fieldset v-if="docs.claim_type === 'affiliation' && selected" class="space-y-2">
                 <legend class="text-sm font-medium">How should we confirm it?</legend>

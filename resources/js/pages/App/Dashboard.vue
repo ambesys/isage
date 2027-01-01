@@ -4,10 +4,10 @@ import { Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '../../layouts/AppLayout.vue';
 import DirectoryLink from '../../components/DirectoryLink.vue';
 import InviteColleagues from '../../components/InviteColleagues.vue';
-import LinkedInReminder from '../../components/LinkedInReminder.vue';
 import MemberPass from '../../components/MemberPass.vue';
 import NavIcon from '../../components/NavIcon.vue';
 import ProgressBar from '../../components/ProgressBar.vue';
+import SharePrompt from '../../components/SharePrompt.vue';
 
 const props = defineProps({
     name: String, pass: Object, invitation: Object, card: Object, score: Number, checklist: Array, unverifiedItem: String, activity: Array, views: Object, publicUrl: String, profileVisibility: String,
@@ -17,7 +17,7 @@ const page = usePage();
 const open = computed(() => props.checklist.filter((item) => !item.done));
 const done = computed(() => props.checklist.filter((item) => item.done));
 // Decided once, so the popup stays while the page refreshes its data.
-const remind = ref(props.accountActive && Boolean(props.pass?.linkedin?.remind));
+const remind = ref(props.accountActive && Boolean(props.pass?.linkedin?.prompt));
 const isOpen = (list) => !(page.props.closedDirectories ?? []).includes(list);
 </script>
 
@@ -29,7 +29,7 @@ const isOpen = (list) => !(page.props.closedDirectories ?? []).includes(list);
         <div v-if="profileHidden" class="mb-6 rounded-md border-l-4 border-bad bg-paper px-4 py-3 text-sm text-bad">
             Our staff hid your profile. Only you can see it. <Link href="/app/settings/account/decisions" class="underline">See why, and how to appeal</Link>
         </div>
-        <LinkedInReminder v-if="remind && pass?.linkedin" :linkedin="pass.linkedin" />
+        <SharePrompt v-if="remind && pass?.linkedin" :pass="pass" />
         <MemberPass v-if="pass" :pass="pass" class="mb-6" />
         <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] xl:grid-rows-none xl:grid-cols-[17.5rem_minmax(0,1fr)_19rem]">
             <section class="card p-5 lg:order-2 xl:order-none" aria-labelledby="me">
@@ -83,7 +83,7 @@ const isOpen = (list) => !(page.props.closedDirectories ?? []).includes(list);
             <section class="card p-5 lg:order-3 xl:order-none" aria-labelledby="suggestions">
                 <h2 id="suggestions" class="text-xl font-semibold">Suggestions</h2>
                 <ul class="mt-1 divide-y divide-line text-sm">
-                    <li v-if="unverifiedItem" class="py-3"><Link href="/app/profile/verification/new" class="font-semibold text-brand underline">Verify an item</Link><p class="mt-0.5 break-words text-ink-muted">"{{ unverifiedItem }}" is still marked as self-reported.</p></li>
+                    <li v-if="unverifiedItem" class="py-3"><Link href="/app/profile/verification/new" class="font-semibold text-brand underline">Verify an item</Link><p class="mt-0.5 break-words text-ink-muted">"{{ unverifiedItem }}" has no check mark yet.</p></li>
                     <li v-if="!twoFactorEnabled" class="py-3"><a href="/app/settings/account" class="font-semibold text-brand underline">Turn on two-factor sign-in</a><p class="mt-0.5 text-ink-muted">Protects your account if someone learns your password.</p></li>
                     <li v-if="isOpen('researchers') || isOpen('educators')" class="py-3"><a :href="isOpen('researchers') ? '/researchers' : '/educators'" class="font-semibold text-brand underline">Find other members</a><p class="mt-0.5 text-ink-muted">Browse <DirectoryLink to="/researchers">researchers</DirectoryLink> and <DirectoryLink to="/educators">educators</DirectoryLink> by subject, organization or country.</p></li>
                     <li v-if="isOpen('experts')" class="py-3"><a href="/experts" class="font-semibold text-brand underline">Find a reviewer or expert</a><p class="mt-0.5 text-ink-muted">Members who are open to requests. You can <Link href="/app/profile/visibility#h-found" class="underline">list yourself</Link> too.</p></li>

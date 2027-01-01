@@ -9,10 +9,10 @@ beforeEach(function () {
     $this->profile = profileOf($this->user);
 });
 
-it('renders the profile editor', function () {
-    $this->actingAs($this->user)->get('/app/profile/basics')
+it('renders the form of a part', function () {
+    $this->actingAs($this->user)->get('/app/profile/panel/about')
         ->assertOk()
-        ->assertInertia(fn ($page) => $page->component('App/Profile/Basics')->where('profile.username', $this->profile->username)->where('contact', null));
+        ->assertInertia(fn ($page) => $page->component('App/Profile/Panel')->where('profile.username', $this->profile->username));
 });
 
 it('updates basic information and recomputes completeness', function () {

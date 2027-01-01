@@ -155,7 +155,7 @@ class MemberProfileController
             'Part of your profile: '.$part.'.',
             'Reason: '.$reason,
             'Is something wrong? You can change it at any time, or contact us.',
-        ], 'Open your profile', url('/app/profile/basics')));
+        ], 'Open your profile', url('/app/profile/edit')));
 
         return back()->with('success', $part.' saved. The member has been told.');
     }

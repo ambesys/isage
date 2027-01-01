@@ -76,7 +76,7 @@ class SendAccountNotifications
         $name = $event->change->fullName();
         $event->change->user->notify($event->approved()
             ? new PlatformNotice('account_status', 'Your name was changed', ["Your profile, certificate and membership card now show {$name}.", 'Your '.id_label().' and verification code stay the same.'], 'View your membership', url('/app/membership'))
-            : new PlatformNotice('account_status', 'We did not change your name', ["You asked us to change your name to {$name}.", 'Our reason: '.$event->change->note, 'You can send a new request with more details.'], 'Open your profile', url('/app/profile/basics#h-name')));
+            : new PlatformNotice('account_status', 'We did not change your name', ["You asked us to change your name to {$name}.", 'Our reason: '.$event->change->note, 'You can send a new request with more details.'], 'Open your profile', url('/app/profile/edit/name')));
     }
 
     public function dataRequest(DataRequestUpdated $event): void

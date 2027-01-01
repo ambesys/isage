@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 /**
  * The site's menus, in one place for the Blade pages (header, tab-bar) and the member area (TopBar.vue).
  * Links to directories that are closed, or pages that do not exist yet, are left out.
- * "View profile" is added by both bars, because the address belongs to the Profiles module.
+ * "My profile" goes through /app/profile/edit, because the address of a profile belongs to the Profiles module.
  * docs/design/MEMBER_AREA_UX.md section 3.
  */
 class Navigation
@@ -85,7 +85,7 @@ class Navigation
 
         $me = $user ? [
             [
-                ['active' => $request->is('app/profile/*')] + $item('Edit profile', '/app/profile/basics'),
+                ['active' => $request->is('app/profile/*')] + $item('My profile', '/app/profile/edit'),
                 $item('Membership & certificates', '/app/membership'),
                 $item('My network', '/app/network'),
                 ['active' => $request->is('app/organizations*', 'app/org/*')] + $item('Organizations I manage', '/app/organizations'),

@@ -110,14 +110,14 @@ const remove = async (p) => (await ask(`Remove "${p.title}" from your profile?`,
                         </fieldset>
                         <p v-if="Object.keys(form.errors).length" class="text-sm text-bad" role="alert">{{ Object.values(form.errors)[0] }}</p>
                         <button class="btn-primary" :disabled="form.processing || form.author === null">Add to my profile</button>
-                        <p class="text-xs text-ink-subtle">Add only your own work. It is shown as self-reported.</p>
+                        <p class="text-xs text-ink-subtle">Add only your own work.</p>
                     </template>
                 </form>
             </section>
 
             <section class="card" aria-labelledby="h-ideas">
                 <h2 id="h-ideas" class="text-xl font-semibold">Find my publications</h2>
-                <p v-if="!orcid" class="mt-2 max-w-reading text-sm text-ink-muted"><Link href="/app/profile/linked-ids?add=links" class="text-brand underline">Add your ORCID iD to your profile</Link>, and we can look for your publications in OpenAlex. We never suggest one because of a similar name.</p>
+                <p v-if="!orcid" class="mt-2 max-w-reading text-sm text-ink-muted"><Link href="/app/profile/edit/links?add=links" class="text-brand underline">Add your ORCID iD to your profile</Link>, and we can look for your publications in OpenAlex. We never suggest one because of a similar name.</p>
                 <template v-else>
                     <p class="mt-2 max-w-reading text-sm text-ink-muted">We look in OpenAlex for works with your ORCID iD, <span class="font-mono">{{ orcid }}</span>. Nothing is added until you choose it.</p>
                     <ul v-if="ideas.works.length" class="mt-4 max-h-[32rem] divide-y divide-line overflow-y-auto border-y border-line text-sm">
@@ -156,7 +156,7 @@ const remove = async (p) => (await ask(`Remove "${p.title}" from your profile?`,
         </div>
         <template #aside>
             <InfoCard title="How this works"><p>We take the details from Crossref or DataCite, so you do not have to type them. You choose which author you are.</p><p>We do not copy the abstract or the full text. Your publication page links to the publisher.</p></InfoCard>
-            <InfoCard title="Self-reported or confirmed?"><p>Everything you add is self-reported. If you ask, our staff check that you are the author. Only one member can be confirmed for each author.</p></InfoCard>
+            <InfoCard title="Check marks"><p>What you add has no check mark at first. If you ask, our staff check that you are the author. Only one member can be confirmed for each author.</p></InfoCard>
             <InfoCard title="Who sees this"><p><strong class="text-ink">{{ visibility }}</strong> · <a href="/app/profile/visibility" class="text-brand underline">Change</a></p></InfoCard>
             <InfoCard title="No DOI?"><p>Many theses, reports and older books have none. <Link href="/app/profile/publications/new" class="text-brand underline">Type the details yourself</Link>.</p></InfoCard>
         </template>

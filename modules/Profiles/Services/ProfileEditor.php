@@ -2,7 +2,6 @@
 
 namespace Modules\Profiles\Services;
 
-use Illuminate\Support\Facades\DB;
 use Modules\Profiles\Contracts\ClaimBadges;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\ProfileItem;
@@ -44,28 +43,20 @@ class ProfileEditor
     }
 
     /**
-     * The list on the left of Edit profile: every tab with its parts. "count" is the number of entries.
+     * The list on the left of the pages around the profile. "count" is the number of entries.
      *
-     * @return list<array{label: string, href: string, items: list<array{label: string, href: string, count: ?int}>}>
+     * @return list<array{label: string, href: string, full?: bool, items: list<array{label: string, href: string, count: ?int}>}>
      */
     public function navigation(IndividualProfile $profile): array
     {
-        $query = DB::query();
-        foreach (ProfileSections::items() as $section => $definition) {
-            $query->selectSub($definition['model']::query()->selectRaw('count(*)')->where('user_id', $profile->user_id), $section);
-        }
-        $counts = (array) $query->first();
-        $item = fn (string $section, ?string $label = null): array => ['label' => $label ?? ProfileSections::SECTIONS[$section], 'href' => ProfileSections::editUrl($section), 'count' => isset($counts[$section]) ? (int) $counts[$section] : null];
-        $basics = fn (string $label, string $id): array => ['label' => $label, 'href' => '/app/profile/basics#h-'.$id, 'count' => null];
+        $lists = array_map(fn (string $section): array => [
+            'label' => ProfileSections::SECTIONS[$section], 'href' => '/app/profile/publications#'.$section,
+            'count' => ProfileSections::model($section)::query()->where('user_id', $profile->user_id)->count(),
+        ], ProfileSections::WITH_PUBLICATIONS);
 
         return [
-            ['label' => 'Basics', 'href' => '/app/profile/basics', 'items' => [
-                $basics('Photo', 'photo'), $basics('Name', 'name'), $basics('Headline and about', 'basics'), $basics('Profile address', 'address'),
-                $item('roles'), $item('subjects'), $item('interests'), ...(empty($counts['contact']) ? [] : [$item('contact')]),
-            ]],
-            ['label' => 'Affiliations', 'href' => '/app/profile/affiliations', 'items' => array_map($item, ProfileSections::TABS['affiliations'])],
-            ['label' => 'Linked IDs', 'href' => '/app/profile/linked-ids', 'items' => []],
-            ['label' => 'Publications', 'href' => '/app/profile/publications', 'items' => array_map($item, ProfileSections::TABS['publications'])],
+            ['label' => 'Profile', 'href' => '/app/profile/edit', 'full' => true, 'items' => []],
+            ['label' => 'Publications', 'href' => '/app/profile/publications', 'items' => $lists],
             ['label' => 'Visibility', 'href' => '/app/profile/visibility', 'items' => []],
             ['label' => 'Verification', 'href' => '/app/profile/verification', 'items' => []],
         ];

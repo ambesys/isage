@@ -105,6 +105,8 @@ class ProfilePresenter
         return $items->map(fn ($item) => $this->items->summary($item, $section) + [
             'badges' => $badges[$item->getKey()] ?? [],
             'self_reported' => $verifiable && empty($badges[$item->getKey()]),
+            'check_url' => $viewer->isOwner && isset(ProfileEditor::CHECKS[$section]) && empty($badges[$item->getKey()])
+                ? route('app.verification.create', ['type' => ProfileEditor::CHECKS[$section], 'target' => $item->getAttribute('ulid')]) : null,
         ])->all();
     }
 }

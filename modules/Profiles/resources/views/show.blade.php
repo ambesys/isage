@@ -19,7 +19,7 @@
                     @foreach (['public' => 'Visitors', 'member' => 'Members', 'connection' => 'Connections'] as $as => $label)
                         <a href="{{ route('app.profile.preview', ['as' => $as]) }}" class="rounded px-2 py-1 {{ $previewAs === $as ? 'bg-brand text-white' : 'underline' }}">{{ $label }}</a>
                     @endforeach
-                    <a href="{{ route('app.profile.edit') }}" class="btn-secondary py-1">Back to editing</a>
+                    <a href="{{ route('app.profile.edit') }}" class="btn-secondary py-1">Back to my profile</a>
                 </nav>
             </div>
         </div>
@@ -83,8 +83,7 @@
                         <li class="flex items-center justify-center gap-1.5">@if ($checks->isNotEmpty())<x-icon name="circle-check" class="size-4! shrink-0 text-ok" />@endif{{ $verification_summary }}</li>
                     </ul>
                     @if ($viewer->isOwner)
-                        <a href="{{ route('app.profile.edit') }}" class="btn-primary mt-4 w-full">Edit all details</a>
-                        @if ($edits)<p class="mt-2 text-sm"><x-edit-part part="name" label="name" class="size-auto! px-2 text-brand underline">Change my name</x-edit-part></p>@endif
+                        @if ($edits)<p class="mt-3 flex flex-wrap justify-center gap-x-3 text-sm"><x-edit-part part="name" label="name" class="size-auto! min-h-9 text-brand underline">Change my name</x-edit-part><x-edit-part part="username" label="profile address" class="size-auto! min-h-9 text-brand underline">Change my address</x-edit-part></p>@endif
                     @elseif (isset($follow))
                         <div class="mt-4 flex flex-wrap justify-center gap-3">
                             <x-follow-button :follow="$follow" />
@@ -167,6 +166,7 @@
                                         @endif
                                         @if ($item['meta'])<p class="mt-1 flex items-center gap-1.5 text-xs text-ink-subtle">@if ($timeline)<x-icon name="calendar" class="size-3.5! shrink-0" />@endif<span>{{ $item['meta'] }}</span></p>@endif
                                         @if (! empty($item['body']))<p class="mt-2 max-w-reading text-sm text-ink-muted">{{ $item['body'] }}</p>@endif
+                                        @if ($edits && ! empty($item['check_url']))<p class="mt-1 text-sm"><a href="{{ $item['check_url'] }}" class="text-brand underline">Ask for a check<span class="sr-only"> of {{ $item['title'] }}</span></a></p>@endif
                                     </div>
                                 </li>
                             @endforeach
@@ -190,11 +190,41 @@
         {{-- Right: around the profile --}}
         <aside @class(['min-w-0 space-y-5', 'lg:col-start-2 xl:col-start-3' => $side])>
             @if (! empty($mine))
+                @if ($pass = $mine['pass'])
+                    <section class="overflow-hidden rounded-card bg-brand p-1.5 text-sm text-white shadow-card" aria-labelledby="my-membership">
+                        <div class="rounded-md border border-accent p-4">
+                            <h2 id="my-membership" class="eyebrow text-white!">My membership</h2>
+                            @if ($pass['public_id'])
+                                <p class="mt-3 text-xs text-white/85">{{ id_label() }}</p>
+                                <p class="font-mono text-lg font-semibold tracking-wider">{{ $pass['public_id'] }}</p>
+                            @else
+                                <p class="mt-3">Your membership is being set up.</p>
+                            @endif
+                            @if ($pass['status'] !== 'active')<p class="mt-2">Status: {{ $pass['status_label'] }}</p>@endif
+                            <div class="mt-4 grid gap-2">
+                                @if ($pass['certificate_ulid'])<a href="{{ route('app.membership.certificates.download', $pass['certificate_ulid']) }}" target="_blank" rel="noopener" class="btn-light">Certificate<span class="sr-only"> (PDF), opens in a new window</span></a>@endif
+                                @if ($pass['linkedin'])
+                                    <a href="{{ route('app.membership.show') }}" data-edit-part="{{ route('app.membership.popup', 'linkedin') }}" data-edit-height="30rem" class="btn-outline-light"><x-icon name="brand-linkedin" class="size-4!" />Add to LinkedIn</a>
+                                    <a href="{{ route('app.membership.show') }}" data-edit-part="{{ route('app.membership.popup', 'post') }}" class="btn-outline-light"><x-icon name="share" class="size-4!" />Share a post</a>
+                                @endif
+                            </div>
+                            <p class="mt-3 flex flex-wrap gap-x-4 gap-y-1">@if ($pass['has_card'])<a href="{{ route('app.membership.card', 'card') }}" target="_blank" rel="noopener" class="underline">Member card<span class="sr-only"> (PDF), opens in a new window</span></a>@endif<a href="{{ route('app.membership.show') }}" class="underline">Manage</a></p>
+                            <p class="mt-3 text-xs text-white/85">Only you see this box.</p>
+                        </div>
+                    </section>
+                @endif
                 <section class="card p-5 text-sm">
                     <h2 class="eyebrow">Only you see this</h2>
+                    <p class="mt-3">Profile {{ $mine['score'] }}% complete</p>
+                    @if ($mine['missing'])<ul class="mt-2 space-y-1.5">@foreach ($mine['missing'] as $item)<li><a href="{{ url($item['href']) }}" class="text-brand underline">{{ $item['label'] }}</a></li>@endforeach</ul>@endif
                     <p class="mt-3"><strong>{{ number_format($mine['views']['total']) }}</strong> profile {{ Str::plural('view', $mine['views']['total']) }} in the last {{ $mine['views']['days'] }} days</p>
-                    <p class="mt-1">Profile {{ $mine['score'] }}% complete</p>
-                    @if ($mine['missing'])<ul class="mt-3 space-y-1.5">@foreach ($mine['missing'] as $item)<li><a href="{{ $item['href'] }}" class="text-brand underline">{{ $item['label'] }}</a></li>@endforeach</ul>@endif
+                    <ul class="mt-3 space-y-1.5 border-t border-line pt-3">
+                        <li><a href="{{ route('app.profile.visibility.edit') }}" class="text-brand underline">Choose who sees what</a></li>
+                        <li><a href="{{ route('app.profile.preview', ['as' => 'public']) }}" class="text-brand underline">See it as a visitor</a></li>
+                        <li><a href="{{ url('/app/profile/verification') }}" class="text-brand underline">My verification requests</a></li>
+                        <li><a href="{{ route('app.profile.import') }}" class="text-brand underline">Fill in from my résumé or ORCID</a></li>
+                        @if ($mine['contact'])<li><x-edit-part part="contact" label="old contact details" class="size-auto! justify-start rounded-none text-brand underline hover:bg-transparent">Remove old contact details</x-edit-part></li>@endif
+                    </ul>
                 </section>
             @endif
             @if ($citations)
@@ -232,8 +262,8 @@
         </div>
     </div>
     @if ($edits)
-        <dialog data-profile-edit aria-label="Edit profile" class="m-auto h-[min(48rem,calc(100dvh-2rem))] w-[min(46rem,calc(100%-1rem))] overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper-alt p-0 shadow-xl backdrop:bg-ink/50">
-            <iframe title="Edit profile" class="size-full border-0"></iframe>
+        <dialog data-profile-edit @if ($mine['open']) data-open="{{ $mine['open'] }}" @endif aria-label="My profile" class="m-auto h-[min(48rem,calc(100dvh-2rem))] w-[min(46rem,calc(100%-1rem))] overflow-hidden rounded-[var(--radius-card)] border border-line bg-paper-alt p-0 shadow-xl backdrop:bg-ink/50">
+            <iframe title="My profile" class="size-full border-0"></iframe>
         </dialog>
     @endif
     @endif

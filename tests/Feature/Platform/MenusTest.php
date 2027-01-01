@@ -21,12 +21,12 @@ it('shows members the same menus on public pages and in the member area', functi
     $me = menuLinks($html, 'me-menu');
     $directory = menuLinks($html, 'directory-menu');
 
-    expect(array_keys($me))->toBe(['View profile', 'Edit profile', 'Membership & certificates', 'My network', 'Organizations I manage', 'Settings', 'Help'])
-        ->and($me['View profile'])->toBe('/profile/'.profileOf($user)->username)
+    expect(array_keys($me))->toBe(['My profile', 'Membership & certificates', 'My network', 'Organizations I manage', 'Settings', 'Help'])
+        ->and($me['My profile'])->toBe('/app/profile/edit')
         ->and($directory)->toHaveKeys(['Members', 'Researchers', 'Educators', 'Reviewers and experts', 'Publications']);
 
     $this->get('/app')->assertInertia(fn (AssertableInertia $p) => $p
-        ->where('nav.me', fn ($groups) => collect($groups)->flatten(1)->pluck('href', 'label')->all() === array_diff_key($me, ['View profile' => 1]))
+        ->where('nav.me', fn ($groups) => collect($groups)->flatten(1)->pluck('href', 'label')->all() === $me)
         ->where('nav.directory', fn ($groups) => collect($groups)->flatten(1)->pluck('href', 'label')->all() === array_diff_key($directory, ['Organizations' => 1, 'Membership' => 1, 'About' => 1]))
         ->where('nav.home.active', true)->where('nav.meActive', false)
         ->where('profileUrl', profileOf($user)->publicUrl()));
@@ -62,8 +62,8 @@ it('marks where the member is', function (string $path, string $place) {
         ->where('nav.meActive', true)->where('nav.home.active', false)
         ->where('nav.me', fn ($groups) => collect($groups)->flatten(1)->where('active', true)->pluck('label')->all() === [$place]));
 })->with([
-    ['/app/profile/basics', 'Edit profile'],
-    ['/app/profile/verification', 'Edit profile'],
+    ['/app/profile/visibility', 'My profile'],
+    ['/app/profile/verification', 'My profile'],
     ['/app/network/connections', 'My network'],
     ['/app/organizations', 'Organizations I manage'],
     ['/app/settings/data', 'Settings'],
