@@ -55,35 +55,23 @@ final class ProfileSections
         return $section === 'contact' ? Visibility::Private : Visibility::Public;
     }
 
-    /** Lists of entries on the tabs of Edit profile. "links" has the tab "Linked IDs", "contact" is under Basics. */
-    public const TABS = [
-        'affiliations' => ['affiliations', 'experience', 'qualifications', 'certifications', 'awards', 'memberships'],
-        'publications' => ['projects', 'patents', 'theses'],
-    ];
+    /** Lists of entries on the page "Publications". All others are edited on the profile itself. */
+    public const WITH_PUBLICATIONS = ['projects', 'patents', 'theses'];
 
-    /** Where the member edits a section. */
+    /** Where the member edits a part: a popup over their profile, except for publications. */
     public static function editUrl(string $section): string
     {
-        return '/app/profile/'.match (true) {
-            $section === 'links' => 'linked-ids',
-            $section === 'contact' => 'basics#contact',
-            $section === 'about' => 'basics#h-basics',
-            in_array($section, ['photo', 'name'], true) => 'basics#h-'.$section,
-            in_array($section, ['roles', 'subjects', 'interests'], true) => 'basics#h-'.$section,
-            in_array($section, ['affiliations', 'publications'], true) => $section,
-            in_array($section, self::TABS['publications'], true) => 'publications#'.$section,
-            default => 'affiliations#'.$section,
-        };
+        return '/app/profile/'.($section === 'publications' ? $section : 'edit/'.$section);
     }
 
     /**
-     * What a member can edit on the profile page itself. Publications have pages of their own.
+     * What a member can edit in a popup on the profile page. Publications have pages of their own.
      *
      * @return list<string>
      */
     public static function panels(): array
     {
-        return ['photo', 'name', 'about', 'roles', 'subjects', 'interests', ...array_values(array_diff(array_keys(self::items()), ['contact']))];
+        return ['photo', 'name', 'about', 'username', 'roles', 'subjects', 'interests', ...array_keys(self::items())];
     }
 
     public static function exists(string $section): bool
@@ -242,7 +230,7 @@ final class ProfileSections
             'links' => [
                 'model' => ProfileLink::class,
                 'label' => 'Link',
-                'help' => 'Links to your pages elsewhere, such as Google Scholar, ORCID or LinkedIn. All are optional. They are shown as self-reported: we check that the ID or address is well formed, not that it is yours.',
+                'help' => 'Links to your pages elsewhere, such as Google Scholar, ORCID or LinkedIn. All are optional. We check that the ID or address is well formed, not that it is yours.',
                 // One-tap buttons that open the form with the type filled in.
                 'quick' => ['type' => ['google_scholar', 'orcid', 'linkedin', 'researchgate', 'scopus', 'github']],
                 'fields' => [

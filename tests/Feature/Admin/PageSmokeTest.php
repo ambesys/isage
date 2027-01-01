@@ -24,9 +24,8 @@ it('renders every member-area page', function (string $url, string $component) {
         ->get($url)->assertOk()->assertInertia(fn ($page) => $page->component($component));
 })->with([
     ['/app', 'App/Dashboard'],
-    ['/app/profile/basics', 'App/Profile/Basics'],
-    ['/app/profile/affiliations', 'App/Profile/Affiliations'],
-    ['/app/profile/linked-ids', 'App/Profile/LinkedIds'],
+    ['/app/profile/panel/about', 'App/Profile/Panel'],
+    ['/app/profile/panel/affiliations', 'App/Profile/Panel'],
     ['/app/profile/visibility', 'App/Profile/Visibility'],
     ['/app/settings/account', 'App/Settings/Account'],
     ['/app/settings/privacy', 'App/Settings/Privacy'],

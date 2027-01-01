@@ -143,7 +143,7 @@ it('saves what the member accepted', function () {
 it('adds interests to the ones that are there', function () {
     $this->actingAs($this->user)->put('/app/profile/interests', ['interests' => ['Glaciers']]);
     $this->post('/app/profile/import/save', ['interests' => ['Floods']])->assertSessionHasNoErrors();
-    expect($this->get('/app/profile/basics')->inertiaProps('interests'))->toBe(['Glaciers', 'Floods']);
+    expect($this->get('/app/profile/panel/interests')->inertiaProps('interests'))->toBe(['Glaciers', 'Floods']);
 });
 
 it('flags entries that look like one on the profile, with that entry', function () {

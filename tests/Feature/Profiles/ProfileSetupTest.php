@@ -40,22 +40,22 @@ it('asks visitors to sign in first', function () {
     $this->get('/app/profile/cities?country=NL&q=le')->assertRedirect('/login');
 });
 
-it('lists every part of the profile on the left, with the number of own entries', function () {
+it('lists the pages around the profile on the left, with the number of own entries', function () {
     $user = member();
     $other = member();
     foreach ([$user, $other, $other] as $who) {
-        $this->actingAs($who)->post('/app/profile/awards', ['title' => 'Prize'])->assertSessionHasNoErrors();
+        $this->actingAs($who)->post('/app/profile/projects', ['title' => 'A project'])->assertSessionHasNoErrors();
     }
-    $nav = collect($this->actingAs($user)->get('/app/profile/basics')->inertiaProps('profileNav'));
-    expect($nav->pluck('label')->all())->toBe(['Basics', 'Affiliations', 'Linked IDs', 'Publications', 'Visibility', 'Verification'])
-        ->and(collect($nav[1]['items'])->firstWhere('href', '/app/profile/affiliations#awards')['count'])->toBe(1);
+    $nav = collect($this->actingAs($user)->get('/app/profile/publications')->inertiaProps('profileNav'));
+    expect($nav->pluck('label')->all())->toBe(['Profile', 'Publications', 'Visibility', 'Verification'])
+        ->and(collect($nav[1]['items'])->firstWhere('href', '/app/profile/publications#projects')['count'])->toBe(1);
 });
 
 it('suggests a country only when the profile has none', function () {
     $user = member([], ['country_code' => null]);
-    $this->actingAs($user)->get('/app/profile/basics', ['CF-IPCountry' => 'IN'])->assertInertia(fn (AssertableInertia $p) => $p->where('suggestedCountry', 'IN'));
-    $this->get('/app/profile/basics', ['CF-IPCountry' => 'XX'])->assertInertia(fn (AssertableInertia $p) => $p->where('suggestedCountry', null));
-    $this->actingAs(member())->get('/app/profile/basics', ['CF-IPCountry' => 'IN'])->assertInertia(fn (AssertableInertia $p) => $p->where('suggestedCountry', null));
+    $this->actingAs($user)->get('/app/profile/panel/about', ['CF-IPCountry' => 'IN'])->assertInertia(fn (AssertableInertia $p) => $p->where('suggestedCountry', 'IN'));
+    $this->get('/app/profile/panel/about', ['CF-IPCountry' => 'XX'])->assertInertia(fn (AssertableInertia $p) => $p->where('suggestedCountry', null));
+    $this->actingAs(member())->get('/app/profile/panel/about', ['CF-IPCountry' => 'IN'])->assertInertia(fn (AssertableInertia $p) => $p->where('suggestedCountry', null));
 });
 
 it('suggests cities of the chosen country, the most common first', function () {

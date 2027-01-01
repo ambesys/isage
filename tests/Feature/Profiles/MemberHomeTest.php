@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Modules\Notifications\Notifications\PlatformNotice;
 use Modules\Profiles\Models\AcademicQualification;
@@ -20,18 +19,24 @@ it('shows the member their own card, steps and recent activity', function () {
         ->where('checklist', fn ($c) => collect($c)->every(fn ($i) => str_starts_with($i['href'], '/app/profile'))));
 });
 
-it('offers "Edit profile" to the owner only', function () {
-    $member = member();
+it('shows the box "My membership" on the profile to the owner only', function () {
+    $member = issuedMember();
     $url = route('profiles.show', profileOf($member)->username);
+    $certificate = membershipOf($member)->currentCertificate;
 
-    // The page itself, without the "Me" menu, which has the same link for everyone who is signed in.
-    $page = fn (string $address): string => Str::between($this->get($address)->assertOk()->getContent(), '<main', '</main>');
+    $this->get($url)->assertOk()->assertDontSee('My membership')->assertDontSee('Only you see this');
+    $this->actingAs(issuedMember())->get($url)->assertOk()->assertDontSee('My membership')->assertDontSee('/app/membership/popup');
+    $this->actingAs($member)->get($url)->assertOk()->assertSee('My membership')->assertSee(membershipOf($member)->displayId())
+        ->assertSee(route('app.membership.certificates.download', $certificate->ulid))->assertSee('Add to LinkedIn')->assertSee('Share a post');
+    $this->get('/app/profile/preview?as=public')->assertOk()->assertDontSee('My membership');
 
-    $this->actingAs($member);
-    expect($page($url))->toContain('Edit profile')
-        ->and($page('/app/profile/preview?as=public'))->not->toContain('Edit profile');
-    $this->actingAs(member());
-    expect($page($url))->toContain(profileOf($member)->display_name)->not->toContain('Edit profile');
+    foreach (['linkedin', 'post'] as $kind) {
+        $this->get('/app/membership/popup/'.$kind)->assertOk()->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertInertia(fn (AssertableInertia $p) => $p->component('App/Membership/Popup')->where('kind', $kind)->has('pass.linkedin.post.text'));
+    }
+    membershipOf($member)->forceFill(['status' => 'suspended'])->save();
+    $this->get('/app/membership/popup/post')->assertNotFound();
+    $this->get($url)->assertSee('My membership')->assertDontSee('Share a post');
 });
 
 it('never shows the member ID on a public profile', function () {
@@ -106,7 +111,7 @@ it('offers "Add to LinkedIn" with the certificate, by page number, or by name wi
     expect($this->get('/app')->inertiaProps('pass')['linkedin'])->toBeNull();
 });
 
-it('offers a ready-made LinkedIn post that links to the public profile, or else to the verification page', function () {
+it('offers a ready-made post that links to the public profile, or else to the verification page', function () {
     settings()->set(['registration.open' => true]);
     $this->actingAs($user = issuedMember());
     $profile = IndividualProfile::query()->where('user_id', $user->id)->sole();
@@ -114,52 +119,49 @@ it('offers a ready-made LinkedIn post that links to the public profile, or else 
         $profile->forceFill(['visibility' => $visibility])->save();
         $pass = $this->get('/app')->inertiaProps('pass');
         $link = $visibility === 'public' ? $pass['profile']['url'] : $pass['linkedin']['details']['Credential URL'];
-        parse_str((string) parse_url($pass['linkedin']['post']['url'], PHP_URL_QUERY), $query);
-        expect($query)->toBe(['url' => $link])->and($pass['linkedin']['post']['text'])->toContain($link)->toContain(url('/join'))->toContain(brand('name'));
+        expect($pass['linkedin']['post']['url'])->toBe($link)->and($pass['linkedin']['post']['short'])->toEndWith($link)->and($pass['linkedin']['post']['text'])->toContain($link)->toContain(url('/join'))->toContain(brand('name'));
     }
     settings()->set(['registration.open' => false]);
     expect($this->get('/app')->inertiaProps('pass')['linkedin']['post']['text'])->not->toContain('Join free');
 });
 
-it('suggests LinkedIn on Home at most three times, two weeks apart', function () {
+it('suggests LinkedIn and a post on Home, each at most three times and never together', function () {
     $this->freezeSecond();
     $member = issuedMember();
-    $due = function () use ($member): bool {
-        $answer = null;
-        $this->actingAs($member)->get('/app')->assertOk()->assertInertia(function (AssertableInertia $p) use (&$answer) {
-            $p->where('pass.linkedin.remind', function (bool $v) use (&$answer) {
-                $answer = $v;
-
-                return true;
-            });
-        });
-
-        return (bool) $answer;
+    $due = fn (): ?string => $this->actingAs($member)->get('/app')->assertOk()->inertiaProps('pass')['linkedin']['prompt'];
+    $shown = function (string $kind): void {
+        // A second tab does not count again.
+        foreach (range(1, 2) as $tab) {
+            $this->post('/app/membership/prompts', ['kind' => $kind, 'answer' => 'shown'])->assertNoContent();
+        }
     };
 
-    foreach (range(1, 3) as $time) {
-        expect($due())->toBeTrue();
-        $this->post('/app/membership/linkedin', ['answer' => 'shown'])->assertNoContent();
-        // A second tab does not count again.
-        $this->post('/app/membership/linkedin', ['answer' => 'shown'])->assertNoContent();
-        expect($due())->toBeFalse()->and(membershipOf($member)->fresh()->linkedin_reminders)->toBe($time);
-        $this->travel(13)->days();
-        expect($due())->toBeFalse();
+    $seen = [];
+    foreach (range(0, 90) as $day) {
+        if ($kind = $due()) {
+            $seen[$day] = $kind;
+            $shown($kind);
+            expect($due())->toBeNull();
+        }
         $this->travel(1)->days();
     }
-    expect($due())->toBeFalse();
+    expect($seen)->toBe([0 => 'linkedin', 3 => 'post', 14 => 'linkedin', 17 => 'post', 28 => 'linkedin', 31 => 'post'])
+        ->and(membershipOf($member)->fresh()->only(['linkedin_reminders', 'post_reminders']))->toBe(['linkedin_reminders' => 3, 'post_reminders' => 3]);
 });
 
-it('never suggests LinkedIn again once the member says so', function () {
+it('never suggests one of them again once the member says so', function () {
     $member = issuedMember();
     $other = issuedMember();
 
-    $this->actingAs($member)->post('/app/membership/linkedin', ['answer' => 'end'])->assertNoContent();
+    $this->actingAs($member)->post('/app/membership/prompts', ['kind' => 'linkedin', 'answer' => 'end'])->assertNoContent();
     $this->travel(60)->days();
-    $this->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('pass.linkedin.remind', false));
+    $this->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('pass.linkedin.prompt', 'post')->where('pass.linkedin.post_open', true));
+    $this->post('/app/membership/prompts', ['kind' => 'post', 'answer' => 'end'])->assertNoContent();
+    $this->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('pass.linkedin.prompt', null)->where('pass.linkedin.post_open', false));
     // Still there when they want it themselves, and other members are not affected.
     $this->get('/app/membership')->assertInertia(fn (AssertableInertia $p) => $p->has('pass.linkedin.url'));
-    $this->actingAs($other)->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('pass.linkedin.remind', true));
+    $this->actingAs($other)->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('pass.linkedin.prompt', 'linkedin'));
 
-    $this->postJson('/app/membership/linkedin', ['answer' => 'something'])->assertUnprocessable();
+    $this->postJson('/app/membership/prompts', ['kind' => 'post', 'answer' => 'something'])->assertUnprocessable();
+    $this->postJson('/app/membership/prompts', ['kind' => 'other', 'answer' => 'end'])->assertUnprocessable();
 });

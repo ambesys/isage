@@ -22,7 +22,7 @@ const statusLabel = { submitted: 'Awaiting review', approved: 'Approved', reject
                     <Link :href="`/app/org/${o.ulid}`" class="btn-secondary shrink-0">Manage<span class="sr-only"> {{ o.name }}</span></Link>
                 </li>
             </ul>
-            <p v-else class="mt-4 text-sm text-ink-muted">This is only for people who run an organization's page. To show where you work or study, <Link href="/app/profile/affiliations?add=affiliations" class="text-brand underline">add it to your profile</Link>.</p>
+            <p v-else class="mt-4 text-sm text-ink-muted">This is only for people who run an organization's page. To show where you work or study, <Link href="/app/profile/edit/affiliations?add=affiliations" class="text-brand underline">add it to your profile</Link>.</p>
         </section>
         <section v-if="claims.length" class="card mt-6">
             <h2 class="text-xl font-semibold">My requests</h2>

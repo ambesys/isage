@@ -36,7 +36,7 @@ class MyPublicationsController
             'publications' => $page->through(fn (PublicationClaim $claim) => ['ulid' => $claim->ulid, 'status' => $claim->status, 'note' => $claim->note] + $publications->summary($claim, $badges[$claim->id] ?? [])),
             'orcid' => $suggestions->orcid($user),
             'visibility' => $profile->visibilityFor('publications')->label(),
-            'sections' => $editor->sections($profile, ProfileSections::TABS['publications']),
+            'sections' => $editor->sections($profile, ProfileSections::WITH_PUBLICATIONS),
             'countries' => Countries::getNames(),
         ]);
     }

@@ -37,7 +37,7 @@ it('saves up to five subjects in order and shows them on the profile', function 
     ($this->save)($slugs)->assertSessionHasErrors('subjects');
     ($this->save)([$slugs[2], $slugs[0]])->assertSessionHasNoErrors();
 
-    $this->get('/app/profile/basics')->assertInertia(fn (AssertableInertia $p) => $p->where('subjects.0.slug', $slugs[2])->where('subjects.1.slug', $slugs[0]));
+    $this->get('/app/profile/panel/subjects')->assertInertia(fn (AssertableInertia $p) => $p->where('subjects.0.slug', $slugs[2])->where('subjects.1.slug', $slugs[0]));
     $this->get(profileOf($this->member)->publicUrl())->assertSee(SubjectArea::query()->where('slug', $slugs[2])->value('name'));
 
     ($this->save)([])->assertSessionHasNoErrors();

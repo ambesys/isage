@@ -11,7 +11,7 @@ use Modules\Shared\Contracts\MemberPass;
 /** Shown to the member only, on Home and on the membership page. */
 class MemberPassPresenter implements MemberPass
 {
-    public function __construct(private readonly MemberCardDetails $details, private readonly LinkedInReminder $reminder) {}
+    public function __construct(private readonly MemberCardDetails $details, private readonly SharePrompts $prompts) {}
 
     public function for(int $userId): ?array
     {
@@ -32,32 +32,34 @@ class MemberPassPresenter implements MemberPass
             'member_since' => $membership->activated_at?->toFormattedDateString(),
             'verify_url' => $membership->public_id ? CertificateRenderer::verifyUrl($membership->public_id) : null,
             'certificate_ulid' => $membership->currentCertificate?->ulid,
-            'linkedin' => $membership->status === MembershipStatus::Active && $membership->currentCertificate ? [...$this->linkedIn($membership->currentCertificate), 'post' => $this->post($membership->currentCertificate, $profile), 'remind' => $this->reminder->due($membership)] : null,
+            'linkedin' => $membership->status === MembershipStatus::Active && $membership->currentCertificate ? [...$this->linkedIn($membership->currentCertificate), 'post' => $this->post($membership->currentCertificate, $profile), 'post_open' => $this->prompts->open($membership, SharePrompts::POST), 'prompt' => $this->prompts->due($membership)] : null,
             'has_card' => MembershipCard::available($membership),
             'seal_url' => settings()->assetUrl('certificate_seal'),
         ];
     }
 
     /**
-     * A ready-made post. LinkedIn takes only the address from other sites, so the member pastes the text.
-     * It says what membership is and nothing about qualifications.
+     * A ready-made post that the member can change. It says what membership is and nothing about qualifications.
+     * LinkedIn and Facebook take only the address from other sites, so there the member pastes the text.
      *
      * @param  array<string, mixed>|null  $profile
-     * @return array{url: string, text: string}
+     * @return array{url: string, text: string, short: string}
      */
     private function post(MembershipCertificate $certificate, ?array $profile): array
     {
         $public = ($profile['visibility'] ?? null) === 'public';
         $url = $public ? (string) $profile['url'] : CertificateRenderer::verifyUrl($certificate->public_id);
+        $joined = 'I have joined '.implode(', ', array_filter([brand('name'), brand('tagline')])).'.';
 
         return [
-            'url' => 'https://www.linkedin.com/sharing/share-offsite/?'.http_build_query(['url' => $url], '', '&', PHP_QUERY_RFC3986),
+            'url' => $url,
             'text' => implode("\n\n", array_filter([
-                'I have joined '.implode(', ', array_filter([brand('name'), brand('tagline')])).'.',
+                $joined,
                 'It is a free network for researchers, teachers and students, with an academic profile and a membership that anyone can check.',
                 ($public ? 'My profile: ' : 'Check my membership: ').$url,
                 settings('registration.open') ? 'Join free: '.url('/join') : null,
             ])),
+            'short' => "{$joined}\n\n{$url}", // for X
         ];
     }
 

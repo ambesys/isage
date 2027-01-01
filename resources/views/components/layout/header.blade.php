@@ -72,7 +72,6 @@
             <p class="px-3 py-2 font-semibold break-words">{{ $user->name }}@isset($memberId)<span class="block text-xs font-normal text-ink-subtle">{{ id_label() }} <span class="font-mono">{{ $memberId }}</span></span>@endisset</p>
             <hr class="my-1 border-line">
             <nav aria-label="Me">
-                @isset($profileUrl)<a href="{{ $profileUrl }}" class="{{ $link }}">View profile</a>@endisset
                 @foreach ($nav['me'] as $group)
                     @foreach ($group as $item)
                         <a href="{{ url($item['href']) }}" @class([$link, 'font-semibold text-brand' => $item['active']]) @if ($item['active']) aria-current="page" @endif>{{ $item['label'] }}</a>

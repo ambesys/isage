@@ -114,12 +114,15 @@ it('lets a member ask again after withdrawing', function () {
 
 it('offers "I work or study here" before a claim, and opens the affiliation form with that organization', function () {
     $page = ($this->page)();
-    $address = route('app.profile.affiliations', ['add' => 'affiliations', 'organization' => $page->ulid]);
+    $address = route('app.profile.edit', ['section' => 'affiliations', 'add' => 'affiliations', 'organization' => $page->ulid]);
     $this->get('/organization/'.$page->slug)->assertSeeInOrder(['Do you work or study here?', e($address), 'Claim this page'], false);
 
-    $this->actingAs($this->member)->get($address)
-        ->assertInertia(fn ($p) => $p->component('App/Profile/Affiliations')->where('organization.ulid', $page->ulid)->where('organization.name', 'Test University'));
-    $this->get('/app/profile/affiliations?add=affiliations&ror='.basename(CLAIM_ROR))->assertInertia(fn ($p) => $p->where('organization.ulid', $page->ulid));
-    $this->get('/app/profile/affiliations')->assertInertia(fn ($p) => $p->where('organization', null));
+    // The member's own profile opens the form in a popup.
+    $panel = '/app/profile/panel/affiliations?add=affiliations&organization='.$page->ulid;
+    $profile = $this->actingAs($this->member)->get($address)->assertRedirect()->headers->get('Location');
+    $this->get($profile)->assertOk()->assertSee('data-open="'.e(url($panel)).'"', false);
+    $this->get($panel)->assertInertia(fn ($p) => $p->component('App/Profile/Panel')->where('organization.ulid', $page->ulid)->where('organization.name', 'Test University'));
+    $this->get('/app/profile/panel/affiliations?add=affiliations&ror='.basename(CLAIM_ROR))->assertInertia(fn ($p) => $p->where('organization.ulid', $page->ulid));
+    $this->get('/app/profile/panel/affiliations')->assertInertia(fn ($p) => $p->where('organization', null));
     expect(OrganizationClaim::query()->count())->toBe(0);
 });

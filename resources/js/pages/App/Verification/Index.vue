@@ -25,7 +25,7 @@ const tone = (s) => ({ approved: 'text-ok border-ok', rejected: 'text-bad border
                 </Link>
             </li>
         </ul>
-        <EmptyState v-if="!requests.length" art="check" text="You have not asked us to verify anything yet. Start with an item already on your profile."><Link href="/app/profile/affiliations" class="btn-secondary">Go to my entries</Link></EmptyState>
+        <EmptyState v-if="!requests.length" art="check" text="You have not asked us to verify anything yet. Start with an item already on your profile."><Link href="/app/profile/edit/affiliations" class="btn-secondary">Go to my entries</Link></EmptyState>
         <template #aside>
             <InfoCard title="How a check works">
                 <ol class="list-decimal space-y-1.5 pl-5"><li>You choose one item on your profile.</li><li>You confirm a work e-mail, ask the organization or upload documents.</li><li>The item gets a badge that says what was checked, how and when.</li></ol>

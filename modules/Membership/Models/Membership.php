@@ -36,6 +36,9 @@ use Modules\Shared\Support\PublicId;
  * @property int $linkedin_reminders
  * @property Carbon|null $linkedin_reminded_at
  * @property Carbon|null $linkedin_reminder_ended_at
+ * @property int $post_reminders
+ * @property Carbon|null $post_reminded_at
+ * @property Carbon|null $post_reminder_ended_at
  * @property MembershipType $type
  * @property User|null $user
  * @property Organization|null $organization
@@ -63,6 +66,9 @@ class Membership extends Model
             'linkedin_reminders' => 'integer',
             'linkedin_reminded_at' => 'datetime',
             'linkedin_reminder_ended_at' => 'datetime',
+            'post_reminders' => 'integer',
+            'post_reminded_at' => 'datetime',
+            'post_reminder_ended_at' => 'datetime',
         ];
     }
 

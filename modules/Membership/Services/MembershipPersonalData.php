@@ -46,6 +46,11 @@ class MembershipPersonalData implements PersonalDataContributor
                 'last_shown_at' => $membership->linkedin_reminded_at?->toIso8601String(),
                 'ended_at' => $membership->linkedin_reminder_ended_at?->toIso8601String(),
             ],
+            'post_reminder' => [
+                'times_shown' => $membership->post_reminders,
+                'last_shown_at' => $membership->post_reminded_at?->toIso8601String(),
+                'ended_at' => $membership->post_reminder_ended_at?->toIso8601String(),
+            ],
             'status_history' => $membership->history->map(fn ($h) => [
                 'from' => $h->from_status, 'to' => $h->to_status, 'reason' => $h->reason_code, 'at' => $h->created_at->toIso8601String(),
             ])->all(),
@@ -86,6 +91,6 @@ class MembershipPersonalData implements PersonalDataContributor
             $certificate->forceFill(['pdf_path' => null, 'name_on_certificate' => 'Former member', 'roles_snapshot' => null])->save();
         }
 
-        $membership->forceFill(['display_name_snapshot' => null, 'certificate_name_latin' => null, 'public_name_on_verify' => false, 'linkedin_reminders' => 0, 'linkedin_reminded_at' => null, 'linkedin_reminder_ended_at' => null])->save();
+        $membership->forceFill(['display_name_snapshot' => null, 'certificate_name_latin' => null, 'public_name_on_verify' => false, 'linkedin_reminders' => 0, 'linkedin_reminded_at' => null, 'linkedin_reminder_ended_at' => null, 'post_reminders' => 0, 'post_reminded_at' => null, 'post_reminder_ended_at' => null])->save();
     }
 }

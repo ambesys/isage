@@ -16,10 +16,10 @@ use Modules\Shared\Support\VisitorCountry;
 use Symfony\Component\Intl\Countries;
 use Symfony\Component\Intl\Languages;
 
-/** What the forms of the Basics tab need. The setup steps show the same forms. */
+/** What the forms for the photo, name, headline, roles, subjects and interests need: in the popups and in the setup steps. */
 class BasicsForm
 {
-    public function __construct(private readonly ProfileEditor $editor, private readonly ProfilePublications $publications, private readonly ProfileInterests $interests) {}
+    public function __construct(private readonly ProfilePublications $publications, private readonly ProfileInterests $interests) {}
 
     /** @return array<string, list<mixed>> */
     public static function rules(): array
@@ -56,8 +56,6 @@ class BasicsForm
             'subjects' => ProfileSubjects::for($user->id)->map(fn (SubjectArea $s) => $s->option()),
             'suggestedSubjects' => $this->publications->subjects($user->id),
             'interests' => $this->interests->of($user->id),
-            // Only for members who added some earlier, so that they can remove them.
-            'contact' => ($contact = $this->editor->sections($profile, ['contact'])[0])['items'] === [] ? null : $contact,
             'titles' => PersonTitle::OPTIONS,
             'countries' => Countries::getNames(),
             'languages' => Languages::getNames(),

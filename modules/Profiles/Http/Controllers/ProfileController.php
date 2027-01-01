@@ -14,21 +14,17 @@ use Inertia\Response;
 use Modules\Identity\Events\AcademicRolesChanged;
 use Modules\Identity\Models\AcademicRole;
 use Modules\Integrations\Models\SubjectArea;
-use Modules\Integrations\Orcid\OrcidClient;
 use Modules\Integrations\Ror\RorDirectory;
 use Modules\Integrations\Subjects\SubjectDirectory;
-use Modules\Organizations\Services\RequestedOrganization;
 use Modules\Platform\Models\AuditLog;
 use Modules\Platform\Services\Audit;
 use Modules\Platform\Services\ImageUploader;
 use Modules\Platform\Services\Slugs;
 use Modules\Profiles\Events\ProfileChanged;
 use Modules\Profiles\Models\IndividualProfile;
-use Modules\Profiles\Models\ProfileLink;
 use Modules\Profiles\Models\ProfileSectionVisibility;
 use Modules\Profiles\Services\BasicsForm;
 use Modules\Profiles\Services\ProfileCompleteness;
-use Modules\Profiles\Services\ProfileEditor;
 use Modules\Profiles\Services\ProfileInterests;
 use Modules\Profiles\Services\ProfilePresenter;
 use Modules\Profiles\Services\ProfileSubjects;
@@ -36,46 +32,15 @@ use Modules\Profiles\Services\ProfileVisibility;
 use Modules\Profiles\Support\ProfileSections;
 use Modules\Profiles\Support\ViewerContext;
 use Modules\Shared\Enums\Visibility;
-use Symfony\Component\Intl\Countries;
 
-/**
- * Member's own profile editor (/app/profile/…, one address for each tab). The tabs Publications
- * and Verification belong to their own modules. Every action works on the
- * authenticated member's own profile only — there is no profile id in the URL.
- */
+/** Saves the parts of the member's own profile. The forms are shown by ProfilePanelController and the setup steps. */
 class ProfileController
 {
-    public function __construct(private readonly ProfileCompleteness $completeness, private readonly ProfileEditor $editor, private readonly ProfileInterests $interests) {}
+    public function __construct(private readonly ProfileCompleteness $completeness, private readonly ProfileInterests $interests) {}
 
     private function profile(Request $request): IndividualProfile
     {
         return IndividualProfile::query()->with(['photo', 'sectionVisibility'])->where('user_id', $request->user()->id)->firstOrFail();
-    }
-
-    public function basics(Request $request, BasicsForm $form): Response
-    {
-        return Inertia::render('App/Profile/Basics', $form->props($request, $this->profile($request)));
-    }
-
-    public function affiliations(Request $request, RequestedOrganization $requested): Response
-    {
-        return Inertia::render('App/Profile/Affiliations', [
-            'sections' => $this->editor->sections($this->profile($request), ProfileSections::TABS['affiliations']),
-            // From "I work or study here": the form opens with this organization chosen.
-            'organization' => $requested->from($request),
-            'countries' => Countries::getNames(),
-        ]);
-    }
-
-    public function linkedIds(Request $request, OrcidClient $orcid): Response
-    {
-        return Inertia::render('App/Profile/LinkedIds', [
-            'section' => $this->editor->sections($this->profile($request), ['links'])[0],
-            'orcid' => [
-                'available' => $orcid->isEnabled(),
-                'connected' => ProfileLink::query()->where('user_id', $request->user()->id)->where('type', 'orcid')->where('status', 'verified')->value('value'),
-            ],
-        ]);
     }
 
     public function visibility(Request $request): Response

@@ -29,8 +29,8 @@ const save = () => form.put(`/app/membership/${m.value.ulid}`, { preserveScroll:
             <MemberPass :pass="pass" manage />
 
             <CertificateCard :membership="m" manage :share-url="shareUrl">
-                <template #name><a href="/app/profile/basics#h-name" class="underline">Add your name in Latin letters to your profile</a>. We create the certificate once our staff have approved it.</template>
-                <template #note> Is the name wrong? <a href="/app/profile/basics#h-name" class="text-brand underline">Ask for a change</a>.</template>
+                <template #name><a href="/app/profile/edit/name" class="underline">Add your name in Latin letters to your profile</a>. We create the certificate once our staff have approved it.</template>
+                <template #note> Is the name wrong? <a href="/app/profile/edit/name" class="text-brand underline">Ask for a change</a>.</template>
                 <ReplaceCertificate v-if="m.status === 'active' && m.certificate" class="border-t border-line pt-3" :membership="m" />
             </CertificateCard>
 
@@ -38,7 +38,7 @@ const save = () => form.put(`/app/membership/${m.value.ulid}`, { preserveScroll:
                 <h2 id="mcard-h" class="text-xl font-semibold">Membership card</h2>
                 <p class="text-sm text-ink-muted">Shows your name, {{ idLabel }}, category, and your latest confirmed affiliation. The back lists up to three. The QR code opens your current status. It is not proof of identity.</p>
                 <label v-if="hasPhoto" class="flex items-center gap-2 text-sm"><input v-model="withPhoto" type="checkbox" /> Show my profile photo</label>
-                <p v-else class="text-sm text-ink-muted">Without a photo, the card shows your initials. To add one, upload it to <a href="/app/profile/basics#h-photo" class="text-brand underline">your profile</a> first.</p>
+                <p v-else class="text-sm text-ink-muted">Without a photo, the card shows your initials. To add one, upload it to <a href="/app/profile/edit/photo" class="text-brand underline">your profile</a> first.</p>
                 <div class="flex flex-wrap gap-2">
                     <a :href="cardUrl('card')" target="_blank" rel="noopener" class="btn-primary"><NavIcon name="id" class="size-4" />Open card (PDF)<span class="sr-only">, opens in a new window</span></a>
                     <a :href="cardUrl('phone')" target="_blank" rel="noopener" class="btn-secondary">Picture for your phone (PNG)<span class="sr-only">, opens in a new window</span></a>

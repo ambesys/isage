@@ -12,10 +12,7 @@ const page = usePage();
 const auth = computed(() => page.props.auth);
 const nav = computed(() => page.props.nav);
 const unread = computed(() => page.props.unreadNotifications ?? 0);
-const me = computed(() => {
-    const [mine, rest] = nav.value.me;
-    return [page.props.profileUrl ? [{ label: 'View profile', href: page.props.profileUrl }, ...mine] : mine, rest];
-});
+const me = computed(() => nav.value.me);
 const tabs = computed(() => [
     { ...nav.value.home, icon: 'home' },
     nav.value.directory.length ? { label: 'Browse', menu: 'directory-menu', look: 'directory-tab', icon: 'users', active: nav.value.directoryActive } : null,

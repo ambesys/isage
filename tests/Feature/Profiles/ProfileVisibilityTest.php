@@ -43,11 +43,12 @@ it('never shows the account e-mail or contact details to anyone, whatever was ch
 });
 
 it('lets members remove contact details they added earlier, and offers no setting for them', function () {
-    $this->actingAs($this->owner)->get('/app/profile/basics')->assertInertia(fn ($page) => $page->has('contact.items', 1)->where('contact.visibility', null));
+    $this->actingAs($this->owner)->get($this->url)->assertSee('Remove old contact details');
+    $this->get('/app/profile/panel/contact')->assertInertia(fn ($page) => $page->has('section.items', 1)->where('section.visibility', null));
     $this->get('/app/profile/visibility')->assertInertia(fn ($page) => $page->where('sections', fn ($sections) => ! collect($sections)->contains('key', 'contact')));
 
     $this->delete('/app/profile/contact/'.ProfileContact::query()->sole()->ulid)->assertSessionHasNoErrors();
-    $this->get('/app/profile/basics')->assertInertia(fn ($page) => $page->where('contact', null));
+    $this->get('/app/profile/panel/contact')->assertInertia(fn ($page) => $page->where('section.items', []));
 });
 
 it('applies section visibility per viewer', function (string $level, bool $guest, bool $member, bool $owner) {

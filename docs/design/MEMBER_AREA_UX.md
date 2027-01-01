@@ -17,6 +17,8 @@ The screenshots use made-up data. They show each page at 1280 px and 375 px wide
 
 ## 2. Pages today
 
+> Changed on 2027-01-01: members edit on their own public page, in popups. `/app/profile/basics`, `/affiliations`, `/linked-ids` and the older addresses now lead to `/app/profile/edit/{part}`.
+
 | Page | Address | Reached from |
 |---|---|---|
 | Home | `/app` | Top bar |

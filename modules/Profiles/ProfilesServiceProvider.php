@@ -5,7 +5,6 @@ namespace Modules\Profiles;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\View;
 use Inertia\Inertia;
 use Modules\Identity\Events\EmailChangeUndone;
 use Modules\Identity\Events\IndividualRegistered;
@@ -59,15 +58,14 @@ class ProfilesServiceProvider extends ModuleServiceProvider
 
     protected function bootModule(): void
     {
-        // The member's own public page, for "View profile" in the "Me" menu of both top bars.
+        // The member's own public page.
         $profileUrl = fn (): ?string => Auth::check() ? IndividualProfile::query()->firstWhere('user_id', Auth::id())?->publicUrl() : null;
         Inertia::share('profileUrl', $profileUrl);
-        // Beside every tab of Edit profile, also the tabs of other modules.
+        // Beside the pages around the profile, also those of other modules.
         $onEditor = fn (string $method): \Closure => fn (): ?array => Auth::check() && request()->is('app/profile/*')
             && ($profile = IndividualProfile::query()->firstWhere('user_id', Auth::id())) ? app(ProfileEditor::class)->{$method}($profile) : null;
         Inertia::share('profileProgress', $onEditor('progress'));
         Inertia::share('profileNav', $onEditor('navigation'));
-        View::composer('components.layout.header', fn ($view) => $view->with('profileUrl', $profileUrl()));
 
         Event::listen(IndividualRegistered::class, CreateProfileForNewMember::class);
         Event::listen(IndividualRegistered::class, [OrcidSignIn::class, 'connectNewMember']); // after the profile

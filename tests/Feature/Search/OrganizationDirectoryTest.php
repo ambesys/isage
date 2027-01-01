@@ -141,7 +141,7 @@ it('also searches the full list of institutions, without making pages', function
 
     $this->get('/organizations')->assertSee('search all 2 organizations above')->assertDontSee('Testbridge')->assertViewHas('robots', 'noindex,follow');
     $this->get('/organizations?q=testbridge')->assertOk()->assertSee('University of Testbridge')->assertSee('Universidad de Testbridge')->assertDontSee('Closed Testbridge')
-        ->assertSee('Testbridge, United Kingdom')->assertSee('href="https://ror.org/013meh722"', false)->assertSee('/app/profile/affiliations?add=affiliations&amp;ror=013meh722', false)->assertSee('I work or study here')
+        ->assertSee('Testbridge, United Kingdom')->assertSee('href="https://ror.org/013meh722"', false)->assertSee('/app/profile/edit/affiliations?add=affiliations&amp;ror=013meh722', false)->assertSee('I work or study here')
         ->assertDontSee('Nothing matches this search')->assertViewHas('robots', 'noindex,follow');
     $this->get('/organizations?q=testbridge&country=CO')->assertSee('Universidad de Testbridge')->assertDontSee('University of Testbridge');
     $this->get('/organizations?q=https://ror.org/013meh722')->assertSee('University of Testbridge')->assertDontSee('Universidad');

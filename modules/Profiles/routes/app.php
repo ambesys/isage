@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Platform\Http\Controllers\MovedPageController;
 use Modules\Profiles\Http\Controllers\DashboardController;
+use Modules\Profiles\Http\Controllers\MyProfileController;
 use Modules\Profiles\Http\Controllers\NameChangeController;
 use Modules\Profiles\Http\Controllers\OrcidController;
 use Modules\Profiles\Http\Controllers\ProfileController;
@@ -26,10 +27,8 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
     });
 
     Route::prefix('/profile')->name('profile.')->group(function () {
-        // The tabs. Publications and Verification are in their own modules.
-        Route::get('/basics', [ProfileController::class, 'basics'])->name('edit');
-        Route::get('/affiliations', [ProfileController::class, 'affiliations'])->name('affiliations');
-        Route::get('/linked-ids', [ProfileController::class, 'linkedIds'])->name('linked-ids');
+        // Members edit on their own profile page. Publications and Verification are in their own modules.
+        Route::get('/edit/{section?}', MyProfileController::class)->whereIn('section', ProfileSections::panels())->name('edit');
         Route::get('/setup/{step?}', ProfileSetupController::class)->whereIn('step', array_keys(ProfileSetup::STEPS))->name('setup');
         Route::get('/import', [ResumeImportController::class, 'create'])->name('import');
         Route::post('/import', [ResumeImportController::class, 'read'])->middleware('throttle:10,60')->name('import.read');
@@ -41,8 +40,10 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
         Route::get('/visibility', [ProfileController::class, 'visibility'])->name('visibility.edit');
 
         // Old addresses.
-        Route::get('/', MovedPageController::class)->defaults('to', '/app/profile/basics');
-        foreach (['experience', 'qualifications', 'certifications', 'awards', 'memberships', 'projects', 'patents', 'theses', 'contact', 'links'] as $old) {
+        Route::get('/', MovedPageController::class)->defaults('to', '/app/profile/edit');
+        Route::get('/basics', MovedPageController::class)->defaults('to', '/app/profile/edit');
+        Route::get('/linked-ids', MovedPageController::class)->defaults('to', ProfileSections::editUrl('links'));
+        foreach (array_keys(ProfileSections::items()) as $old) {
             Route::get('/'.$old, MovedPageController::class)->defaults('to', ProfileSections::editUrl($old));
         }
 

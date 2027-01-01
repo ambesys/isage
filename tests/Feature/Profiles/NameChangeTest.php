@@ -30,7 +30,7 @@ it('changes the name everywhere only once staff approve it', function () {
     $change = NameChange::query()->sole();
 
     expect($this->user->fresh()->name)->not->toBe('Ada King');
-    $this->get('/app/profile/basics')->assertInertia(fn ($p) => $p->where('name.pending.name', 'Ada King'));
+    $this->get('/app/profile/panel/name')->assertInertia(fn ($p) => $p->where('name.pending.name', 'Ada King'));
     $this->get("/app/membership/certificates/{$old->ulid}/download")->assertOk();
     expect($old->fresh()->name_on_certificate)->not->toBe('Ada King');
 
@@ -53,7 +53,7 @@ it('keeps the name when staff decline, and tells the member why', function () {
 
     expect($this->user->fresh()->name)->not->toBe('Ada King');
     Notification::assertSentTo($this->user, PlatformNotice::class, fn (PlatformNotice $n) => $n->title() === 'We did not change your name' && str_contains(implode(' ', $n->lines()), 'another person'));
-    $this->actingAs($this->user)->get('/app/profile/basics')->assertInertia(fn ($p) => $p->where('name.pending', null)->where('name.declined.note', 'This looks like another person.'));
+    $this->actingAs($this->user)->get('/app/profile/panel/name')->assertInertia(fn ($p) => $p->where('name.pending', null)->where('name.declined.note', 'This looks like another person.'));
 
     // Decided once only.
     $this->actingAs($this->officer)->post("/admin/name-changes/{$change->ulid}/approve")->assertSessionHasErrors('note');

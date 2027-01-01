@@ -36,9 +36,9 @@ class ProfileCompleteness
         ];
 
         // "add" opens the empty form of that list.
-        $place = ['headline' => 'basics#h-basics', 'bio' => 'basics#h-basics', 'photo' => 'basics#h-photo', 'country' => 'basics#h-basics', 'affiliation' => 'affiliations?add=affiliations#affiliations', 'interests' => 'basics#h-interests', 'qualification' => 'affiliations?add=qualifications#qualifications', 'links' => 'linked-ids#links'];
+        $place = ['headline' => 'about', 'bio' => 'about', 'photo' => 'photo', 'country' => 'about', 'affiliation' => 'affiliations?add=affiliations', 'interests' => 'interests', 'qualification' => 'qualifications?add=qualifications', 'links' => 'links'];
 
-        return array_map(fn (array $item) => $item + ['href' => '/app/profile/'.$place[$item['key']]], $items);
+        return array_map(fn (array $item) => $item + ['href' => '/app/profile/edit/'.$place[$item['key']]], $items);
     }
 
     public function refresh(IndividualProfile $profile): int

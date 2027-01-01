@@ -68,7 +68,7 @@ it('asks for a linked account in the checklist, until there is one', function ()
     expect($checklist()->sum('weight'))->toBe(100)->and($checklist()->firstWhere('key', 'links')['done'])->toBeFalse();
     $before = app(ProfileCompleteness::class)->refresh($this->profile);
 
-    $this->actingAs($this->user)->get('/app/profile/linked-ids')->assertInertia(fn ($p) => $p->where('section.quick.type.0', 'google_scholar')
+    $this->actingAs($this->user)->get('/app/profile/panel/links')->assertInertia(fn ($p) => $p->where('section.quick.type.0', 'google_scholar')
         ->where('section.quick.type', fn ($types) => collect($types)->every(fn ($t) => IdentifierTypes::person()->has($t))));
     ($this->add)(['type' => 'google_scholar', 'value' => 'https://scholar.google.com/citations?user=AbC_12-xYz90'])->assertSessionHasNoErrors();
 
@@ -122,7 +122,7 @@ it('applies the stricter of the link and section setting', function () {
 it('tells the member who can see each link', function () {
     ($this->add)(['type' => 'github', 'value' => 'maya', 'visibility' => 'members']);
 
-    $this->get('/app/profile/linked-ids')->assertInertia(fn ($page) => $page
+    $this->get('/app/profile/panel/links')->assertInertia(fn ($page) => $page
         ->where('section.items.0.summary.subtitle', 'maya')->where('section.items.0.summary.meta', 'Members only'));
     $this->get('/profile/'.$this->profile->username)->assertDontSee('Members only');
 });
