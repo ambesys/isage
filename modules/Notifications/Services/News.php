@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Identity\Enums\AccountStatus;
 use Modules\Identity\Models\User;
 use Modules\Notifications\Notifications\MemberNews;
+use Modules\Shared\Support\PublicId;
 
 /** Sends an issue of the news to every active member, staff included, once. */
 class News
@@ -51,6 +52,14 @@ class News
         $given = trim((string) DB::table('individual_profiles')->where('user_id', $user->id)->value('given_name'));
 
         return preg_match('/\p{L}{2,}/u', $given) === 1 ? $given : (trim($user->name) ?: 'colleague');
+    }
+
+    /** The permanent ID as people read it, or null while there is none. */
+    public function memberId(User $user): ?string
+    {
+        $id = DB::table('memberships')->where('user_id', $user->id)->where('status', 'active')->whereNotNull('public_id')->value('public_id');
+
+        return is_string($id) ? PublicId::display($id) : null;
     }
 
     /** Only to this member, and not counted as delivered. */

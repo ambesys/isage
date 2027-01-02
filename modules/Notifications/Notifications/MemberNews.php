@@ -48,7 +48,8 @@ class MemberNews extends BrandedNotification
 
         return (new MailMessage)->subject($this->title())->mailer(self::MAILER)->replyTo((string) settings('contact.public_email'))
             ->view(['html' => "notifications::news.{$this->issue}-mail", 'text' => "notifications::news.{$this->issue}-text"], [
-                'name' => $notifiable instanceof User ? app(News::class)->firstName($notifiable) : 'colleague', 'issue' => $this->issue, 'numbers' => $this->numbers, 'stopUrl' => $stop,
+                'name' => $notifiable instanceof User ? app(News::class)->firstName($notifiable) : 'colleague',
+                'fullName' => $notifiable->name ?? '', 'memberId' => $notifiable instanceof User ? app(News::class)->memberId($notifiable) : null, 'issue' => $this->issue, 'numbers' => $this->numbers, 'stopUrl' => $stop,
                 'address' => trim((string) preg_replace('/\s+/u', ' ', (string) settings('invitations.postal_address'))),
             ])
             ->withSymfonyMessage(function (Email $message) use ($stop): void {

@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Modules\Identity\Models\User;
 use Modules\Notifications\Notifications\MemberNews;
 use Modules\Notifications\Services\News;
 use Modules\Notifications\Services\NotificationPreferences;
@@ -97,6 +98,18 @@ it('comes from its own sender, and from the one in the settings without it', fun
         ->and($from[0]->getAddress())->toBe($address ?? settings('email.from_address'))
         ->and($from[0]->getName())->toBe($name ?? settings('email.from_name'));
 })->with([['news@example.org', 'Example News'], [null, null]]);
+
+it('shows the ID of the member it goes to, and no line for it without one', function () {
+    $html = function (User $user) {
+        Mail::mailer('news')->getSymfonyTransport()->flush();
+        $this->artisan('news:send', ['issue' => '2027-01', '--test' => $user->email])->assertSuccessful();
+
+        return Mail::mailer('news')->getSymfonyTransport()->messages()->sole()->getOriginalMessage()->getHtmlBody();
+    };
+    $issued = issuedMember();
+    expect($html($this->user))->not->toContain(id_label().':')
+        ->and($html($issued))->toContain(id_label().':')->toContain((string) membershipOf($issued)->displayId())->toContain('/blog/happy-new-year?utm_source=news');
+});
 
 it('has a public page with named buttons, where statistics may count', function () {
     settings()->set(['seo.gtm_id' => 'GTM-TEST123']);
