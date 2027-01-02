@@ -62,7 +62,7 @@ class LaunchReadiness
             $this->check('Public contact e-mail', $email !== '' && ! Str::endsWith($email, ['.invalid', '.test', '.example']), 'Enter an address that somebody reads.', $settings),
             $this->check('Conflict of interest page', filled(settings('policy.founder_businesses')), 'Enter the other businesses that the founder operates. The conflict of interest page mentions them.', $settings),
             $this->check('Second Super Administrator', $admins >= 2, 'Give a second person this role, with two-step sign-in. One lost phone must not lock everybody out.', '/admin/members'),
-            $this->check('E-mail sending', config('mail.default') === 'smtp' && filled(config('mail.mailers.smtp.username')) && filled(config('mail.mailers.smtp.password')), 'Set up the mail service on the server.'),
+            $this->check('E-mail sending', in_array(config('mail.default'), ['smtp', 'failover'], true) && filled(config('mail.mailers.smtp.username')) && filled(config('mail.mailers.smtp.password')), 'Set up the mail service on the server.'),
             $this->check('Bot check', $this->turnstileIsReal(), 'Use real Turnstile keys on the server, and switch it on in the settings.', $settings),
             $this->check('Virus scanner', filled(config('services.clamav.address')), 'Install the scanner on the server.'),
             $this->check('Organization list', DB::table('ror_records')->exists(), 'Import the ROR list on the server.'),
