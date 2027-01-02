@@ -8,20 +8,25 @@ Thank you for being among the early members of {!! brand('name') !!}. As we welc
 A GROWING GLOBAL COMMUNITY
 We are delighted to be building a community of scholars across borders, disciplines and institutions: {{ number_format($numbers['members']) }} members from {{ number_format($numbers['countries']) }} countries.
 
-ADD YOUR MEMBERSHIP TO LINKEDIN
-Make your membership visible on your professional profile.
-1. Sign in and open "Membership & certificates".
-2. Choose "Add credential to LinkedIn". LinkedIn opens in a new window.
-3. Check the details and save them on LinkedIn.
+YOUR MEMBERSHIP
+{!! $fullName !!}@if ($memberId), {!! id_label() !!}: {!! $memberId !!}@endif
+
+
+Show it on LinkedIn, with a link where anyone can check your certificate. We fill in the details for you.
 {!! $to('linkedin') !!}
 
-TELL YOUR NETWORK
-Let your colleagues know that you are a member. We prepare a short announcement and a picture of your certificate. Nothing is posted until you post it yourself.
-{!! $to('share') !!}
+NEW FOR YOU
+- Edit your profile where you see it: use the pencil next to any part.
+- Import your record from ORCID, a résumé or LinkedIn's PDF, and check every entry first.
+- A new blog with short news about the site.
+{!! route('blog.show', 'happy-new-year') !!}
 
 INVITE A COLLEAGUE
-Do you know a researcher, educator or student who would like to join? Share your personal invitation link with them. We never ask you for their e-mail addresses.
+Share your personal invitation link with a researcher, educator or student who would like to join. We never ask you for anybody's e-mail address.
 {!! $to('invite') !!}
+
+Or share a post with a picture of your certificate. Nothing is posted until you post it yourself.
+{!! $to('share') !!}
 
 With best wishes for a wonderful year ahead,
 The {!! brand('name') !!} Team
