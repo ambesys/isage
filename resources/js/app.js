@@ -20,3 +20,6 @@ createInertiaApp({
     },
     progress: { color: '#b8954a' },
 });
+
+// The button "Feedback" of signed-in members.
+if (document.querySelector('[data-feedback]')) import('./feedback.js').then((module) => module.default()).catch(() => {});

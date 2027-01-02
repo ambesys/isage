@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Platform\Http\Controllers\ContactController;
 use Modules\Platform\Http\Controllers\CookieChoiceController;
+use Modules\Platform\Http\Controllers\FeedbackController;
 use Modules\Platform\Http\Controllers\HomeController;
 use Modules\Platform\Http\Controllers\PageController;
 
@@ -19,3 +20,4 @@ Route::post('/cookie-choice', CookieChoiceController::class)->middleware('thrott
 
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:6,60')->name('contact.store');
+Route::post('/feedback', FeedbackController::class)->middleware(['auth', 'verified', 'throttle:10,60'])->name('feedback');

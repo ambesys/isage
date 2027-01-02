@@ -22,7 +22,7 @@ For any question about your data, write to [{contact_email}](mailto:{contact_ema
 - **A résumé or LinkedIn PDF:** only if you upload one to fill in your profile. We read it on our own server and delete the file straight away. You see what we found, and only what you accept is added to your profile.
 - **Security data:** sign-in times and IP addresses, used only to protect accounts and prevent abuse. Our web server logs hold full IP addresses. Everywhere else we keep only a keyed one-way code made from the address, never the address itself. We do not show IP addresses to anyone or use them to find your city.
 - **Verification documents:** only if you ask us to check something and choose to upload a document. They are encrypted before they are stored.
-- **Messages to us:** what you write in the contact form, in a report or in an appeal.
+- **Messages to us:** what you write in the contact form, in a report or in an appeal. If you use the "Feedback" button, we also receive the address of the page you were on.
 - **Consent records:** which version of the terms and privacy policy you accepted, and when. The IP address is kept only as a keyed one-way code.
 - **Visit statistics:** you can always reject them, and in many countries we ask you first. See "Google Tag Manager and Google Analytics" below.
 
