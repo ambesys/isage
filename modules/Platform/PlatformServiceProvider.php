@@ -5,6 +5,7 @@ namespace Modules\Platform;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Event;
+use Modules\Platform\Console\AddFirstPosts;
 use Modules\Platform\Console\ExportPublicIds;
 use Modules\Platform\Console\PurgeAuditIpHashes;
 use Modules\Platform\Console\PurgeContactMessages;
@@ -57,7 +58,7 @@ class PlatformServiceProvider extends ModuleServiceProvider
         });
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ExportPublicIds::class, PurgeAuditIpHashes::class, PurgeContactMessages::class, PurgeMissingPages::class, ReservePublicIds::class]);
+            $this->commands([AddFirstPosts::class, ExportPublicIds::class, PurgeAuditIpHashes::class, PurgeContactMessages::class, PurgeMissingPages::class, ReservePublicIds::class]);
         }
     }
 }

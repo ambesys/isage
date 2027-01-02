@@ -25,6 +25,7 @@ const nav = computed(() => [
     { label: 'Publications', href: '/admin/publications', show: can('publications.resolve_corrections') },
     { label: 'Certificate templates', href: '/admin/certificate-templates', show: can('memberships.configure') },
     { label: 'Search engines', href: '/admin/seo', show: can('seo.manage') },
+    { label: 'Blog', href: '/admin/blog', show: can('settings.general') },
     { label: 'Pages', href: '/admin/pages', show: can('settings.general') },
     { label: 'E-mails', href: '/admin/emails', show: can('settings.general') },
     { label: 'Settings & branding', href: '/admin/settings', show: can('settings.general') },

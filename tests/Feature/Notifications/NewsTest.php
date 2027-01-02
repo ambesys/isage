@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Modules\Notifications\Notifications\MemberNews;
+use Modules\Notifications\Services\News;
 use Modules\Notifications\Services\NotificationPreferences;
 
 beforeEach(function () {
@@ -37,6 +38,7 @@ it('is not sent without its own service or a postal address', function () {
 });
 
 it('has the numbers, links that name the issue but not the member, and a stop link', function () {
+    DB::table('individual_profiles')->updateOrInsert(['user_id' => $this->user->id], ['given_name' => 'Ada <b>Example</b>', 'family_name' => 'Example']);
     $this->artisan('news:send', ['issue' => '2027-01', '--test' => $this->user->email])->assertSuccessful();
     $message = Mail::mailer('news')->getSymfonyTransport()->messages()->sole()->getOriginalMessage();
     $html = $message->getHtmlBody();
@@ -54,6 +56,14 @@ it('has the numbers, links that name the issue but not the member, and a stop li
     $this->post($stop, ['List-Unsubscribe' => 'One-Click'])->assertOk()->assertSee('no more news');
     expect($wants())->toBeFalse()->and((new MemberNews('2027-01', ['members' => 1, 'countries' => 1]))->via($this->user))->toBe(['database']);
     $this->post($stop.'x')->assertForbidden();
+});
+
+it('greets by the given name, and by the whole name when that is only an initial', function () {
+    $name = fn () => app(News::class)->firstName($this->user);
+    DB::table('individual_profiles')->updateOrInsert(['user_id' => $this->user->id], ['given_name' => 'Ada', 'family_name' => 'Example']);
+    expect($name())->toBe('Ada');
+    DB::table('individual_profiles')->where('user_id', $this->user->id)->update(['given_name' => 'A.']);
+    expect($name())->toBe($this->user->name);
 });
 
 it('has a public page with named buttons, where statistics may count', function () {

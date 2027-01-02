@@ -6,6 +6,7 @@ use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\PartnerOffer;
 use Modules\Organizations\Seo\OrganizationSeo;
 use Modules\Platform\Http\Controllers\PageController;
+use Modules\Platform\Models\Post;
 use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Seo\ProfileSeo;
 use Modules\Publications\Models\Publication;
@@ -36,7 +37,7 @@ class SitemapSources
         ];
     }
 
-    /** @return iterable<int, array{0: string, 1: null}> */
+    /** @return iterable<int, array{0: string, 1: string|null}> */
     private function pages(): iterable
     {
         yield [url('/'), null];
@@ -44,6 +45,12 @@ class SitemapSources
             yield [url($slug), null];
         }
         yield [route('contact'), null];
+        foreach (Post::query()->published()->newest()->get(['slug', 'updated_at']) as $n => $post) {
+            if ($n === 0) {
+                yield [route('blog.index'), null];
+            }
+            yield [route('blog.show', $post->slug), $post->updated_at?->toDateString()];
+        }
         foreach (['tools', 'tools.h-index', 'tools.citation'] as $tool) {
             yield [route($tool), null];
         }

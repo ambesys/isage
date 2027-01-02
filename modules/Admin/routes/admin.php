@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Modules\Admin\Http\Controllers\AuditController;
+use Modules\Admin\Http\Controllers\BlogPostsController;
 use Modules\Admin\Http\Controllers\BulkMembersController;
 use Modules\Admin\Http\Controllers\CollaborationsController;
 use Modules\Admin\Http\Controllers\ContactMessagesController;
@@ -172,6 +173,18 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
         Route::post('/{verification}/reject', [VerificationController::class, 'reject'])->name('reject');
         Route::post('/{verification}/request-info', [VerificationController::class, 'requestInfo'])->name('request-info');
         Route::post('/{verification}/escalate', [VerificationController::class, 'escalate'])->name('escalate');
+    });
+
+    Route::middleware('can:settings.general')->prefix('/blog')->name('blog.')->group(function () {
+        Route::get('/', [BlogPostsController::class, 'index'])->name('index');
+        Route::get('/new', [BlogPostsController::class, 'create'])->name('create');
+        Route::post('/', [BlogPostsController::class, 'store'])->name('store');
+        Route::prefix('/{post}')->whereNumber('post')->group(function () {
+            Route::get('/', [BlogPostsController::class, 'edit'])->name('edit');
+            Route::put('/', [BlogPostsController::class, 'update'])->name('update');
+            Route::delete('/', [BlogPostsController::class, 'destroy'])->name('destroy');
+            Route::get('/preview', [BlogPostsController::class, 'preview'])->name('preview');
+        });
     });
 
     Route::middleware('can:settings.general')->prefix('/pages')->name('pages.')->group(function () {
