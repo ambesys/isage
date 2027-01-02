@@ -37,9 +37,9 @@ Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
         Route::get('/cities', [ProfileController::class, 'searchCities'])->middleware('throttle:120,1')->name('cities');
         // The form of one part, shown over the member's own profile page.
         Route::get('/panel/{section}', ProfilePanelController::class)->whereIn('section', ProfileSections::panels())->name('panel');
-        Route::get('/visibility', [ProfileController::class, 'visibility'])->name('visibility.edit');
 
         // Old addresses.
+        Route::get('/visibility', MovedPageController::class)->defaults('to', '/app/settings/privacy');
         Route::get('/', MovedPageController::class)->defaults('to', '/app/profile/edit');
         Route::get('/basics', MovedPageController::class)->defaults('to', '/app/profile/edit');
         Route::get('/linked-ids', MovedPageController::class)->defaults('to', ProfileSections::editUrl('links'));

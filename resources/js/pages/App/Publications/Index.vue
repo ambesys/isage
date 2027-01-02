@@ -157,7 +157,7 @@ const remove = async (p) => (await ask(`Remove "${p.title}" from your profile?`,
         <template #aside>
             <InfoCard title="How this works"><p>We take the details from Crossref or DataCite, so you do not have to type them. You choose which author you are.</p><p>We do not copy the abstract or the full text. Your publication page links to the publisher.</p></InfoCard>
             <InfoCard title="Check marks"><p>What you add has no check mark at first. If you ask, our staff check that you are the author. Only one member can be confirmed for each author.</p></InfoCard>
-            <InfoCard title="Who sees this"><p><strong class="text-ink">{{ visibility }}</strong> · <a href="/app/profile/visibility" class="text-brand underline">Change</a></p></InfoCard>
+            <InfoCard title="Who sees this"><p><strong class="text-ink">{{ visibility }}</strong> · <a href="/app/settings/privacy" class="text-brand underline">Change</a></p></InfoCard>
             <InfoCard title="No DOI?"><p>Many theses, reports and older books have none. <Link href="/app/profile/publications/new" class="text-brand underline">Type the details yourself</Link>.</p></InfoCard>
         </template>
     </ProfileEditor>

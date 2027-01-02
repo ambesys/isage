@@ -8,6 +8,7 @@ it('sends every old settings address to its tab', function (string $old, string 
     ['/app/settings', '/app/settings/privacy'],
     ['/app/settings/security', '/app/settings/account'],
     ['/app/decisions', '/app/settings/account/decisions'],
+    ['/app/profile/visibility', '/app/settings/privacy'],
     ['/app/network/blocked', '/app/settings/privacy#blocked'],
     ['/app/network/notifications', '/app/settings/notifications#network'],
 ]);

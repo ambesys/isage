@@ -26,7 +26,7 @@ it('opens the form of every part, in a frame of our own pages only', function ()
     foreach (['publications', 'nonsense'] as $part) {
         $this->get('/app/profile/panel/'.$part)->assertNotFound();
     }
-    $this->get('/app/profile/visibility')->assertHeader('X-Frame-Options', 'DENY');
+    $this->get('/app/settings/privacy')->assertHeader('X-Frame-Options', 'DENY');
 });
 
 it('needs a signed-in member', function () {

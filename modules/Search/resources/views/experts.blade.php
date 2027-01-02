@@ -10,13 +10,13 @@
             </div>
                 <p class="mt-2 max-w-reading text-ink-muted">Members who said that they are open to peer review or expert requests. Only signed-in members see this page.</p>
             </div>
-            <a href="{{ url('/app/profile/visibility#h-found') }}" class="btn-secondary">{{ array_filter(auth()->user()->preferences->only(['open_to_review', 'open_to_expert_requests'])) ? 'Change my listing' : 'List me here' }}</a>
+            <a href="{{ url('/app/settings/privacy#h-found') }}" class="btn-secondary">{{ array_filter(auth()->user()->preferences->only(['open_to_review', 'open_to_expert_requests'])) ? 'Change my listing' : 'List me here' }}</a>
         </header></x-art.beside>
 
         <div class="finder">
         @include('partials.directory-filters', ['lists' => 'members', 'title' => 'Reviewers and experts', 'textLabel' => 'Name, topic or keyword'])
         <div class="min-w-0 space-y-5">
-        @include('partials.directory-empty', ['noun' => 'member', 'nobody' => 'Nobody matches this search', 'empty' => 'Members appear here when they choose it under Edit profile → Visibility.'])
+        @include('partials.directory-empty', ['noun' => 'member', 'nobody' => 'Nobody matches this search', 'empty' => 'Members appear here when they choose it under Settings → Privacy.'])
 
         @if ($cards->isNotEmpty())
             @include('search::_people', ['showOpenTo' => true])

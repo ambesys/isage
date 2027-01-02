@@ -29,7 +29,7 @@ class FollowProfileEdits
             ->where('claimable_type', $event->item->getMorphClass())->where('claimable_id', $event->item->getKey())->get();
 
         if ($claims->contains(fn (VerificationClaim $c) => $c->status->isOpen())) {
-            throw ValidationException::withMessages(['entry' => 'This entry is being checked, so it cannot be changed now. Withdraw the request under Edit profile → Verification first, or wait for the decision.']);
+            throw ValidationException::withMessages(['entry' => 'This entry is being checked, so it cannot be changed now. Withdraw the request under My profile → Verification first, or wait for the decision.']);
         }
 
         foreach ($claims as $claim) {
@@ -46,7 +46,7 @@ class FollowProfileEdits
             $this->effects->withdrawn($claim);
             $this->notifier->toRequester($claim->request, 'A badge on your profile ended', [
                 ($event->staffId === null ? 'You changed' : 'Our staff changed').' an entry that was checked as "'.$claim->claim_summary.'". The check does not cover the new text, so its badge was removed.',
-                'You can ask for a new check under Edit profile → Verification.',
+                'You can ask for a new check under My profile → Verification.',
             ]);
         }
     }

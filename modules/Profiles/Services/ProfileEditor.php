@@ -57,7 +57,6 @@ class ProfileEditor
         return [
             ['label' => 'Profile', 'href' => '/app/profile/edit', 'full' => true, 'items' => []],
             ['label' => 'Publications', 'href' => '/app/profile/publications', 'items' => $lists],
-            ['label' => 'Visibility', 'href' => '/app/profile/visibility', 'items' => []],
             ['label' => 'Verification', 'href' => '/app/profile/verification', 'items' => []],
         ];
     }

@@ -40,7 +40,7 @@ class FollowEmailChange
             $this->effects->withdrawn($claim);
             $this->notifier->toRequester($claim->request, 'Your work e-mail badge ended', [
                 'You changed your address from '.$old.' to another domain, so the badge "Email at '.$old.' confirmed" for "'.$claim->claim_summary.'" was removed.',
-                'If you still work there, or have a new work address, you can confirm it again under Edit profile → Verification.',
+                'If you still work there, or have a new work address, you can confirm it again under My profile → Verification.',
             ]);
         }
     }

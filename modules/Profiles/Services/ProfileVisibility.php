@@ -46,6 +46,23 @@ class ProfileVisibility
         return $viewer->isOwner || (! $viewer->isBlocked && $this->allows($level, $viewer));
     }
 
+    /**
+     * The member's own choice for each section, for Settings → Privacy.
+     *
+     * @return list<array{key: string, label: string, visibility: string, edit_url: string}>
+     */
+    public function choices(IndividualProfile $profile): array
+    {
+        $choices = [];
+        foreach (ProfileSections::SECTIONS as $key => $label) {
+            if (ProfileSections::isShown($key)) {
+                $choices[] = ['key' => $key, 'label' => $label, 'visibility' => $profile->visibilityFor($key)->value, 'edit_url' => ProfileSections::editUrl($key)];
+            }
+        }
+
+        return $choices;
+    }
+
     private function allows(Visibility $level, ViewerContext $viewer): bool
     {
         return match ($level) {

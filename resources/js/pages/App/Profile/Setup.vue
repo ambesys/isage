@@ -60,7 +60,7 @@ async function go() {
                     <ul class="mt-2 list-disc space-y-1 pl-5 text-sm"><li v-for="m in page.props.profileProgress.missing" :key="m.label"><Link :href="m.href" class="text-brand underline">{{ m.label }}</Link></li></ul>
                     <div class="mt-5 flex flex-wrap gap-3">
                         <a :href="page.props.profileUrl" class="btn-primary">View my profile</a>
-                        <Link href="/app/profile/visibility" class="btn-secondary">Choose who sees what</Link>
+                        <Link href="/app/settings/privacy" class="btn-secondary">Choose who sees what</Link>
                         <Link href="/app/membership" class="btn-secondary">My certificate</Link>
                     </div>
                 </section>
