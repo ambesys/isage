@@ -45,6 +45,14 @@ class News
         return $this->members()->whereNotIn('id', DB::table('news_deliveries')->where('issue', $issue)->select('user_id'));
     }
 
+    /** The given name; the whole name where that is missing or only an initial. */
+    public function firstName(User $user): string
+    {
+        $given = trim((string) DB::table('individual_profiles')->where('user_id', $user->id)->value('given_name'));
+
+        return preg_match('/\p{L}{2,}/u', $given) === 1 ? $given : (trim($user->name) ?: 'colleague');
+    }
+
     /** Only to this member, and not counted as delivered. */
     public function test(string $issue, User $user): void
     {

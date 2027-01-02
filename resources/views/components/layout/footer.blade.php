@@ -30,7 +30,7 @@
         @foreach ([
             'Membership' => ['How membership works' => '/membership', 'Independent scholars' => '/independent-scholars', 'Partner journals' => '/partners', 'Get involved' => '/get-involved'],
             'Trust' => ['Verify a certificate' => '/verify', 'How we verify' => '/verification-policy', 'Code of conduct' => '/community-guidelines', 'Conflict of interest' => '/conflict-of-interest', 'Reports and takedowns' => '/reports-and-takedowns'],
-            'About' => ['About' => '/about', 'Leadership' => '/leadership', 'Help' => '/help', 'Contact' => '/contact'],
+            'About' => ['About' => '/about', 'Blog' => '/blog', 'Leadership' => '/leadership', 'Help' => '/help', 'Contact' => '/contact'],
         ] as $group => $links)
             <nav aria-label="{{ $group }}">
                 <p class="eyebrow text-white/70">{{ $group }}</p>
