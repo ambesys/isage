@@ -4,7 +4,7 @@
         @isset($organization)<p class="mb-2 text-sm"><a href="{{ route('organizations.show', $organization->slug) }}" class="text-brand underline">Back to {{ $organization->official_name }}</a></p>@endisset
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
             <h1 class="text-2xl font-semibold sm:text-3xl">{{ $title }}</h1>
-            @if ($counted ?? true)<x-count :number="$results->total()" :noun="$noun" :found="$chosen !== []" />@endif
+            @if ($counted ?? true)<x-count :number="$results->total()" :noun="$noun" :found="$chosen !== []" :listed="$noun === 'member'" />@endif
         </div>
         <p class="mt-2 max-w-reading text-ink-muted">{{ $intro }}</p>
         <form id="d-form" action="{{ $address }}" method="get" role="search" aria-label="{{ $title }}" class="mt-5 flex max-w-3xl gap-2">
