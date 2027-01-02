@@ -11,6 +11,7 @@ use Modules\Admin\Http\Controllers\EditOrganizationController;
 use Modules\Admin\Http\Controllers\EmailDomainsController;
 use Modules\Admin\Http\Controllers\EmailTemplatesController;
 use Modules\Admin\Http\Controllers\IdentifiersController;
+use Modules\Admin\Http\Controllers\InvitedByMembersController;
 use Modules\Admin\Http\Controllers\LeadsController;
 use Modules\Admin\Http\Controllers\MemberProfileController;
 use Modules\Admin\Http\Controllers\MembersController;
@@ -114,6 +115,7 @@ Route::middleware(['auth', 'verified', 'staff'])->group(function () {
     // No role holds leads.manage, so only Super Administrators get in.
     Route::middleware('can:leads.manage')->prefix('/leads')->name('leads.')->group(function () {
         Route::get('/', [LeadsController::class, 'index'])->name('index');
+        Route::get('/by-members', InvitedByMembersController::class)->name('by-members');
         Route::get('/import', [LeadsController::class, 'create'])->name('import');
         Route::post('/import', [LeadsController::class, 'store'])->middleware('throttle:20,1')->name('import.store');
         Route::delete('/imports/{import}', [LeadsController::class, 'undo'])->name('import.undo');

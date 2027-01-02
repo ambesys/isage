@@ -84,7 +84,7 @@ After you stop invitations or are removed, we keep only a keyed one-way code mad
 
 ## When a member invites you
 
-Members can send colleagues a personal link. We never ask them for your address. If you open the link, you see the name of the member who sent it, and our session cookie remembers that member until you join or the session ends. If you join, we store which member's link you used until one of you deletes the account. That member sees how many people joined through the link, but not who.
+Members can send colleagues a personal link. We never ask them for your address. If you open the link, you see the name of the member who sent it, and our session cookie remembers that member until you join or the session ends. If you join, we store which member's link you used until one of you deletes the account. That member sees how many people joined through the link, but not who. Our Super Administrators see the number for each member, so that we can say thank you. We name a member in our news or on the blog only if that member allowed it in Settings → Privacy.
 
 If you are a member, whoever opens your link sees your name, also when your profile is private. We make the link when you open your dashboard, and nobody has it until you send it.
 

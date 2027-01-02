@@ -20,7 +20,7 @@ class PrivacySettingsController
         return Inertia::render('App/Settings/Privacy', [
             'visibility' => $profile->visibility->value,
             'sections' => $visibility->choices($profile),
-            'preferences' => $request->user()->preferences->only(['indexing_opt_in', 'show_in_directories', 'open_to_review', 'open_to_expert_requests', 'accepts_connection_requests']),
+            'preferences' => $request->user()->preferences->only(['indexing_opt_in', 'show_in_directories', 'open_to_review', 'open_to_expert_requests', 'accepts_connection_requests', 'thank_publicly']),
             'blocked' => DB::table('blocks')->join('users', 'users.id', '=', 'blocks.blocked_id')
                 ->join('individual_profiles', 'individual_profiles.user_id', '=', 'users.id')
                 ->where('blocks.blocker_id', $request->user()->id)
