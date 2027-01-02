@@ -10,6 +10,9 @@ const props = defineProps({ leads: Object, filters: Object, sizes: Array, totals
 const f = reactive({ q: props.filters.q ?? '', show: props.filters.show ?? '', size: props.leads.per_page });
 const search = () => router.get('/admin/leads', { q: f.q || undefined, show: f.show || undefined, import: props.filters.import || undefined, per_page: f.size === props.sizes[0] ? undefined : f.size }, { preserveState: true });
 
+// All of them on one page where possible, so that one tick selects everyone.
+const neverUrl = computed(() => `/admin/leads?show=never&per_page=${props.sizes.find((n) => n >= props.invitations.never) ?? props.sizes.at(-1)}`);
+
 const form = useForm({ leads: [] });
 const ids = computed(() => props.leads.data.map((l) => l.ulid));
 const all = computed({ get: () => ids.value.length > 0 && form.leads.length === ids.value.length, set: (on) => { form.leads = on ? [...ids.value] : []; } });
@@ -41,13 +44,14 @@ watch(() => ids.value.join(), () => { form.leads = []; });
         </section>
         <p v-else class="mb-6 text-sm">Up to {{ invitations.per_day }} invitations go out in 24 hours, and up to {{ invitations.per_hour }} in an hour. <Link href="/admin/settings#invitations" class="text-brand underline">Change the limits</Link> · <Link href="/admin/emails/lead_invitation" class="text-brand underline">Edit the invitation e-mail</Link></p>
         <p class="mb-6 text-sm">{{ totals.by_members.toLocaleString() }} joined through a link that a member sent them. They are not on this list. <Link href="/admin/leads/by-members" class="text-brand underline">See who invited them</Link></p>
+        <p v-if="invitations.never" class="mb-6 text-sm">{{ invitations.never.toLocaleString() }} never invited and not waiting. Nothing goes to them until you choose them here. <Link :href="neverUrl" class="text-brand underline">Show them</Link></p>
         <p v-if="invitations.waiting" class="mb-6 text-sm" role="status">{{ invitations.waiting.toLocaleString() }} waiting to be sent. <button type="button" class="text-brand underline" @click="cancel">Cancel them</button></p>
 
         <div class="mb-4 flex flex-wrap items-center gap-2">
             <form class="flex flex-wrap gap-2" @submit.prevent="search">
                 <input v-model="f.q" type="search" placeholder="Name, e-mail or domain" aria-label="Search leads" class="w-64 rounded-md border border-line px-3 py-2 text-sm" />
                 <select v-model="f.show" aria-label="Show" class="rounded-md border border-line px-3 py-2 text-sm">
-                    <option value="">Everyone</option><option value="new">Not joined yet</option><option value="waiting">Waiting to be sent</option><option value="joined">Joined</option><option value="no_mail">Cannot receive e-mail</option>
+                    <option value="">Everyone</option><option value="never">Never invited</option><option value="new">Not joined yet</option><option value="waiting">Waiting to be sent</option><option value="joined">Joined</option><option value="no_mail">Cannot receive e-mail</option>
                 </select>
                 <button class="btn-secondary">Search</button>
                 <label class="flex items-center gap-2 text-sm">Per page

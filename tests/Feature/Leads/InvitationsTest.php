@@ -179,6 +179,19 @@ it('lists the fewest invitations first, then the newest, and people who joined l
     expect($order())->toBe(['old', 'new', 'once', 'twice', 'joined']);
 });
 
+it('shows only people who were never invited, are not waiting and may be invited', function () {
+    $new = ($this->lead)('new@example.org');
+    ($this->lead)('sent@example.org', ['invites_sent' => 1, 'last_invited_at' => now()->subMonth()]);
+    ($this->lead)('waiting@example.org', ['invite_queued_at' => now()]);
+    ($this->lead)('dead@example.org', ['domain_check' => 'no_mail']);
+    ($this->lead)('joined@example.org', ['status' => 'joined']);
+    ($this->lead)(member()->email);
+
+    $this->actingAs($this->super)->get('/admin/leads?show=never')->assertInertia(fn ($p) => $p->has('leads.data', 1)->where('leads.data.0.email', 'new@example.org')->where('leads.data.0.can_invite', true)->where('invitations.never', 1));
+    ($this->invite)($new);
+    $this->get('/admin/leads?show=never')->assertInertia(fn ($p) => $p->has('leads.data', 0)->where('invitations.never', 0)->where('invitations.waiting', 2));
+});
+
 it('can cancel the queue, and undoing an import keeps people we wrote to', function () {
     ($this->lead)('waiting@example.org', ['invite_queued_at' => now()]);
     ($this->lead)('written@example.org', ['invites_sent' => 1, 'last_invited_at' => now()]);
