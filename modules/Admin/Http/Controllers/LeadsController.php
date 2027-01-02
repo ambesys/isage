@@ -34,7 +34,7 @@ class LeadsController
 
     public function index(Request $request, Invitations $invitations): Response
     {
-        $filters = $request->validate(['q' => ['nullable', 'string', 'max:190'], 'show' => ['nullable', Rule::in(['new', 'waiting', 'joined', 'no_mail'])], 'import' => ['nullable', 'string', 'size:26'], 'per_page' => ['nullable', 'integer', Rule::in(self::PER_PAGE)]]);
+        $filters = $request->validate(['q' => ['nullable', 'string', 'max:190'], 'show' => ['nullable', Rule::in(['new', 'never', 'waiting', 'joined', 'no_mail'])], 'import' => ['nullable', 'string', 'size:26'], 'per_page' => ['nullable', 'integer', Rule::in(self::PER_PAGE)]]);
         $q = trim($filters['q'] ?? '');
         $like = addcslashes($q, '%_\\').'%';
 
@@ -44,6 +44,7 @@ class LeadsController
             ->when($filters['show'] ?? null, fn ($query, $show) => match ($show) {
                 'no_mail' => $query->where('domain_check', 'no_mail'),
                 'waiting' => $query->whereNotNull('invite_queued_at'),
+                'never' => $query->whereIn('id', $invitations->neverInvited()->select('id')),
                 default => $query->where('status', $show),
             })
             // Not joined first; then the fewest invitations, where one that waits counts as sent.
@@ -65,7 +66,7 @@ class LeadsController
             'filters' => $filters,
             'sizes' => self::PER_PAGE,
             'totals' => ['all' => Lead::query()->count(), 'joined' => Lead::query()->where('status', 'joined')->count(), 'after_invitation' => Lead::query()->where('status', 'joined')->where('invites_sent', '>', 0)->count(), 'no_mail' => Lead::query()->where('domain_check', 'no_mail')->count(), 'by_members' => app(PersonalInvitations::class)->joined()],
-            'invitations' => ['missing' => $invitations->missing(), 'waiting' => Lead::query()->whereNotNull('invite_queued_at')->count(), 'per_day' => settings('invitations.per_day'), 'per_hour' => settings('invitations.per_hour'), 'max' => Invitations::MAX_PER_PERSON, 'days' => Invitations::DAYS_BETWEEN],
+            'invitations' => ['missing' => $invitations->missing(), 'waiting' => Lead::query()->whereNotNull('invite_queued_at')->count(), 'never' => $invitations->neverInvited()->count(), 'per_day' => settings('invitations.per_day'), 'per_hour' => settings('invitations.per_hour'), 'max' => Invitations::MAX_PER_PERSON, 'days' => Invitations::DAYS_BETWEEN],
             'keepMonths' => PurgeLeads::KEEP_MONTHS,
         ]);
     }

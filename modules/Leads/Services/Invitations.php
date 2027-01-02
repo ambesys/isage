@@ -54,6 +54,12 @@ class Invitations
             ->whereNotExists(fn ($q) => $q->from('users')->whereColumn('users.email', 'leads.email'));
     }
 
+    /** @return Builder<Lead> people who may get an invitation, never had one and are not waiting for one */
+    public function neverInvited(): Builder
+    {
+        return $this->eligible()->where('invites_sent', 0)->whereNull('invite_queued_at');
+    }
+
     /**
      * @param  list<string>  $ulids
      * @return int how many were added to the queue
