@@ -4,6 +4,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Modules\Platform\Http\Middleware\LeaveStaffOutOfStatistics;
 use Modules\Platform\Http\Middleware\SecurityHeaders;
 use Modules\Platform\Http\Middleware\ThrottlePerRoute;
 use Modules\Platform\Services\MissingPages;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->append(SecurityHeaders::class);
+        $middleware->web(append: [LeaveStaffOutOfStatistics::class]);
         // A new password signs out every other device.
         $middleware->authenticateSessions();
         $middleware->alias(['throttle' => ThrottlePerRoute::class]);

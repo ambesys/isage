@@ -104,3 +104,31 @@ it('takes a no and the privacy signal of the browser seriously in every country'
     $kept = $this->from('/')->post('/cookie-choice', ['choice' => 'no'])->getCookie(Analytics::COOKIE);
     expect($kept->getExpiresTime())->toBeGreaterThan(now()->addDays(390)->timestamp);
 });
+
+it('keeps the answer small when many Google cookies are removed', function () {
+    $cookies = ['_ga' => 'a', '_ga_ABCDEFGHIJ' => 'b', '_ga_KLMNOPQRST' => 'c', '_ga_UVWXYZ1234' => 'd'];
+    $response = $this->withUnencryptedCookies($cookies)->post('/cookie-choice', ['choice' => 'no'])->assertRedirect();
+
+    $removed = collect($response->headers->getCookies())->filter(fn ($cookie) => str_starts_with($cookie->getName(), '_ga'));
+    expect($removed->map->getName()->unique()->values()->all())->toEqualCanonicalizing(array_keys($cookies))
+        ->and($removed->every(fn ($cookie) => (string) $cookie->getValue() === '' && $cookie->isCleared()))->toBeTrue()
+        // The web server accepts 4 KB of headers.
+        ->and(strlen((string) $response->headers))->toBeLessThan(3600);
+});
+
+it('sends someone who opens the address of the choice to the cookie page', function () {
+    $this->get('/cookie-choice')->assertRedirect('/cookies');
+});
+
+it('leaves staff out, and their browser also after they sign out', function () {
+    $this->withHeader('CF-IPCountry', 'US');
+    $this->get('/about')->assertSee('gtm-container', false)->assertCookieMissing(Analytics::STAFF_COOKIE);
+    $this->actingAs(issuedMember())->get('/about')->assertSee('gtm-container', false)->assertCookieMissing(Analytics::STAFF_COOKIE);
+
+    $page = $this->actingAs(staff())->get('/about')->assertDontSee('gtm-container', false)->assertDontSee('googletagmanager', false)->assertCookie(Analytics::STAFF_COOKIE, 'yes');
+    expect(policyOf($page))->not->toContain('google');
+
+    auth()->logout();
+    $this->withCookie(Analytics::STAFF_COOKIE, 'yes')->get('/about')->assertDontSee('gtm-container', false);
+    $this->withHeader('CF-IPCountry', 'DE')->get('/about')->assertDontSee('May we count visits?');
+});
