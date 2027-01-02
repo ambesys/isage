@@ -62,7 +62,7 @@ Without a screenshot, because the test data has no example: an appeal, editing a
 - **Browse** (phones) lists researchers, educators, reviewers and experts, publications, topics and collaborations.
 - **Organizations** opens the public lists of institutions, journals and companies. The ones a member manages are under Me → Organizations I manage.
 
-**Me menu:** View profile, Edit profile, Membership & certificates, My network, Organizations I manage, Settings, Help, Sign out. Staff also see "Staff area".
+**Me menu:** View profile, Edit profile, Membership & certificates, My network, Organizations I manage, Privacy & settings, Help & support, Sign out. Staff also see "Staff area".
 
 **Edit profile**, with "View profile" beside the title on every tab:
 

@@ -92,8 +92,8 @@ class Navigation
                 ['active' => $request->is('app/organizations*', 'app/org/*')] + $item('Organizations I manage', '/app/organizations'),
             ],
             [
-                ['active' => $request->is('app/settings/*')] + $item('Settings', '/app/settings/privacy'),
-                $item('Help', '/help'),
+                ['active' => $request->is('app/settings/*')] + $item('Privacy & settings', '/app/settings/privacy'),
+                $item('Help & support', '/help'),
                 ...($user->can('admin.access') ? [$item('Staff area', '/admin')] : []),
             ],
         ] : [];

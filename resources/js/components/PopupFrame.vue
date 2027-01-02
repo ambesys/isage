@@ -1,6 +1,6 @@
 <script setup>
 // A page shown in a frame over the member's own profile page (resources/js/profileEdit.js opens it).
-// After a save the profile page closes the frame and shows the new version.
+// After a save the profile page closes the frame and shows the new version, unless another form in it has unsaved changes.
 import { onBeforeUnmount, onMounted } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import FlashMessages from './FlashMessages.vue';
@@ -10,13 +10,14 @@ import { hasUnsaved } from '../unsaved';
 
 defineProps({ title: { type: String, required: true } });
 const tell = (message) => window.parent.postMessage({ profileEdit: message }, window.location.origin);
+let saving = false;
+let saved = false;
 async function close() {
-    if (!hasUnsaved() || (await ask('Close without saving?\nYour changes are lost.', 'Close', { danger: true, no: 'Go back' }))) tell('close');
+    if (!hasUnsaved() || (await ask('Close without saving?\nYour changes are lost.', 'Close', { danger: true, no: 'Go back' }))) tell(saved ? 'saved' : 'close');
 }
 defineExpose({ close });
 const onKey = (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) close(); };
 
-let saving = false;
 const stops = [];
 onMounted(() => {
     // Links to other pages open in the whole window.
@@ -28,7 +29,11 @@ onMounted(() => {
             return false;
         }),
         router.on('start', ({ detail: { visit } }) => { saving = visit.method !== 'get'; }),
-        router.on('success', () => { if (saving) tell('saved'); }),
+        router.on('success', () => {
+            if (!saving) return;
+            saved = true;
+            if (!hasUnsaved()) tell('saved');
+        }),
     );
     window.addEventListener('keydown', onKey);
     tell('ready');

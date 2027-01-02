@@ -49,7 +49,7 @@ One list of menu items for the whole site: `Modules\Platform\Services\Navigation
 - **Breadcrumbs:** on pages below a list (profiles, organizations, publications, topics, information pages) and in the organization workspace (`Breadcrumbs.vue`). Not on top-level pages.
 - **Directory:** Researchers, Educators, Reviewers and experts (members only), Publications, Topics, Collaborations.
 - **Institutions:** opens the first open list and has that list's name (owner, 2026-12-28). Links at the top lead to universities, colleges, research organizations, journals and publishers.
-- **Me:** View profile, Edit profile, Membership & certificates, My network, Organizations I manage, Settings, Help, Staff area (staff only), Sign out.
+- **Me:** View profile, Edit profile, Membership & certificates, My network, Organizations I manage, Privacy & settings, Help & support, Staff area (staff only), Sign out.
 - The browser itself opens and closes the menus (`popover`), so public pages need no JavaScript for them.
 
 Later modules (discussions, questions, events, opportunities, research groups) join the Directory menu when they are built.
@@ -62,7 +62,7 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /app/profile/import          Fill the profile from a résumé (.docx, PDF) or LinkedIn's PDF: upload, check, add. The file is deleted once it is read
 /app/profile/edit/{part}     Opens the member's own public page with the popup of that part; without a part, the page itself
 /app/profile/panel/{part}    The form inside that popup (a frame on our own pages only)
-/app/membership/popup/{kind} "Add to LinkedIn" and "Share a post", in the same popup
+/app/membership/popup/{kind} "Add credential to LinkedIn" and "Share a post", in the same popup
 /app/profile/publications    List · Import by DOI · Suggestions · Add manually (/new) · projects, patents, theses
 /app/profile/verification    My claims: status per claim, submit new (/new), respond to "more info"
                              Old addresses (/app/profile, /app/profile/{section}, /app/publications, /app/verification) redirect

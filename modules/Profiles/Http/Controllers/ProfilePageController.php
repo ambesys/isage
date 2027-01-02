@@ -6,6 +6,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Modules\Organizations\Models\OrganizationMember;
 use Modules\Platform\Services\Slugs;
 use Modules\Profiles\Contracts\RelatedProfiles;
 use Modules\Profiles\Models\IndividualProfile;
@@ -52,6 +53,7 @@ class ProfilePageController
                 'score' => $completeness->refresh($profile),
                 'missing' => array_slice(array_values(array_filter($completeness->checklist($profile), fn (array $item) => ! $item['done'])), 0, 3),
                 'views' => $views->recent($profile->user_id),
+                'manages' => OrganizationMember::query()->where('user_id', $profile->user_id)->exists(),
                 'pass' => $pass->for($profile->user_id),
                 'contact' => ProfileContact::query()->where('user_id', $profile->user_id)->exists(),
                 'open' => $this->asked($request),

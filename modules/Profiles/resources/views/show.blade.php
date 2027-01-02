@@ -74,7 +74,7 @@
                     @endif
                     @if ($edits)<x-edit-part part="photo" label="photo" class="absolute right-0 bottom-0 border border-line bg-paper shadow-sm" />@endif
                     </div>
-                    <h1 class="mt-3 text-2xl font-semibold leading-tight">{{ $profile->titledName() }}@if ($edits)<x-edit-part part="about" label="title, headline and place" class="ml-1 align-middle" />@endif</h1>
+                    <h1 class="mt-3 text-2xl font-semibold leading-tight">{{ $profile->titledName() }}@if ($edits)<x-edit-part part="about" label="name, title, headline, place and profile link" class="ml-1 align-middle" />@endif</h1>
                     @if ($profile->user->name_latin && $profile->user->name_latin !== $name)<p class="text-ink-muted">{{ $profile->user->name_latin }}</p>@endif
                     @if ($headline)<p class="mt-1 text-ink-muted">{{ $headline }}</p>@endif
                     @if ($primary_role)<p class="mt-3"><span class="inline-block rounded-full bg-sage-tint px-3 py-1 text-sm font-semibold text-brand">{{ $primary_role }}</span></p>@endif
@@ -83,7 +83,13 @@
                         <li class="flex items-center justify-center gap-1.5">@if ($checks->isNotEmpty())<x-icon name="circle-check" class="size-4! shrink-0 text-ok" />@endif{{ $verification_summary }}</li>
                     </ul>
                     @if ($viewer->isOwner)
-                        @if ($edits)<p class="mt-3 flex flex-wrap justify-center gap-x-3 text-sm"><x-edit-part part="name" label="name" class="size-auto! min-h-9 text-brand underline">Change my name</x-edit-part><x-edit-part part="username" label="profile address" class="size-auto! min-h-9 text-brand underline">Change my address</x-edit-part></p>@endif
+                        @if ($edits && isset($network))
+                            <ul class="mt-4 grid grid-cols-3 border-t border-line pt-3">
+                                @foreach ($network as $item)
+                                    <li><a href="{{ $item['url'] }}" class="block rounded-md py-1.5 transition-colors hover:bg-sage-tint hover:text-brand"><span class="block text-lg leading-tight font-semibold">{{ number_format($item['count']) }}</span><span class="text-xs text-ink-muted">{{ $item['label'] }}</span></a></li>
+                                @endforeach
+                            </ul>
+                        @endif
                     @elseif (isset($follow))
                         <div class="mt-4 flex flex-wrap justify-center gap-3">
                             <x-follow-button :follow="$follow" />
@@ -91,6 +97,19 @@
                         </div>
                     @endif
                 </div>
+                @if ($edits)
+                    <nav aria-label="My account" class="border-t border-line p-2 text-left text-sm">
+                        @foreach (array_filter([
+                            ['id', 'Manage membership', route('app.membership.show')],
+                            ['users', 'My network', route('app.network.index')],
+                            $mine['manages'] ? ['building-bank', 'Organizations I manage', route('app.organizations.index')] : null,
+                            ['settings', 'Privacy & settings', route('app.settings.privacy')],
+                            ['help-circle', 'Help & support', url('/help')],
+                        ]) as [$icon, $label, $href])
+                            <a href="{{ $href }}" class="flex min-h-11 items-center gap-3 rounded-md px-3 transition-colors hover:bg-sage-tint hover:text-brand"><x-icon :name="$icon" class="size-5! shrink-0 text-secondary" />{{ $label }}</a>
+                        @endforeach
+                    </nav>
+                @endif
                 @if ($all->has('roles') && count($all['roles']['list'] ?? []) > 1)
                     <div class="border-t border-line px-5 py-4 text-left">
                         <div class="flex items-center justify-between gap-2"><h2 id="s-roles" class="eyebrow scroll-mt-24">{{ $all['roles']['label'] }}</h2>@if ($edits)<x-edit-part part="roles" label="academic roles" />@endif</div>
@@ -204,7 +223,7 @@
                             <div class="mt-4 grid gap-2">
                                 @if ($pass['certificate_ulid'])<a href="{{ route('app.membership.certificates.download', $pass['certificate_ulid']) }}" target="_blank" rel="noopener" class="btn-light">Certificate<span class="sr-only"> (PDF), opens in a new window</span></a>@endif
                                 @if ($pass['linkedin'])
-                                    <a href="{{ route('app.membership.show') }}" data-edit-part="{{ route('app.membership.popup', 'linkedin') }}" data-edit-height="30rem" class="btn-outline-light"><x-icon name="brand-linkedin" class="size-4!" />Add to LinkedIn</a>
+                                    <a href="{{ route('app.membership.show') }}" data-edit-part="{{ route('app.membership.popup', 'linkedin') }}" data-edit-height="36rem" class="btn-outline-light"><x-icon name="brand-linkedin" class="size-4!" />Add credential to LinkedIn</a>
                                     <a href="{{ route('app.membership.show') }}" data-edit-part="{{ route('app.membership.popup', 'post') }}" class="btn-outline-light"><x-icon name="share" class="size-4!" />Share a post</a>
                                 @endif
                             </div>
@@ -219,7 +238,6 @@
                     @if ($mine['missing'])<ul class="mt-2 space-y-1.5">@foreach ($mine['missing'] as $item)<li><a href="{{ url($item['href']) }}" class="text-brand underline">{{ $item['label'] }}</a></li>@endforeach</ul>@endif
                     <p class="mt-3"><strong>{{ number_format($mine['views']['total']) }}</strong> profile {{ Str::plural('view', $mine['views']['total']) }} in the last {{ $mine['views']['days'] }} days</p>
                     <ul class="mt-3 space-y-1.5 border-t border-line pt-3">
-                        <li><a href="{{ route('app.settings.privacy') }}" class="text-brand underline">Choose who sees what</a></li>
                         <li><a href="{{ route('app.profile.preview', ['as' => 'public']) }}" class="text-brand underline">See it as a visitor</a></li>
                         <li><a href="{{ url('/app/profile/verification') }}" class="text-brand underline">My verification requests</a></li>
                         <li><a href="{{ route('app.profile.import') }}" class="text-brand underline">Fill in from my résumé or ORCID</a></li>

@@ -51,6 +51,11 @@ class Connections implements ConnectionChecker
         return isset($this->known[$userA][$userB]);
     }
 
+    public function count(int $userId): int
+    {
+        return DB::table('connections')->where('user_low_id', $userId)->orWhere('user_high_id', $userId)->count();
+    }
+
     /** What the member can do on someone's profile: connected, answer, waiting, closed (takes no requests) or ask. */
     public function state(int $userId, int $otherId): string
     {

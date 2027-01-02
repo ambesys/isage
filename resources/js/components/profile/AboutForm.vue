@@ -35,6 +35,7 @@ watch(() => [basics.city, basics.country_code], ([q, country]) => {
             <Field v-model="basics.country_code" type="select" label="Country" :options="countries" :error="basics.errors.country_code" :help="suggestedCountry && basics.country_code === suggestedCountry ? 'Suggested from your connection. Change it if it is wrong.' : null" />
             <Field v-model="basics.city" label="City" :maxlength="100" :suggestions="cities" :error="basics.errors.city" />
         </div>
+        <p class="text-sm text-ink-muted">Only your city and country can appear on your profile. We do not ask for your street address.</p>
         <Field v-model="basics.primary_language" type="select" label="Primary language" :options="languages" :error="basics.errors.primary_language" />
         <button v-if="!inSteps" class="btn-primary" :disabled="basics.processing">Save</button>
     </form>

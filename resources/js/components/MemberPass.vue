@@ -8,7 +8,7 @@ import NavIcon from './NavIcon.vue';
 import Popup from './Popup.vue';
 import SharePost from './SharePost.vue';
 
-const props = defineProps({ pass: { type: Object, required: true }, manage: Boolean });
+const props = defineProps({ pass: { type: Object, required: true }, manage: Boolean }); // manage: the page below has the certificate and the card
 const page = usePage();
 const idLabel = computed(() => `${page.props.platform.settings.brand.short_name} ID`);
 const active = computed(() => props.pass.status === 'active');
@@ -58,11 +58,11 @@ const share = async ({ copied, url }) => {
                 </div>
                 <img v-if="pass.seal_url && active" :src="pass.seal_url" alt="" class="hidden size-32 shrink-0 object-contain md:block" />
             </div>
-            <div v-if="pass.public_id" class="mt-6 flex flex-wrap justify-center gap-2 border-t border-accent pt-5 *:grow *:px-3 sm:justify-start sm:*:grow-0 sm:*:px-4">
-                <a v-if="pass.certificate_ulid" :href="`/app/membership/certificates/${pass.certificate_ulid}/download`" target="_blank" rel="noopener" class="btn-light"><NavIcon name="file-text" class="size-4" />Certificate<span class="sr-only"> (PDF), opens in a new window</span></a>
-                <a v-if="pass.has_card" href="/app/membership/card/card" target="_blank" rel="noopener" class="btn-light"><NavIcon name="id" class="size-4" />Member card<span class="sr-only"> (PDF), opens in a new window</span></a>
+            <div v-if="pass.public_id && (!manage || pass.linkedin)" class="mt-6 flex flex-wrap justify-center gap-2 border-t border-accent pt-5 *:grow *:px-3 sm:justify-start sm:*:grow-0 sm:*:px-4">
+                <a v-if="pass.certificate_ulid && !manage" :href="`/app/membership/certificates/${pass.certificate_ulid}/download`" target="_blank" rel="noopener" class="btn-light"><NavIcon name="file-text" class="size-4" />Certificate<span class="sr-only"> (PDF), opens in a new window</span></a>
+                <a v-if="pass.has_card && !manage" href="/app/membership/card/card" target="_blank" rel="noopener" class="btn-light"><NavIcon name="id" class="size-4" />Member card<span class="sr-only"> (PDF), opens in a new window</span></a>
                 <template v-if="pass.linkedin">
-                    <button type="button" class="btn-outline-light" @click="linkedIn.open()"><NavIcon name="linkedin" class="size-4" />Add to LinkedIn</button>
+                    <button type="button" class="btn-outline-light" @click="linkedIn.open()"><NavIcon name="linkedin" class="size-4" />Add credential to LinkedIn</button>
                     <button type="button" class="btn-outline-light" @click="post.open()"><NavIcon name="share" class="size-4" />Share a post</button>
                 </template>
             </div>
@@ -74,7 +74,7 @@ const share = async ({ copied, url }) => {
             <p role="status" class="text-center text-sm break-words sm:text-left" :class="{ 'mt-2': message }">{{ message }}</p>
         </div>
         <template v-if="pass.linkedin">
-            <Popup ref="linkedIn" title="Add your certificate to LinkedIn" icon="linkedin"><LinkedInAdd :linkedin="pass.linkedin" @added="done('linkedin'); linkedIn.close()" /></Popup>
+            <Popup ref="linkedIn" title="Add your credential to LinkedIn" icon="linkedin" wide><LinkedInAdd :linkedin="pass.linkedin" :certificate="pass.certificate_ulid" @added="done('linkedin'); linkedIn.close()" /></Popup>
             <Popup ref="post" title="Share your membership" icon="share" wide><SharePost :post="pass.linkedin.post" :certificate="pass.certificate_ulid" @shared="done('post')" /></Popup>
         </template>
     </section>

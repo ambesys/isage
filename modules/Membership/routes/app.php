@@ -19,7 +19,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/org/{organization}/discount-codes', [PartnerDiscountController::class, 'show'])->name('org.discount-codes');
         Route::post('/org/{organization}/discount-codes', [PartnerDiscountController::class, 'check'])->middleware('throttle:60,1')->name('org.discount-codes.check');
         Route::post('/org/{organization}/discount-codes/key', [PartnerDiscountController::class, 'key'])->middleware('throttle:10,60')->name('org.discount-codes.key');
-        Route::get('/membership/card/{format}', [MembershipController::class, 'card'])->whereIn('format', MembershipCard::FORMATS)->middleware('throttle:30,60')->name('membership.card');
+        Route::get('/membership/card/{format}', [MembershipController::class, 'card'])->whereIn('format', MembershipCard::FORMATS)->middleware('throttle:120,60')->name('membership.card');
         Route::put('/membership/{membership}', [MembershipController::class, 'update'])->middleware('throttle:20,60')->name('membership.update');
         Route::post('/membership/prompts', [MembershipController::class, 'prompt'])->middleware('throttle:30,60')->name('membership.prompts');
         Route::get('/membership/popup/{kind}', [MembershipController::class, 'popup'])->whereIn('kind', SharePrompts::KINDS)->name('membership.popup');

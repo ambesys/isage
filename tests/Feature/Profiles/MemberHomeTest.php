@@ -25,7 +25,7 @@ it('shows the box "My membership" on the profile to the owner only', function ()
     $this->get($url)->assertOk()->assertDontSee('My membership')->assertDontSee('Only you see this');
     $this->actingAs(issuedMember())->get($url)->assertOk()->assertDontSee('My membership')->assertDontSee('/app/membership/popup');
     $this->actingAs($member)->get($url)->assertOk()->assertSee('My membership')->assertSee(membershipOf($member)->displayId())
-        ->assertSee(route('app.membership.certificates.download', $certificate->ulid))->assertSee('Add to LinkedIn')->assertSee('Share a post');
+        ->assertSee(route('app.membership.certificates.download', $certificate->ulid))->assertSee('Add credential to LinkedIn')->assertSee('Share a post');
     $this->get('/app/profile/preview?as=public')->assertOk()->assertDontSee('My membership');
 
     foreach (['linkedin', 'post'] as $kind) {
@@ -79,7 +79,7 @@ it('tells the panel when nobody else can open the profile', function () {
     $this->actingAs($member)->get('/app')->assertInertia(fn (AssertableInertia $p) => $p->where('pass.profile.visibility', 'private'));
 });
 
-it('offers "Add to LinkedIn" with the certificate, by page number, or by name without one', function () {
+it('offers "Add credential to LinkedIn" with the certificate, by page number, or by name without one', function () {
     Storage::fake('local');
     $member = issuedMember();
     $certificate = membershipOf($member)->currentCertificate;

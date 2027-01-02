@@ -37,6 +37,12 @@ class Follows
         return DB::table('follows')->where($column, $userId)->whereNotNull('user_id')->orderByDesc('id');
     }
 
+    /** How many members, organizations and journals this member follows. */
+    public function following(int $userId): int
+    {
+        return DB::table('follows')->where('follower_id', $userId)->count();
+    }
+
     public function followMember(User $follower, IndividualProfile $profile): void
     {
         if ($this->add($follower->id, self::MEMBER, $profile->user_id)) {

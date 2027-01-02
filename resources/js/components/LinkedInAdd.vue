@@ -1,8 +1,9 @@
 <script setup>
 // Adds the certificate to "Licenses & certifications" on LinkedIn. LinkedIn may ignore the details, so we list them too.
 import { nextTick, ref } from 'vue';
+import CertificatePicture from './CertificatePicture.vue';
 
-defineProps({ linkedin: { type: Object, required: true } });
+defineProps({ linkedin: { type: Object, required: true }, certificate: { type: String, required: true } });
 const emit = defineEmits(['added']);
 const opened = ref(false);
 const added = ref(null);
@@ -23,8 +24,9 @@ const open = async () => {
                 <template v-for="(value, label) in linkedin.details" :key="label"><dt class="text-ink-subtle">{{ label }}</dt><dd class="font-semibold break-all">{{ value }}</dd></template>
             </dl>
         </template>
+        <div class="mt-4"><CertificatePicture :certificate="certificate" help="Save the picture first. In LinkedIn's form, choose &quot;Add media&quot; and pick it." /></div>
         <div class="mt-5 flex flex-wrap gap-3">
-            <a v-if="!opened" :href="linkedin.url" target="_blank" rel="noopener noreferrer" class="btn-primary" autofocus @click="open">Add to LinkedIn<span class="sr-only">, opens in a new window</span></a>
+            <a v-if="!opened" :href="linkedin.url" target="_blank" rel="noopener noreferrer" class="btn-primary" autofocus @click="open">Add credential to LinkedIn<span class="sr-only">, opens in a new window</span></a>
             <button v-else ref="added" type="button" class="btn-primary" @click="emit('added')">Yes, it's added</button>
             <slot />
         </div>
