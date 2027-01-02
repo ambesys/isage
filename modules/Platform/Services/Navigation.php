@@ -46,8 +46,8 @@ class Navigation
      *     home: array{label: string, href: string, active: bool},
      *     about: list<array{label: string, href: string, active: bool}>,
      *     places: list<array{label: string, href: string, active: bool}>,
+     *     members: array{label: string, href: string, active: bool}|null,
      *     directory: list<list<array{label: string, href: string, active: bool}>>,
-     *     directoryActive: bool,
      *     organizations: array{label: string, href: string, active: bool}|null,
      *     alertsActive: bool,
      *     me: list<list<array{label: string, href: string, active: bool}>>,
@@ -76,8 +76,9 @@ class Navigation
         $first = array_key_first($members);
         $orgs = $organizations ? ['active' => collect($organizations)->contains(fn (string $href) => $this->isAt($request, $href)) || $request->is('organization/*')] + $item($organizations[0] === '/organizations' ? 'Organizations' : self::ORGANIZATIONS[$organizations[0]], $organizations[0]) : null;
         $about = [$item('Membership', '/membership'), $item('About', '/about')];
+        $people = $first ? $place($first === '/members' ? 'Members' : $members[$first], $first, ...array_keys($members)) : null;
         $places = array_values(array_filter([
-            $first ? $place($first === '/members' ? 'Members' : $members[$first], $first, ...array_keys($members)) : null,
+            $people,
             $orgs, // journals and publishers are in the list on the left of that page
             $place('Publications', '/publications', '/topics'),
             ...$about,
@@ -102,8 +103,8 @@ class Navigation
             // The same for everybody: signing in adds things on the right and never takes a public page away.
             'about' => $about,
             'places' => $places,
+            'members' => $people,
             'directory' => $directory,
-            'directoryActive' => collect($directory)->flatten(1)->contains('active', true),
             'organizations' => $orgs,
             'alertsActive' => $request->is('app/notifications'),
             'me' => $me,

@@ -43,15 +43,17 @@
                 @if (settings('registration.open'))
                     <a href="{{ route('join') }}" class="btn-light whitespace-nowrap max-sm:px-3">Join free</a>
                 @endif
-                <button type="button" popovertarget="directory-menu" class="btn border border-white/40 hover:bg-white/10 lg:hidden">Menu</button>
             @endauth
+            <button type="button" popovertarget="directory-menu" class="menu-toggle flex size-9 items-center justify-center rounded-full border border-white/40 hover:bg-white/10 lg:hidden">
+                <x-icon name="menu" class="size-5" /><span class="sr-only">Menu</span>
+            </button>
         </div>
     </div>
 
     @if ($searchable)<x-layout.search-bar />@endif
 
-    <div id="directory-menu" popover @class(['nav-menu bg-paper', 'is-top' => ! $user])>
-        <nav aria-label="Browse">
+    <div id="directory-menu" popover class="nav-menu is-top bg-paper">
+        <nav aria-label="Menu">
             @foreach ($nav['directory'] as $group)
                 @if (! $loop->first)<hr class="my-1 border-line">@endif
                 @foreach ($group as $item)

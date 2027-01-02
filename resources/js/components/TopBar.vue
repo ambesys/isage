@@ -15,7 +15,7 @@ const unread = computed(() => page.props.unreadNotifications ?? 0);
 const me = computed(() => nav.value.me);
 const tabs = computed(() => [
     { ...nav.value.home, icon: 'home' },
-    nav.value.directory.length ? { label: 'Browse', menu: 'directory-menu', look: 'directory-tab', icon: 'users', active: nav.value.directoryActive } : null,
+    nav.value.members ? { ...nav.value.members, icon: 'users' } : null,
     nav.value.organizations ? { ...nav.value.organizations, icon: 'building-bank' } : null,
     { label: 'Alerts', href: '/app/notifications', icon: 'bell', active: nav.value.alertsActive },
     { label: 'Me', menu: 'me-menu', look: 'me-tab', icon: 'user', active: nav.value.meActive },
@@ -51,6 +51,7 @@ const item = (i) => ['block rounded px-3 py-2 hover:bg-paper-alt', { 'font-semib
                         <span aria-hidden="true" class="flex size-9 items-center justify-center rounded-full bg-paper-alt font-serif text-sm text-brand">{{ nav.initials }}</span>
                         <span aria-hidden="true">Me ▾</span>
                     </button>
+                    <button type="button" popovertarget="directory-menu" class="menu-toggle flex size-9 items-center justify-center rounded-full border border-white/40 hover:bg-white/10 lg:hidden"><NavIcon name="menu" class="size-5" /><span class="sr-only">Menu</span></button>
                 </div>
             </div>
             <!-- Same bar as resources/views/components/layout/search-bar.blade.php -->
@@ -61,8 +62,8 @@ const item = (i) => ['block rounded px-3 py-2 hover:bg-paper-alt', { 'font-semib
                     <button type="submit" class="btn-primary shrink-0">Search</button>
                 </form>
             </div>
-            <div id="directory-menu" popover class="nav-menu bg-paper" @click="close">
-                <nav aria-label="Browse">
+            <div id="directory-menu" popover class="nav-menu is-top bg-paper" @click="close">
+                <nav aria-label="Menu">
                     <template v-for="(group, n) in nav.directory" :key="n">
                         <hr v-if="n" class="my-1 border-line" />
                         <Go v-for="i in group" :key="i.href" :to="i" :class="item(i)">{{ i.label }}</Go>

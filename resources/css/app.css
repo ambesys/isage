@@ -358,7 +358,7 @@ a.text-brand:hover {
     color: var(--color-ink);
     box-shadow: var(--shadow-card);
 }
-:root:has(#site-search:popover-open) .search-toggle { background: var(--color-paper-alt); border-color: var(--color-brand); color: var(--color-brand); }
+:root:has(#site-search:popover-open) .search-toggle, :root:has(#directory-menu:popover-open) .menu-toggle { background: var(--color-paper-alt); border-color: var(--color-brand); color: var(--color-brand); }
 @media (prefers-reduced-motion: no-preference) {
     .search-bar:popover-open, .nav-menu:popover-open { animation: search-bar-in 150ms ease-out; }
     .page-in { animation: page-in 180ms ease-out; }
@@ -386,7 +386,7 @@ a.text-brand:hover {
     font-size: 0.875rem;
     box-shadow: 0 8px 24px rgb(16 24 40 / 0.18);
 }
-/* Opened from the top bar on phones too (visitors). */
+/* Opened from the top bar on phones too. */
 .nav-menu.is-top { inset: 4.25rem 0.75rem auto; }
 @media (width >= 64rem) {
     .nav-menu, .nav-menu.is-top {
@@ -396,8 +396,8 @@ a.text-brand:hover {
     }
 }
 :root:has(#me-menu:popover-open) .me-toggle { background: rgb(255 255 255 / 0.15); }
-:root:has(#directory-menu:popover-open) .directory-tab, :root:has(#me-menu:popover-open) .me-tab { color: var(--color-brand); font-weight: 600; }
+:root:has(#me-menu:popover-open) .me-tab { color: var(--color-brand); font-weight: 600; }
 /* Older browsers cannot open it. Search stays on the home page and /search. */
 @supports not selector(:popover-open) {
-    .search-bar, .search-toggle, .nav-menu { display: none; }
+    .search-bar, .search-toggle, .menu-toggle, .nav-menu { display: none; }
 }
