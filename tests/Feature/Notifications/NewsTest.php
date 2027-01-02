@@ -1,0 +1,64 @@
+<?php
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
+use Modules\Notifications\Notifications\MemberNews;
+use Modules\Notifications\Services\NotificationPreferences;
+
+beforeEach(function () {
+    config(['mail.mailers.news' => ['transport' => 'array', 'host' => 'mail.example.org', 'username' => 'u', 'password' => 'p']]);
+    settings()->set(['invitations.postal_address' => '1 Test Street, Testford']);
+    $this->user = member(['name' => 'Ada <b>Example</b>']);
+});
+
+it('goes once to every active member, staff included, and not to others', function () {
+    Notification::fake();
+    $admin = staff('super_admin');
+    $suspended = member(['status' => 'suspended']);
+    $unconfirmed = member(['email_verified_at' => null]);
+    $this->artisan('news:send', ['issue' => '2027-01'])->assertSuccessful();
+    Notification::assertNothingSent();
+
+    $this->artisan('news:send', ['issue' => '2027-01', '--all' => true])->assertSuccessful();
+    Notification::assertSentTo([$this->user, $admin], MemberNews::class);
+    Notification::assertNotSentTo([$suspended, $unconfirmed], MemberNews::class);
+    $this->artisan('news:send', ['issue' => '2027-01', '--all' => true])->expectsOutputToContain('Queued for 0 members');
+    Notification::assertSentToTimes($this->user, MemberNews::class, 1);
+});
+
+it('is not sent without its own service or a postal address', function () {
+    Notification::fake();
+    config(['mail.mailers.news.host' => null]);
+    $this->artisan('news:send', ['issue' => '2027-01', '--all' => true])->assertFailed();
+    $this->artisan('news:send', ['issue' => '1999-01', '--all' => true])->assertFailed();
+    Notification::assertNothingSent();
+    expect(DB::table('news_deliveries')->count())->toBe(0);
+});
+
+it('has the numbers, links that name the issue but not the member, and a stop link', function () {
+    $this->artisan('news:send', ['issue' => '2027-01', '--test' => $this->user->email])->assertSuccessful();
+    $message = Mail::mailer('news')->getSymfonyTransport()->messages()->sole()->getOriginalMessage();
+    $html = $message->getHtmlBody();
+    expect($message->getSubject())->toStartWith('Happy New Year from ')
+        ->and($html)->toContain('utm_campaign=new-year-2027')->toContain('utm_content=invite#invite')->toContain('1 Test Street')->toContain('Ada &lt;b&gt;')->not->toContain('<b>Example')
+        ->and($message->getTextBody())->toContain('Stop news: ')
+        ->and($message->getHeaders()->get('List-Unsubscribe-Post')->getBodyAsString())->toBe('List-Unsubscribe=One-Click');
+    preg_match_all('/utm_[^"]*/', $html, $links);
+    expect(implode(' ', $links[0]))->not->toContain($this->user->ulid);
+
+    $stop = trim($message->getHeaders()->get('List-Unsubscribe')->getBodyAsString(), '<>');
+    $wants = fn () => app(NotificationPreferences::class)->wants($this->user->id, 'news', 'mail');
+    $this->get($stop)->assertOk()->assertSee('Stop news by e-mail?');
+    expect($wants())->toBeTrue();
+    $this->post($stop, ['List-Unsubscribe' => 'One-Click'])->assertOk()->assertSee('no more news');
+    expect($wants())->toBeFalse()->and((new MemberNews('2027-01', ['members' => 1, 'countries' => 1]))->via($this->user))->toBe(['database']);
+    $this->post($stop.'x')->assertForbidden();
+});
+
+it('has a public page with named buttons, where statistics may count', function () {
+    settings()->set(['seo.gtm_id' => 'GTM-TEST123']);
+    $this->withHeader('CF-IPCountry', 'US')->get('/news/2027-01?utm_source=news&utm_content=linkedin')->assertOk()
+        ->assertSee('data-track="news_membership"', false)->assertSee('gtm-container', false);
+    $this->get('/news/2020-01')->assertNotFound();
+});

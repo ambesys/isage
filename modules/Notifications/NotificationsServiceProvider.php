@@ -17,6 +17,7 @@ use Modules\Identity\Events\NameChangeDecided;
 use Modules\Identity\Events\PasswordChanged;
 use Modules\Identity\Events\SignInAccountChanged;
 use Modules\Identity\Models\User;
+use Modules\Notifications\Console\SendNews;
 use Modules\Notifications\Listeners\SendAccountNotifications;
 use Modules\Notifications\Listeners\SendEmailChangeNotices;
 use Modules\Notifications\Listeners\TellStaffAboutContactMessage;
@@ -38,6 +39,9 @@ class NotificationsServiceProvider extends ModuleServiceProvider
 
     protected function bootModule(): void
     {
+        if ($this->app->runningInConsole()) {
+            $this->commands([SendNews::class]);
+        }
         Event::listen(Login::class, [SendAccountNotifications::class, 'login']);
         Event::listen(PasswordReset::class, [SendAccountNotifications::class, 'passwordChanged']);
         Event::listen(PasswordChanged::class, [SendAccountNotifications::class, 'passwordChanged']);

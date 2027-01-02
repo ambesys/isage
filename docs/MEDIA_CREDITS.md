@@ -14,6 +14,7 @@ Every image, icon and video on the site is recorded here (rules: PRD Part 19). T
 | `public/images/google/g.png` (the logo from Google's approved button, cut out unchanged; only inside the "Sign in with Google" button) | Sign in, Sign up | <https://developers.google.com/identity/branding-guidelines> | Google LLC | Google trademark, used under its branding guidelines | <https://developers.google.com/identity/branding-guidelines> | 2026-12-27 |
 | Letter shapes in `public/brand/seal.svg` and `share.png` (Source Serif 4, converted to outlines; the font itself is not included) | Certificates, link previews | <https://github.com/adobe-fonts/source-serif> | The Source Serif 4 Project Authors | SIL Open Font License 1.1 | <https://github.com/adobe-fonts/source-serif/blob/release/LICENSE.md> | 2026-12-26 |
 
+| `public/images/news/*-map.png`: flat world map for the news, drawn by us from `world.json` (see the next row) | see next row | see next row | see next row | see next row | see next row |
 | `public/images/home/globe.svg`: coastlines from the 1:110m land data, projected and drawn by us; dots and lines are decoration. `public/images/home/world.json`: 1:110m country shapes and 1:50m label points, rounded, for the turning globe | Home | <https://github.com/nvkelso/natural-earth-vector> | Natural Earth | Public domain | <https://www.naturalearthdata.com/about/terms-of-use/> |
 
 ## Original

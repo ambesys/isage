@@ -26,6 +26,7 @@ final class NotificationTypes
         'representative_invitation' => ['label' => 'Invitations to represent an organization', 'group' => 'Organizations', 'mail' => true, 'in_app' => true, 'required' => true],
         'moderation_decision' => ['label' => 'Decisions by our staff about your profile or account', 'group' => 'Account', 'mail' => true, 'in_app' => true, 'required' => true],
         'report_result' => ['label' => 'Results of reports you sent', 'group' => 'Account', 'mail' => true, 'in_app' => true, 'required' => false],
+        'news' => ['label' => 'News from us, at most once a month', 'group' => 'News', 'mail' => true, 'in_app' => true, 'required' => false],
         'moderation_queue' => ['label' => 'Members who were reported (staff)', 'group' => 'Staff', 'mail' => true, 'in_app' => true, 'required' => false, 'staff' => true],
         'new_follower' => ['label' => 'Someone follows you', 'group' => 'Network', 'mail' => false, 'in_app' => true, 'required' => false],
         'connection_request' => ['label' => 'Someone would like to connect', 'group' => 'Network', 'mail' => true, 'in_app' => true, 'required' => false],

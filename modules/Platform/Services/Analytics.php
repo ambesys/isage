@@ -35,7 +35,7 @@ class Analytics
     ];
 
     private const ROUTES = [
-        'home', 'join', 'join.organization', 'pages.*', 'topics.index', 'topics.show', 'tools',
+        'home', 'join', 'join.organization', 'pages.*', 'topics.index', 'topics.show', 'tools', 'news.show',
         'directory.universities', 'directory.colleges', 'directory.organizations', 'directory.research-organizations', 'directory.journals', 'directory.publishers',
     ];
 
