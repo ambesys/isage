@@ -4,9 +4,9 @@ import { useForm } from '@inertiajs/vue3';
 import Field from '../Field.vue';
 import { useUnsaved } from '../../unsaved';
 
-const props = defineProps({ profile: { type: Object, required: true }, name: { type: Object, required: true } });
+const props = defineProps({ profile: { type: Object, required: true }, name: { type: Object, required: true }, open: Boolean });
 const nameForm = useForm({ given_name: props.profile.given_name, family_name: props.profile.family_name, name_latin: props.name.latin, reason: '' });
-const changing = ref(false);
+const changing = ref(props.open);
 const askForName = () => nameForm.post('/app/profile/name-change', { preserveScroll: true, onSuccess: () => { changing.value = false; nameForm.reset('reason'); } });
 const withdrawName = () => nameForm.delete('/app/profile/name-change', { preserveScroll: true });
 useUnsaved(() => nameForm.isDirty && !nameForm.processing);

@@ -21,7 +21,7 @@ it('shows members the same menus on public pages and in the member area', functi
     $me = menuLinks($html, 'me-menu');
     $directory = menuLinks($html, 'directory-menu');
 
-    expect(array_keys($me))->toBe(['My profile', 'Membership & certificates', 'My network', 'Organizations I manage', 'Settings', 'Help'])
+    expect(array_keys($me))->toBe(['My profile', 'Membership & certificates', 'My network', 'Organizations I manage', 'Privacy & settings', 'Help & support'])
         ->and($me['My profile'])->toBe('/app/profile/edit')
         ->and($directory)->toHaveKeys(['Members', 'Researchers', 'Educators', 'Reviewers and experts', 'Publications']);
 
@@ -63,11 +63,11 @@ it('marks where the member is', function (string $path, string $place) {
         ->where('nav.me', fn ($groups) => collect($groups)->flatten(1)->where('active', true)->pluck('label')->all() === [$place]));
 })->with([
     ['/app/profile/publications', 'My profile'],
-    ['/app/settings/privacy', 'Settings'],
+    ['/app/settings/privacy', 'Privacy & settings'],
     ['/app/profile/verification', 'My profile'],
     ['/app/network/connections', 'My network'],
     ['/app/organizations', 'Organizations I manage'],
-    ['/app/settings/data', 'Settings'],
+    ['/app/settings/data', 'Privacy & settings'],
 ]);
 
 it('keeps the public places in the menu after signing in, and calls the private start page Dashboard', function () {

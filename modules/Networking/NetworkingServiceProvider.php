@@ -57,6 +57,15 @@ class NetworkingServiceProvider extends ModuleServiceProvider
     private function profileButton(ViewInstance $view): void
     {
         ['profile' => $profile, 'viewer' => $viewer] = $view->getData();
+        if ($viewer->isOwner && $viewer->previewAs === null) {
+            // For the member only: nobody else sees these numbers.
+            $follows = $this->app->make(Follows::class);
+            $view->with('network', [
+                ['label' => 'Connections', 'count' => $this->app->make(Connections::class)->count($profile->user_id), 'url' => route('app.network.connections')],
+                ['label' => 'Followers', 'count' => $follows->ofMembers('user_id', $profile->user_id)->count(), 'url' => route('app.network.following').'#followers'],
+                ['label' => 'Following', 'count' => $follows->following($profile->user_id), 'url' => route('app.network.following')],
+            ]);
+        }
         if (! $viewer->isMember || $viewer->isOwner || $viewer->previewAs !== null) {
             return;
         }
