@@ -47,7 +47,7 @@ class TopicController
             'members' => $members,
             'people' => $people->for($members->getCollection(), Audience::of($viewer)),
             'works' => $works,
-            'publications' => $publications->for($works->getCollection()),
+            'publications' => $publications->for($works->getCollection(), $viewer),
         ]);
     }
 

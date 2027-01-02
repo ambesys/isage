@@ -10,9 +10,15 @@
         return '<h2 id="'.$id.'">'.$m[1].'</h2>';
     }, $__env->yieldContent('body'));
 
-    // About: the first list, "What we do", as tiles with an icon each. The text stays editable.
+    // About: the first list, "What we do", as tiles with an icon each, and the second, "What we hold to", with check marks. The text stays editable.
     if ($page['slug'] === 'about') {
-        $body = preg_replace_callback('#<ul>(.*?)</ul>#s', function (array $list): string {
+        $lists = 0;
+        $body = preg_replace_callback('#<ul>(.*?)</ul>#s', function (array $list) use (&$lists): string {
+            if (++$lists === 2) {
+                $check = view('components.icon', ['name' => 'circle-check', 'attributes' => new \Illuminate\View\ComponentAttributeBag(['class' => 'mt-0.5 size-5 shrink-0 text-ok'])])->render();
+
+                return '<ul class="not-list divide-y divide-line border-y border-line">'.preg_replace('#<li>(.*?)</li>#s', '<li class="flex gap-3 py-3">'.$check.'<span>$1</span></li>', $list[1]).'</ul>';
+            }
             $icons = ['user', 'id', 'users', 'clipboard-check'];
             $n = 0;
 
@@ -21,7 +27,7 @@
 
                 return '<li class="rounded-md border border-line p-4">'.$icon.$item[1].'</li>';
             }, $list[1]).'</ul>';
-        }, $body, 1);
+        }, $body, 2);
     }
 @endphp
 

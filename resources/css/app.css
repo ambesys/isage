@@ -315,6 +315,19 @@
 .bg-paper-alt { --art-ground: var(--color-paper); }
 .bg-paper, .card { --art-ground: var(--color-sage-tint); }
 
+/* A subject or type that leads to a shorter list. */
+@utility chip-link {
+    display: inline-block;
+    border: 1px solid var(--color-line);
+    border-radius: 9999px;
+    background: var(--color-paper-alt);
+    padding: --spacing(1) --spacing(3);
+
+    &:is(a):hover {
+        border-color: var(--color-brand);
+    }
+}
+
 /* Search pages: filters on the left, results on the right. */
 @utility finder {
     display: grid;

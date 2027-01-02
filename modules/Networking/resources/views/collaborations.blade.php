@@ -3,19 +3,12 @@
 
 @section('content')
     <div class="container-page space-y-5 py-6">
-        <x-art.beside name="collaborate"><header class="space-y-4">
-            <div>
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <h1 class="text-2xl font-semibold sm:text-3xl">Collaboration requests</h1>
-                <x-count :number="$results->total()" noun="request" :found="$chosen !== []" />
-            </div>
-                <p class="mt-2 max-w-reading text-ink-muted">Members looking for co-authors, partners and expertise.{{ auth()->check() ? '' : ' Signed-in members see more requests.' }}</p>
-            </div>
-            <a href="{{ route('app.network.collaborations.create') }}" class="btn-primary">Post a request</a>
-        </header></x-art.beside>
+        @include('partials.directory-header', ['art' => 'collaborate', 'noun' => 'request', 'title' => 'Collaboration requests', 'textLabel' => 'Keyword',
+            'intro' => 'Members looking for co-authors, partners and expertise.'.(auth()->check() ? '' : ' Signed-in members see more requests.'),
+            'link' => [route('app.network.collaborations.create'), 'Post a request']])
 
         <div class="finder">
-        @include('partials.directory-filters', ['lists' => 'members', 'title' => 'Collaboration requests', 'textLabel' => 'Keyword'])
+        @include('partials.directory-filters', ['lists' => 'members'])
         <div class="min-w-0 space-y-5">
         @include('partials.directory-empty', ['noun' => 'request', 'nobody' => 'No request matches this search', 'empty' => 'Be the first to say what you are looking for.'])
 

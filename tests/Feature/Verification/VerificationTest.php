@@ -105,6 +105,7 @@ it('approves with a scope note and shows a claim-specific badge next to that ite
     $user = member();
     $degree = degreeOf($user);
     $other = tap((new AcademicQualification)->forceFill(['user_id' => $user->id, 'degree_level' => 'masters', 'degree_name' => 'MSc Physics', 'institution_name_text' => 'Elsewhere']))->save();
+    profileOf($user)->forceFill(['title' => 'Dr.'])->save();
     $request = submitDegree($this, $user, $degree);
 
     $this->actingAs($this->officer)->post("/admin/verification/{$request->ulid}/approve", ['scope_note' => 'short'])->assertSessionHasErrors('scope_note');
@@ -128,7 +129,8 @@ it('approves with a scope note and shows a claim-specific badge next to that ite
         ->not->toContain('Self-reported')
         ->not->toContain('Called the registry office');
 
-    Notification::assertSentTo($user, PlatformNotice::class, fn ($n) => $n->title() === 'Verification approved');
+    Notification::assertSentTo($user, PlatformNotice::class, fn ($n) => $n->title() === 'Verification approved'
+        && str_contains((string) json_encode($n->toArray($user)), 'can now show your title, Dr.'));
 });
 
 it('rejects with a member-visible reason and keeps internal notes private', function () {

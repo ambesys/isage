@@ -106,6 +106,15 @@ it('gives a topic a page only once enough members and works belong to it', funct
     $this->get('/topics/nonsense')->assertNotFound();
 });
 
+it('names the members who list a work, but nobody who left the directories', function () {
+    ($this->work)($this->ada, 'First work');
+    $profile = profileOf($this->ada);
+    ($this->see)('/publications', ['First work', 'On '.brand('name').':', $profile->publicUrl()]);
+
+    $this->ada->preferences->forceFill(['show_in_directories' => false])->save();
+    ($this->see)('/publications', ['First work'], ['On '.brand('name').':', $profile->publicUrl()]);
+});
+
 it('leaves out a member who left the directories', function () {
     app(Settings::class)->set(['search.topic_min_items' => 1]);
     ($this->work)($this->ada, 'First work', [], [$this->topic]);

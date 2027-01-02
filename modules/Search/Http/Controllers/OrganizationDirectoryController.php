@@ -77,7 +77,7 @@ class OrganizationDirectoryController
         $base = new SearchQuery(EntityType::ORGANIZATION, kinds: $codes);
         $options = [
             'type' => ['label' => 'Type', 'any' => 'All types', 'values' => count($types) > 1 ? $filters->types($directory, $base, $audience, $types) : []],
-            'country' => ['label' => 'Country', 'any' => 'All countries', 'values' => $this->countries($filters->countries($directory, $base, $audience), $directory === 'organizations' && $registrySize > 0)],
+            'country' => ['label' => 'Country', 'any' => 'All countries', 'values' => $this->countries($filters->countries($directory, $base, $audience), $directory === 'organizations' && $registrySize > 0 ? $registry->countries() : [])],
             'status' => ['label' => 'Status', 'any' => 'All pages', 'values' => ['verified' => 'Verified organizations']],
         ];
 
@@ -106,17 +106,15 @@ class OrganizationDirectoryController
     }
 
     /**
-     * The registry has institutions in every country, not only in those that have a page here.
+     * Also the countries that only the registry has entries for.
      *
      * @param  array<string, string>  $here
+     * @param  list<string>  $registry
      * @return array<string, string>
      */
-    private function countries(array $here, bool $all): array
+    private function countries(array $here, array $registry): array
     {
-        if (! $all) {
-            return $here;
-        }
-        $names = $here + Countries::getNames();
+        $names = $here + array_intersect_key(Countries::getNames(), array_flip($registry));
         uasort($names, fn (string $a, string $b) => strcoll(mb_strtolower($a), mb_strtolower($b)));
 
         return $names;

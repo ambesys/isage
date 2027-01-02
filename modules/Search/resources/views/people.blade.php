@@ -3,14 +3,7 @@
 
 @section('content')
     <div class="container-page space-y-5 py-6">
-        <x-art.beside :name="request()->is('educators*') ? 'teach' : 'researchers'"><header>
-            @isset($organization)<p class="text-sm"><a href="{{ route('organizations.show', $organization->slug) }}" class="text-brand underline">Back to {{ $organization->official_name }}</a></p>@endisset
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <h1 class="text-2xl font-semibold sm:text-3xl">{{ $title }}</h1>
-                <x-count :number="$results->total()" noun="member" :found="$chosen !== []" />
-            </div>
-            <p class="mt-2 max-w-reading text-ink-muted">{{ $intro }}</p>
-        </header></x-art.beside>
+        @include('partials.directory-header', ['art' => request()->is('educators*') ? 'teach' : 'researchers', 'noun' => 'member', 'textLabel' => 'Name, topic or keyword'])
 
         <div class="finder">
         @include('partials.directory-filters', ['lists' => 'members'])

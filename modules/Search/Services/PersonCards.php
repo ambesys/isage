@@ -22,7 +22,7 @@ class PersonCards
     /**
      * @param  Collection<int, covariant \Illuminate\Database\Eloquent\Model>  $people
      * @param  Organization|null  $at  show their work at this organization
-     * @return Collection<int, array{name: string, url: string, photo: string|null, initials: string, headline: string|null, role: string|null, work: string|null, position: string|null, location: string, subjects: array<int, string>, open_to: array<int, string>, confirmed: string|null}>
+     * @return Collection<int, array{name: string, url: string, photo: string|null, initials: string, headline: string|null, role: string|null, work: string|null, work_url: string|null, position: string|null, location: string, subjects: array<string, string>, open_to: array<int, string>, confirmed: string|null}>
      */
     public function for(Collection $people, string $audience, ?Organization $at = null): Collection
     {
@@ -37,11 +37,12 @@ class PersonCards
         // Only what was confirmed about the workplace on the card. A badge for another one would mislead.
         $badges = $this->badges->forItems('affiliations', $work->pluck('id')->values()->all());
         $subjects = DB::table('profile_subjects')->join('subject_areas', 'subject_areas.id', '=', 'profile_subjects.subject_area_id')
-            ->whereIn('user_id', $ids)->orderBy('profile_subjects.sort_order')->get(['user_id', 'name'])->groupBy('user_id');
+            ->whereIn('user_id', $ids)->orderBy('profile_subjects.sort_order')->get(['user_id', 'name', 'slug'])->groupBy('user_id');
 
         return $profiles->map(function (IndividualProfile $p) use ($viewer, $audience, $work, $badges, $subjects): array {
             $can = fn (string $section) => $this->visibility->canViewSection($viewer, $p, $section);
             $affiliation = $can('affiliations') ? $work->get($p->user_id) : null;
+            $organization = $this->workplace($affiliation);
 
             return [
                 'name' => $p->titledName(),
@@ -50,10 +51,11 @@ class PersonCards
                 'initials' => mb_strtoupper(mb_substr($p->given_name, 0, 1).mb_substr((string) $p->family_name, 0, 1)),
                 'headline' => $p->headline,
                 'role' => $can('roles') ? $p->user->primaryRole()?->name : null,
-                'work' => $this->workplace($affiliation),
+                'work' => $organization->official_name ?? $affiliation?->organization_name_text,
+                'work_url' => $organization !== null ? route('organizations.show', $organization->slug) : null,
                 'position' => $affiliation?->position_title,
                 'location' => implode(', ', array_filter([$p->city, $p->countryName()])),
-                'subjects' => $can('subjects') ? $subjects->get($p->user_id, collect())->take(self::SUBJECTS)->map(fn (object $s) => (string) $s->name)->values()->all() : [],
+                'subjects' => $can('subjects') ? $subjects->get($p->user_id, collect())->take(self::SUBJECTS)->mapWithKeys(fn (object $s) => [(string) $s->slug => (string) $s->name])->all() : [],
                 'open_to' => $this->openTo($p, $audience),
                 'confirmed' => $affiliation !== null ? (implode(' · ', $badges[$affiliation->id] ?? []) ?: null) : null,
             ];
@@ -70,13 +72,11 @@ class PersonCards
         return array_values(array_filter(ExpertChoices::LABELS, fn (string $key) => $profile->user->preferences->getAttribute($key) === true, ARRAY_FILTER_USE_KEY));
     }
 
-    private function workplace(?OrganizationAffiliation $affiliation): ?string
+    /** The page of the workplace, when it has one that everybody may open. */
+    private function workplace(?OrganizationAffiliation $affiliation): ?Organization
     {
-        if ($affiliation === null) {
-            return null;
-        }
-        $organization = $affiliation->organization;
+        $organization = $affiliation?->organization;
 
-        return ($organization instanceof Organization && $organization->isPublic() ? $organization->official_name : null) ?? $affiliation->organization_name_text;
+        return $organization instanceof Organization && $organization->isPublic() ? $organization : null;
     }
 }

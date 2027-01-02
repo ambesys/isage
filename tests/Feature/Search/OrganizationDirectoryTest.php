@@ -212,6 +212,7 @@ it('starts with an A to Z list of the visitor\'s country while few organizations
     $this->get('/organizations?country=NL', ['CF-IPCountry' => 'IN'])->assertSee('Dutch University')->assertDontSee('Alpha University')->assertDontSee('Nothing matches');
     $this->get('/organizations', ['CF-IPCountry' => 'XX'])->assertOk()->assertDontSee('id="registry"', false);
     $this->get('/organizations?list=9', ['CF-IPCountry' => 'IN'])->assertOk();
+    $this->get('/organizations')->assertViewHas('options', fn (array $o) => array_keys($o['country']['values']) === ['IN', 'NL']); // only where there is something to see
 
     foreach (range(1, 24) as $n) {
         ($this->org)("Own University {$n}", 'university');

@@ -71,6 +71,12 @@ class RorDirectory
             ->take($limit)->values();
     }
 
+    /** @return list<string> codes of the countries that the list below has entries for */
+    public function educationalCountries(): array
+    {
+        return array_values($this->active(null)->where('types', 'like', '%"education"%')->whereNotNull('country_code')->select('country_code')->distinct()->pluck('country_code')->all());
+    }
+
     /**
      * Universities, colleges and schools of one country by name. Companies, hospitals and others are found by searching.
      *
