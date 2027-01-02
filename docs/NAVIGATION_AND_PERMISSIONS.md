@@ -62,7 +62,7 @@ Later modules (discussions, questions, events, opportunities, research groups) j
 /app/profile/import          Fill the profile from a résumé (.docx, PDF) or LinkedIn's PDF: upload, check, add. The file is deleted once it is read
 /app/profile/edit/{part}     Opens the member's own public page with the popup of that part; without a part, the page itself
 /app/profile/panel/{part}    The form inside that popup (a frame on our own pages only)
-/app/membership/popup/{kind} "Add to LinkedIn" and "Share a post", in the same popup
+/app/membership/popup/{kind} "Add credential to LinkedIn" and "Share a post", in the same popup
 /app/profile/publications    List · Import by DOI · Suggestions · Add manually (/new) · projects, patents, theses
 /app/profile/verification    My claims: status per claim, submit new (/new), respond to "more info"
                              Old addresses (/app/profile, /app/profile/{section}, /app/publications, /app/verification) redirect

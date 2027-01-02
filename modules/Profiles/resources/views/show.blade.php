@@ -223,7 +223,7 @@
                             <div class="mt-4 grid gap-2">
                                 @if ($pass['certificate_ulid'])<a href="{{ route('app.membership.certificates.download', $pass['certificate_ulid']) }}" target="_blank" rel="noopener" class="btn-light">Certificate<span class="sr-only"> (PDF), opens in a new window</span></a>@endif
                                 @if ($pass['linkedin'])
-                                    <a href="{{ route('app.membership.show') }}" data-edit-part="{{ route('app.membership.popup', 'linkedin') }}" data-edit-height="30rem" class="btn-outline-light"><x-icon name="brand-linkedin" class="size-4!" />Add to LinkedIn</a>
+                                    <a href="{{ route('app.membership.show') }}" data-edit-part="{{ route('app.membership.popup', 'linkedin') }}" data-edit-height="36rem" class="btn-outline-light"><x-icon name="brand-linkedin" class="size-4!" />Add credential to LinkedIn</a>
                                     <a href="{{ route('app.membership.show') }}" data-edit-part="{{ route('app.membership.popup', 'post') }}" class="btn-outline-light"><x-icon name="share" class="size-4!" />Share a post</a>
                                 @endif
                             </div>

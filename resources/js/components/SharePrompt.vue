@@ -16,7 +16,7 @@ const tell = async (answer, about = kind.value) => {
     // If this fails, the popup simply comes back another time.
     await http.post('/app/membership/prompts').catch(() => {});
 };
-const title = computed(() => (kind.value === 'linkedin' ? 'Add your certificate to LinkedIn' : 'Share your membership'));
+const title = computed(() => (kind.value === 'linkedin' ? 'Add your credential to LinkedIn' : 'Share your membership'));
 const end = () => { tell('end'); popup.value.close(); };
 // The member has just done the first, so the second may follow at once.
 async function added() {
@@ -29,8 +29,8 @@ onMounted(() => { popup.value.open(); tell('shown'); });
 </script>
 
 <template>
-    <Popup ref="popup" :title="title" :icon="kind === 'linkedin' ? 'linkedin' : 'share'" :wide="kind === 'post'">
-        <LinkedInAdd v-if="kind === 'linkedin'" :linkedin="pass.linkedin" @added="added"><button type="button" class="btn-secondary" @click="popup.close()">Not now</button></LinkedInAdd>
+    <Popup ref="popup" :title="title" :icon="kind === 'linkedin' ? 'linkedin' : 'share'" wide>
+        <LinkedInAdd v-if="kind === 'linkedin'" :linkedin="pass.linkedin" :certificate="pass.certificate_ulid" @added="added"><button type="button" class="btn-secondary" @click="popup.close()">Not now</button></LinkedInAdd>
         <template v-else>
             <p class="mb-4 text-sm text-ink-muted">Tell your colleagues. The post links to {{ pass.profile?.visibility === 'public' ? 'your profile' : 'a page that confirms your membership' }}.</p>
             <SharePost :post="pass.linkedin.post" :certificate="pass.certificate_ulid" @shared="tell('end')"><button type="button" class="btn-secondary" @click="popup.close()">Close</button></SharePost>

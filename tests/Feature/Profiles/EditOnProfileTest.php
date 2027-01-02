@@ -2,8 +2,6 @@
 
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
-use Modules\Organizations\Models\Organization;
-use Modules\Organizations\Models\OrganizationMember;
 use Modules\Profiles\Support\ProfileSections;
 
 beforeEach(function () {
@@ -41,7 +39,7 @@ it('shows the menu and the network numbers to the member only', function () {
     }
     $this->actingAs($this->user)->get($this->page)->assertSeeInOrder(['Connections', '1', 'Followers', 'Following', 'Manage membership', 'My network', 'Privacy &amp; settings', 'Help &amp; support'], false)
         ->assertViewHas('network', fn (array $n) => array_column($n, 'count') === [0, 1, 0])->assertViewHas('mine', fn (array $m) => $m['manages'] === false);
-    OrganizationMember::query()->create(['organization_id' => Organization::factory()->create()->id, 'user_id' => $this->user->id, 'role' => 'owner', 'granted_via' => 'invitation']);
+    organization([], $this->user);
     $this->get($this->page)->assertViewHas('mine', fn (array $m) => $m['manages'] === true);
     $this->get('/app/profile/preview?as=public')->assertDontSee('Manage membership')->assertDontSee('Followers');
 });
