@@ -110,6 +110,12 @@ const unblock = (id) => router.delete(`/app/network/blocked/${id}`, { preserveSc
                 <p class="text-sm text-ink-muted">On by default. You decide about each request, and you can always ask others yourself.</p>
             </section>
 
+            <section class="form-card space-y-2">
+                <h2 id="h-thanks" class="scroll-mt-24 text-xl font-semibold">When we say thank you</h2>
+                <Field v-model="found.thank_publicly" type="checkbox" label="You may thank me by name for inviting colleagues" />
+                <p class="text-sm text-ink-muted">Off by default. We may then name you in our news e-mail or on the blog. You can switch it off at any time, but we cannot take back an e-mail that has been sent.</p>
+            </section>
+
             <button class="btn-primary" :disabled="who.processing || found.processing">Save changes</button>
         </form>
 

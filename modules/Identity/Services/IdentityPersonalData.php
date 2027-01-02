@@ -46,7 +46,7 @@ class IdentityPersonalData implements PersonalDataContributor
             'two_factor_enabled' => $user->hasConfirmedTwoFactor(),
             'sign_in_accounts' => SignInAccount::query()->where('user_id', $userId)->get()->map(fn (SignInAccount $a) => ['company' => $a->provider, 'account_number' => $a->subject, 'connected_at' => $a->created_at->toIso8601String()])->all(),
             'academic_roles' => $user->academicRoles->map(fn ($r) => ['role' => $r->name, 'primary' => $r->id === $primaryId])->all(),
-            'preferences' => $user->preferences->only(['indexing_opt_in', 'show_in_directories', 'open_to_review', 'open_to_expert_requests', 'accepts_connection_requests', 'messaging_policy']),
+            'preferences' => $user->preferences->only(['indexing_opt_in', 'show_in_directories', 'open_to_review', 'open_to_expert_requests', 'accepts_connection_requests', 'thank_publicly', 'messaging_policy']),
             'consents' => UserConsent::query()->where('user_id', $userId)->orderBy('id')->get(['consent_type', 'document_version', 'granted', 'created_at'])->toArray(),
         ];
     }

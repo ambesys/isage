@@ -1,7 +1,7 @@
 <script setup>
 // The member sends the link themselves. We never ask for a colleague's address.
 import { computed, ref } from 'vue';
-import { usePage } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import NavIcon from './NavIcon.vue';
 
 const props = defineProps({ invitation: { type: Object, required: true } });
@@ -38,6 +38,7 @@ const share = async () => {
             <a :href="mail" class="btn-secondary">Write an e-mail</a>
         </div>
         <p role="status" class="text-sm" :class="{ 'mt-2': message }">{{ message }}</p>
-        <p v-if="invitation.joined" class="mt-3 text-sm"><strong>{{ invitation.joined.toLocaleString('en') }}</strong> joined through your link. Only you see this number, and we do not tell you who they are.</p>
+        <p v-if="invitation.joined" class="mt-3 text-sm"><strong>{{ invitation.joined.toLocaleString('en') }}</strong> joined through your link. Other members do not see this number, and we do not tell you who they are.</p>
+        <p class="mt-3 text-sm text-ink-muted">We like to thank members who invite colleagues. We name you only if you <Link href="/app/settings/privacy#h-thanks" class="text-brand underline">allow it in your settings</Link>.</p>
     </section>
 </template>

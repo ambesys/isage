@@ -117,7 +117,7 @@ it('saves who sees the profile together with the sections', function () {
 it('shows every privacy choice on one page', function () {
     $this->actingAs($this->user)->get('/app/settings/privacy')->assertOk()->assertInertia(fn (AssertableInertia $p) => $p->component('App/Settings/Privacy')
         ->where('visibility', 'public')->has('sections.0.edit_url')->has('blocked', 0)
-        ->where('preferences', fn ($p) => collect($p)->keys()->sort()->values()->all() === ['accepts_connection_requests', 'indexing_opt_in', 'open_to_expert_requests', 'open_to_review', 'show_in_directories']));
+        ->where('preferences', fn ($p) => collect($p)->keys()->sort()->values()->all() === ['accepts_connection_requests', 'indexing_opt_in', 'open_to_expert_requests', 'open_to_review', 'show_in_directories', 'thank_publicly']));
 });
 
 it('keeps the other choices when one page saves its own', function () {

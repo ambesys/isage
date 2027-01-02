@@ -61,16 +61,23 @@ class SettingsController
             'open_to_review' => ['sometimes', 'boolean'],
             'open_to_expert_requests' => ['sometimes', 'boolean'],
             'accepts_connection_requests' => ['sometimes', 'boolean'],
+            'thank_publicly' => ['sometimes', 'boolean'],
         ]);
 
         $user = $request->user();
         $preferences = $user->preferences;
         $indexingChanged = isset($data['indexing_opt_in']) && $preferences->indexing_opt_in !== (bool) $data['indexing_opt_in'];
 
+        $thanksChanged = isset($data['thank_publicly']) && $preferences->thank_publicly !== (bool) $data['thank_publicly'];
+
         $user->preferences()->updateOrCreate(['user_id' => $user->id], $data);
 
         if ($indexingChanged) {
             UserConsent::record($user->id, 'search_indexing', (bool) $data['indexing_opt_in']);
+        }
+
+        if ($thanksChanged) {
+            UserConsent::record($user->id, 'public_thanks', (bool) $data['thank_publicly']);
         }
 
         return back()->with('success', 'Privacy settings saved.');
