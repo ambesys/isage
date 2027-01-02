@@ -24,4 +24,10 @@ if (id) {
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`;
     document.head.append(script);
+
+    // Buttons with a name: in Tag Manager, the event "button_click" with the variable "button_name".
+    document.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-track]');
+        if (button) window.dataLayer.push({ event: 'button_click', button_name: button.dataset.track });
+    });
 }

@@ -33,7 +33,7 @@ You must be at least {min_age} years old to have an account. If you believe that
 ## Why we use it
 
 - **To provide your account, profile and membership,** as agreed in the [terms](/terms). This includes certificates, checks you ask for, and messages about your account.
-- **Because we have a legitimate interest** in keeping the site secure, preventing abuse, handling reports, answering questions, keeping records of decisions, inviting scholars who may be interested in joining, and counting visits in the countries where we do not ask first. The same applies to the public details of publications and their authors.
+- **Because we have a legitimate interest** in keeping the site secure, preventing abuse, handling reports, answering questions, keeping records of decisions, inviting scholars who may be interested in joining, sending members our news at most once a month, and counting visits in the countries where we do not ask first. The same applies to the public details of publications and their authors.
 - **Because you chose it.** Examples are visit statistics in the countries where we ask first, being listed in search engines, connecting Google or ORCID, and invitations you asked for. You can change your mind at any time. That does not affect what happened before.
 - **Because the law requires it,** if an authority or a court makes a valid request.
 
@@ -106,12 +106,12 @@ Cloudflare derives the country from your connection. We do not store it for this
 
 When they load, Google Tag Manager loads Google Analytics, and Google receives:
 
-- the address and title of the page, and how you use it: scrolling, clicks on links to other sites, downloads, videos, and that you started or sent a form;
+- the address and title of the page, and how you use it: scrolling, clicks on links to other sites, downloads, videos, that you started or sent a form, and which main button you press on a news page;
 - the site you came from. If you came from another page of {brand}, Google learns only that, not which page;
 - your browser, device type, screen size and language, and a rough location that Google derives from your IP address. Google says that Analytics does not store IP addresses;
 - a random number from a cookie, which recognises your browser on your next visit.
 
-We load it only on general pages, such as the home page, this policy, topics and lists of organizations. We never load it on profiles, search, verification or contact pages, on pages to sign in or join with a form, or in your member area. If you are signed in, your visits to general pages are counted in the same way. We do not tell Google who you are. Advertising uses are switched off: we do not allow Google to use this data for advertising or to build advertising profiles.
+We load it only on general pages, such as the home page, this policy, our news, topics and lists of organizations. We never load it on profiles, search, verification or contact pages, on pages to sign in or join with a form, or in your member area. If you are signed in, your visits to general pages are counted in the same way. We do not tell Google who you are. Advertising uses are switched off: we do not allow Google to use this data for advertising or to build advertising profiles.
 
 Google Ireland Limited (in Europe) or Google LLC (elsewhere) handles this data for us. It can be processed in the United States and other countries. We keep the data about single visits for 2 months. Totals that identify nobody have no end date.
 
@@ -136,6 +136,7 @@ Your profile is excluded from search engines unless you opt in under Settings â†
 - **Oracle** provides the server, in Phoenix, United States. The site's data and the copies on the server are stored there.
 - **Cloudflare** stands between your browser and our server. It protects the site and passes on your requests, so it handles your IP address and the pages you open. Its Turnstile check on some forms looks at technical details of your browser to tell people from bots. It does not get what you type.
 - **ZeptoMail, a service of Zoho,** delivers our e-mails. It handles your e-mail address, your name if the message contains it, and the message. We do not track whether you open an e-mail or click a link in it. If we ever want to do that, we will change this policy first, and messages about your account will stay untracked.
+- **Brevo** delivers our news to members. It handles your e-mail address, your name and the message. The links carry the name of the issue and of the button, the same for everybody, so that we can count visits to the news page. They do not say who you are. You can stop the news with the link in every issue or in your notification settings.
 
 - **Google** provides Tag Manager and Analytics, unless you reject statistics or have not been asked yet where we ask first.
 
