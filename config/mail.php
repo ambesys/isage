@@ -68,6 +68,8 @@ return [
             'port' => env('NEWS_MAIL_PORT', 587),
             'username' => env('NEWS_MAIL_USERNAME'),
             'password' => env('NEWS_MAIL_PASSWORD'),
+            // A sender of its own. Without an address, the sender from the settings is used.
+            'from' => ['address' => env('NEWS_MAIL_FROM_ADDRESS'), 'name' => env('NEWS_MAIL_FROM_NAME')],
             'timeout' => 20,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
