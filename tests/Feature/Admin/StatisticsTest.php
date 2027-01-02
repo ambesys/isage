@@ -17,6 +17,29 @@ test('only staff with the permission see statistics, and exports are recorded', 
         ->and(DB::table('audit_logs')->where('action', 'statistics.exported')->count())->toBe(1);
 });
 
+test('the funnel follows new accounts by how they came', function () {
+    $lead = fn (string $email, array $more = []) => DB::table('leads')->insert($more + ['ulid' => Str::ulid(), 'email' => $email, 'email_domain' => 'example.org', 'status' => 'new', 'invites_sent' => 1, 'last_invited_at' => now(), 'created_at' => now()]);
+    $lead('silent@example.org');
+    $lead('long-ago@example.org', ['last_invited_at' => now()->subDays(60)]);
+    $lead('listed@example.org', ['invites_sent' => 0, 'last_invited_at' => null]);
+
+    $invited = member(['email' => 'invited@example.org']);
+    $lead('invited@example.org', ['status' => 'joined']);
+    DB::table('individual_profiles')->where('user_id', $invited->id)->update(['completeness_score' => 60, 'visibility' => 'public']);
+    $lead('work@example.org', ['user_id' => member(['email_verified_at' => null])->id]); // joined with another address
+    DB::table('invited_members')->insert(['user_id' => member()->id, 'invited_by' => $invited->id, 'created_at' => now()]);
+    member(['email' => 'listed@example.org']);
+    member(['is_demo' => true]);
+    member(['created_at' => now()->subDays(60)]);
+
+    $this->actingAs(staff('platform_admin'))->get('/admin/statistics?days=7')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page
+        ->where('funnel.days', 7)->where('funnel.invited', 3)
+        ->where('funnel.rows.0', fn ($row) => collect($row)->only(['accounts', 'confirmed', 'started', 'public'])->all() === ['accounts' => 2, 'confirmed' => 1, 'started' => 1, 'public' => 1])
+        ->where('funnel.rows.1.accounts', 1)
+        ->where('funnel.rows.2.accounts', 2)); // the listed person who was never invited, and the administrator
+    $this->get('/admin/statistics?days=5')->assertSessionHasErrors('days');
+});
+
 test('the search editor may look but not export', function () {
     $this->actingAs(staff('seo_manager'))->get('/admin/statistics')->assertOk()->assertInertia(fn (AssertableInertia $page) => $page->where('canExport', false));
     $this->get('/admin/statistics/export')->assertForbidden();

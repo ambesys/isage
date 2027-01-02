@@ -2,17 +2,21 @@
 
 namespace Modules\Admin\Http\Controllers;
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Modules\Admin\Services\Funnel;
 use Modules\Admin\Services\Statistics;
 use Modules\Platform\Services\Audit;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class StatisticsController
 {
-    public function index(Statistics $statistics): Response
+    public function index(Request $request, Statistics $statistics, Funnel $funnel): Response
     {
+        $days = (int) ($request->validate(['days' => ['nullable', 'integer', Rule::in(Funnel::DAYS)]])['days'] ?? 30);
         $now = $statistics->now();
         $earlier = $statistics->earlier();
 
@@ -25,9 +29,10 @@ class StatisticsController
                 'change' => isset($earlier['values'][$metric]) ? $now[$metric] - $earlier['values'][$metric] : null,
             ])->groupBy('group'),
             'since' => $earlier['date'] ?? null,
+            'funnel' => $funnel->since($days) + ['days' => $days, 'choices' => Funnel::DAYS],
             'registrations' => $statistics->registrations(),
             'returning' => $statistics->returning(),
-            'canExport' => (bool) request()->user()?->can('reports.export_csv'),
+            'canExport' => (bool) $request->user()?->can('reports.export_csv'),
         ]);
     }
 
