@@ -45,7 +45,7 @@ return [
             'port' => env('MAIL_PORT', 2525),
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
-            'timeout' => null,
+            'timeout' => 20, // then the backup is tried, if there is one
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
@@ -68,6 +68,8 @@ return [
             'port' => env('NEWS_MAIL_PORT', 587),
             'username' => env('NEWS_MAIL_USERNAME'),
             'password' => env('NEWS_MAIL_PASSWORD'),
+            // Fewer than the service allows in a day, so that some are left for account e-mails. The rest waits.
+            'per_day' => max(1, (int) env('NEWS_MAIL_PER_DAY', 250)),
             // A sender of its own. Without an address, the sender from the settings is used.
             'from' => ['address' => env('NEWS_MAIL_FROM_ADDRESS'), 'name' => env('NEWS_MAIL_FROM_NAME')],
             'timeout' => 20,
@@ -104,12 +106,11 @@ return [
             'transport' => 'array',
         ],
 
+        // MAIL_MAILER=failover: account e-mails go by "smtp", and by the news service while that one fails.
+        // Never the other way round: the service for account e-mails does not allow news.
         'failover' => [
             'transport' => 'failover',
-            'mailers' => [
-                'smtp',
-                'log',
-            ],
+            'mailers' => ['smtp', 'news'],
             'retry_after' => 60,
         ],
 

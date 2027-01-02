@@ -136,7 +136,7 @@ Your profile is excluded from search engines unless you opt in under Settings â†
 - **Oracle** provides the server, in Phoenix, United States. The site's data and the copies on the server are stored there.
 - **Cloudflare** stands between your browser and our server. It protects the site and passes on your requests, so it handles your IP address and the pages you open. Its Turnstile check on some forms looks at technical details of your browser to tell people from bots. It does not get what you type.
 - **ZeptoMail, a service of Zoho,** delivers our e-mails. It handles your e-mail address, your name if the message contains it, and the message. We do not track whether you open an e-mail or click a link in it. If we ever want to do that, we will change this policy first, and messages about your account will stay untracked.
-- **Brevo** delivers our news to members. It handles your e-mail address, your name and the message. The links carry the name of the issue and of the button, the same for everybody, so that we can count visits to the news page. They do not say who you are. You can stop the news with the link in every issue or in your notification settings.
+- **Brevo** delivers our news to members, and our other e-mails while ZeptoMail does not work. It handles your e-mail address, your name and the message. The links carry the name of the issue and of the button, the same for everybody, so that we can count visits to the news page. They do not say who you are. We do not track whether you open these e-mails. You can stop the news with the link in every issue or in your notification settings.
 
 - **Google** provides Tag Manager and Analytics, unless you reject statistics or have not been asked yet where we ask first.
 

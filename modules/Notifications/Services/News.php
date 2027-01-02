@@ -63,6 +63,7 @@ class News
     public function send(string $issue): int
     {
         $numbers = $this->numbers();
+        $perDay = max(1, (int) config('mail.mailers.news.per_day', 250));
         $sent = 0;
         foreach ($this->waiting($issue)->orderBy('id')->lazyById(200) as $user) {
             // Marked first: after a crash somebody may miss an issue, but nobody gets it twice.
@@ -70,7 +71,8 @@ class News
                 continue;
             }
             // Spread out: new senders who write to many people at once look like spam.
-            $user->notify((new MemberNews($issue, $numbers))->delay(now()->addSeconds(5 * $sent)));
+            // Those above the daily limit get it on the next days, never by another service.
+            $user->notify((new MemberNews($issue, $numbers))->delay(now()->addDays(intdiv($sent, $perDay))->addSeconds(5 * ($sent % $perDay))));
             $sent++;
         }
 

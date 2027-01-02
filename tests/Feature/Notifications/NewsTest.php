@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Notification;
 use Modules\Notifications\Notifications\MemberNews;
 use Modules\Notifications\Services\News;
 use Modules\Notifications\Services\NotificationPreferences;
+use Symfony\Component\Mailer\Exception\TransportException;
 
 beforeEach(function () {
     config(['mail.mailers.news' => ['transport' => 'array', 'host' => 'mail.example.org', 'username' => 'u', 'password' => 'p']]);
@@ -65,6 +66,26 @@ it('greets by the given name, and by the whole name when that is only an initial
     DB::table('individual_profiles')->where('user_id', $this->user->id)->update(['given_name' => 'A.']);
     expect($name())->toBe($this->user->name);
 });
+
+it('keeps to a limit per day, and sends the rest on the next days', function () {
+    Notification::fake();
+    config(['mail.mailers.news.per_day' => 2]);
+    $this->freezeTime();
+    $users = [$this->user, member(), member()];
+    $this->artisan('news:send', ['issue' => '2027-01', '--all' => true])->assertSuccessful();
+    $days = array_map(fn ($user) => (int) now()->diffInDays(Notification::sent($user, MemberNews::class)->sole()->delay), $users);
+    expect($days)->toBe([0, 0, 1]);
+});
+
+it('takes over account e-mails while their own service fails', function () {
+    $broken = ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => 1, 'username' => 'u', 'password' => 'p', 'timeout' => 1];
+    config(['mail.default' => 'failover', 'mail.mailers.smtp' => $broken]);
+    expect(Mail::raw('Hello', fn ($m) => $m->to('ada@example.org')->subject('Test')))->not->toBeNull();
+
+    Mail::purge('failover');
+    config(['mail.mailers.news' => $broken]);
+    Mail::raw('Hello', fn ($m) => $m->to('ada@example.org')->subject('Test'));
+})->throws(TransportException::class);
 
 it('comes from its own sender, and from the one in the settings without it', function (?string $address, ?string $name) {
     config(['mail.mailers.news.from' => ['address' => $address, 'name' => $name]]);
