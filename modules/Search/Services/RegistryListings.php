@@ -40,6 +40,12 @@ class RegistryListings
         };
     }
 
+    /** @return list<string> codes of the countries in which the directory can show entries of ROR */
+    public function countries(): array
+    {
+        return Cache::remember('registry.countries.ror', now()->addHours(6), fn () => $this->ror->educationalCountries());
+    }
+
     /**
      * @param  array<string, string>  $chosen  the filters of the directory
      * @return array<int, array{name: string, details: string, number: string, link: string|null, action: string, kind: string|null, short: string|null, website: string|null}>

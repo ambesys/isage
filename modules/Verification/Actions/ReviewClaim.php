@@ -12,6 +12,7 @@ use Modules\Organizations\Models\Organization;
 use Modules\Organizations\Models\OrganizationClaim;
 use Modules\Organizations\Models\OrganizationDomain;
 use Modules\Platform\Services\Audit;
+use Modules\Shared\Contracts\CheckedTitles;
 use Modules\Verification\Enums\ClaimStatus;
 use Modules\Verification\Enums\RequestStatus;
 use Modules\Verification\Models\EmailCode;
@@ -36,6 +37,7 @@ class ReviewClaim
         private readonly VerificationNotifier $notifier,
         private readonly ReviewOrganizationClaim $organizationReview,
         private readonly Audit $audit,
+        private readonly CheckedTitles $titles,
     ) {}
 
     public function assign(VerificationRequest $request, User $reviewer, ?User $assignee): void
@@ -67,6 +69,8 @@ class ReviewClaim
     public function approve(VerificationRequest $request, User $reviewer, string $scopeNote, ?CarbonInterface $expiresAt = null, ?string $internalNote = null): void
     {
         $this->guard($request, $reviewer);
+        $member = $request->isOrganization() ? null : $request->subject_id;
+        $before = $member ? $this->titles->for($member) : null;
 
         DB::transaction(function () use ($request, $reviewer, $scopeNote, $expiresAt, $internalNote) {
             foreach ($this->openClaims($request) as $claim) {
@@ -88,10 +92,12 @@ class ReviewClaim
             $this->audit->record('verification.approved', $request, ['expires_at' => $expiresAt?->toDateString()], $reviewer->id, 'admin');
         });
 
-        $this->notifier->toRequester($request, 'Verification approved', [
+        $title = $member ? $this->titles->for($member) : null;
+        $this->notifier->toRequester($request, 'Verification approved', array_filter([
             'Your request has been approved: '.$request->claims()->value('claim_summary').'.',
             'What was confirmed: '.$scopeNote,
-        ]);
+            $title !== null && $title !== $before ? "Your certificate and member card can now show your title, {$title}. Under Membership you choose whether they do." : null,
+        ]));
         $this->tellOrganization($request, 'confirmed the affiliation, after checking what the member sent');
     }
 

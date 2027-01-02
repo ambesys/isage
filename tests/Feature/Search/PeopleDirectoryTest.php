@@ -97,6 +97,20 @@ it('filters by role, subject, institution, country and text, together', function
     ($this->see)("/researchers?subject={$topic->slug}&country=IN&page=1", [])->assertViewHas('pageTitle', "Researchers: {$topic->name}, India");
 });
 
+it('links the workplace and the subjects of each member', function () {
+    $ada = ($this->person)('Ada', 'phd_scholar');
+    $org = organization(['official_name' => 'Linked Institute', 'slug' => 'linked-institute']);
+    (new OrganizationAffiliation)->forceFill(['user_id' => $ada->id, 'position_title' => 'Fellow', 'organization_id' => $org->id, 'is_current' => true])->save();
+    $subject = SubjectArea::query()->where('level', SubjectArea::FIELD)->firstOrFail();
+    ProfileSubjects::save($ada->id, [$subject->slug]);
+
+    $this->get('/members')->assertOk()->assertSee('href="'.route('organizations.show', 'linked-institute').'"', false)
+        ->assertSee('href="'.route('directory.members').'?subject='.$subject->slug.'"', false)
+        ->assertSee('id="d-form"', false)->assertSee('name="country" form="d-form"', false);
+    $org->forceFill(['status' => 'pending'])->save();
+    $this->get('/members')->assertDontSee('href="'.route('organizations.show', 'linked-institute').'"', false);
+});
+
 it('finds nobody for a value that does not exist, instead of everybody', function (string $query) {
     ($this->person)('Asta Match', 'phd_scholar');
 
