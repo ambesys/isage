@@ -18,6 +18,9 @@ class Analytics
 {
     public const COOKIE = 'cookie_choice';
 
+    /** Set in browsers of staff, whose own visits would distort the numbers. */
+    public const STAFF_COOKIE = 'staff_browser';
+
     /** Half a year for a yes, then we ask again. A no lasts as long as browsers allow, because not everyone is asked again. */
     public const YES_MINUTES = 60 * 24 * 180;
 
@@ -92,7 +95,12 @@ class Analytics
         // and the switch of Google's own test tool (Tag Assistant) are harmless.
         $unknown = array_filter(array_keys($request->query()), fn ($key) => ! str_starts_with((string) $key, 'utm_') && $key !== 'gtm_debug');
 
-        return $this->container() !== '' && $request->routeIs(...self::ROUTES) && $unknown === [];
+        return $this->container() !== '' && $request->routeIs(...self::ROUTES) && $unknown === [] && ! $this->isStaffBrowser($request);
+    }
+
+    private function isStaffBrowser(Request $request): bool
+    {
+        return $request->cookie(self::STAFF_COOKIE) !== null || $request->user()?->isStaff() === true;
     }
 
     /** @return array<int, Cookie> what removes Google's cookies, which can belong to this host or a parent domain */

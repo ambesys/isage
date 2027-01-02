@@ -2,6 +2,7 @@
 
 namespace Modules\Platform\Http\Controllers;
 
+use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Modules\Platform\Services\Analytics;
@@ -16,6 +17,9 @@ class CookieChoiceController
             ->withCookie(cookie(Analytics::COOKIE, $data['choice'], $data['choice'] === 'yes' ? Analytics::YES_MINUTES : Analytics::NO_MINUTES));
         if ($data['choice'] === 'no') {
             foreach ($analytics->forget($request) as $cookie) {
+                // Nothing to protect in an empty cookie. Encrypted, a few of them
+                // make the headers too large for the web server.
+                EncryptCookies::except($cookie->getName());
                 $response->withCookie($cookie);
             }
         }

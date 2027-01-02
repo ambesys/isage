@@ -21,6 +21,8 @@ Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 
 Route::post('/cookie-choice', CookieChoiceController::class)->middleware('throttle:30,1')->name('cookie-choice');
+// Someone who reloads or opens the address itself gets the page with the choice.
+Route::get('/cookie-choice', fn () => redirect()->route('pages.cookies'));
 
 Route::get('/contact', [ContactController::class, 'show'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:6,60')->name('contact.store');

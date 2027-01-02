@@ -25,6 +25,7 @@ Cloudflare derives the country from your connection. We do not store it for this
 - **"Keep me signed in"** (its name starts with "remember_web"). Set only if you tick that box when you sign in. Ends when you sign out, or after 400 days at the latest.
 - **known_device.** Set when you sign in. It lets us recognise this browser, so that we warn you by e-mail only about sign-ins from a new one. Ends after 400 days.
 - **cookie_choice.** Remembers whether you accepted or rejected statistics cookies. "Accepted" ends after 180 days. "Rejected" ends after 400 days, the longest that browsers allow.
+- **staff_browser.** Set only when someone from our staff signs in. It keeps their own visits out of the statistics. Ends after 400 days.
 
 ## Statistics cookies
 
