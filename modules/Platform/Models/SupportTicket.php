@@ -29,6 +29,7 @@ class SupportTicket extends Model
         'organization' => 'Organization profile',
         'privacy' => 'Privacy or data request',
         'copyright' => 'Copyright or takedown notice',
+        'feedback' => 'Feedback about the site',
         'help' => 'Suggestion or offer to help',
         'report' => 'Report a problem or impersonation',
     ];

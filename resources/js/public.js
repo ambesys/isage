@@ -40,3 +40,6 @@ if (document.querySelector('[data-certificate-name]')) import('./join.js').then(
 // The pencils on the member's own profile page.
 const editor = document.querySelector('[data-profile-edit]');
 if (editor) import('./profileEdit.js').then((module) => module.default(editor)).catch(() => {});
+
+// The button "Feedback" of signed-in members.
+if (document.querySelector('[data-feedback]')) import('./feedback.js').then((module) => module.default()).catch(() => {});

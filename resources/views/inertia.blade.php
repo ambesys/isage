@@ -12,5 +12,6 @@
 </head>
 <body class="min-h-screen bg-paper-alt">
     @inertia
+    <x-feedback />
 </body>
 </html>

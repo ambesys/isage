@@ -17,6 +17,7 @@
     </main>
     <x-layout.footer />
     <x-layout.tab-bar />
+    <x-feedback />
     <x-layout.cookie-banner />
 </body>
 </html>
