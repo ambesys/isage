@@ -47,6 +47,8 @@ it('has the numbers, links that name the issue but not the member, and a stop li
         ->and($html)->toContain('utm_campaign=new-year-2027')->toContain('utm_content=invite#invite')->toContain('1 Test Street')->toContain('Ada &lt;b&gt;')->not->toContain('<b>Example')
         ->and($message->getTextBody())->toContain('Stop news: ')
         ->and($message->getHeaders()->get('List-Unsubscribe-Post')->getBodyAsString())->toBe('List-Unsubscribe=One-Click');
+    expect($html)->toMatch('/<img src="cid:[^"]+"/')->not->toContain('2027-01-map.png"')
+        ->and($message->getAttachments())->toHaveCount(1)->and($message->getAttachments()[0]->getMediaType())->toBe('image');
     preg_match_all('/utm_[^"]*/', $html, $links);
     expect(implode(' ', $links[0]))->not->toContain($this->user->ulid);
 
