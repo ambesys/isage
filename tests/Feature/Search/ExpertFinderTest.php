@@ -33,7 +33,7 @@ it('lists only members who chose it', function () {
     ($this->person)('Edgar Expert', ['open_to_expert_requests' => true]);
     ($this->person)('Nora Neither');
 
-    ($this->see)('', ['Rita Reviewer', 'Edgar Expert', '2 members', 'Open to: peer review', 'We have not checked their experience', 'noindex'], ['Nora Neither']);
+    ($this->see)('', ['Rita Reviewer', 'Edgar Expert', '2 listed', 'Open to: peer review', 'We have not checked their experience', 'noindex'], ['Nora Neither']);
     ($this->see)('?for=open_to_review', ['Rita Reviewer'], ['Edgar Expert']);
     ($this->see)('?for=open_to_expert_requests', ['Edgar Expert'], ['Rita Reviewer']);
     ($this->see)('?for=show_in_directories', ['Nobody matches'], ['Rita Reviewer', 'Nora Neither']);

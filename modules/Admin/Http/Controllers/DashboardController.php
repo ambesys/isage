@@ -37,7 +37,7 @@ class DashboardController
             'limits' => $attention->limits(),
             'canSetLimits' => $staff->can('settings.general'),
             'stats' => [
-                'members_total' => User::query()->count(),
+                'members_total' => User::query()->where('status', '!=', 'anonymized')->count(), // those are deleted
                 'members_active' => User::query()->where('status', 'active')->whereNotNull('email_verified_at')->count(),
                 'members_unverified' => User::query()->whereNull('email_verified_at')->count(),
                 'members_suspended' => User::query()->where('status', 'suspended')->count(),

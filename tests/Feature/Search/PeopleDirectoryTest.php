@@ -44,8 +44,8 @@ it('lists each member in the directory of their roles', function () {
     ($this->role)(($this->person)('Bodil Both', 'lecturer'), 'lecturer', 'research_scientist');
     ($this->person)('Ulla Undergrad', 'undergraduate_student');
 
-    ($this->see)('/researchers', ['Rosa Research', 'Bodil Both', '2 members'], ['Edda Educator', 'Ulla Undergrad']);
-    ($this->see)('/educators', ['Edda Educator', 'Bodil Both', '2 members'], ['Rosa Research', 'Ulla Undergrad']);
+    ($this->see)('/researchers', ['Rosa Research', 'Bodil Both', '2 listed'], ['Edda Educator', 'Ulla Undergrad']);
+    ($this->see)('/educators', ['Edda Educator', 'Bodil Both', '2 listed'], ['Rosa Research', 'Ulla Undergrad']);
 });
 
 it('is never offered to search engines, because it lists members who opted out of them', function () {
@@ -64,8 +64,8 @@ it('shows members-only profiles and details to signed-in members only', function
     $this->actingAs($open)->put('/app/profile/visibility', ['sections' => ['affiliations' => 'members']])->assertRedirect();
     $reader = issuedMember();
 
-    ($this->see)('/researchers', ['Olga Open', '1 member'], ['Mona Members', 'Pia Private', 'Hidden Workplace']);
-    ($this->see)('/researchers', ['Olga Open', 'Mona Members', 'Hidden Workplace', '2 members'], ['Pia Private'], $reader);
+    ($this->see)('/researchers', ['Olga Open', '1 listed'], ['Mona Members', 'Pia Private', 'Hidden Workplace']);
+    ($this->see)('/researchers', ['Olga Open', 'Mona Members', 'Hidden Workplace', '2 listed'], ['Pia Private'], $reader);
     ($this->see)('/researchers?q=Hidden+Workplace', ['Nobody matches'], ['Olga Open']);
 });
 

@@ -6,6 +6,7 @@ use Modules\Platform\Models\AuditLog;
 it('shows live counts on the dashboard', function () {
     member();
     member(['status' => 'suspended']);
+    member(['status' => 'anonymized']); // deleted: not an account any more
 
     $this->actingAs(staff())->get('/admin')
         ->assertOk()
