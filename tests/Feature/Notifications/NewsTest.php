@@ -66,6 +66,15 @@ it('greets by the given name, and by the whole name when that is only an initial
     expect($name())->toBe($this->user->name);
 });
 
+it('comes from its own sender, and from the one in the settings without it', function (?string $address, ?string $name) {
+    config(['mail.mailers.news.from' => ['address' => $address, 'name' => $name]]);
+    $this->artisan('news:send', ['issue' => '2027-01', '--test' => $this->user->email])->assertSuccessful();
+    $from = Mail::mailer('news')->getSymfonyTransport()->messages()->sole()->getOriginalMessage()->getFrom();
+    expect($from)->toHaveCount(1)
+        ->and($from[0]->getAddress())->toBe($address ?? settings('email.from_address'))
+        ->and($from[0]->getName())->toBe($name ?? settings('email.from_name'));
+})->with([['news@example.org', 'Example News'], [null, null]]);
+
 it('has a public page with named buttons, where statistics may count', function () {
     settings()->set(['seo.gtm_id' => 'GTM-TEST123']);
     $this->withHeader('CF-IPCountry', 'US')->get('/news/2027-01?utm_source=news&utm_content=linkedin')->assertOk()
