@@ -29,19 +29,30 @@ final class DocumentLines
 
         $lines = [];
         foreach (array_slice((new Parser([], $config))->parseContent($bytes)->getPages(), 0, self::PAGES) as $page) {
-            $y = null;
-            foreach ($page->getDataTm() as $piece) {
-                $matrix = $piece[0];
-                $text = (string) $piece[1];
-                $size = round(abs((float) ($piece[3] ?? 0)) * (abs((float) $matrix[3]) ?: 1.0), 1);
+            $pieces = (new PdfGlyphs($page))->pieces($page->extractRawData());
+            $before = null;
+            foreach ($page->getDataTm() as $i => $piece) {
+                [$x, $y] = [(float) $piece[0][4], (float) $piece[0][5]];
+                $scale = abs((float) $piece[0][0]) ?: 1.0;
+                $drawn = $pieces[$i] ?? ['text' => null, 'ink' => null, 'pen' => null];
+                $text = $drawn['text'] ?? (string) $piece[1];
+                $em = abs((float) ($piece[3] ?? 0));
+                $size = round($em * (abs((float) $piece[0][3]) ?: 1.0), 1);
                 $last = array_key_last($lines);
-                if ($last !== null && $y !== null && abs($y - (float) $matrix[5]) < 2) {
-                    $lines[$last]['text'] .= ' '.$text;
+                $sameLine = $before !== null && abs($before['y'] - $y) < 2;
+                // A piece that is not moved starts where the one before it stopped.
+                $start = $sameLine && $before['x'] === $x && $before['y'] === $y && $before['pen'] !== null ? $before['pen'] : $x;
+                if ($last !== null && $sameLine) {
+                    $gap = $before['ink'] === null ? null : $start - $before['ink'];
+                    $space = $gap === null || $gap > PdfGlyphs::SPACE * $em * $scale || $gap < -$em * $scale;
+                    $lines[$last]['text'] .= ($space ? ' ' : '').$text;
                     $lines[$last]['size'] = max($lines[$last]['size'], $size);
                 } else {
                     $lines[] = ['text' => $text, 'size' => $size];
                 }
-                $y = (float) $matrix[5];
+                $before = ['x' => $x, 'y' => $y,
+                    'ink' => $drawn['ink'] === null ? null : $start + $drawn['ink'] * $scale,
+                    'pen' => $drawn['pen'] === null ? null : $start + $drawn['pen'] * $scale];
             }
         }
 

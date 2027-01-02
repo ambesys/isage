@@ -11,6 +11,7 @@ use Modules\Profiles\Models\IndividualProfile;
 use Modules\Profiles\Models\OrganizationAffiliation;
 use Modules\Profiles\Models\ProfessionalExperience;
 use Modules\Profiles\Services\ResumeReader;
+use Modules\Profiles\Support\DocumentLines;
 
 /** The layout of LinkedIn's "Save to PDF": a narrow column first, and font sizes that tell a company from a title. */
 function linkedinPdf(): string
@@ -18,6 +19,25 @@ function linkedinPdf(): string
     return Pdf::loadHTML(<<<'HTML'
     <html><head><style>@page{margin:30px}body{font-family:Helvetica;font-size:10.5pt}.s{position:absolute;left:0;top:0;width:150pt}.m{position:absolute;left:170pt;top:0;width:360pt}h1{font-size:26pt;margin:0;font-weight:normal}h2{font-size:15.75pt;margin:12pt 0 4pt;font-weight:normal}h3{font-size:13pt;margin:8pt 0 3pt;font-weight:normal}.h{font-size:12pt}.t{font-size:11.5pt}p{margin:2pt 0}</style></head><body><div class=s><h3>Contact</h3><p>amina@example.org</p><p>www.linkedin.com/in/amina-okafor-<br>1a2b3c (LinkedIn)</p><h3>Top Skills</h3><p>Hydrology</p><p>Remote Sensing</p><h3>Languages</h3><p>English (Native or Bilingual)</p><h3>Certifications</h3><p>Data Carpentry Instructor</p></div><div class=m><h1>Amina Okafor</h1><p class=h>Senior Lecturer in Hydrology at University of Lagos | Water security</p><p class=h>Lagos, Lagos State, Nigeria</p><h2>Summary</h2><p>I study rivers and floods in West Africa. My group works with cities on early warning.</p><h2>Experience</h2><p class=h>University of Lagos</p><p>8 years 4 months</p><p class=t>Senior Lecturer</p><p>September 2022 - Present (4 years 4 months)</p><p>Lagos, Nigeria</p><p>I lead the hydrology group.</p><p class=t>Lecturer</p><p>September 2018 - August 2022 (4 years)</p><p>Taught four courses a year.</p><p class=h>Delft University of Technology</p><p class=t>Postdoctoral Researcher</p><p>January 2016 - July 2018 (2 years 7 months)</p><p>Delft, Netherlands</p><h2>Education</h2><p class=h>University of Leeds</p><p>Doctor of Philosophy - PhD, Hydrology &middot; (2011 - 2015)</p><p class=h>University of Ibadan</p><p>Bachelor of Science - BS, Civil Engineering &middot; (2006 - 2010)</p><p>Page 1 of 1</p></div></body></html>
     HTML)->output();
+}
+
+/** A PDF with these drawing commands. Every letter of its font is half as wide as the font size. */
+function drawnPdf(string $commands, bool $widths = true): string
+{
+    $parts = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+        '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+        '<< /Length '.strlen($commands)." >>\nstream\n".$commands."\nendstream",
+        '<< /Type /Font /Subtype /TrueType /BaseFont /Arial /Encoding /WinAnsiEncoding'.($widths ? ' /FirstChar 32 /LastChar 126 /Widths ['.implode(' ', array_fill(0, 95, 500)).']' : '').' >>'];
+    $pdf = "%PDF-1.4\n";
+    $at = [];
+    foreach ($parts as $n => $part) {
+        $at[] = strlen($pdf);
+        $pdf .= ($n + 1)." 0 obj\n".$part."\nendobj\n";
+    }
+    $start = strlen($pdf);
+
+    return $pdf."xref\n0 6\n0000000000 65535 f \n".implode('', array_map(fn (int $o) => sprintf("%010d 00000 n \n", $o), $at))
+        ."trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n".$start."\n%%EOF";
 }
 
 /** @param list<string> $paragraphs */
@@ -54,6 +74,23 @@ beforeEach(function () {
     $this->upload = fn (string $bytes, string $name = 'cv.pdf'): TestResponse => $this->actingAs($this->user)
         ->post('/app/profile/import', ['file' => UploadedFile::fake()->createWithContent($name, $bytes)]);
 });
+
+it('puts a space only where the file shows a gap', function (string $commands, string $text, bool $widths = true) {
+    expect(implode("\n", array_column(DocumentLines::pdf(drawnPdf($commands, $widths)), 'text')))->toBe($text);
+})->with([
+    'a word cut in two' => ['BT /F1 10 Tf 1 0 0 1 50 700 Tm (My wri) Tj 1 0 0 1 80 700 Tm (ting) Tj ET', 'My writing'],
+    'two words placed apart' => ['BT /F1 10 Tf 1 0 0 1 50 700 Tm (My) Tj 1 0 0 1 63 700 Tm (writing) Tj ET', 'My writing'],
+    'a hyphen on its own' => ['BT /F1 10 Tf 1 0 0 1 50 700 Tm (hands) Tj 25 0 Td (-) Tj 5 0 Td (on) Tj ET', 'hands-on'],
+    'pieces that follow each other' => ['BT /F1 10 Tf 1 0 0 1 50 700 Tm (A) Tj (I-assisted ) Tj (work) Tj ET', 'AI-assisted work'],
+    'letters moved a little' => ['BT /F1 10 Tf 1 0 0 1 50 700 Tm [(W) 80 (A) -90 (VE ) 20 (T) 110 (able)] TJ ET', 'WAVE Table'],
+    'spaces drawn as gaps' => ['BT /F1 10 Tf 1 0 0 1 50 700 Tm [(My) -250 (wri) -28 (ting)] TJ ET', 'My writing'],
+    'a gap at the end of a piece' => ['BT /F1 10 Tf 1 0 0 1 50 700 Tm [(My) -250 ()] TJ (writing) Tj ET', 'My writing'],
+    'wider letter spacing' => ['BT /F1 10 Tf 2 Tc 1 0 0 1 50 700 Tm (Edu) Tj 1 0 0 1 71 700 Tm (cation) Tj ET', 'Education'],
+    'a larger scale' => ['BT /F1 1 Tf 10 0 0 10 50 700 Tm (wri) Tj 1.5 0 Td (ting) Tj 2.3 0 Td (now) Tj ET', 'writing now'],
+    'escaped brackets' => ['BT /F1 10 Tf 1 0 0 1 50 700 Tm (R\\(D) Tj 1 0 0 1 65 700 Tm (\\)) Tj ET', 'R(D)'],
+    'the next line' => ['BT /F1 10 Tf 1 0 0 1 50 700 Tm (One) Tj 0 -14 Td (Two) Tj ET', "One\nTwo"],
+    'no letter widths in the file' => ['BT /F1 10 Tf 1 0 0 1 50 700 Tm (My) Tj 1 0 0 1 63 700 Tm (work) Tj ET', 'My work', false],
+]);
 
 it('finds jobs, degrees and links in a PDF from LinkedIn, and saves nothing by itself', function () {
     $response = ($this->upload)(linkedinPdf())->assertOk()->assertSessionHasNoErrors();
